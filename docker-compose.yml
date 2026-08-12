@@ -129,6 +129,22 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-freefire}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ff} -d ${POSTGRES_DB:-freefire}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # One-shot migration runner: applies migrations/*.sql in order, then exits 0.
+  # All services that query the public schema depend on this completing first.
+  migrate:
+    <<: *node
+    command: ["node", "src/db/migrate.js"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   live:
     <<: *node
@@ -150,6 +166,9 @@ services:
     command: ["node", "src/servers/login.js"]
     ports:
       - "${LOGIN_PORT:-19132}:${LOGIN_PORT:-19132}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     deploy:
       replicas: ${LOGIN_REPLICAS:-1}
     labels:
@@ -163,6 +182,9 @@ services:
     command: ["node", "src/servers/main.js"]
     ports:
       - "${MAIN_PORT:-19133}:${MAIN_PORT:-19133}"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     deploy:
       replicas: ${MAIN_REPLICAS:-1}
     labels:
@@ -176,6 +198,9 @@ services:
   gateway:
     <<: *node
     command: ["node", "src/servers/tcp.js"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     deploy:
       replicas: ${GATEWAY_REPLICAS:-1}
     labels:
@@ -191,7 +216,11 @@ services:
   settlement:
     <<: *node
     command: ["node", "src/servers/settlement.js"]
-    depends_on: [redis, postgres]
+    depends_on:
+      redis:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
 
   # Matchmaker service — processor of the shared Redis queue (every gateway feeds it).
   # Forms matches, allocates a fleet instance, and pushes each SussNtf via gw.push.
@@ -203,7 +232,11 @@ services:
     command: ["node", "src/servers/matchmaker.js"]
     deploy:
       replicas: ${MATCHMAKER_REPLICAS:-1}
-    depends_on: [redis, postgres]
+    depends_on:
+      redis:
+        condition: service_started
+      migrate:
+        condition: service_completed_successfully
 
   # Match instance — addressed DIRECTLY by the client (allocated by the matchmaker),
   # never behind Traefik. Scale into a fleet by adding match-2, match-3 … on other ports.
