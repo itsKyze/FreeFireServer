@@ -1,0 +1,64 @@
+'use strict';
+
+const crypto = require('crypto');
+const express = require('express');
+const {
+  config,
+  logger,
+  childForRequest,
+  createSecurityHeaders,
+} = require('@auth/shared');
+
+const registerMiscRoutes = require('./routes/misc');
+const registerOAuthRoutes = require('./routes/oauth');
+const registerGraphRoutes = require('./routes/graph');
+const registerSdkRoutes = require('./routes/sdk');
+
+const SERVICE = 'connect-server';
+
+function createApp({ guests }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', config.TRUST_PROXY);
+
+  app.use(express.urlencoded({ extended: false }));
+  app.use(express.json());
+  app.use(createSecurityHeaders({ isProduction: config.isProduction }));
+
+  // Request context: correlation id and child logger.
+  app.use((req, res, next) => {
+    const reqId = req.get('X-Request-Id') || crypto.randomUUID();
+    req.reqId = reqId;
+    req.log = childForRequest(logger, req, { service: SERVICE, reqId });
+    res.setHeader('X-Request-Id', reqId);
+    const bodySummary = req.body && Object.keys(req.body).length ? JSON.stringify(req.body).slice(0, 300) : '';
+    logger.info({ method: req.method, path: req.path, ip: req.ip, query: req.query, body: bodySummary }, 'incoming request');
+    next();
+  });
+
+  // Order matters: SDK routes must come BEFORE OAuth routes because both
+  // register /oauth/token/facebook/exchange — the SDK stub serves the game
+  // client's stubbed responses, while the OAuth handler expects a real FB token.
+  registerMiscRoutes(app);
+  registerSdkRoutes(app, { guests });
+  registerOAuthRoutes(app, { guests });
+  registerGraphRoutes(app, { guests });
+
+  // 404 fallback.
+  app.use((req, res) => {
+    res.status(404).json({ error: 'not_found' });
+  });
+
+  // Global error handler.
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    const log = req.log || logger;
+    log.error({ err }, 'unhandled request error');
+    if (res.headersSent) return;
+    res.status(500).json({ error: 'internal_error' });
+  });
+
+  return app;
+}
+
+module.exports = createApp;
