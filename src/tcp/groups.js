@@ -145,7 +145,7 @@ function change(account, reqObj = {}, gateway) {
   if (reqObj.difficulty != null) group.difficulty = Number(reqObj.difficulty);
 
   logger.info(`[group] CHANGE id=${group.group_id} uid=${uid} mode=${group.group_mode} game_mode=${group.game_mode}`);
-  broadcastGroupInfo(group, gateway, uid);
+  broadcastGroupInfo(group, gateway);
   return toGroupInfo(group);
 }
 
@@ -171,7 +171,7 @@ function setReady(account, ready, gateway) {
   if (member) {
     member.ready = !!ready;
     logger.info(`[group] READY id=${group.group_id} uid=${uid} ready=${member.ready}`);
-    broadcastGroupInfo(group, gateway, uid);
+    broadcastGroupInfo(group, gateway);
   }
   return toGroupInfo(group);
 }
@@ -214,11 +214,16 @@ function join(account, groupId, gateway) {
 
   leaveExistingGroup(uid);
 
-  group.members.push({ account, role: 2, ready: false });
+  const existingIdx = group.members.findIndex((m) => Number(m.account.uid || m.account.account_id) === uid);
+  if (existingIdx >= 0) {
+    group.members[existingIdx] = { account, role: 2, ready: false };
+  } else {
+    group.members.push({ account, role: 2, ready: false });
+  }
   playerGroupMap.set(uid, targetId);
 
   logger.info(`[group] JOIN id=${targetId} uid=${uid} (members=${group.members.length})`);
-  broadcastGroupInfo(group, gateway, uid);
+  broadcastGroupInfo(group, gateway);
   return toGroupInfo(group);
 }
 
