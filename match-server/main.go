@@ -187,8 +187,8 @@ func (s *session) dispatch(p *packet.Packet) {
 	}()
 	s.lastSeen.Store(time.Now().UnixNano()) // heard from the client — feeds the disconnect sweep (sweepDisconnects)
 	if p.Cmd == packet.CmdAck { // the client ACKing one of OUR reliable sends -> stop retransmitting it
-		if seq, ok := parseAckSeq(p.Payload); ok {
-			s.out.onAck(seq)
+		if seq, ackBits, ok := parseAck(p.Payload); ok {
+			s.out.onAck(seq, ackBits)
 		}
 		return
 	}

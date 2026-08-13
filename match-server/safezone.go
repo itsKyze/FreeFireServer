@@ -58,10 +58,11 @@ func (s *session) broadcastZone() {
 	s.sendZone(byte(s.match.round), center, outerR, center, innerR, message.ZoneWaiting, zoneWaitDur)
 }
 
-// sendZone emits one cmd 117 zone update, StartMs=now and EndMs=now+dur on the match
-// clock (our approximation of the client GameTime).
 func (s *session) sendZone(stage byte, outer message.Vec3, outerR float64, inner message.Vec3, innerR float64, timeSpan byte, dur time.Duration) {
-	nowMs := uint32(time.Since(s.match.matchStart).Milliseconds())
+	var nowMs uint32
+	if s.match != nil && !s.match.matchStart.IsZero() {
+		nowMs = uint32(time.Since(s.match.matchStart).Milliseconds())
+	}
 	endMs := nowMs + uint32(dur.Milliseconds())
 	body := message.SafeZoneChange(stage, outer, outerR, inner, innerR, timeSpan, nowMs, endMs)
 	s.match.broadcastData(packet.CmdSafeZoneChange, body,

@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/binary"
+	"fmt"
 	"log"
 	"net"
+	"strings"
 	"time"
 
 	"libmadoka/match-server/packet"
@@ -20,6 +22,11 @@ const (
 	rudpMaxRetries = 8
 )
 
+type ackMessage struct {
+	seq     uint16
+	ackBits uint32
+}
+
 // Writer is one connection's outbound path. A single goroutine (run) owns the seq/order
 // counters, the retransmit buffer, and every WriteToUDP for this remote, so senders never
 // take a lock — they just enqueue. Framing in one place is also the fan-out primitive the
@@ -30,7 +37,7 @@ type Writer struct {
 	addr *net.UDPAddr
 	key  []byte
 	ch   chan outItem
-	acks chan uint16 // client ACKs (seq) routed here from the receive loop; drained by run()
+	acks chan ackMessage // client ACKs (seq + ackBits) routed here from the receive loop; drained by run()
 
 	// Owned SOLELY by run(): the reliable sequence counter (shared by hello + reliable data),
 	// the send_option=2 data order counter, and the un-ACKed reliable-send buffer. No mutex —
@@ -44,6 +51,9 @@ type Writer struct {
 // (resent verbatim, keeping the same seq so the client de-dupes), the next resend deadline,
 // and how many times it has been resent.
 type pendingPkt struct {
+	cmd      uint16
+	order    uint16
+	label    string
 	wire     []byte
 	deadline time.Time
 	retries  int
@@ -63,8 +73,8 @@ func newWriter(conn *net.UDPConn, addr *net.UDPAddr, key []byte) *Writer {
 		conn:    conn,
 		addr:    addr,
 		key:     key,
-		ch:      make(chan outItem, 256),
-		acks:    make(chan uint16, 256),
+		ch:      make(chan outItem, 512),
+		acks:    make(chan ackMessage, 1024),
 		pending: map[uint16]*pendingPkt{},
 	}
 	go w.run()
@@ -84,8 +94,17 @@ func (w *Writer) run() {
 				return
 			}
 			w.emit(it)
-		case seq := <-w.acks:
-			delete(w.pending, seq) // client confirmed this reliable seq — stop retransmitting it
+		case ack := <-w.acks:
+			// Process primary ACK (ack.seq) plus any preceding sequence numbers acknowledged in ackBits bitmask
+			delete(w.pending, ack.seq)
+			if ack.ackBits != 0 {
+				for i := 0; i < 32; i++ {
+					if (ack.ackBits & (1 << i)) != 0 {
+						pastSeq := ack.seq - uint16(i+1)
+						delete(w.pending, pastSeq)
+					}
+				}
+			}
 		case now := <-t.C:
 			w.retransmit(now)
 		}
@@ -122,7 +141,13 @@ func (w *Writer) emit(it outItem) {
 	// Buffer ordered reliable data (so=2) for retransmit. HELLO (so=1) is a one-shot handshake;
 	// VAR/unreliable carry no seq, so they aren't retransmittable.
 	if it.pkt.SendOption == packet.SendReliable {
-		w.pending[it.pkt.SeqID] = &pendingPkt{wire: wire, deadline: time.Now().Add(rudpRTO)}
+		w.pending[it.pkt.SeqID] = &pendingPkt{
+			cmd:      it.pkt.Cmd,
+			order:    it.pkt.OrderID,
+			label:    it.label,
+			wire:     wire,
+			deadline: time.Now().Add(rudpRTO),
+		}
 	}
 	if it.label != "" {
 		log.Printf("[mm-udp] -> %s (seq=%d order=%d %dB) %v", it.label, it.pkt.SeqID, it.pkt.OrderID, len(it.pkt.Payload), w.addr)
@@ -138,7 +163,7 @@ func (w *Writer) retransmit(now time.Time) {
 		}
 		if p.retries >= rudpMaxRetries {
 			delete(w.pending, seq)
-			log.Printf("[mm-udp] retransmit gave up on seq=%d (%d tries) %v", seq, p.retries, w.addr)
+			log.Printf("[mm-udp] retransmit gave up on seq=%d (cmd=%d order=%d label=%q %d tries) %v", seq, p.cmd, p.order, p.label, p.retries, w.addr)
 			continue
 		}
 		if _, err := w.conn.WriteToUDP(p.wire, w.addr); err != nil {
@@ -149,13 +174,21 @@ func (w *Writer) retransmit(now time.Time) {
 	}
 }
 
-// onAck routes a client ACK (of one of our reliable seqs) to run(). Non-blocking: a full
-// buffer just delays the ACK, so the packet retransmits once more (harmless — client de-dupes).
-func (w *Writer) onAck(seq uint16) {
-	select {
-	case w.acks <- seq:
-	default:
+// onAck routes a client ACK (of one of our reliable seqs + ackBits) to run().
+func (w *Writer) onAck(seq uint16, ackBits uint32) {
+	w.acks <- ackMessage{seq: seq, ackBits: ackBits}
+}
+
+// dumpPending returns a diagnostic summary of all currently un-ACKed reliable packets.
+func (w *Writer) dumpPending() string {
+	if len(w.pending) == 0 {
+		return "none"
 	}
+	var res []string
+	for seq, p := range w.pending {
+		res = append(res, fmt.Sprintf("seq=%d(cmd=%d,order=%d,%q,tries=%d)", seq, p.cmd, p.order, p.label, p.retries))
+	}
+	return strings.Join(res, "; ")
 }
 
 // send queues a logical packet; run() assigns its seq/order (if reliable), frames, and sends it,
@@ -193,11 +226,14 @@ func broadcast(wire []byte, outs []*Writer) {
 	}
 }
 
-// parseAckSeq extracts the ACKed reliable seq from a client cmd-2 ACK payload
-// ([seq u16][ackBits u32], plaintext). Returns false if the payload is too short.
-func parseAckSeq(payload []byte) (uint16, bool) {
+// parseAck extracts the ACKed reliable seq and the 32-bit ackBits bitmask from a client cmd-2 ACK payload.
+func parseAck(payload []byte) (seq uint16, ackBits uint32, ok bool) {
 	if len(payload) < 2 {
-		return 0, false
+		return 0, 0, false
 	}
-	return binary.LittleEndian.Uint16(payload), true
+	seq = binary.LittleEndian.Uint16(payload[0:])
+	if len(payload) >= 6 {
+		ackBits = binary.LittleEndian.Uint32(payload[2:])
+	}
+	return seq, ackBits, true
 }

@@ -281,7 +281,12 @@ func (m *Match) sweepDisconnects(now time.Time) {
 		if !p.disconnected {
 			p.disconnected = true
 			p.disconnectedAt = now
-			log.Printf("[mm-udp] player ent=%#x went silent -> disconnected; %s reconnect grace %v", p.entityID, reconnectGrace, p.remote)
+			var pendingStr string
+			if p.out != nil {
+				pendingStr = p.out.dumpPending()
+			}
+			log.Printf("[CLIENT-SILENCE] client=%v entity=%#x went silent (last seen %v ago). Pending reliable: %s",
+				p.remote, p.entityID, now.Sub(time.Unix(0, last)), pendingStr)
 		}
 		if now.Sub(p.disconnectedAt) >= reconnectGrace {
 			log.Printf("[mm-udp] player ent=%#x reconnect grace expired -> removing frozen pawn %v", p.entityID, p.remote)
