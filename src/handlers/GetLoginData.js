@@ -85,7 +85,7 @@ async function handleGetLoginData(reqObj, ctx) {
     // Both MUST be 0 to enter the lobby.
     queue_position: 0,
     need_waiting_secs: 0,
-    has_elite_pass: !!account.elite_pass,
+    has_elite_pass: account.elite_pass != null ? !!account.elite_pass : true,
     badge_id: account.ep_badge_id || 1001000021,
     badge_cnt: account.ep_badge_count || 999,
     chat_addr: chatAddr,
@@ -96,14 +96,14 @@ async function handleGetLoginData(reqObj, ctx) {
     ],
     show_rank: true,
     elite_pass_basic_info: {
-      owned_pass: !!account.elite_pass,
-      ep_event_id: account.ep_event_id || 0,
-      start_time: account.ep_start_time || 0,
-      end_time: account.ep_end_time || 0,
-      ep_badge: account.ep_badge_id || 0,
-      gold_limit_improved: 0,
-      owned_fp_challenge: false,
-      badge_cnt: account.ep_badge_count || 0
+      owned_pass: account.elite_pass != null ? !!account.elite_pass : true,
+      ep_event_id: account.ep_event_id || 21,
+      start_time: account.ep_start_time || (now - 30 * 86400),
+      end_time: account.ep_end_time || (now + 365 * 86400),
+      ep_badge: account.ep_badge_id || 1001000021,
+      gold_limit_improved: 1000,
+      owned_fp_challenge: true,
+      badge_cnt: account.ep_badge_count || 999
     },
     rank_info: {
       account_id: account.uid,

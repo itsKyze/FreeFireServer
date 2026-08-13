@@ -32,6 +32,8 @@ function handleGetEPInfo(reqObj, ctx) {
     owned_pass: account.elite_pass != null ? !!account.elite_pass : true,
     owned_fp_challenge: account.owned_fp_challenge != null ? !!account.owned_fp_challenge : true,
     ep_event_id: epEventId,
+    start_time: account.ep_start_time || (now - 30 * 86400),
+    end_time: account.ep_end_time || (now + 365 * 86400),
     ep_badge: 1001000000 + epEventId,
     gold_limit_improved: count,
     fp_challenge_item: count,
