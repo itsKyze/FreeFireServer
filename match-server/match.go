@@ -281,7 +281,12 @@ func (m *Match) sweepDisconnects(now time.Time) {
 		if !p.disconnected {
 			p.disconnected = true
 			p.disconnectedAt = now
-			log.Printf("[mm-udp] player ent=%#x went silent -> disconnected; %s reconnect grace %v", p.entityID, reconnectGrace, p.remote)
+			var pendingStr string
+			if p.out != nil {
+				pendingStr = p.out.dumpPending()
+			}
+			log.Printf("[CLIENT-SILENCE] client=%v entity=%#x went silent (last seen %v ago). Pending reliable: %s",
+				p.remote, p.entityID, now.Sub(time.Unix(0, last)), pendingStr)
 		}
 		if now.Sub(p.disconnectedAt) >= reconnectGrace {
 			log.Printf("[mm-udp] player ent=%#x reconnect grace expired -> removing frozen pawn %v", p.entityID, p.remote)
@@ -603,6 +608,9 @@ const (
 // a live pawn). In the replay the first recorded pass spawns the pawn + seeds the observer + dismisses
 // loading; the rest no-op. Called on each cmd 1001 (handleClientPos).
 func (m *Match) reseedJoinBurst() {
+	// Replay reseed is strictly for observer/replay recording windows and must NEVER pollute
+	// normal live gameplay RUDP streams (re-sending cmd 101/230 over RUDP causes client disconnects).
+	return
 	if m.reseedCount >= reseedMax {
 		return
 	}

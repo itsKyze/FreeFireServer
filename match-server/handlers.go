@@ -71,6 +71,17 @@ func (s *session) route(p *packet.Packet) {
 		s.handleStartRescue(p)
 	case packet.CmdStopRescue: // 143 — teammate stopped reviving
 		s.handleStopRescue(p)
+	// Benign client→server telemetry / notification packets that require no server
+	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
+	// unknown commands (which could indicate a protocol regression).
+	//
+	// 280  RUDP_MANUAL_CHALLENGE        — manual-challenge notification (C→S only)
+	// 306  RUDP_CLIENT_CLOTHES          — client reports its applied cosmetics (C→S telemetry)
+	// 320  RUDP_MANUAL_ZONE_ENTEROREXIT — manual zone enter/exit notification (C→S)
+	// 425  RUDP_SEND_MTPINFO            — MTP (matchmaking telemetry?) info packet (C→S)
+	// 445  RUDP_SEND_MTPINFOEXT         — MTP extended info (C→S)
+	case 280, 306, 320, 425, 445:
+		// no-op: known C→S notifications; no response required
 	default:
 		s.handleUnknown(p)
 	}
@@ -213,13 +224,13 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	if cfg.debugPos {
 		log.Printf("[mm-udp] POS cmd=1001 -> (%.1f,%.1f,%.1f)", pos.X, pos.Y, pos.Z)
 	}
-	// The first cmd 1001 is the earliest packet guaranteed to be AFTER the client's OnSceneLoaded (its
-	// pawn must exist to report position), i.e. inside the replay recording window. Re-emit the cmd-101
-	// roster ONCE so client replays spawn pawns + dismiss the loading mask. No-op on the live client
-	// (idempotent). Runs on run()'s mailbox (cmd 1001 is enqueued once syncStarted). See reseedJoinBurst.
-	if s.match != nil {
-		s.match.reseedJoinBurst()
-	}
+	// reseedJoinBurst was re-emitting reliable cmd-101 and cmd-230 packets to live gameplay clients
+	// every 1s during position updates. Live clients already receive cmd-101/130 once on join;
+	// re-sending them over reliable RUDP during gameplay causes RUDP stream corruption, retransmit failures,
+	// and client disconnects. Keep disabled for live gameplay clients.
+	// if s.match != nil {
+	// 	s.match.reseedJoinBurst()
+	// }
 }
 
 // handlePlayerQuit handles cmd 191 (RUDP_PLAYER_QUIT_REQ): acknowledge with the quit

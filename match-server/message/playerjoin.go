@@ -128,7 +128,16 @@ func (w *Writer) pkpamkedcdc(pi PlayerInfo) {
 	w.Str("")             // AIBGAEMOLAN
 	w.U32(0)              // LGFOLJMCMFH
 	w.U32List(pi.Slots)   // OJENBEIOBGL : In-Game Skins
-	w.U32List(pi.Emotes)  // GLHCLEMMLDN : List<u32> (count=0)
+	// GLHCLEMMLDN is a READ-AHEAD list: the client always reads one trailing u32
+	// AFTER the count, so count=0 ⟹ i16(0)+u32(0). Using w.U32List here only
+	// emits i16(count)+elements, omitting the trailing u32 and misaligning every
+	// subsequent field (BattleFlag, pin id, etc.) — causing a client crash on cmd 101.
+	// Mirror the MCPGFPHMOGM pattern: i16 count + elements + trailing u32(0).
+	w.I16(int16(len(pi.Emotes))) // GLHCLEMMLDN count
+	for _, e := range pi.Emotes {
+		w.U32(e)
+	}
+	w.U32(0) // GLHCLEMMLDN trailing read-ahead u32 (always present, even when count=0)
 	w.U32(pi.BattleFlag)  // MDDDNKCOMDF : equipped BattleFlagID (@+0xB0) — NONZERO gates the flag-emote plant (client sends cmd 0x114)
 	w.U32(0)              // FHMMPDFIPMJ (pin id)
 	w.U32(0)              // ALELGKLAAOK
