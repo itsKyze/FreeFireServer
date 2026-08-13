@@ -59,12 +59,14 @@ async function handleGetLoginData(reqObj, ctx) {
 
   ctx.logger.info(`[login] GetLoginData uid=${account.uid} region="${region}" game=${gameServerIp}`);
 
+  const now = nowSecs();
+
   return {
     account_id: account.uid,
     account_type: account.account_type || 0,
     region: region,
     nickname: account.nickname || 'Player',
-    create_at: account.created_at ? Math.floor(account.created_at / 1000) : nowSecs(),
+    create_at: account.created_at ? Math.floor(account.created_at / 1000) : now,
     level: account.level || 1,
     exp: account.exp || 0,
     chat_server: 1,
