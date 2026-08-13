@@ -131,6 +131,13 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-freefire}
     volumes:
       - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    # Admin GUI access (DBeaver/pgAdmin) from outside Docker. NOT published by
+    # default. WARNING: binding to a public IP exposes the DB to the internet —
+    # prefer an SSH tunnel, or bind to YOUR IP only: "5432:5432" => "YOUR_IP:5432:5432".
+    ports:
+      - "5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ff} -d ${POSTGRES_DB:-freefire}"]
       interval: 5s
