@@ -43,5 +43,7 @@ module.exports = {
   // JOIN=3, ROOMINFO=12, CHANGE=13, MATCHMAKINGSUSS_NTF=16, SETREADY=24, …).
   ECustomRoom: enumValues('tcp.ERoom.Proto'),
   ECustomRoomErr: enumValues('tcp.ERoom.ErrCode'),
+  EGroup: enumValues('tcp.EGroup.Proto'),
+  EGroupErr: enumValues('tcp.EGroup.ErrCode'),
   enumValues
 };
