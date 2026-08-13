@@ -9,7 +9,9 @@ const AUTH_COMMANDS = new Set([
   'Login',
   'PlatformLogin',
   'PlatformRegister',
-  'ChooseRegion'
+  'ChooseRegion',
+  'MajorModifyNickname',
+  'ModifyNickname'
 ]);
 
 module.exports = { AUTH_COMMANDS };
