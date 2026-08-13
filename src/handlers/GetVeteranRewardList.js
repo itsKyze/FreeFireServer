@@ -12,8 +12,8 @@ const { requireAccount } = require('./_shared');
 
 function handleGetVeteranRewardList(reqObj, ctx) {
   const account = requireAccount(ctx);
-  const isVeteran = !!(account && (account.role === 2 || account.veteran === true));
-  ctx.logger.info(`[GetVeteranRewardList] uid=${account ? account.uid : 'unknown'} is_veteran=${isVeteran}`);
+  const isVeteran = !!(account && (account.role >= 2 || account.veteran === true || (Number(account.role) & 6) !== 0));
+  ctx.logger.info(`[GetVeteranRewardList] uid=${account ? account.uid : 'unknown'} is_veteran=${isVeteran} role=${account ? account.role : 'none'}`);
   return { is_veteran: isVeteran };
 }
 
