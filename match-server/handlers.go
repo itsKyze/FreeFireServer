@@ -71,6 +71,17 @@ func (s *session) route(p *packet.Packet) {
 		s.handleStartRescue(p)
 	case packet.CmdStopRescue: // 143 — teammate stopped reviving
 		s.handleStopRescue(p)
+	// Benign client→server telemetry / notification packets that require no server
+	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
+	// unknown commands (which could indicate a protocol regression).
+	//
+	// 280  RUDP_MANUAL_CHALLENGE        — manual-challenge notification (C→S only)
+	// 306  RUDP_CLIENT_CLOTHES          — client reports its applied cosmetics (C→S telemetry)
+	// 320  RUDP_MANUAL_ZONE_ENTEROREXIT — manual zone enter/exit notification (C→S)
+	// 425  RUDP_SEND_MTPINFO            — MTP (matchmaking telemetry?) info packet (C→S)
+	// 445  RUDP_SEND_MTPINFOEXT         — MTP extended info (C→S)
+	case 280, 306, 320, 425, 445:
+		// no-op: known C→S notifications; no response required
 	default:
 		s.handleUnknown(p)
 	}
