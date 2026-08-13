@@ -9,8 +9,9 @@
 'use strict';
 
 const { requireAccount } = require('./_shared');
+const { getRepo } = require('../db/repo');
 
-function handleEquipSkill(reqObj, ctx) {
+async function handleEquipSkill(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
   const avatarId = reqObj && reqObj.avatar_id;
@@ -23,10 +24,11 @@ function handleEquipSkill(reqObj, ctx) {
     if (prof) {
       prof.equiped_skills = prof.equiped_skills || [];
       const slot = prof.equiped_skills.find((s) => String(s.slot_id) === String(slotId));
-      if (slot) slot.skill_id = skillId;
-      else prof.equiped_skills.push({ skill_id: skillId, slot_id: slotId });
-      ctx.savePlayer();
-      ctx.logger.info(`[ported_1] EquipSkill uid=${account.uid} avatar=${avatarId} skill=${skillId} slot=${slotId}`);
+      if (slot) slot.skill_id = Number(skillId);
+      else prof.equiped_skills.push({ skill_id: Number(skillId), slot_id: Number(slotId) });
+      
+      await getRepo().save(account);
+      ctx.logger.info(`[EquipSkill] uid=${account.uid} avatar=${avatarId} skill=${skillId} slot=${slotId}`);
     }
   }
   return { profiles };
