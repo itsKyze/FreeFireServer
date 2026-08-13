@@ -274,6 +274,13 @@ async function handleApp(socket, entry, protocol, payload) {
   }
   const resCmd = result.resCmd != null ? result.resCmd : subcmd;
   sendNotify(socket, entry.account.uid, protocol, result.ret || 0, resCmd, content);
+
+  // DEBUG: log GROUP protocol details to diagnose captain/ownership
+  if (protocol === 5 && result.resObj && result.resObj.members) {
+    const dbgMembers = result.resObj.members.map((m) => `uid=${m.account_id} role=${m.role} ready=${m.ready}`);
+    logger.info(`[tcp][GROUP_DEBUG] uid=${entry.account.uid} REQ subcmd=${subcmd} -> RES cmd=${resCmd} members=[${dbgMembers.join(', ')}]`);
+  }
+
   logger.info(`[tcp] uid=${entry.account.uid} -> ${result.resType || 'MessageNotify'} ` +
     `(protocol=${protocol} cmd=${resCmd} ret=${result.ret || 0}, ${content.length}B)`);
 }
