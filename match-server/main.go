@@ -84,6 +84,17 @@ func main() {
 		go watchStopFile(p)
 	}
 
+	log.Printf(`
+========================================================
+[BUILD-FINGERPRINT]
+version=1.70.1-fixed-v2
+build_time=%s
+reseed_enabled=false
+ack_bits_enabled=true
+safezone_fix=true
+rudp_logging=detailed
+========================================================`, time.Now().Format("2006-01-02 15:04:05"))
+
 	go guardMaintenance() // aggregate the dropped-packet log + prune the DoS-guard source table
 	startAdminKick()      // subscribe to session.revoke so admin/ban kicks eject a mid-match player
 
@@ -187,6 +198,7 @@ func (s *session) dispatch(p *packet.Packet) {
 	}()
 	s.lastSeen.Store(time.Now().UnixNano()) // heard from the client — feeds the disconnect sweep (sweepDisconnects)
 	if p.Cmd == packet.CmdAck { // the client ACKing one of OUR reliable sends -> stop retransmitting it
+		log.Printf("[ACK RAW] client=%v payload=%x", s.remote, p.Payload)
 		if seq, ackBits, ok := parseAck(p.Payload); ok {
 			s.out.onAck(seq, ackBits)
 		}

@@ -42,21 +42,29 @@ type Writer struct {
 	// Owned SOLELY by run(): the reliable sequence counter (shared by hello + reliable data),
 	// the send_option=2 data order counter, and the un-ACKed reliable-send buffer. No mutex —
 	// run() is the only mutator.
-	seq     uint16
-	order   uint16
-	pending map[uint16]*pendingPkt
+	seq         uint16
+	order       uint16
+	pending     map[uint16]*pendingPkt
+	lastTxTime  time.Time
+	lastTxCmd   uint16
+	lastTxSeq   uint16
+	lastTxOrder uint16
 }
 
 // pendingPkt is an un-ACKed reliable send held for retransmit: the fully-framed wire bytes
 // (resent verbatim, keeping the same seq so the client de-dupes), the next resend deadline,
 // and how many times it has been resent.
 type pendingPkt struct {
-	cmd      uint16
-	order    uint16
-	label    string
-	wire     []byte
-	deadline time.Time
-	retries  int
+	seq         uint16
+	cmd         uint16
+	order       uint16
+	label       string
+	payloadLen  int
+	firstSent   time.Time
+	wire        []byte
+	deadline    time.Time
+	retries     int
+	lastAckBits uint32
 }
 
 // outItem is one queued send: either a pre-encoded packet emitted verbatim (raw — e.g. an ack)
@@ -95,16 +103,29 @@ func (w *Writer) run() {
 			}
 			w.emit(it)
 		case ack := <-w.acks:
-			// Process primary ACK (ack.seq) plus any preceding sequence numbers acknowledged in ackBits bitmask
-			delete(w.pending, ack.seq)
+			pendingBefore := len(w.pending)
+			log.Printf("[ACK_RECEIVED] client=%v seq=%d ackBits=0x%08x pending_before=%d", w.addr, ack.seq, ack.ackBits, pendingBefore)
+
+			if p, ok := w.pending[ack.seq]; ok {
+				delete(w.pending, ack.seq)
+				log.Printf("[ACK_MATCH] client=%v acked seq=%d (cmd=%d order=%d label=%q)", w.addr, ack.seq, p.cmd, p.order, p.label)
+			} else {
+				delete(w.pending, ack.seq)
+			}
 			if ack.ackBits != 0 {
 				for i := 0; i < 32; i++ {
 					if (ack.ackBits & (1 << i)) != 0 {
 						pastSeq := ack.seq - uint16(i+1)
-						delete(w.pending, pastSeq)
+						if p, ok := w.pending[pastSeq]; ok {
+							delete(w.pending, pastSeq)
+							log.Printf("[ACK_BIT] client=%v base_seq=%d bit=%d acked_seq=%d (cmd=%d label=%q)", w.addr, ack.seq, i, pastSeq, p.cmd, p.label)
+						} else {
+							delete(w.pending, pastSeq)
+						}
 					}
 				}
 			}
+			log.Printf("[ACK_PROCESSED] client=%v pending_after=%d", w.addr, len(w.pending))
 		case now := <-t.C:
 			w.retransmit(now)
 		}
@@ -130,6 +151,11 @@ func (w *Writer) emit(it outItem) {
 			w.order++
 		}
 	}
+	w.lastTxTime = time.Now()
+	w.lastTxCmd = it.pkt.Cmd
+	w.lastTxSeq = it.pkt.SeqID
+	w.lastTxOrder = it.pkt.OrderID
+
 	wire, err := it.pkt.Encode(w.key)
 	if err != nil {
 		log.Printf("[mm-udp] encode cmd=%d err: %v", it.pkt.Cmd, err)
@@ -142,11 +168,14 @@ func (w *Writer) emit(it outItem) {
 	// VAR/unreliable carry no seq, so they aren't retransmittable.
 	if it.pkt.SendOption == packet.SendReliable {
 		w.pending[it.pkt.SeqID] = &pendingPkt{
-			cmd:      it.pkt.Cmd,
-			order:    it.pkt.OrderID,
-			label:    it.label,
-			wire:     wire,
-			deadline: time.Now().Add(rudpRTO),
+			seq:        it.pkt.SeqID,
+			cmd:        it.pkt.Cmd,
+			order:      it.pkt.OrderID,
+			label:      it.label,
+			payloadLen: len(it.pkt.Payload),
+			firstSent:  time.Now(),
+			wire:       wire,
+			deadline:   time.Now().Add(rudpRTO),
 		}
 	}
 	if it.label != "" {
@@ -163,7 +192,20 @@ func (w *Writer) retransmit(now time.Time) {
 		}
 		if p.retries >= rudpMaxRetries {
 			delete(w.pending, seq)
-			log.Printf("[mm-udp] retransmit gave up on seq=%d (cmd=%d order=%d label=%q %d tries) %v", seq, p.cmd, p.order, p.label, p.retries, w.addr)
+			log.Printf(`
+========================================================
+RETRANSMIT_GIVEUP
+client=%v
+seq=%d
+order=%d
+cmd=%d
+label=%q
+payload_len=%d
+first_sent=%s
+retries=%d
+ack_received=false
+ack_bits_received=0x%08x
+========================================================`, w.addr, p.seq, p.order, p.cmd, p.label, p.payloadLen, p.firstSent.Format("15:04:05.000"), p.retries, p.lastAckBits)
 			continue
 		}
 		if _, err := w.conn.WriteToUDP(p.wire, w.addr); err != nil {
@@ -194,6 +236,10 @@ func (w *Writer) dumpPending() string {
 // send queues a logical packet; run() assigns its seq/order (if reliable), frames, and sends it,
 // logging `label` with the assigned seq/order when non-empty.
 func (w *Writer) send(p *packet.Packet, label string) {
+	if p.Cmd == packet.CmdObserverJoin { // cmd 230
+		log.Printf("[REPLAY-BLOCK] cmd=%d client=%v reason=\"live gameplay client\"", p.Cmd, w.addr)
+		return
+	}
 	w.ch <- outItem{pkt: p, label: label}
 }
 
