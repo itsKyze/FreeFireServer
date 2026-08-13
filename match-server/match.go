@@ -603,6 +603,9 @@ const (
 // a live pawn). In the replay the first recorded pass spawns the pawn + seeds the observer + dismisses
 // loading; the rest no-op. Called on each cmd 1001 (handleClientPos).
 func (m *Match) reseedJoinBurst() {
+	// Replay reseed is strictly for observer/replay recording windows and must NEVER pollute
+	// normal live gameplay RUDP streams (re-sending cmd 101/230 over RUDP causes client disconnects).
+	return
 	if m.reseedCount >= reseedMax {
 		return
 	}
