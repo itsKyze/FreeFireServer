@@ -24,7 +24,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           fb_page_id: '',
           image_url_for_lobby: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
           link_url: 'https://example.com',
-          desc: 'Vamos salvar Angola dessa crise juntos! Clique no banner para saber mais.',
+          desc: 'Welcome to the Middle East Africa server',
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
           region: 'BR',
