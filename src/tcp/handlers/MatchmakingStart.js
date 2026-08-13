@@ -16,8 +16,8 @@ const matchmaker = require('../matchmaker');
 function handler(reqObj, ctx) {
   const mode = {
     map_id: (Array.isArray(reqObj.map_ids) && reqObj.map_ids[0]) || 1,
-    game_mode: reqObj.game_mode || 15,
-    match_mode: reqObj.match_mode || 1,
+    game_mode: reqObj.game_mode != null ? reqObj.game_mode : 1,
+    match_mode: reqObj.match_mode != null ? reqObj.match_mode : 1,
     difficulty: reqObj.difficulty || 0
   };
   matchmaker.enqueue(ctx.account, ctx.gateway, mode);
