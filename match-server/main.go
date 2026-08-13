@@ -122,35 +122,55 @@ func serve(conn *net.UDPConn, key []byte) {
 			log.Printf("[mm-udp] read err: %v", err)
 			continue
 		}
-		// DoS guard (see guard.go): rate-limit per source IP and reject junk (wrong msg-key / too short)
-		// BEFORE copying the datagram or logging — so a flood of ErrMsgKey packets is nearly free. Bad
-		// datagrams count 4x toward the per-source limit, so a flooding host is blocked within ~1s. Drops
-		// are aggregated (guardMaintenance logs a 5s total) instead of one log line per packet.
+
+		// STAGE 1: Raw UDP Datagram Reception
+		hexLen := n
+		if hexLen > 64 {
+			hexLen = 64
+		}
+		rawHex := hex.EncodeToString(buf[:hexLen])
+		nowStr := time.Now().Format("15:04:05.000")
+		log.Printf("[mm-udp] UDP_DATAGRAM_RECEIVED remote=%v local=%v bytes=%d timestamp=%s raw_hex=%s",
+			remote, conn.LocalAddr(), n, nowStr, rawHex)
+
+		// STAGE 2: RUDP Header & DoS Guard Validation
 		ip := remote.IP.String()
 		badHeader := n < 8 || buf[0] != packet.MsgKey
 		if !allowSource(ip, badHeader) || badHeader {
 			droppedPackets.Add(1)
+			log.Printf("[mm-udp] UDP_PARSE_ERROR stage=HEADER remote=%v bytes=%d err=\"bad msg_key (0x%02x, expected 0x6c) or short packet (<8b)\" raw_hex=%s",
+				remote, n, buf[0], rawHex)
 			continue
 		}
+		log.Printf("[mm-udp] RUDP_HEADER_PARSED remote=%v bytes=%d msg_key=0x6c", remote, n)
+
+		// STAGE 3: Packet Decoding (TEA Decrypt + CRC7 Check)
 		p, err := packet.Decode(append([]byte(nil), buf[:n]...), key)
 		if err != nil {
 			allowSource(ip, true) // valid header but undecodable (bad CRC etc.) — penalize the source too
 			droppedPackets.Add(1)
+			log.Printf("[mm-udp] UDP_PARSE_ERROR stage=DECODE remote=%v bytes=%d err=%q raw_hex=%s",
+				remote, n, err.Error(), rawHex)
 			continue
 		}
+		log.Printf("[mm-udp] RUDP_COMMAND_PARSED remote=%v cmd=%d so=%d seq=%d order=%d flags=%d len=%d",
+			remote, p.Cmd, p.SendOption, p.SeqID, p.OrderID, p.Flags, len(p.Payload))
+
 		raddr := remote.String()
 		sessionsMu.Lock()
 		s := sessions[raddr]
+		isNewSession := false
 		if s == nil {
 			s = &session{conn: conn, remote: remote, key: key, out: newWriter(conn, remote, key)}
 			sessions[raddr] = s
-			log.Printf("[mm-udp] new session %v", remote)
+			isNewSession = true
 		}
 		sessionsMu.Unlock()
-		if p.Cmd != packet.CmdClientPos && p.Cmd != packet.CmdPing && p.Cmd != packet.CmdSyncServerTime {
-			log.Printf("[mm-udp] recv %v cmd=%d so=%d seq=%d order=%d flags=%d len=%d",
-				remote, p.Cmd, p.SendOption, p.SeqID, p.OrderID, p.Flags, len(p.Payload))
+
+		if isNewSession {
+			log.Printf("[mm-udp] PLAYER_UDP_FIRST_PACKET remote=%v cmd=%d bytes=%d", remote, p.Cmd, n)
 		}
+
 		s.dispatch(p)
 	}
 }
