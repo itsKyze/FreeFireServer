@@ -88,7 +88,7 @@ async function handleGetLoginData(reqObj, ctx) {
     has_elite_pass: !!account.elite_pass,
     badge_id: account.ep_badge_id || 1001000021,
     badge_cnt: account.ep_badge_count || 999,
-    chat_addr: "",
+    chat_addr: chatAddr,
     // 1.70 replaces the old single game_server_id with a node list; the client
     // connects to the realtime game server using this.
     game_server_node_manager: [
