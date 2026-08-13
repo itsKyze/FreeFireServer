@@ -24,6 +24,7 @@ const { CMD, INIT_ACK, decrypt, parseClientFrames, encodeServerFrame } = require
 const tcpRouter = require('./router');
 const matchmaker = require('./matchmaker');
 const rooms = require('./rooms');
+const groups = require('./groups');
 const { getBus } = require('../bus/instance');
 const { Bus } = require('../bus');
 
@@ -130,6 +131,7 @@ function handleConnection(socket) {
           sessions.delete(entry.account.uid);
           matchmaker.cancel(entry.account.uid);
           rooms.handleDisconnect(entry.account.uid);
+          groups.leave(entry.account, module.exports);
           markOffline(entry.account.uid);
           discordLogger.logPlayerLeave(entry.account.uid, entry.account.nickname || 'Unknown', 'grace_period_expired');
           logger.info(`[tcp] disconnect grace period expired uid=${entry.account.uid}`);
