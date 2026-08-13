@@ -1,15 +1,16 @@
 /**
  * GetVeteranRewardList  ((empty) -> CSGetVeteranRewardListRes)  [resolved]
  *
- * reference: handle_GetVeteranRewardList @ htpp.py:7261 (empty stub). Return a
- * default-constructed res indicating the player is not a veteran.
+ * This endpoint is the client-side trigger for the yellow V badge in the
+ * profile/lobby UI. The original stub returned a non-veteran response, which
+ * prevents the V badge from rendering even when the account role is set.
  */
 
 'use strict';
 
 function handleGetVeteranRewardList(reqObj, ctx) {
-  ctx.logger.info('[ported_7] GetVeteranRewardList -> default res');
-  return { is_veteran: false };
+  ctx.logger.info('[ported_7] GetVeteranRewardList -> veteran enabled');
+  return { is_veteran: true };
 }
 
 module.exports = {
