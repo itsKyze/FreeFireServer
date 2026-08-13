@@ -11,6 +11,11 @@
 const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
+// In Free Fire lobby protocols:
+// MemberType: NORMAL_MEMBER = 1, CAPTAIN = 2
+const ROLE_MEMBER = 1;   // MemberType_Normal = 1
+const ROLE_CAPTAIN = 2;  // MemberType_Captain = 2 (Crown owner)
+
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
 const playerGroupMap = new Map();  // accountId (number) -> groupId (number)
@@ -77,7 +82,7 @@ function getGroupByCode(code) {
   return null;
 }
 
-function buildGroupMemberInfo(account, role = 2, ready = false) {
+function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
   const sel = (account && account.selected_items) || {};
   const uid = Number((account && (account.uid || account.account_id)) || 0);
   const nickname = (account && account.nickname) || 'Player';
@@ -96,7 +101,7 @@ function buildGroupMemberInfo(account, role = 2, ready = false) {
     skin_id: 0
   };
 
-  const isCaptain = Number(role) === 1;
+  const isCaptain = Number(role) === ROLE_CAPTAIN;
 
   return {
     account_id: uid,
@@ -107,12 +112,12 @@ function buildGroupMemberInfo(account, role = 2, ready = false) {
     avatar_id: Number(sel.avatar_id || 101000001),
     skin_color: Number(sel.skin_color || 0),
     clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
-    ready: isCaptain ? true : !!ready, // Captain is always ready = true
+    ready: isCaptain ? false : !!ready, // Captain NEVER readies up (captain only starts)
     rank: Number((account && account.rank) || 0),
     ranking_points: Number((account && account.ranking_points) || 0),
     banner_id: Number(sel.banner_id || 0),
     head_pic: Number(sel.head_pic || 0),
-    role: isCaptain ? 1 : 2, // 1 = CAPTAIN (Crown owner), 2 = MEMBER
+    role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER, // 2 = CAPTAIN (Crown owner), 1 = NORMAL MEMBER
     shows: Array.isArray(sel.shows) ? sel.shows.slice() : [],
     pet_info: petInfo,
     pve_weapon_id: 0,
@@ -158,13 +163,13 @@ function toGroupInfo(group) {
 
   const membersList = [];
   if (hostMember) {
-    hostMember.role = 1;
-    hostMember.ready = true;
-    membersList.push(buildGroupMemberInfo(hostMember.account, 1, true));
+    hostMember.role = ROLE_CAPTAIN;
+    hostMember.ready = false;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
   }
   for (const m of otherMembers) {
-    m.role = 2;
-    membersList.push(buildGroupMemberInfo(m.account, 2, m.ready));
+    m.role = ROLE_MEMBER;
+    membersList.push(buildGroupMemberInfo(m.account, ROLE_MEMBER, m.ready));
   }
 
   return {
@@ -235,10 +240,10 @@ function leaveExistingGroup(accountId, gateway) {
     groupsMap.delete(groupId);
     logger.info(`[group] deleted empty group id=${groupId}`);
   } else {
-    // If the captain left, reassign captain role (1) to the next member
+    // If the captain left, reassign captain role (2) to the next member
     if (Number(group.host_id) === uid) {
-      group.members[0].role = 1;
-      group.members[0].ready = true;
+      group.members[0].role = ROLE_CAPTAIN;
+      group.members[0].ready = false;
       group.host_id = Number(group.members[0].account.uid || group.members[0].account.account_id);
       logger.info(`[group] new captain for id=${groupId} is uid=${group.host_id}`);
     }
@@ -275,7 +280,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: 1, ready: true } // Creator is Captain (role=1, ready=true)
+      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (role=2, ready=false)
     ]
   };
 
@@ -283,7 +288,7 @@ function create(account, reqObj = {}, gateway = null) {
   playerGroupMap.set(uid, groupId);
 
   const info = toGroupInfo(group);
-  logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain) mode=${group.group_mode} game_mode=${group.game_mode}`);
+  logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
 
   return info;
 }
@@ -335,10 +340,14 @@ function setReady(account, ready, gateway) {
   const group = getGroupForAccount(uid);
   if (!group) return null;
 
+  // Captain never readies up (captain only clicks START)
+  if (Number(group.host_id) === uid) {
+    return toGroupInfo(group);
+  }
+
   const member = group.members.find((m) => Number(m.account.uid || m.account.account_id) === uid);
   if (member) {
-    const isCaptain = Number(group.host_id) === uid || member.role === 1;
-    member.ready = isCaptain ? true : !!ready;
+    member.ready = !!ready;
     logger.info(`[group] READY id=${group.group_id} uid=${uid} ready=${member.ready}`);
     broadcastToGroup(group, gateway, EGroup.READY_NTF, 'tcp.GroupInfo', toGroupInfo(group));
     broadcastGroupInfo(group, gateway);
@@ -376,7 +385,7 @@ function invite(account, inviteeId, gateway, reqObj = {}) {
     }
   }
 
-  const inviterInfo = buildGroupMemberInfo(account, 1, true);
+  const inviterInfo = buildGroupMemberInfo(account, ROLE_CAPTAIN, false);
   const inviteNtf = {
     group_id: Number(group.group_id),
     inviter_info: inviterInfo,
@@ -435,8 +444,8 @@ function join(account, targetIdOrCode, gateway, groupCode = null) {
 
   const existingIdx = group.members.findIndex((m) => Number(m.account.uid || m.account.account_id) === uid);
   const isCaptain = Number(group.host_id) === uid;
-  const role = isCaptain ? 1 : 2;
-  const ready = isCaptain ? true : false;
+  const role = isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER;
+  const ready = false;
 
   if (existingIdx >= 0) {
     group.members[existingIdx] = { account, role, ready };
@@ -586,6 +595,8 @@ function changePubPvt(account, isPublic, gateway) {
 }
 
 module.exports = {
+  ROLE_MEMBER,
+  ROLE_CAPTAIN,
   create,
   change,
   leave,

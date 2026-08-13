@@ -4,10 +4,10 @@
  * Smoke test for Lobby Teams / Groups lifecycle (src/tcp/groups.js + Group* handlers).
  *
  * Verifies:
- *  1. Solo player inviting friend -> auto-creates Squad with inviter as Captain (role=1, crown) & notifies inviter.
+ *  1. Solo player inviting friend -> auto-creates Squad with Captain role (role=2, ready=false) & notifies inviter.
  *  2. Friend receives INVITE_NTF.
  *  3. Friend accepts invite via GroupAccept -> gets RPC reply GroupInfo (cmd 4) + broadcasts JOIN_NTF.
- *  4. Captain ownership verified: creator is members[0], role=1, ready=true.
+ *  4. Captain ownership verified: creator is members[0], role=2 (Captain), ready=false (Start button active, no checkmark).
  *  5. Playing Emote/Dance via GroupShowEmote (cmd 21) -> broadcasts SHOWEMOTE_NTF (cmd 22) to teammates.
  *  6. Playing Pet Action via GroupShowPetAction (cmd 23) -> broadcasts SHOWPETACTION_NTF (cmd 24) to teammates.
  *  7. Captain generates Team Code via GetGroupCode -> receives 6-digit code in GetGroupCodeNtf (cmd 32).
@@ -55,6 +55,7 @@ instance.getBus = () => fake;
 
 const groups = require('../src/tcp/groups');
 const { EProtocol, EGroup, EGroupErr } = require('../src/tcp/protocol');
+const { ROLE_CAPTAIN, ROLE_MEMBER } = groups;
 
 // Handlers under test
 const GroupCreate = require('../src/tcp/handlers/GroupCreate');
@@ -123,8 +124,8 @@ async function runTests() {
   assert(inviteRes, 'GroupInvite should return group info');
   assert.strictEqual(inviteRes.members.length, 1, 'Group should have 1 member (Alice)');
   assert.strictEqual(inviteRes.members[0].account_id, A.uid);
-  assert.strictEqual(inviteRes.members[0].role, 1, 'Alice MUST be captain (role=1, crown owner)');
-  assert.strictEqual(inviteRes.members[0].ready, true, 'Captain ready state must be true');
+  assert.strictEqual(inviteRes.members[0].role, ROLE_CAPTAIN, 'Alice MUST be captain (role=2, crown owner)');
+  assert.strictEqual(inviteRes.members[0].ready, false, 'Captain ready state must be false (Start button, no checkmark)');
   assert.strictEqual(inviteRes.group_mode, 3, 'Group mode should default to Squad (3)');
   assert(Array.isArray(inviteRes.members[0].available_maps) && inviteRes.members[0].available_maps.length >= 3, 'Available maps must be populated');
 
@@ -141,7 +142,7 @@ async function runTests() {
   assert.strictEqual(bobInviteNotif.obj.inviter_info.account_id, A.uid);
 
   const groupId = inviteRes.group_id;
-  console.log('   -> Group auto-created with id =', groupId, 'and Alice as Captain.');
+  console.log('   -> Group auto-created with id =', groupId, 'and Alice as Captain (role=2).');
 
   // --------------------------------------------------------------------------
   // TEST 2: Bob accepts invitation -> Gets RPC reply GroupInfo (cmd 4)
@@ -157,9 +158,11 @@ async function runTests() {
   assert.strictEqual(acceptRes.group_id, groupId);
   assert.strictEqual(acceptRes.members.length, 2, 'Group must have 2 members after accept');
   assert.strictEqual(acceptRes.members[0].account_id, A.uid, 'Captain Alice MUST remain index 0');
-  assert.strictEqual(acceptRes.members[0].role, 1, 'Alice is captain (role=1)');
+  assert.strictEqual(acceptRes.members[0].role, ROLE_CAPTAIN, 'Alice is captain (role=2)');
+  assert.strictEqual(acceptRes.members[0].ready, false, 'Captain ready is false');
   assert.strictEqual(acceptRes.members[1].account_id, B.uid);
-  assert.strictEqual(acceptRes.members[1].role, 2, 'Bob is member (role=2)');
+  assert.strictEqual(acceptRes.members[1].role, ROLE_MEMBER, 'Bob is member (role=1)');
+  assert.strictEqual(acceptRes.members[1].ready, false, 'Bob starts not ready (ready=false)');
   assert.strictEqual(acceptCtx.ret, 0, 'Return code must be SUSS (0)');
 
   // Verify notifications pushed to both members
@@ -233,6 +236,7 @@ async function runTests() {
   assert(charlieRes && charlieRes.members, 'Charlie should join via team code');
   assert.strictEqual(charlieRes.members.length, 3, 'Group should have 3 members now');
   assert.strictEqual(charlieRes.members[0].account_id, A.uid, 'Alice remains Captain');
+  assert.strictEqual(charlieRes.members[0].role, ROLE_CAPTAIN);
   console.log('   -> Charlie joined via team code successfully.');
 
   // --------------------------------------------------------------------------
@@ -274,6 +278,7 @@ async function runTests() {
 
   const bobInGroup = readyRes.members.find((m) => m.account_id === B.uid);
   assert(bobInGroup && bobInGroup.ready === true, 'Bob ready state must be true');
+  assert.strictEqual(readyRes.members[0].ready, false, 'Captain Alice remains ready=false');
   console.log('   -> Ready toggle verified.');
 
   // --------------------------------------------------------------------------
