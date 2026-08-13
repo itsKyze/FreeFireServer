@@ -12,7 +12,7 @@ function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Vamos salvar Angola dessa crise...', language: 'pt-BR', region: 'BR' }
+        { content: 'Welcome to the Middle East Africa server', language: 'pt-BR', region: 'BR' }
       ]
     },
     broadcast_res: {
@@ -20,7 +20,7 @@ function handler(reqObj, ctx) {
         {
           nickname: 'System',
           navigation_type: 0,
-          source: 'Vamos salvar Angola dessa crise...',
+          source: 'Welcome to the Middle East Africa server',
           item_id: 0,
           time_stamp: Date.now(),
           source_id: 1

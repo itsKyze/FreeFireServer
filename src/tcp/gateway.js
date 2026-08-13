@@ -81,6 +81,7 @@ function register(entry) {
 
 function handleConnection(socket) {
   const peer = `${socket.remoteAddress}:${socket.remotePort}`;
+  socket._connectedAt = Date.now();
   socket.setNoDelay(true);
   socket.setKeepAlive(true, 5000); // Prevent Traefik / Docker proxy idle TCP timeouts
   logger.info(`[tcp] connection from ${peer}`);
@@ -116,7 +117,12 @@ function handleConnection(socket) {
       .catch((err) => logger.error(`[tcp] data processing error ${peer}: ${err.stack || err}`));
   });
 
-  socket.on('close', () => {
+  socket.on('close', (hadError) => {
+    const connectedAt = socket._connectedAt || Date.now();
+    const durationMs = Date.now() - connectedAt;
+    const uidStr = entry ? `uid=${entry.account.uid}` : '(unauth)';
+    logger.info(`[TCP_CLOSE] ${uidStr} peer=${peer} hadError=${hadError} duration=${durationMs}ms`);
+
     if (entry && sessions.get(entry.account.uid) && sessions.get(entry.account.uid).sessionVersion === entry.sessionVersion) {
       const activeSession = sessions.get(entry.account.uid);
       activeSession.state = 'CONNECTION_LOST';

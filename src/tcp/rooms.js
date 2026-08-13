@@ -174,7 +174,22 @@ async function create(account, req) {
   const bus = getBus();
   if (!bus) throw new RoomError(ECustomRoomErr.CANNOTCREATEROOM);
   const accountId = Number(account.uid || account.account_id || 0);
-  if (await bus.hget(MEMBERS_KEY, String(accountId))) throw new RoomError(ECustomRoomErr.ALREADYINROOM);
+
+  // A `room:members` entry only means the account CAN'T create a new room if the
+  // room it points to still actually exists (and the account is still listed as
+  // one of its members). Stale entries are expected — e.g. from the earlier
+  // shared-account bug where many different sessions collided on the same uid,
+  // or a gateway crash/restart that skipped a clean LEAVE — and must self-heal
+  // rather than permanently blocking that uid from ever creating a room again.
+  const existingRoomId = await bus.hget(MEMBERS_KEY, String(accountId));
+  if (existingRoomId) {
+    const existingRoom = await loadRoom(bus, Number(existingRoomId));
+    const stillMember = existingRoom && existingRoom.members.some((m) => m.account_id === accountId);
+    if (stillMember) throw new RoomError(ECustomRoomErr.ALREADYINROOM);
+    // Stale mapping — the room is gone or no longer lists this account. Clear it.
+    await bus.hdel(MEMBERS_KEY, String(accountId));
+    logger.info(`[room] cleared stale room:members entry uid=${accountId} -> room ${existingRoomId} (no longer exists)`);
+  }
 
   const id = await bus.incr(SEQ_KEY);
   const room = {
