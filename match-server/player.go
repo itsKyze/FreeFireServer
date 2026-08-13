@@ -96,6 +96,8 @@ func resolvePlayer(tok string) joinPlayer {
 		p.AccountID = claims.AccountID
 	}
 	p.MatchID = claims.MatchID // shared match id (settlement idempotency key)
+	p.MapID = claims.MapID
+	p.GameMode = claims.GameMode
 	p.PreferTeam = claims.Team // custom-room team (1/2); 0 => allocSlot balance-fills
 	if claims.Role != 0 {
 		p.Role = claims.Role
@@ -112,8 +114,8 @@ func resolvePlayer(tok string) joinPlayer {
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.MapID, p.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
@@ -128,6 +130,15 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
 		return csArena{}
+	}
+
+	if pl.MapID == 7 || pl.GameMode == 23 {
+		// Training Grounds (Alpha Island) - spawn on solid ground platform
+		pl.SpawnPos = message.Vec3{X: 0.0, Y: 1.0, Z: 0.0}
+		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		log.Printf("[mm-udp] Training Ground spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return csArena{City: "training"}
 	}
 
 	var available []csArena

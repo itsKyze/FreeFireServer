@@ -82,7 +82,7 @@ async function queueSize() {
 // Build the prepare_token: an HS256 JWT carrying the player's identity and selected
 // cosmetics so the (separate-process) Go match-server can build cmd 101 PLAYER_JOIN
 // without sharing our account DB. Verified there with the same MATCH_JWT_SECRET.
-function buildPrepareToken(account, matchId, team = 0) {
+function buildPrepareToken(account, matchId, team = 0, mode = null) {
   const acc = account || {};
   const sel = acc.selected_items || {};
   const claims = {
@@ -91,6 +91,8 @@ function buildPrepareToken(account, matchId, team = 0) {
     region: acc.region || '',
     role: acc.role || 0,
     mid: matchId,
+    map_id: (mode && mode.map_id) || 1,
+    game_mode: (mode && mode.game_mode) || 15,
     // team: the custom-room team the host arranged (group_id 1 or 2). 0 = "server chooses" — the
     // matchmaker/queue path passes nothing, so the match server keeps its balance-fill. A room passes
     // the member's group_id so the match faction (entity-id hibyte + FACTION_ID) is deterministic.
@@ -112,7 +114,7 @@ function buildPrepareToken(account, matchId, team = 0) {
     }
   };
   const token = jwt.sign(claims, config.match.jwtSecret, { expiresInSec: config.match.jwtTtlSec });
-  logger.info(`[mm] build_prepare_token aid=${claims.aid} mid=${matchId}`);
+  logger.info(`[mm] build_prepare_token aid=${claims.aid} mid=${matchId} map=${claims.map_id} mode=${claims.game_mode}`);
   return token;
 }
 
@@ -211,7 +213,7 @@ async function formMatch(entries) {
     if (!(await bus.getNode(e.accountId))) { logger.info(`[mm] skip offline uid=${e.accountId}`); continue; }
     const account = await getRepo().getById(e.accountId);
     if (!account) { logger.warn(`[mm] uid=${e.accountId} not found — skip`); continue; }
-    const prepareToken = buildPrepareToken(account, matchId);
+    const prepareToken = buildPrepareToken(account, matchId, 0, mode);
     const content = Suss ? Buffer.from(Suss.encode(Suss.fromObject({
       match_id: matchId,
       server_addr: serverAddr,
