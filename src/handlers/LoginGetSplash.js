@@ -19,7 +19,7 @@ function handleLoginGetSplash(reqObj, ctx) {
         {
           language: 'pt-BR',
           order_in_this_language: 1,
-          title: 'Bem-vindo!',
+          title: 'Welcome!',
           image_url: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
           fb_page_id: '',
           image_url_for_lobby: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
