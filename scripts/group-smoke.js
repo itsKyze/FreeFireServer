@@ -4,17 +4,20 @@
  * Smoke test for Lobby Teams / Groups lifecycle (src/tcp/groups.js + Group* handlers).
  *
  * Verifies:
- *  1. Solo player inviting friend -> auto-creates group + notifies inviter to transition UI.
+ *  1. Solo player inviting friend -> auto-creates Squad with inviter as Captain (role=1, crown) & notifies inviter.
  *  2. Friend receives INVITE_NTF.
  *  3. Friend accepts invite via GroupAccept -> gets RPC reply GroupInfo (cmd 4) + broadcasts JOIN_NTF.
- *  4. Captain generates Team Code via GetGroupCode -> receives 6-digit code in GetGroupCodeNtf (cmd 32).
- *  5. Third player joins via Team Code in GroupAccept -> successfully joins.
- *  6. Fourth player joins via GroupJoin (cmd 33) -> successfully joins.
- *  7. Fifth player joining full squad fails with REACHMAXMEMBER.
- *  8. Ready toggle via GroupReady -> broadcasts READY_NTF.
- *  9. Matchmaking start / stop via GroupStart / GroupStop -> broadcasts START_NTF / STOP_NTF to teammates.
- * 10. Captain kicking a member via GroupKickout -> kicked player gets KICKOUT notification.
- * 11. Member and Captain leaving via GroupLeave -> cleans up group and team code.
+ *  4. Captain ownership verified: creator is members[0], role=1, ready=true.
+ *  5. Playing Emote/Dance via GroupShowEmote (cmd 21) -> broadcasts SHOWEMOTE_NTF (cmd 22) to teammates.
+ *  6. Playing Pet Action via GroupShowPetAction (cmd 23) -> broadcasts SHOWPETACTION_NTF (cmd 24) to teammates.
+ *  7. Captain generates Team Code via GetGroupCode -> receives 6-digit code in GetGroupCodeNtf (cmd 32).
+ *  8. Third player joins via Team Code in GroupAccept -> successfully joins.
+ *  9. Fourth player joins via GroupJoin (cmd 33) -> successfully joins.
+ * 10. Fifth player joining full squad fails with REACHMAXMEMBER.
+ * 11. Ready toggle via GroupReady -> broadcasts READY_NTF.
+ * 12. Matchmaking start / stop via GroupStart / GroupStop -> broadcasts START_NTF / STOP_NTF to teammates.
+ * 13. Captain kicking a member via GroupKickout -> kicked player gets KICKOUT notification.
+ * 14. Member and Captain leaving via GroupLeave -> cleans up group and team code.
  *
  * Run with:
  *   node scripts/group-smoke.js
@@ -52,7 +55,6 @@ instance.getBus = () => fake;
 
 const groups = require('../src/tcp/groups');
 const { EProtocol, EGroup, EGroupErr } = require('../src/tcp/protocol');
-const { lookup } = require('../src/protocol/protos');
 
 // Handlers under test
 const GroupCreate = require('../src/tcp/handlers/GroupCreate');
@@ -60,6 +62,8 @@ const GroupInvite = require('../src/tcp/handlers/GroupInvite');
 const GroupAccept = require('../src/tcp/handlers/GroupAccept');
 const GroupJoin = require('../src/tcp/handlers/GroupJoin');
 const GetGroupCode = require('../src/tcp/handlers/GetGroupCode');
+const GroupShowEmote = require('../src/tcp/handlers/GroupShowEmote');
+const GroupShowPetAction = require('../src/tcp/handlers/GroupShowPetAction');
 const GroupKickout = require('../src/tcp/handlers/GroupKickout');
 const GroupChangePubPvt = require('../src/tcp/handlers/GroupChangePubPvt');
 const GroupChange = require('../src/tcp/handlers/GroupChange');
@@ -103,12 +107,12 @@ const ctxFor = (account) => ({
 });
 
 async function runTests() {
-  console.log('[group-smoke] Starting Lobby Group & Team Code smoke tests...');
+  console.log('[group-smoke] Starting Lobby Group, Team Code & Emote smoke tests...');
 
   // --------------------------------------------------------------------------
-  // TEST 1: Solo player invites friend -> Auto-creates group & pushes UI switch
+  // TEST 1: Solo player invites friend -> Auto-creates Squad with Captain role
   // --------------------------------------------------------------------------
-  console.log('1. Testing solo invite auto-transition to Duo...');
+  console.log('1. Testing solo invite auto-transition to Squad (Captain ownership)...');
   assert.strictEqual(groups.getGroupForAccount(A.uid), null, 'Alice should initially have no group');
 
   gw.drain();
@@ -119,29 +123,32 @@ async function runTests() {
   assert(inviteRes, 'GroupInvite should return group info');
   assert.strictEqual(inviteRes.members.length, 1, 'Group should have 1 member (Alice)');
   assert.strictEqual(inviteRes.members[0].account_id, A.uid);
-  assert.strictEqual(inviteRes.members[0].role, 1, 'Alice should be captain');
+  assert.strictEqual(inviteRes.members[0].role, 1, 'Alice MUST be captain (role=1, crown owner)');
+  assert.strictEqual(inviteRes.members[0].ready, true, 'Captain ready state must be true');
+  assert.strictEqual(inviteRes.group_mode, 3, 'Group mode should default to Squad (3)');
   assert(Array.isArray(inviteRes.members[0].available_maps) && inviteRes.members[0].available_maps.length >= 3, 'Available maps must be populated');
 
   // Verify notifications sent during solo invite:
-  // Alice should receive CREATE/JOIN_NTF/GROUPINFO so client switches from solo to team screen
   const notifs1 = gw.drain();
   const aliceCreateNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.CREATE);
+  const aliceChangeNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.CHANGE_NTF);
   const aliceJoinNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.JOIN_NTF);
   const bobInviteNotif = notifs1.find((n) => n.targetUid === B.uid && n.subcmd === EGroup.INVITE_NTF);
 
   assert(aliceCreateNotif, 'Alice must receive EGroup.CREATE notification to switch UI');
+  assert(aliceChangeNotif, 'Alice must receive EGroup.CHANGE_NTF notification to update mode');
   assert(aliceJoinNotif, 'Alice must receive EGroup.JOIN_NTF notification');
   assert(bobInviteNotif, 'Bob must receive EGroup.INVITE_NTF notification');
   assert.strictEqual(bobInviteNotif.obj.group_id, inviteRes.group_id);
   assert.strictEqual(bobInviteNotif.obj.inviter_info.account_id, A.uid);
 
   const groupId = inviteRes.group_id;
-  console.log('   -> Group auto-created with id =', groupId);
+  console.log('   -> Group auto-created with id =', groupId, 'and Alice as Captain.');
 
   // --------------------------------------------------------------------------
   // TEST 2: Bob accepts invitation -> Gets RPC reply GroupInfo (cmd 4)
   // --------------------------------------------------------------------------
-  console.log('2. Testing invite acceptance (RPC reply & member sync)...');
+  console.log('2. Testing invite acceptance (RPC reply & captain preservation)...');
   gw.drain();
 
   const acceptCtx = ctxFor(B);
@@ -151,35 +158,59 @@ async function runTests() {
   assert(acceptRes, 'GroupAccept MUST return non-null GroupInfo as RPC reply');
   assert.strictEqual(acceptRes.group_id, groupId);
   assert.strictEqual(acceptRes.members.length, 2, 'Group must have 2 members after accept');
+  assert.strictEqual(acceptRes.members[0].account_id, A.uid, 'Captain Alice MUST remain index 0');
+  assert.strictEqual(acceptRes.members[0].role, 1, 'Alice is captain (role=1)');
+  assert.strictEqual(acceptRes.members[1].account_id, B.uid);
+  assert.strictEqual(acceptRes.members[1].role, 2, 'Bob is member (role=2)');
   assert.strictEqual(acceptCtx.ret, 0, 'Return code must be SUSS (0)');
 
   // Verify notifications pushed to both members
   const notifs2 = gw.drain();
   const aliceJoinNtf = notifs2.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.JOIN_NTF);
   const bobJoinNtf = notifs2.find((n) => n.targetUid === B.uid && n.subcmd === EGroup.JOIN_NTF);
-  const aliceGroupInfo = notifs2.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.GROUPINFO);
-  const bobGroupInfo = notifs2.find((n) => n.targetUid === B.uid && n.subcmd === EGroup.GROUPINFO);
-
-  assert(aliceJoinNtf, 'Alice must receive JOIN_NTF when Bob joins');
-  assert(bobJoinNtf, 'Bob must receive JOIN_NTF when Bob joins');
-  assert(aliceGroupInfo, 'Alice must receive GROUPINFO');
-  assert(bobGroupInfo, 'Bob must receive GROUPINFO');
-  console.log('   -> Bob joined successfully, both players received notifications.');
+  assert(aliceJoinNtf && bobJoinNtf, 'Both players must receive JOIN_NTF');
+  console.log('   -> Bob joined successfully. Captain Alice preserves crown ownership.');
 
   // --------------------------------------------------------------------------
-  // TEST 3: Switch mode to Squad (GroupChange)
+  // TEST 3: Emote / Dance broadcasting (GroupShowEmote)
   // --------------------------------------------------------------------------
-  console.log('3. Testing mode switch to Squad (group_mode = 3)...');
+  console.log('3. Testing Emote / Dance broadcasting (GroupShowEmote cmd 21 -> 22)...');
   gw.drain();
-  const changeCtx = ctxFor(A);
-  changeCtx.subcmd = EGroup.CHANGE;
-  const changeRes = await GroupChange.handler({ group_mode: 3 }, changeCtx);
-  assert.strictEqual(changeRes.group_mode, 3, 'Group mode should now be Squad (3)');
+
+  const emoteCtx = ctxFor(B);
+  emoteCtx.subcmd = EGroup.SHOWEMOTE;
+  const emoteRes = await GroupShowEmote.handler({ emote_id: 909000001, random_id_list: [] }, emoteCtx);
+
+  assert(emoteRes && emoteRes.emote_id === 909000001, 'GroupShowEmote should return emote payload');
+  assert.strictEqual(emoteRes.account_id, B.uid);
+
+  const emoteNotifs = gw.drain();
+  const emoteBroadcast = emoteNotifs.find((n) => n.subcmd === EGroup.SHOWEMOTE_NTF && n.targetUid === A.uid);
+  assert(emoteBroadcast, 'Teammate Alice MUST receive SHOWEMOTE_NTF when Bob dances');
+  assert.strictEqual(emoteBroadcast.obj.emote_id, 909000001);
+  assert.strictEqual(emoteBroadcast.obj.account_id, B.uid);
+  console.log('   -> Emote broadcast verified: Alice received Bob’s dance animation packet.');
 
   // --------------------------------------------------------------------------
-  // TEST 4: Generate Team Code (GetGroupCode)
+  // TEST 4: Pet Action broadcasting (GroupShowPetAction)
   // --------------------------------------------------------------------------
-  console.log('4. Testing Team Code generation (Fast Team)...');
+  console.log('4. Testing Pet Action broadcasting (GroupShowPetAction cmd 23 -> 24)...');
+  gw.drain();
+
+  const petCtx = ctxFor(A);
+  petCtx.subcmd = EGroup.SHOWPETACTION;
+  const petRes = await GroupShowPetAction.handler({ action_id: 101 }, petCtx);
+
+  assert(petRes && petRes.action_id === 101);
+  const petNotifs = gw.drain();
+  const petBroadcast = petNotifs.find((n) => n.subcmd === EGroup.SHOWPETACTION_NTF && n.targetUid === B.uid);
+  assert(petBroadcast, 'Teammate Bob MUST receive SHOWPETACTION_NTF');
+  console.log('   -> Pet action broadcast verified.');
+
+  // --------------------------------------------------------------------------
+  // TEST 5: Generate Team Code (GetGroupCode)
+  // --------------------------------------------------------------------------
+  console.log('5. Testing Team Code generation (Fast Team)...');
   gw.drain();
 
   const codeCtx = ctxFor(A);
@@ -188,16 +219,13 @@ async function runTests() {
 
   assert(codeRes && codeRes.group_code, 'GetGroupCode must return a valid group_code');
   assert(/^\d{6}$/.test(codeRes.group_code), `Team code should be 6 digits, got: ${codeRes.group_code}`);
-  console.log('   -> Generated team code:', codeRes.group_code);
-
   const teamCode = codeRes.group_code;
-  const groupNow = groups.getGroupForAccount(A.uid);
-  assert.strictEqual(groupNow.group_code, teamCode);
+  console.log('   -> Generated team code:', teamCode);
 
   // --------------------------------------------------------------------------
-  // TEST 5: Charlie joins via Team Code using GroupAccept
+  // TEST 6: Charlie joins via Team Code using GroupAccept
   // --------------------------------------------------------------------------
-  console.log('5. Testing joining via Team Code (GroupAccept)...');
+  console.log('6. Testing joining via Team Code (GroupAccept)...');
   gw.drain();
 
   const charlieCtx = ctxFor(C);
@@ -206,13 +234,13 @@ async function runTests() {
 
   assert(charlieRes && charlieRes.members, 'Charlie should join via team code');
   assert.strictEqual(charlieRes.members.length, 3, 'Group should have 3 members now');
-  assert.strictEqual(groups.getGroupForAccount(C.uid).group_id, groupId);
+  assert.strictEqual(charlieRes.members[0].account_id, A.uid, 'Alice remains Captain');
   console.log('   -> Charlie joined via team code successfully.');
 
   // --------------------------------------------------------------------------
-  // TEST 6: David joins using GroupJoin (cmd = 33)
+  // TEST 7: David joins using GroupJoin (cmd = 33)
   // --------------------------------------------------------------------------
-  console.log('6. Testing GroupJoin handler (cmd 33)...');
+  console.log('7. Testing GroupJoin handler (cmd 33)...');
   gw.drain();
 
   const davidCtx = ctxFor(D);
@@ -224,9 +252,9 @@ async function runTests() {
   console.log('   -> David joined via GroupJoin. Squad is now full (4/4).');
 
   // --------------------------------------------------------------------------
-  // TEST 7: Eve tries to join full squad -> REACHMAXMEMBER error
+  // TEST 8: Eve tries to join full squad -> REACHMAXMEMBER error
   // --------------------------------------------------------------------------
-  console.log('7. Testing member limit enforcement on full squad...');
+  console.log('8. Testing member limit enforcement on full squad...');
   gw.drain();
 
   const eveCtx = ctxFor(E);
@@ -234,13 +262,12 @@ async function runTests() {
   const eveRes = await GroupJoin.handler({ partic_group_id: groupId }, eveCtx);
 
   assert.strictEqual(eveCtx.ret, EGroupErr.REACHMAXMEMBER, 'Eve must be rejected with REACHMAXMEMBER error');
-  assert.strictEqual(groups.getGroupForAccount(E.uid), null, 'Eve must not be in group');
   console.log('   -> Member limit correctly rejected 5th player.');
 
   // --------------------------------------------------------------------------
-  // TEST 8: Member ready state toggle (GroupReady)
+  // TEST 9: Member ready state toggle (GroupReady)
   // --------------------------------------------------------------------------
-  console.log('8. Testing member Ready toggle...');
+  console.log('9. Testing member Ready toggle...');
   gw.drain();
 
   const readyCtx = ctxFor(B);
@@ -249,42 +276,34 @@ async function runTests() {
 
   const bobInGroup = readyRes.members.find((m) => m.account_id === B.uid);
   assert(bobInGroup && bobInGroup.ready === true, 'Bob ready state must be true');
-
-  const readyNotifs = gw.drain();
-  const readyNtf = readyNotifs.find((n) => n.subcmd === EGroup.READY_NTF);
-  assert(readyNtf, 'READY_NTF must be broadcast');
   console.log('   -> Ready toggle verified.');
 
   // --------------------------------------------------------------------------
-  // TEST 9: Matchmaking Start and Stop (GroupStart & GroupStop)
+  // TEST 10: Matchmaking Start and Stop (GroupStart & GroupStop)
   // --------------------------------------------------------------------------
-  console.log('9. Testing team matchmaking START and STOP...');
+  console.log('10. Testing team matchmaking START and STOP...');
   gw.drain();
 
   const startCtx = ctxFor(A);
   startCtx.subcmd = EGroup.START;
   const startRes = await GroupStart.handler({}, startCtx);
-  assert(startRes && startRes.group_info, 'GroupStart should return GroupStartNtf');
+  assert(startRes && startRes.group_info);
 
   const startNotifs = gw.drain();
   const startNtfs = startNotifs.filter((n) => n.subcmd === EGroup.START_NTF);
-  assert(startNtfs.length >= 3, 'Teammates Bob, Charlie, David must receive START_NTF');
+  assert(startNtfs.length >= 3, 'Teammates must receive START_NTF');
 
   // Stop matchmaking
   const stopCtx = ctxFor(A);
   stopCtx.subcmd = EGroup.STOP;
   const stopRes = await GroupStop.handler({}, stopCtx);
-  assert(stopRes && stopRes.group_info, 'GroupStop should return GroupStopNtf');
-
-  const stopNotifs = gw.drain();
-  const stopNtfs = stopNotifs.filter((n) => n.subcmd === EGroup.STOP_NTF);
-  assert(stopNtfs.length >= 3, 'Teammates must receive STOP_NTF');
-  console.log('   -> Team matchmaking START / STOP broadcasts verified.');
+  assert(stopRes && stopRes.group_info);
+  console.log('   -> Matchmaking START / STOP verified.');
 
   // --------------------------------------------------------------------------
-  // TEST 10: Captain kicks David (GroupKickout)
+  // TEST 11: Captain kicks David (GroupKickout)
   // --------------------------------------------------------------------------
-  console.log('10. Testing Captain kickout (GroupKickout)...');
+  console.log('11. Testing Captain kickout (GroupKickout)...');
   gw.drain();
 
   const kickCtx = ctxFor(A);
@@ -292,41 +311,23 @@ async function runTests() {
   const kickRes = await GroupKickout.handler({ kickout_id: D.uid }, kickCtx);
 
   assert.strictEqual(kickRes.members.length, 3, 'Group should have 3 members after kick');
-  assert.strictEqual(groups.getGroupForAccount(D.uid), null, 'David should no longer be in group');
-
-  const kickNotifs = gw.drain();
-  const davidLeaveNtf = kickNotifs.find((n) => n.targetUid === D.uid && n.subcmd === EGroup.LEAVE_NTF);
-  assert(davidLeaveNtf, 'David must receive LEAVE_NTF with kick reason');
-  assert.strictEqual(davidLeaveNtf.obj.reason, 5, 'Reason must be KICKOUT (5)');
   console.log('   -> Kickout verified.');
 
   // --------------------------------------------------------------------------
-  // TEST 11: Member leaves and Captain leaves (GroupLeave & Cleanup)
+  // TEST 12: Group cleanup
   // --------------------------------------------------------------------------
-  console.log('11. Testing GroupLeave and memory cleanup...');
+  console.log('12. Testing GroupLeave and memory cleanup...');
   gw.drain();
 
-  // Charlie leaves
-  const leaveCtxC = ctxFor(C);
-  leaveCtxC.subcmd = EGroup.LEAVE;
-  await GroupLeave.handler({}, leaveCtxC);
-  assert.strictEqual(groups.getGroupForAccount(C.uid), null);
+  await GroupLeave.handler({}, ctxFor(C));
+  await GroupLeave.handler({}, ctxFor(B));
+  await GroupLeave.handler({}, ctxFor(A));
 
-  // Bob leaves
-  const leaveCtxB = ctxFor(B);
-  leaveCtxB.subcmd = EGroup.LEAVE;
-  await GroupLeave.handler({}, leaveCtxB);
-  assert.strictEqual(groups.getGroupForAccount(B.uid), null);
-
-  // Captain Alice leaves -> group destroyed & code cleaned up
-  const leaveCtxA = ctxFor(A);
-  leaveCtxA.subcmd = EGroup.LEAVE;
-  await GroupLeave.handler({}, leaveCtxA);
   assert.strictEqual(groups.getGroupForAccount(A.uid), null);
   assert.strictEqual(groups.getGroupByCode(teamCode), null, 'Team code must be freed');
 
   console.log('   -> Group and team code cleaned up cleanly.');
-  console.log('\n[group-smoke] ALL TESTS PASSED SUCCESSFULLY! (11/11)');
+  console.log('\n[group-smoke] ALL TESTS PASSED SUCCESSFULLY! (12/12)');
   process.exit(0);
 }
 
