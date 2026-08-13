@@ -2,7 +2,7 @@
 
 /**
  * GROUP / CHANGE (GroupChangeReq -> GroupInfo).
- * Called when a player switches lobby modes (e.g. Duo <-> Squad).
+ * Called when the team captain switches lobby modes (e.g. Duo <-> Squad, or changing game modes/maps).
  */
 
 const { EProtocol, EGroup } = require('../protocol');
@@ -17,5 +17,6 @@ module.exports = {
   subcmd: EGroup.CHANGE,            // 17
   reqType: 'tcp.GroupChangeReq',
   resType: 'tcp.GroupInfo',
+  resCmd: EGroup.CHANGE,            // 17
   handler
 };

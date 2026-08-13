@@ -112,11 +112,11 @@ function buildGroupMemberInfo(account, role = 2, ready = false) {
     ranking_points: Number((account && account.ranking_points) || 0),
     banner_id: Number(sel.banner_id || 0),
     head_pic: Number(sel.head_pic || 0),
-    role: isCaptain ? 1 : 2, // 1 = CAPTAIN, 2 = MEMBER
+    role: isCaptain ? 1 : 2, // 1 = CAPTAIN (Crown owner), 2 = MEMBER
     shows: Array.isArray(sel.shows) ? sel.shows.slice() : [],
     pet_info: petInfo,
     pve_weapon_id: 0,
-    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Full maps so UI draws normal name
+    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Full maps so UI draws normal white name
     cs_rank: Number((account && account.cs_rank) || 0),
     cs_ranking_points: Number((account && account.cs_ranking_points) || 0),
     pin_id: Number(sel.pin_id || 0),
@@ -275,7 +275,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: 1, ready: true } // Creator is captain (role=1, ready=true)
+      { account, role: 1, ready: true } // Creator is Captain (role=1, ready=true)
     ]
   };
 
@@ -284,18 +284,6 @@ function create(account, reqObj = {}, gateway = null) {
 
   const info = toGroupInfo(group);
   logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain) mode=${group.group_mode} game_mode=${group.game_mode}`);
-
-  // If gateway is provided, push notifications to ensure immediate lobby transition
-  if (gateway) {
-    try {
-      gateway.notify(uid, EProtocol.GROUP, EGroup.CREATE, 'tcp.GroupInfo', info);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.CHANGE_NTF, 'tcp.GroupInfo', info);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.JOIN_NTF, 'tcp.GroupInfo', info);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
-    } catch (e) {
-      logger.warn(`[group] CREATE notify error to uid=${uid}: ${e.message}`);
-    }
-  }
 
   return info;
 }
@@ -309,11 +297,18 @@ function change(account, reqObj = {}, gateway) {
     return create(account, reqObj, gateway);
   }
 
+  // Only the captain can change group settings
+  if (Number(group.host_id) !== uid) {
+    logger.warn(`[group] CHANGE rejected: uid=${uid} is not captain of group=${group.group_id}`);
+    return toGroupInfo(group);
+  }
+
   if (reqObj.group_mode != null) group.group_mode = Number(reqObj.group_mode);
   if (reqObj.game_mode != null) group.game_mode = Number(reqObj.game_mode);
   if (Array.isArray(reqObj.map_ids) && reqObj.map_ids.length) group.map_ids = reqObj.map_ids;
   if (reqObj.match_mode != null) group.match_mode = Number(reqObj.match_mode);
   if (reqObj.difficulty != null) group.difficulty = Number(reqObj.difficulty);
+  if (reqObj.auto_group != null) group.auto_group = reqObj.auto_group;
 
   const info = toGroupInfo(group);
   logger.info(`[group] CHANGE id=${group.group_id} uid=${uid} mode=${group.group_mode} game_mode=${group.game_mode}`);
@@ -371,12 +366,10 @@ function invite(account, inviteeId, gateway, reqObj = {}) {
 
   const groupInfo = toGroupInfo(group);
 
-  // If a new group was created, notify inviter via multiple channels to guarantee immediate UI transition
+  // If a new group was created, push CREATE + GROUPINFO to inviter so client switches to Squad as Captain
   if (isNewGroup && gateway) {
     try {
       gateway.notify(uid, EProtocol.GROUP, EGroup.CREATE, 'tcp.GroupInfo', groupInfo);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.CHANGE_NTF, 'tcp.GroupInfo', groupInfo);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.JOIN_NTF, 'tcp.GroupInfo', groupInfo);
       gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', groupInfo);
     } catch (e) {
       logger.warn(`[group] inviter notify error uid=${uid}: ${e.message}`);

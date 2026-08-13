@@ -131,13 +131,11 @@ async function runTests() {
   // Verify notifications sent during solo invite:
   const notifs1 = gw.drain();
   const aliceCreateNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.CREATE);
-  const aliceChangeNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.CHANGE_NTF);
-  const aliceJoinNotif = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.JOIN_NTF);
+  const aliceGroupInfo = notifs1.find((n) => n.targetUid === A.uid && n.subcmd === EGroup.GROUPINFO);
   const bobInviteNotif = notifs1.find((n) => n.targetUid === B.uid && n.subcmd === EGroup.INVITE_NTF);
 
   assert(aliceCreateNotif, 'Alice must receive EGroup.CREATE notification to switch UI');
-  assert(aliceChangeNotif, 'Alice must receive EGroup.CHANGE_NTF notification to update mode');
-  assert(aliceJoinNotif, 'Alice must receive EGroup.JOIN_NTF notification');
+  assert(aliceGroupInfo, 'Alice must receive EGroup.GROUPINFO notification');
   assert(bobInviteNotif, 'Bob must receive EGroup.INVITE_NTF notification');
   assert.strictEqual(bobInviteNotif.obj.group_id, inviteRes.group_id);
   assert.strictEqual(bobInviteNotif.obj.inviter_info.account_id, A.uid);
