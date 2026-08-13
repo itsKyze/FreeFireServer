@@ -12,9 +12,9 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // In Free Fire lobby protocols:
-// GroupMemberInfo.role: CAPTAIN = 1, MEMBER = 2 (or 0)
-const ROLE_MEMBER = 2;   // Normal team member
-const ROLE_CAPTAIN = 1;  // Captain / Host (Crown owner, Start button)
+// GroupMemberInfo.role / PlayerRole: NONE (Host/Captain) = 0, MEMBER = 1
+const ROLE_CAPTAIN = 0;  // Host / Captain (PlayerRole_NONE = 0) -> Crown owner, Start button
+const ROLE_MEMBER = 1;   // Normal team member (PlayerRole_MEMBER = 1) -> Ready button
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
