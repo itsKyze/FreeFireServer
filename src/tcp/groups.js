@@ -289,16 +289,6 @@ function create(account, reqObj = {}, gateway = null) {
 
   const info = toGroupInfo(group);
   logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
-
-  if (gateway) {
-    try {
-      gateway.notify(uid, EProtocol.GROUP, EGroup.CHANGE_NTF, 'tcp.GroupInfo', info);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
-    } catch (e) {
-      logger.warn(`[group] CREATE notify error to uid=${uid}: ${e.message}`);
-    }
-  }
-
   return info;
 }
 
