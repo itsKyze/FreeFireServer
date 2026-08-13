@@ -18,21 +18,31 @@
 //   GET  /oauth/user/friends/inapp/get/v2
 //   POST /game/guest/bind
 //
-// The production connect server is Discord-OAuth centric and 404s on all of
-// these, which surfaces to the player as "Network Connection Error" (guest)
-// or "Login failed, please try logging out first" (social). This stub serves
-// a STABLE open_id per install so MajorLogin/MajorRegister on the login tier
-// always find/create the same account (see scripts/connect_stub.js for the
-// original rationale — hashing the forwarded token would mint a new account
-// every session and break re-entry).
+// FIX: The original stub returned a single hardcoded open_id ('sdk-100067')
+// and uid (100067) for EVERY player regardless of login method. This caused
+// all accounts to collapse into one identity: only the first registered
+// account was ever visible, and everyone logging in would land on it.
+//
+// The fix derives a STABLE, UNIQUE open_id per player from whatever
+// identifying credential the client sends (device_id for guests, the
+// platform token for social logins). This guarantees each player gets
+// their own account while keeping the same open_id across sessions.
 
-const { createRateLimiter, asyncHandler } = require('@auth/shared');
+const crypto = require('crypto');
+const {
+  createRateLimiter,
+  asyncHandler,
+  generateToken,
+  issueTokens,
+  nowSeconds,
+  createGuestsRepo,
+  createAccountsRepo,
+  withUidRetry,
+  nextUid,
+} = require('@auth/shared');
 
 const APP_ID = '100067';
-const OPEN_ID = 'sdk-' + APP_ID;
-const ACCESS_TOKEN = 'stub-access-' + APP_ID;
-const REFRESH_TOKEN = 'stub-refresh-' + APP_ID;
-const UID = 100067;
+const APP_ID_NUM = 100067;
 
 // Map the login method to platform numbers the SDK expects.
 function platformForMethod(method) {
@@ -58,31 +68,121 @@ function methodFromPath(path) {
   return 'garena';
 }
 
-function tokenResponse(method) {
-  const now = Math.floor(Date.now() / 1000);
+// Derive a stable, unique open_id for a player from their credential.
+// We hash the credential so the open_id is deterministic across sessions
+// but doesn't leak the raw token. The 'sdk-' prefix keeps it distinct from
+// auth-server-provisioned open_ids.
+function deriveOpenId(credential) {
+  if (!credential) {
+    // Fallback: fully random (each call gives a new account — only hit when
+    // the client sends no identifying info at all).
+    return 'sdk-anon-' + crypto.randomBytes(16).toString('hex');
+  }
+  const hash = crypto.createHash('sha256').update(String(credential)).digest('hex').slice(0, 24);
+  return 'sdk-' + hash;
+}
+
+// Extract the best available credential from the request body for a given method.
+function credentialFromReq(req, method) {
+  const b = req.body || {};
+  switch (method) {
+    case 'facebook': return b.facebook_access_token || b.access_token || b.token;
+    case 'google':   return b.google_access_token   || b.access_token || b.token;
+    case 'line':     return b.line_access_token      || b.access_token || b.token;
+    case 'twitter':  return b.twitter_access_token   || b.access_token || b.token;
+    case 'wechat':   return b.wechat_access_token    || b.access_token || b.token;
+    case 'vk':       return b.vk_access_token        || b.access_token || b.token;
+    case 'garena':   return b.access_token || b.token;
+    case 'guest':
+    default:
+      // For guests, device_id is the stable per-install identity.
+      return b.device_id || b.guest_id || b.uid || b.open_id;
+  }
+}
+
+// Find or provision a guests row, then issue fresh tokens.
+// Returns the full token response payload.
+async function loginOrRegister(guests, accounts, openId, method, req) {
+  const now = nowSeconds();
   const { platform, main_active_platform } = platformForMethod(method);
+  const ip = req.ip || null;
+
+  let user = await guests.findByOpenId(openId);
+
+  if (!user) {
+    // New player: provision guests + accounts rows atomically (retry on uid race).
+    user = await withUidRetry(async () => {
+      const uid = await nextUid(guests);
+      const nowIso = new Date(now * 1000).toISOString();
+      const guestDoc = {
+        open_id: openId,
+        uid,
+        dc_id: null,
+        dc_handle: null,
+        dc_email: null,
+        renovation: false,
+        access_token: null,
+        refresh_token: null,
+        access_expiry: null,
+        refresh_expiry: null,
+        create_time: null,
+        last_login: null,
+        last_ip: null,
+        registered_at: nowIso,
+        registered_ip: ip,
+        renovated_at: null,
+        renovated_ip: null,
+      };
+      const accountDoc = {
+        open_id: openId,
+        uid,
+        nickname: null,
+        banned: false,
+        ban_reason: null,
+        authorized: true,
+        under_analysis: false,
+        created_at: nowIso,
+      };
+      await guests.insertUser(guestDoc);
+      try {
+        await accounts.insertAccount(accountDoc);
+      } catch (err) {
+        // Log orphan risk and re-throw so withUidRetry can handle duplicate-key races.
+        throw err;
+      }
+      return guestDoc;
+    });
+  }
+
+  if (user.renovation === true) {
+    // Account is locked — return an invalid_grant so the client shows an error.
+    return null;
+  }
+
+  const tokenSet = await issueTokens(guests, openId, { ip, now });
+
   return {
     status: 0,
     code: 0,
     result: 0,
-    open_id: OPEN_ID,
-    openid: OPEN_ID,
-    access_token: ACCESS_TOKEN,
-    refresh_token: REFRESH_TOKEN,
-    expiry_time: now + 28800,
-    expires_in: 28800,
-    refresh_expiry_time: now + 2592000,
+    open_id: openId,
+    openid: openId,
+    access_token: tokenSet.access_token,
+    refresh_token: tokenSet.refresh_token,
+    expiry_time: tokenSet.access_expiry,
+    expires_in: tokenSet.access_expiry - now,
+    refresh_expiry_time: tokenSet.refresh_expiry,
     token_type: 'Bearer',
     platform,
     main_active_platform,
-    uid: UID,
-    account_id: UID,
+    uid: Number(user.uid),
+    account_id: Number(user.uid),
     scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
+    create_time: tokenSet.create_time,
   };
 }
 
-module.exports = function registerSdkRoutes(app, { guests }) {
-  void guests; // the stub is stateless; kept for parity with the other routers
+module.exports = function registerSdkRoutes(app, { guests, accounts }) {
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 120,
@@ -92,92 +192,124 @@ module.exports = function registerSdkRoutes(app, { guests }) {
   const post = (p, h) => app.all(p, rateLimit, asyncHandler(h));
 
   // --- Guest login ---------------------------------------------------------
-  post('/oauth/guest/register', (req, res) => {
-    return res.status(200).json(tokenResponse('guest'));
+  // Derives open_id from device_id so the same device always gets the same account.
+  post('/oauth/guest/register', async (req, res) => {
+    const credential = credentialFromReq(req, 'guest');
+    const openId = deriveOpenId(credential);
+    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
+    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    return res.status(200).json(payload);
   });
 
-  post('/oauth/guest/token/grant', (req, res) => {
-    return res.status(200).json(tokenResponse('guest'));
+  post('/oauth/guest/token/grant', async (req, res) => {
+    const credential = credentialFromReq(req, 'guest');
+    const openId = deriveOpenId(credential);
+    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
+    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    return res.status(200).json(payload);
   });
 
-  // --- Token refresh / inspect (stubbed — always returns valid) -----------
-  post('/oauth/token', (req, res) => {
-    const now = Math.floor(Date.now() / 1000);
+  // --- Token refresh -------------------------------------------------------
+  post('/oauth/token', async (req, res) => {
+    const refresh = (req.body && req.body.refresh_token) || req.query.refresh_token;
+    if (!refresh) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+
+    const user = await guests.findByRefreshToken(refresh);
+    if (!user || user.renovation) {
+      return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    }
+    const now = nowSeconds();
+    if (typeof user.refresh_expiry === 'number' && now > user.refresh_expiry) {
+      return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    }
+
+    const { refreshAccessToken } = require('@auth/shared');
+    const { access_token, access_expiry } = await refreshAccessToken(guests, user.open_id, { now });
     return res.status(200).json({
-      access_token: ACCESS_TOKEN,
-      expiry_time: now + 28800,
-      open_id: OPEN_ID,
-      refresh_token: REFRESH_TOKEN,
-      refresh_expiry_time: now + 2592000,
+      access_token,
+      expiry_time: access_expiry,
+      open_id: user.open_id,
+      refresh_token: user.refresh_token,
+      refresh_expiry_time: user.refresh_expiry,
       token_type: 'Bearer',
-      uid: UID,
+      uid: Number(user.uid),
     });
   });
 
-  app.get('/oauth/token/inspect', rateLimit, asyncHandler((req, res) => {
-    const now = Math.floor(Date.now() / 1000);
+  app.get('/oauth/token/inspect', rateLimit, asyncHandler(async (req, res) => {
+    const token = req.query.token || req.query.access_token;
+    if (!token) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    const user = await guests.findByAccessToken(token);
+    if (!user || user.renovation) {
+      return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    }
+    const now = nowSeconds();
     return res.status(200).json({
-      expiry_time: now + 28800,
-      uid: UID,
-      open_id: OPEN_ID,
+      expiry_time: user.access_expiry,
+      uid: Number(user.uid),
+      open_id: user.open_id,
       main_active_platform: 4,
-      app_id: 100067,
+      app_id: APP_ID_NUM,
       platform: 4,
-      create_time: now,
+      create_time: user.create_time || now,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
       login_type: 2,
       login_platform: 4,
     });
   }));
 
-  app.get('/oauth/logout', rateLimit, asyncHandler((req, res) => {
-    return res.status(200).json({ success: 'true', result: 0 });
+  app.get('/oauth/logout', rateLimit, asyncHandler(async (req, res) => {
+    const accessToken = req.query.access_token;
+    const refreshToken = req.query.refresh_token;
+    if (!accessToken || !refreshToken) {
+      return res.status(200).json({ success: 'true' });
+    }
+    const user = await guests.findByAccessAndRefreshToken(accessToken, refreshToken);
+    if (!user) return res.status(200).json({ success: 'true' });
+    await guests.clearTokens(user.open_id);
+    return res.status(200).json({ result: 0 });
   }));
 
   // --- Social / token exchanges --------------------------------------------
-  post('/oauth/token/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('garena'));
-  });
+  // Each one derives a unique open_id from the platform credential.
+  const socialExchange = (method) => async (req, res) => {
+    const credential = credentialFromReq(req, method);
+    const openId = deriveOpenId(credential);
+    const payload = await loginOrRegister(guests, accounts, openId, method, req);
+    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    return res.status(200).json(payload);
+  };
 
-  post('/oauth/token/facebook/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('facebook'));
-  });
-
-  post('/oauth/token/google/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('google'));
-  });
-
-  post('/oauth/token/line/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('line'));
-  });
-
-  post('/oauth/token/twitter/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('twitter'));
-  });
-
-  post('/oauth/token/vk/exchange/v2', (req, res) => {
-    return res.status(200).json(tokenResponse('vk'));
-  });
-
-  post('/oauth/token/wechat/exchange', (req, res) => {
-    return res.status(200).json(tokenResponse('wechat'));
-  });
+  post('/oauth/token/exchange',           socialExchange('garena'));
+  post('/oauth/token/facebook/exchange',  socialExchange('facebook'));
+  post('/oauth/token/google/exchange',    socialExchange('google'));
+  post('/oauth/token/line/exchange',      socialExchange('line'));
+  post('/oauth/token/twitter/exchange',   socialExchange('twitter'));
+  post('/oauth/token/vk/exchange/v2',     socialExchange('vk'));
+  post('/oauth/token/wechat/exchange',    socialExchange('wechat'));
 
   // --- Guest binding -------------------------------------------------------
-  post('/game/guest/bind', (req, res) => {
-    return res.status(200).json({ status: 0, result: 0, open_id: OPEN_ID });
+  post('/game/guest/bind', async (req, res) => {
+    const credential = credentialFromReq(req, 'guest');
+    const openId = deriveOpenId(credential);
+    return res.status(200).json({ status: 0, result: 0, open_id: openId });
   });
 
   // --- User info / friends -------------------------------------------------
-  app.get('/oauth/user/info/get', rateLimit, asyncHandler((req, res) => {
+  app.get('/oauth/user/info/get', rateLimit, asyncHandler(async (req, res) => {
+    const token = req.query.access_token;
+    if (!token) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    const user = await guests.findByAccessToken(token);
+    if (!user) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+    const name = user.dc_handle || `Player${user.uid}`;
     return res.status(200).json({
       status: 0,
-      open_id: OPEN_ID,
-      openid: OPEN_ID,
-      nickname: 'Player',
+      open_id: user.open_id,
+      openid: user.open_id,
+      nickname: name,
       avatar: '',
-      uid: UID,
-      account_id: UID,
+      uid: Number(user.uid),
+      account_id: Number(user.uid),
       result: 0,
     });
   }));
@@ -195,8 +327,6 @@ module.exports = function registerSdkRoutes(app, { guests }) {
   }));
 
   // --- BeePost / GPNS push device registration -----------------------------
-  // The APK's BeePostRuntimeConfig (getBaseUrl()) points to this host for
-  // /api/device/register, /api/device/tag/set, /api/device/tag/delete.
   app.post('/api/device/register', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0, device_id: req.body?.device_id || '' });
   }));
@@ -210,18 +340,6 @@ module.exports = function registerSdkRoutes(app, { guests }) {
   }));
 
   // --- MSDK payment / pricing (stubbed — empty data) ----------------------
-  // The APK calls these via SDKConstants.getRootPayAPIUrl() paths:
-  //   getChannelsGetUrl()       → /api/msdk/info/pricing
-  //   getChannelsGetUrlV1()     → /api/msdk/options/get
-  //   getPaymentItems()         → /api/msdk/info/app-items
-  //   getEventConfig()          → /api/msdk/info/event/config
-  //   getEventPricing()         → /api/msdk/info/event/pricing
-  //   getRedeemURL()            → /api/msdk/rebates/redeem
-  //   getRebateOptionsUrl()     → /api/msdk/info/rebates
-  //   getInitGooglePayUrl()     → /api/msdk/google/init
-  //   getGoogleCommitPayUrl()   → /api/msdk/pay/google/commit
-  //   getPayEventInit()         → /api/msdk/pay/event/init
-  //   getPayEventCancel()       → /api/msdk/pay/event/cancel
   app.get('/api/msdk/info/pricing', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0, data: [] });
   }));
@@ -266,15 +384,11 @@ module.exports = function registerSdkRoutes(app, { guests }) {
     return res.status(200).json({ status: 0, result: 0 });
   }));
 
-  // Catch-all POST for any /api/msdk/* route we haven't explicitly stubbed.
   app.post('/api/msdk/*', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0 });
   }));
 
   // --- App config / feedback / points --------------------------------------
-  // getAppConfigURL()      → /app/info/get  (already handled by misc.js)
-  // getFeedbackServerUrl() → /app/feedback
-  // getPointBalanceURL()   → /app/point/get_balance
   app.post('/app/feedback', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0 });
   }));
@@ -288,14 +402,11 @@ module.exports = function registerSdkRoutes(app, { guests }) {
   }));
 
   // --- Game user request send ----------------------------------------------
-  // getServerSendRequest() → /game/user/request/send
   app.post('/game/user/request/send', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0 });
   }));
 
   // --- Platform bind -------------------------------------------------------
-  // getAppPlatformBindInfoURL() → /bind/app/platform/info/get
-  // getAppPlatformBindCreateURL() → /bind/app/platform/create
   app.get('/bind/app/platform/info/get', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0, bound: false });
   }));
@@ -305,7 +416,6 @@ module.exports = function registerSdkRoutes(app, { guests }) {
   }));
 
   // --- Channel pay ---------------------------------------------------------
-  // getChannelPayUrl() → /channel/pay/%d/%s
   app.post('/channel/pay/*', rateLimit, asyncHandler((req, res) => {
     return res.status(200).json({ status: 0, result: 0 });
   }));

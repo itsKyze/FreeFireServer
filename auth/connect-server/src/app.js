@@ -13,10 +13,11 @@ const registerMiscRoutes = require('./routes/misc');
 const registerOAuthRoutes = require('./routes/oauth');
 const registerGraphRoutes = require('./routes/graph');
 const registerSdkRoutes = require('./routes/sdk');
+const { createAccountsRepo } = require('@auth/shared');
 
 const SERVICE = 'connect-server';
 
-function createApp({ guests }) {
+function createApp({ guests, accounts }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
@@ -40,7 +41,7 @@ function createApp({ guests }) {
   // register /oauth/token/facebook/exchange — the SDK stub serves the game
   // client's stubbed responses, while the OAuth handler expects a real FB token.
   registerMiscRoutes(app);
-  registerSdkRoutes(app, { guests });
+  registerSdkRoutes(app, { guests, accounts });
   registerOAuthRoutes(app, { guests });
   registerGraphRoutes(app, { guests });
 

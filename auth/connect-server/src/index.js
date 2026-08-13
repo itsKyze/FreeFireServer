@@ -1,6 +1,6 @@
 'use strict';
 
-const { config, logger, store, createGuestsRepo } = require('@auth/shared');
+const { config, logger, store, createGuestsRepo, createAccountsRepo } = require('@auth/shared');
 const createApp = require('./app');
 
 const SERVICE = 'connect-server';
@@ -11,7 +11,8 @@ async function main() {
   logger.info({ service: SERVICE, backend: handle.backend }, 'storage connected');
 
   const guests = createGuestsRepo(handle);
-  const app = createApp({ guests });
+  const accounts = createAccountsRepo(handle);
+  const app = createApp({ guests, accounts });
 
   const server = app.listen(config.CONNECT_PORT, () => {
     logger.info({ service: SERVICE, port: config.CONNECT_PORT }, 'listening');
