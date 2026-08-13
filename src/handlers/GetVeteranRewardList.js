@@ -2,15 +2,19 @@
  * GetVeteranRewardList  ((empty) -> CSGetVeteranRewardListRes)  [resolved]
  *
  * This endpoint is the client-side trigger for the yellow V badge in the
- * profile/lobby UI. The original stub returned a non-veteran response, which
- * prevents the V badge from rendering even when the account role is set.
+ * profile/lobby UI. Returns is_veteran=true only when the authenticated
+ * account has role=2 (veteran), so the badge correctly reflects the DB state.
  */
 
 'use strict';
 
+const { requireAccount } = require('./_shared');
+
 function handleGetVeteranRewardList(reqObj, ctx) {
-  ctx.logger.info('[ported_7] GetVeteranRewardList -> veteran enabled');
-  return { is_veteran: true };
+  const account = requireAccount(ctx);
+  const isVeteran = !!(account && (account.role === 2 || account.veteran === true));
+  ctx.logger.info(`[GetVeteranRewardList] uid=${account ? account.uid : 'unknown'} is_veteran=${isVeteran}`);
+  return { is_veteran: isVeteran };
 }
 
 module.exports = {
