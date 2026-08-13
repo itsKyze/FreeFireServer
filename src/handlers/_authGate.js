@@ -16,6 +16,7 @@
 
 const config = require('../../config/default');
 const logger = require('../logger');
+const discordLogger = require('../services/discordLogger');
 const authStore = require('../db/authStore');
 const { getBus } = require('../bus/instance');
 
@@ -132,6 +133,13 @@ function revoke(uid, reason) {
 function reject(ctx, decision, uid) {
   const status = decision.status || 403;
   logger.warn(`[authgate] ${ctx.endpoint || ''} rejected uid=${uid || '?'}: ${decision.reason} -> ${status}`);
+  discordLogger.logEvent({
+    event_type: 'AUTH_GATE_REJECTED',
+    severity: decision.reason && decision.reason.includes('banned') ? 'CRITICAL' : 'HIGH',
+    account_id: uid || 0,
+    nickname: 'Unauthenticated/Guest',
+    details: { endpoint: ctx.endpoint, reason: decision.reason }
+  });
   if (decision.kick) revoke(uid, decision.reason);
   try {
     ctx.res.status(status).type('text/plain').end();

@@ -31,6 +31,12 @@ module.exports = {
   async save(account) {
     return player.save(account);
   },
+  async getLeaderboard(region = 'BR', limit = 50, offset = 0) {
+    const rows = accounts.db
+      .prepare(`SELECT * FROM accounts WHERE region = ? OR ? = '' ORDER BY level DESC, account_id ASC LIMIT ? OFFSET ?`)
+      .all(region || 'BR', region || 'BR', limit, offset);
+    return rows.map((r) => player.getById(r.account_id)).filter(Boolean);
+  },
   // Settlement writes the Postgres match_results ledger; the SQLite accounts store has
   // no such table. The settlement worker refuses to start without DATABASE_URL, so this
   // only trips if something misroutes to the SQLite backend.

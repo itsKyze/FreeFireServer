@@ -16,6 +16,7 @@
 const net = require('net');
 const config = require('../../config/default');
 const logger = require('../logger');
+const discordLogger = require('../services/discordLogger');
 const { getRepo } = require('../db/repo');
 const authStore = require('../db/authStore');
 const { lookup } = require('../protocol/protos');
@@ -26,7 +27,7 @@ const rooms = require('./rooms');
 const { getBus } = require('../bus/instance');
 const { Bus } = require('../bus');
 
-// account uid -> { socket, account, region, lastSeen }
+// account uid -> { socket, account, region, lastSeen, sessionVersion, graceTimer }
 const sessions = new Map();
 
 // Cross-layer PRESENCE: while a client's notification channel is connected we write
@@ -36,6 +37,7 @@ const sessions = new Map();
 // never touches the socket path.
 const PRESENCE_TTL_SEC = 45;
 const PRESENCE_REFRESH_MS = 20000;
+const DISCONNECT_GRACE_MS = 30000; // 30s grace period for transient network drops
 
 function markOnline(uid) {
   const bus = getBus();
@@ -64,8 +66,14 @@ async function isBanned(account) {
 
 function register(entry) {
   const prev = sessions.get(entry.account.uid);
-  if (prev && prev.socket !== entry.socket) {
-    try { prev.socket.destroy(); } catch (e) { /* ignore */ }
+  if (prev) {
+    if (prev.graceTimer) {
+      clearTimeout(prev.graceTimer);
+      prev.graceTimer = null;
+    }
+    if (prev.socket && prev.socket !== entry.socket) {
+      try { prev.socket.destroy(); } catch (e) { /* ignore */ }
+    }
   }
   sessions.set(entry.account.uid, entry);
 }
@@ -73,6 +81,7 @@ function register(entry) {
 function handleConnection(socket) {
   const peer = `${socket.remoteAddress}:${socket.remotePort}`;
   socket.setNoDelay(true);
+  socket.setKeepAlive(true, 5000); // Prevent Traefik / Docker proxy idle TCP timeouts
   logger.info(`[tcp] connection from ${peer}`);
 
   let buf = Buffer.alloc(0);
@@ -107,12 +116,25 @@ function handleConnection(socket) {
   });
 
   socket.on('close', () => {
-    if (entry && sessions.get(entry.account.uid) && sessions.get(entry.account.uid).socket === socket) {
-      sessions.delete(entry.account.uid);
-      matchmaker.cancel(entry.account.uid);
-      rooms.handleDisconnect(entry.account.uid); // leave/dismiss any custom room + notify survivors
-      markOffline(entry.account.uid); // clear cross-layer presence
-      logger.info(`[tcp] disconnected uid=${entry.account.uid} (${peer})`);
+    if (entry && sessions.get(entry.account.uid) && sessions.get(entry.account.uid).sessionVersion === entry.sessionVersion) {
+      const activeSession = sessions.get(entry.account.uid);
+      activeSession.state = 'CONNECTION_LOST';
+      activeSession.disconnectedAt = Date.now();
+
+      logger.info(`[tcp] connection lost uid=${entry.account.uid} (${peer}), entering ${DISCONNECT_GRACE_MS / 1000}s grace period`);
+
+      // Defer room/matchmaker eviction for 30s so quick reconnects preserve state
+      activeSession.graceTimer = setTimeout(() => {
+        const current = sessions.get(entry.account.uid);
+        if (current && current.sessionVersion === entry.sessionVersion && current.state === 'CONNECTION_LOST') {
+          sessions.delete(entry.account.uid);
+          matchmaker.cancel(entry.account.uid);
+          rooms.handleDisconnect(entry.account.uid);
+          markOffline(entry.account.uid);
+          discordLogger.logPlayerLeave(entry.account.uid, entry.account.nickname || 'Unknown', 'grace_period_expired');
+          logger.info(`[tcp] disconnect grace period expired uid=${entry.account.uid}`);
+        }
+      }, DISCONNECT_GRACE_MS);
     } else {
       logger.info(`[tcp] disconnected ${entry ? 'uid=' + entry.account.uid + ' (stale) ' : '(unauth) '}${peer}`);
     }
@@ -151,15 +173,38 @@ async function handleFrame(socket, f, entry, peer) {
     // is on, but no account is banned until an operator flags it).
     if (await isBanned(account)) {
       logger.warn(`[tcp] ${peer}: banned account uid=${account.uid} -> kick+close`);
+      discordLogger.logBan(account.uid, account.nickname || 'Unknown', 'Attempted login on banned account');
       try { socket.write(encodeServerFrame(CMD.KICK, Buffer.from([0]))); } catch (e) { /* ignore */ }
       setTimeout(() => { try { socket.destroy(); } catch (e) { /* ignore */ } }, 100);
       return;
     }
-    const newEntry = { socket, account, region: f.region, lastSeen: Date.now() };
+
+    const prev = sessions.get(account.uid);
+    const sessionVersion = (prev ? (prev.sessionVersion || 0) : 0) + 1;
+    const isReconnect = prev && prev.state === 'CONNECTION_LOST';
+    const downtimeSec = isReconnect && prev.disconnectedAt ? Math.round((Date.now() - prev.disconnectedAt) / 1000) : 0;
+
+    const newEntry = {
+      socket,
+      account,
+      region: f.region,
+      lastSeen: Date.now(),
+      sessionVersion,
+      state: 'CONNECTED',
+      graceTimer: null
+    };
+
     register(newEntry);
     markOnline(account.uid); // publish cross-layer presence
     socket.write(INIT_ACK); // server init ack
-    logger.info(`[tcp] authenticated uid=${account.uid} nickname="${account.nickname || ''}" region=${f.region} (${peer})`);
+
+    if (isReconnect) {
+      logger.info(`[tcp] reconnected uid=${account.uid} (downtime ${downtimeSec}s) (${peer})`);
+      discordLogger.logPlayerReconnect(account.uid, account.nickname || 'Unknown', downtimeSec);
+    } else {
+      logger.info(`[tcp] authenticated uid=${account.uid} nickname="${account.nickname || ''}" region=${f.region} (${peer})`);
+      discordLogger.logPlayerJoin(account.uid, account.nickname || 'Unknown', String(f.region || 'DEFAULT'));
+    }
     return newEntry;
   }
 
@@ -301,6 +346,7 @@ function kick(accountId, reasonPayload) {
   const payload = reasonPayload && reasonPayload.length ? reasonPayload : Buffer.from([0]);
   entry.socket.write(encodeServerFrame(CMD.KICK, payload));
   logger.info(`[tcp] kick uid=${accountId}`);
+  discordLogger.logKick(accountId, (entry.account && entry.account.nickname) || 'Unknown', 'Server kick requested');
   setTimeout(() => { try { entry.socket.destroy(); } catch (e) { /* ignore */ } }, 250);
   return true;
 }

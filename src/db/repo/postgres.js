@@ -140,7 +140,7 @@ class PostgresRepo {
         openId,
         req.open_id_type != null ? String(req.open_id_type) : null,
         req.nickname ? String(req.nickname) : 'Player',
-        req.region ? String(req.region) : null,
+        req.region ? String(req.region) : 'BR',
         req.language ? String(req.language) : null,
         req.device_id ? String(req.device_id) : null,
         req.client_version ? String(req.client_version) : null,
@@ -154,7 +154,7 @@ class PostgresRepo {
     acc.open_id = openId;
     acc.open_id_type = req.open_id_type != null ? String(req.open_id_type) : null;
     if (req.nickname) acc.nickname = String(req.nickname);
-    acc.region = req.region ? String(req.region) : null;
+    acc.region = req.region ? String(req.region) : 'BR';
     acc.language = req.language ? String(req.language) : null;
     acc.device_id = req.device_id ? String(req.device_id) : null;
     acc.client_version = req.client_version ? String(req.client_version) : null;
@@ -163,6 +163,17 @@ class PostgresRepo {
 
     logger.info(`[repo:pg] created account uid=${acc.uid} open_id=${openId}`);
     return this.save(acc);
+  }
+
+  async getLeaderboard(region = 'BR', limit = 50, offset = 0) {
+    const { rows } = await this.pool.query(
+      `SELECT a.* FROM accounts a
+       WHERE a.region = $1 OR $1 = ''
+       ORDER BY (COALESCE((a.state->>'ranking_points')::int, a.level * 10)) DESC, a.account_id ASC
+       LIMIT $2 OFFSET $3`,
+      [region || 'BR', limit, offset]
+    );
+    return rows.map(rowToAccount);
   }
 
   // Phase 3 settlement: idempotently record ONE player's match result and, only on a
