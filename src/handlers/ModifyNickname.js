@@ -40,6 +40,7 @@ async function handleModifyNickname(reqObj, ctx) {
   }
 
   account.nickname = newName;
+  ctx.savePlayer();
   await getRepo().save(account);
 
   ctx.logger.info(`[ModifyNickname] uid=${account.uid} new_nickname="${newName}" cardUsed=${cardDeducted}`);
