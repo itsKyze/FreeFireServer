@@ -2,45 +2,34 @@
 
 /**
  * GROUP / ACCEPT (GroupAcceptReq -> GroupInfo).
- * Called when an invited player accepts a Duo/Squad invitation.
+ * Called when an invited player accepts a Duo/Squad invitation or joins via Team Code.
  *
- * Follows the same pattern as RoomJoin: the ACCEPT(4) RPC reply is a client
- * no-op. Instead we broadcast JOIN_NTF(6) with GroupInfo to ALL members
- * INCLUDING the accepter. The client's JOIN_NTF handler is what triggers the
- * UI transition from the solo lobby into the team screen. GROUPINFO(14) alone
- * only refreshes an already-visible roster.
+ * Responds with the joined GroupInfo directly as the RPC reply (subcmd = ACCEPT = 4).
+ * The client's accept callback resolves this response to switch the player's UI from
+ * the Solo lobby into the Duo/Squad Team lobby.
  */
 
-const { EProtocol, EGroup } = require('../protocol');
+const { EProtocol, EGroup, EGroupErr } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
-  const groupId = reqObj ? (reqObj.group_id || reqObj.partic_group_id) : 0;
-  const info = groups.join(ctx.account, groupId, ctx.gateway);
-  if (!info) return null;
+  const target = (reqObj && (reqObj.group_id || reqObj.partic_group_id || reqObj.inviter_account_id)) || 0;
+  const groupCode = reqObj && reqObj.group_code ? reqObj.group_code : null;
 
-  // Push JOIN_NTF(6) to every member (including the accepter) so the client
-  // transitions to the team lobby. broadcastGroupInfo already sent GROUPINFO(14)
-  // inside groups.join(), but the client needs JOIN_NTF specifically to navigate.
-  const group = groups.getGroupForAccount(ctx.account.uid || ctx.account.account_id);
-  if (group) {
-    for (const m of group.members) {
-      const uid = Number(m.account.uid || m.account.account_id);
-      try {
-        ctx.gateway.notify(uid, EProtocol.GROUP, EGroup.JOIN_NTF, 'tcp.GroupInfo', info);
-      } catch (e) {
-        ctx.logger.warn(`[group] JOIN_NTF error to uid=${uid}: ${e.message}`);
-      }
-    }
+  const result = groups.join(ctx.account, target, ctx.gateway, groupCode);
+  if (!result || result.error || !result.info) {
+    ctx.ret = (result && result.error) || EGroupErr.NOGROUP || 2;
+    return {};
   }
 
-  return null; // ACCEPT(4) reply is a client no-op; JOIN_NTF(6) above drives the transition
+  return result.info;
 }
 
 module.exports = {
   protocol: EProtocol.GROUP,        // 5
   subcmd: EGroup.ACCEPT,            // 4
   reqType: 'tcp.GroupAcceptReq',
+  resType: 'tcp.GroupInfo',
+  resCmd: EGroup.ACCEPT,            // 4
   handler
 };
-

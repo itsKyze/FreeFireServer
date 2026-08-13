@@ -9,7 +9,7 @@ const { EProtocol, EGroup } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
-  return groups.create(ctx.account, reqObj);
+  return groups.create(ctx.account, reqObj, ctx.gateway);
 }
 
 module.exports = {

@@ -1,18 +1,20 @@
 'use strict';
 
 /**
- * Lobby Group / Team Manager for Duo and Squad modes.
+ * Lobby Group / Team Manager for Duo, Squad, and Custom lobby modes.
  *
- * Handles creation, modification, inviting, joining, leaving, ready states,
- * and broadcasting for lobby teams (EProtocol.GROUP = 5).
+ * Handles creation, mode modification, invitations, acceptance, join requests,
+ * team codes (Fast Team), ready states, matchmaking dispatch, and broadcasting
+ * for lobby teams (EProtocol.GROUP = 5).
  */
 
 const logger = require('../logger');
-const { EProtocol, EGroup } = require('./protocol');
+const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
-// In-memory group stores (keyed by group_id and account_id)
-const groupsMap = new Map();       // groupId -> Group
-const playerGroupMap = new Map();  // accountId -> groupId
+// In-memory group stores (keyed by group_id, account_id, and team code)
+const groupsMap = new Map();       // groupId (number) -> Group
+const playerGroupMap = new Map();  // accountId (number) -> groupId (number)
+const groupCodeMap = new Map();    // groupCode (string) -> groupId (number)
 
 let groupCounter = 100000;
 
@@ -21,35 +23,117 @@ function nextGroupId() {
   return Number(`${Date.now().toString().slice(-6)}${groupCounter}`);
 }
 
+function maxMembersForMode(groupMode) {
+  const mode = Number(groupMode);
+  switch (mode) {
+    case 0: return 1;  // SOLO
+    case 1: return 2;  // DUO
+    case 2: return 3;  // TRIPLE
+    case 3: return 4;  // QUAD / SQUAD
+    case 4: return 5;  // PENTA
+    case 5: return 6;  // HEXA
+    case 7: return 8;  // OCTA
+    case 11: return 12; // DOZEN
+    default: return 4;
+  }
+}
+
+function generateGroupCode(group) {
+  if (!group) return '';
+  if (group.group_code && groupCodeMap.has(group.group_code)) {
+    return group.group_code;
+  }
+
+  let code;
+  let attempts = 0;
+  do {
+    code = String(Math.floor(100000 + Math.random() * 900000));
+    attempts += 1;
+  } while (groupCodeMap.has(code) && attempts < 100);
+
+  if (group.group_code) {
+    groupCodeMap.delete(group.group_code);
+  }
+
+  group.group_code = code;
+  groupCodeMap.set(code, group.group_id);
+  logger.info(`[group] GENERATE_CODE group=${group.group_id} code=${code}`);
+  return code;
+}
+
+function getGroupByCode(code) {
+  if (!code) return null;
+  const clean = String(code).trim();
+  const gid = groupCodeMap.get(clean);
+  if (gid && groupsMap.has(gid)) return groupsMap.get(gid);
+
+  // Fallback scan
+  for (const g of groupsMap.values()) {
+    if (g.group_code && g.group_code.trim() === clean) {
+      groupCodeMap.set(clean, g.group_id);
+      return g;
+    }
+  }
+  return null;
+}
+
 function buildGroupMemberInfo(account, role = 2, ready = false) {
-  const sel = account.selected_items || {};
-  const uid = Number(account.uid || account.account_id || 0);
+  const sel = (account && account.selected_items) || {};
+  const uid = Number((account && (account.uid || account.account_id)) || 0);
+  const nickname = (account && account.nickname) || 'Player';
+  const region = (account && account.region) || 'DEFAULT';
+
+  // Pet information if equipped
+  const petInfo = account && account.pet ? {
+    id: Number(account.pet.id || account.pet_id || 0),
+    name: String(account.pet.name || account.pet_name || ''),
+    level: Number(account.pet.level || account.pet_level || 1),
+    skin_id: Number(account.pet.skin_id || account.pet_skin_id || 0)
+  } : {
+    id: 0,
+    name: '',
+    level: 1,
+    skin_id: 0
+  };
+
   return {
     account_id: uid,
-    nickname: account.nickname || 'Player',
-    region: account.region || 'DEFAULT',
+    nickname,
+    region,
     join_time: Math.floor(Date.now() / 1000),
-    level: account.level || 1,
-    avatar_id: sel.avatar_id || 101000001,
-    skin_color: sel.skin_color || 0,
-    clothes: Array.isArray(sel.clothes) ? sel.clothes : [],
+    level: Number((account && account.level) || 1),
+    avatar_id: Number(sel.avatar_id || 101000001),
+    skin_color: Number(sel.skin_color || 0),
+    clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
     ready: !!ready,
-    rank: account.rank || 0,
-    ranking_points: account.ranking_points || 0,
-    banner_id: sel.banner_id || 0,
-    head_pic: sel.head_pic || 0,
-    role: role, // 1 = CAPTAIN, 2 = MEMBER
-    shows: Array.isArray(sel.shows) ? sel.shows : [],
-    cs_rank: account.cs_rank || 0,
-    cs_ranking_points: account.cs_ranking_points || 0,
-    available_maps: [1, 2, 3]
+    rank: Number((account && account.rank) || 0),
+    ranking_points: Number((account && account.ranking_points) || 0),
+    banner_id: Number(sel.banner_id || 0),
+    head_pic: Number(sel.head_pic || 0),
+    role: Number(role), // 1 = CAPTAIN, 2 = MEMBER
+    shows: Array.isArray(sel.shows) ? sel.shows.slice() : [],
+    pet_info: petInfo,
+    pve_weapon_id: 0,
+    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Must advertise all maps so client UI renders normal white (not gray offline)
+    cs_rank: Number((account && account.cs_rank) || 0),
+    cs_ranking_points: Number((account && account.cs_ranking_points) || 0),
+    pin_id: Number(sel.pin_id || 0),
+    is_cs_ranking_ban: false,
+    intimacy_relations: [],
+    using_version: 0,
+    is_emulator: false,
+    game_bag_show: 0,
+    peak_rank_pos: 0,
+    cs_peak_rank_pos: 0,
+    periodic_rank: 0,
+    periodic_ranking_points: 0
   };
 }
 
 function toGroupInfo(group) {
   if (!group) return null;
   return {
-    group_id: String(group.group_id),
+    group_id: Number(group.group_id),
     region: group.region || 'DEFAULT',
     auto_group: group.auto_group !== false,
     group_mode: Number(group.group_mode != null ? group.group_mode : 1),
@@ -57,7 +141,15 @@ function toGroupInfo(group) {
     match_mode: Number(group.match_mode != null ? group.match_mode : 1),
     map_ids: Array.isArray(group.map_ids) && group.map_ids.length ? group.map_ids : [1],
     difficulty: Number(group.difficulty || 0),
+    group_code: String(group.group_code || ''),
+    ranking_match_type: 0,
     is_public: group.is_public !== false,
+    secret_code: String(group.secret_code || ''),
+    required_rank: Number(group.required_rank || 0),
+    group_tag: String(group.group_tag || ''),
+    voice_id: 0,
+    workshop_code: String(group.workshop_code || ''),
+    workshop_name: String(group.workshop_name || ''),
     members: group.members.map((m) => buildGroupMemberInfo(m.account, m.role, m.ready))
   };
 }
@@ -71,7 +163,20 @@ function broadcastGroupInfo(group, gateway, exceptUid = null) {
     try {
       gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
     } catch (e) {
-      logger.warn(`[group] broadcast error to uid=${uid}: ${e.message}`);
+      logger.warn(`[group] broadcast GROUPINFO error to uid=${uid}: ${e.message}`);
+    }
+  }
+}
+
+function broadcastToGroup(group, gateway, subcmd, typeName, obj, exceptUid = null) {
+  if (!group || !gateway) return;
+  for (const m of group.members) {
+    const uid = Number(m.account.uid || m.account.account_id);
+    if (exceptUid && Number(exceptUid) === uid) continue;
+    try {
+      gateway.notify(uid, EProtocol.GROUP, subcmd, typeName, obj);
+    } catch (e) {
+      logger.warn(`[group] broadcast subcmd=${subcmd} error to uid=${uid}: ${e.message}`);
     }
   }
 }
@@ -89,21 +194,31 @@ function leaveExistingGroup(accountId, gateway) {
   group.members = group.members.filter((m) => Number(m.account.uid || m.account.account_id) !== uid);
 
   if (group.members.length === 0) {
+    if (group.group_code) {
+      groupCodeMap.delete(group.group_code);
+    }
     groupsMap.delete(groupId);
     logger.info(`[group] deleted empty group id=${groupId}`);
   } else {
-    // If the host left, assign new host (captain role = 1)
+    // If the captain left, reassign captain role (1) to the next member
     if (Number(group.host_id) === uid) {
       group.members[0].role = 1;
       group.host_id = Number(group.members[0].account.uid || group.members[0].account.account_id);
+      logger.info(`[group] new captain for id=${groupId} is uid=${group.host_id}`);
     }
+    const updatedInfo = toGroupInfo(group);
+    broadcastToGroup(group, gateway, EGroup.LEAVE_NTF, 'tcp.GroupLeaveNtf', {
+      leaver_id: uid,
+      reason: 0,
+      group_info: updatedInfo
+    });
     broadcastGroupInfo(group, gateway);
   }
 }
 
-function create(account, reqObj = {}) {
+function create(account, reqObj = {}, gateway = null) {
   const uid = Number(account.uid || account.account_id);
-  leaveExistingGroup(uid);
+  leaveExistingGroup(uid, gateway);
 
   const groupId = nextGroupId();
   const group = {
@@ -116,6 +231,12 @@ function create(account, reqObj = {}) {
     difficulty: reqObj.difficulty != null ? Number(reqObj.difficulty) : 0,
     is_public: true,
     auto_group: true,
+    group_code: '',
+    secret_code: reqObj.secret_code || '',
+    required_rank: reqObj.required_rank || 0,
+    group_tag: reqObj.group_tag || '',
+    workshop_code: reqObj.workshop_code || '',
+    workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
       { account, role: 1, ready: true } // Host is captain (role=1)
@@ -125,8 +246,21 @@ function create(account, reqObj = {}) {
   groupsMap.set(groupId, group);
   playerGroupMap.set(uid, groupId);
 
+  const info = toGroupInfo(group);
   logger.info(`[group] CREATE id=${groupId} uid=${uid} mode=${group.group_mode} game_mode=${group.game_mode}`);
-  return toGroupInfo(group);
+
+  // If gateway is provided, push notifications to ensure immediate lobby transition
+  if (gateway) {
+    try {
+      gateway.notify(uid, EProtocol.GROUP, EGroup.CREATE, 'tcp.GroupInfo', info);
+      gateway.notify(uid, EProtocol.GROUP, EGroup.JOIN_NTF, 'tcp.GroupInfo', info);
+      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
+    } catch (e) {
+      logger.warn(`[group] CREATE notify error to uid=${uid}: ${e.message}`);
+    }
+  }
+
+  return info;
 }
 
 function change(account, reqObj = {}, gateway) {
@@ -135,7 +269,7 @@ function change(account, reqObj = {}, gateway) {
   let group = groupId ? groupsMap.get(groupId) : null;
 
   if (!group) {
-    return create(account, reqObj);
+    return create(account, reqObj, gateway);
   }
 
   if (reqObj.group_mode != null) group.group_mode = Number(reqObj.group_mode);
@@ -144,9 +278,11 @@ function change(account, reqObj = {}, gateway) {
   if (reqObj.match_mode != null) group.match_mode = Number(reqObj.match_mode);
   if (reqObj.difficulty != null) group.difficulty = Number(reqObj.difficulty);
 
+  const info = toGroupInfo(group);
   logger.info(`[group] CHANGE id=${group.group_id} uid=${uid} mode=${group.group_mode} game_mode=${group.game_mode}`);
+  broadcastToGroup(group, gateway, EGroup.CHANGE_NTF, 'tcp.GroupInfo', info);
   broadcastGroupInfo(group, gateway);
-  return toGroupInfo(group);
+  return info;
 }
 
 function getGroupForAccount(accountId) {
@@ -171,48 +307,96 @@ function setReady(account, ready, gateway) {
   if (member) {
     member.ready = !!ready;
     logger.info(`[group] READY id=${group.group_id} uid=${uid} ready=${member.ready}`);
+    broadcastToGroup(group, gateway, EGroup.READY_NTF, 'tcp.GroupInfo', toGroupInfo(group));
     broadcastGroupInfo(group, gateway);
   }
   return toGroupInfo(group);
 }
 
-function invite(account, inviteeId, gateway) {
+function invite(account, inviteeId, gateway, reqObj = {}) {
   const uid = Number(account.uid || account.account_id);
   let group = getGroupForAccount(uid);
+  let isNewGroup = false;
+
   if (!group) {
-    create(account, { group_mode: 1 });
+    // Player is currently SOLO -> create a Duo/Squad group
+    create(account, {
+      group_mode: reqObj.group_mode != null ? Number(reqObj.group_mode) : 1, // Default Duo
+      game_mode: reqObj.game_mode != null ? Number(reqObj.game_mode) : 1
+    }, gateway);
     group = getGroupForAccount(uid);
+    isNewGroup = true;
+  }
+
+  const groupInfo = toGroupInfo(group);
+
+  // If a new group was created, make sure the inviter's UI immediately shifts to Duo/Squad
+  if (isNewGroup && gateway) {
+    try {
+      gateway.notify(uid, EProtocol.GROUP, EGroup.CREATE, 'tcp.GroupInfo', groupInfo);
+      gateway.notify(uid, EProtocol.GROUP, EGroup.JOIN_NTF, 'tcp.GroupInfo', groupInfo);
+      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', groupInfo);
+    } catch (e) {
+      logger.warn(`[group] inviter notify error uid=${uid}: ${e.message}`);
+    }
   }
 
   const inviterInfo = buildGroupMemberInfo(account, 1, true);
   const inviteNtf = {
-    group_id: String(group.group_id),
+    group_id: Number(group.group_id),
     inviter_info: inviterInfo,
     map_ids: group.map_ids,
     game_mode: group.game_mode,
     group_mode: group.group_mode,
-    match_mode: group.match_mode
+    match_mode: group.match_mode,
+    secret_code: group.secret_code || ''
   };
 
   const targetUid = Number(inviteeId);
   logger.info(`[group] INVITE group=${group.group_id} from uid=${uid} to uid=${targetUid}`);
-  if (gateway) {
+  if (gateway && targetUid > 0) {
     gateway.notify(targetUid, EProtocol.GROUP, EGroup.INVITE_NTF, 'tcp.GroupInviteNtf', inviteNtf);
   }
-  return toGroupInfo(group);
+  return groupInfo;
 }
 
-function join(account, groupId, gateway) {
+function join(account, targetIdOrCode, gateway, groupCode = null) {
   const uid = Number(account.uid || account.account_id);
-  const targetId = Number(groupId);
-  const group = groupsMap.get(targetId);
+  let group = null;
 
-  if (!group) {
-    logger.warn(`[group] JOIN failed: group ${targetId} not found`);
-    return null;
+  // 1. Try finding by group_id numeric
+  const numericId = Number(targetIdOrCode);
+  if (numericId > 0 && groupsMap.has(numericId)) {
+    group = groupsMap.get(numericId);
   }
 
-  leaveExistingGroup(uid);
+  // 2. Try finding by group_code if provided or if targetIdOrCode is a code
+  if (!group && groupCode) {
+    group = getGroupByCode(groupCode);
+  }
+  if (!group && typeof targetIdOrCode === 'string' && targetIdOrCode.length >= 4) {
+    group = getGroupByCode(targetIdOrCode);
+  }
+
+  // 3. Try finding group by host/participant account ID
+  if (!group && numericId > 0) {
+    group = getGroupForAccount(numericId);
+  }
+
+  if (!group) {
+    logger.warn(`[group] JOIN failed: group not found (target=${targetIdOrCode} code=${groupCode})`);
+    return { error: EGroupErr.NOGROUP || 2 };
+  }
+
+  // Check member capacity
+  const maxCap = maxMembersForMode(group.group_mode);
+  const isAlreadyIn = group.members.some((m) => Number(m.account.uid || m.account.account_id) === uid);
+  if (!isAlreadyIn && group.members.length >= maxCap) {
+    logger.warn(`[group] JOIN failed: group ${group.group_id} full (${group.members.length}/${maxCap})`);
+    return { error: EGroupErr.REACHMAXMEMBER || 8 };
+  }
+
+  leaveExistingGroup(uid, gateway);
 
   const existingIdx = group.members.findIndex((m) => Number(m.account.uid || m.account.account_id) === uid);
   if (existingIdx >= 0) {
@@ -220,11 +404,101 @@ function join(account, groupId, gateway) {
   } else {
     group.members.push({ account, role: 2, ready: false });
   }
-  playerGroupMap.set(uid, targetId);
+  playerGroupMap.set(uid, group.group_id);
 
-  logger.info(`[group] JOIN id=${targetId} uid=${uid} (members=${group.members.length})`);
+  const info = toGroupInfo(group);
+  logger.info(`[group] JOIN suss id=${group.group_id} uid=${uid} (members=${group.members.length}/${maxCap})`);
+
+  // Broadcast JOIN_NTF and GROUPINFO to ALL members (including joiner)
+  broadcastToGroup(group, gateway, EGroup.JOIN_NTF, 'tcp.GroupInfo', info);
   broadcastGroupInfo(group, gateway);
-  return toGroupInfo(group);
+
+  return { info, group };
+}
+
+function getGroupCode(account, gateway) {
+  const uid = Number(account.uid || account.account_id);
+  let group = getGroupForAccount(uid);
+  if (!group) {
+    create(account, { group_mode: 3 }, gateway); // Default Squad when generating Team Code
+    group = getGroupForAccount(uid);
+  }
+
+  const code = generateGroupCode(group);
+  const info = toGroupInfo(group);
+
+  // Broadcast updated GroupInfo with code so teammates see the code in lobby
+  broadcastGroupInfo(group, gateway);
+
+  return { group, code, info };
+}
+
+function kick(account, kickoutId, gateway) {
+  const uid = Number(account.uid || account.account_id);
+  const group = getGroupForAccount(uid);
+  if (!group) return { error: EGroupErr.NOTINGROUP || 7 };
+
+  // Only captain can kick
+  if (Number(group.host_id) !== uid) {
+    logger.warn(`[group] KICK failed: uid=${uid} is not captain of group=${group.group_id}`);
+    return { error: EGroupErr.NOTGROUPCAPTAIN || 37 };
+  }
+
+  const targetUid = Number(kickoutId);
+  const targetIdx = group.members.findIndex((m) => Number(m.account.uid || m.account.account_id) === targetUid);
+  if (targetIdx < 0) {
+    return { error: EGroupErr.NOTINGROUP || 7 };
+  }
+
+  // Remove kicked member
+  const [removed] = group.members.splice(targetIdx, 1);
+  playerGroupMap.delete(targetUid);
+
+  logger.info(`[group] KICK uid=${targetUid} from group=${group.group_id} by captain=${uid}`);
+
+  // Notify kicked member
+  if (gateway) {
+    try {
+      gateway.notify(targetUid, EProtocol.GROUP, EGroup.LEAVE_NTF, 'tcp.GroupLeaveNtf', {
+        leaver_id: targetUid,
+        reason: 5, // KICKOUT
+        group_info: null
+      });
+      gateway.notify(targetUid, EProtocol.GROUP, EGroup.DISMISS_NTF, 'tcp.GroupDismissNtf', {
+        leaver_id: targetUid,
+        group_id: group.group_id,
+        reason: 5 // KICKOUT
+      });
+    } catch (e) {
+      logger.warn(`[group] KICK notify error to uid=${targetUid}: ${e.message}`);
+    }
+  }
+
+  const info = toGroupInfo(group);
+  broadcastToGroup(group, gateway, EGroup.LEAVE_NTF, 'tcp.GroupLeaveNtf', {
+    leaver_id: targetUid,
+    reason: 5, // KICKOUT
+    group_info: info
+  });
+  broadcastGroupInfo(group, gateway);
+
+  return { info, group };
+}
+
+function changePubPvt(account, isPublic, gateway) {
+  const uid = Number(account.uid || account.account_id);
+  const group = getGroupForAccount(uid);
+  if (!group) return null;
+
+  group.is_public = !!isPublic;
+  const info = toGroupInfo(group);
+
+  broadcastToGroup(group, gateway, EGroup.CHANGEPUBPVT_NTF, 'tcp.ChangePubPvtNtf', {
+    is_public: group.is_public
+  });
+  broadcastGroupInfo(group, gateway);
+
+  return info;
 }
 
 module.exports = {
@@ -234,6 +508,13 @@ module.exports = {
   setReady,
   invite,
   join,
+  getGroupCode,
+  kick,
+  changePubPvt,
   getGroupForAccount,
-  toGroupInfo
+  getGroupByCode,
+  toGroupInfo,
+  buildGroupMemberInfo,
+  broadcastGroupInfo,
+  broadcastToGroup
 };
