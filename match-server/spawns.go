@@ -70,7 +70,7 @@ var csArenas = []csArena{
 //	2 → (350, 1.5, 420)  – southern platform estimate
 //	3 → (820, 2.0, 650)  – north-east range estimate
 //	4 → (450, 1.5, 680)  – weapon rack row estimate
-const trainingSpawnIdx = 0 // ← change this (0-4) to calibrate
+const trainingSpawnIdx = 1 // ← change this (0-4) to calibrate
 
 var trainingSpawns = []struct{ pos, face message.Vec3 }{
 	{v(704.0, 1.5, 582.0), v(0, 0, 1)},  // 0
