@@ -150,9 +150,9 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		}
 	}
 
-	// Já utilizou todas as arenas.
+	// All arenas already used.
 	if len(available) == 0 {
-		clear(used) // ou delete() em loop se Go < 1.21
+		clear(used) // or delete() in a loop if Go < 1.21
 		available = append(available, allArenas()...)
 	}
 

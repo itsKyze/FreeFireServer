@@ -2404,10 +2404,10 @@ func buildWeaponSkinsMap() {
 
 	total := 0
 	for weaponID, skins := range weaponSkins {
-		log.Printf("Weapon %d -> %d skins (estáticas)", weaponID, len(skins))
+		log.Printf("Weapon %d -> %d skins (static)", weaponID, len(skins))
 		total += len(skins)
 	}
-	log.Printf("Armas configuradas: %d com um total de %d skins", len(weaponSkins), total)
+	log.Printf("Weapons configured: %d with a total of %d skins", len(weaponSkins), total)
 }
 
 // newCSVReader returns a csv.Reader tolerant of the tables' quirks: variable

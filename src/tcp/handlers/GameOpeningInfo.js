@@ -18,7 +18,7 @@ const { EProtocol, EMatchmaking } = require('../protocol');
 // NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
 // confirmed spawn coordinates. Visual banners are set via visual_map independently.
 const OPEN_MODES = [
-  // BR Ranked (BR-CLASIFICATORIA) - Bermuda (1001)
+  // BR Ranked - Bermuda (1001)
   {
     map_id: 1,
     game_mode: 1,
@@ -38,7 +38,7 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/br_ranked.png"
   },
-  // CS Ranked (DE-CLASIFICATORIA) - Bermuda (1015)
+  // CS Ranked - Bermuda (1015)
   {
     map_id: 1,
     game_mode: 15,
@@ -58,7 +58,7 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/cs_ranked.png"
   },
-  // Classic BR (MODO CLÁSICO) - Bermuda (1002 = classic variant)
+  // Classic BR - Bermuda (1002 = classic variant)
   {
     map_id: 1,
     game_mode: 2,
@@ -78,7 +78,7 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/bermuda.png"
   },
-  // CS Classic / DUELO DE ESCUADRAS - Bermuda (1007 = cs classic variant)
+  // CS Classic - Bermuda (1007 = cs classic variant)
   {
     map_id: 1,
     game_mode: 7,
@@ -98,7 +98,7 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/bermuda.png"
   },
-  // Lone Wolf / GLADIADORES - Bermuda (1049)
+  // Lone Wolf - Bermuda (1049)
   {
     map_id: 1,
     game_mode: 49,
