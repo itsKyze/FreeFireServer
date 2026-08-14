@@ -134,8 +134,8 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
 		// Training Grounds (Alpha Island) - Weapon selection & Target Range room
-		// Spawn at solid floor elevation Y=2.5 to prevent dropping through collider
-		pos := v(704.0, 3.0, 582.0)
+		// Spawn at solid floor elevation Y=1.2 (feet level on room floor)
+		pos := v(704.0, 1.2, 582.0)
 		face := v(0, 0, 1)
 		pl.SpawnPos = pos
 		pl.SpawnFace = face

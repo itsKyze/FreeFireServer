@@ -453,10 +453,12 @@ func (m *Match) admitLater(s *session) {
 		}
 	}
 
-	m.bindAll()         // everyone re-binds so the cmd 900 PRI routes the new RepID
-	s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
-	s.sendCSShop()      // and the shop, so they can buy
-	s.broadcastZone()   // draw the current safe zone for the joiner
+	m.bindAll() // everyone re-binds so the cmd 900 PRI routes the new RepID
+	if m.isCS() {
+		s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
+		s.sendCSShop()      // and the shop, so they can buy
+		s.broadcastZone()   // draw the current safe zone for the joiner
+	}
 	log.Printf("[mm-udp] admitted player slot=%d ent=%#08x (roster=%d) %v", s.slot, s.entityID, len(m.players), s.remote)
 }
 
@@ -491,8 +493,8 @@ func (m *Match) run() {
 		// Training is free sandbox mode: enter Fight directly, hold indefinitely
 		m.enter(time.Now(), phFight, holdDur)
 	} else if m.isBR() {
-		// Battle Royale: 20 seconds Waiting Island countdown on phPrepare
-		m.enter(time.Now(), phPrepare, 20*time.Second)
+		// Battle Royale: 30 seconds Waiting Island countdown on phPrepare
+		m.enter(time.Now(), phPrepare, 30*time.Second)
 	} else {
 		// CS: standard setup bind delay
 		m.enter(time.Now(), phSetupBind, bindDelay)
