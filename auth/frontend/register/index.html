@@ -1,790 +1,1179 @@
-<!DOCTYPE html><html lang="en"><head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOFAYGO SERVER - Cadastro</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="js/crypto-js.min.js"></script>
-    <script src="js/api.js" async="" defer=""></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; }
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: linear-gradient(135deg, #b00d1a 0%, #7a0812 100%);
-            min-height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 0;
-        }
-        
-        /* HEADER WITH DISCLAIMER AND LANGUAGE */
-        .header-bar {
-            width: 100%;
-            background: linear-gradient(90deg, #2a2a2a 0%, #1f1f1f 50%, #2a2a2a 100%);
-            border-bottom: 1px solid rgba(255, 102, 0, 0.3);
-            padding: 8px 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        /* LANGUAGE SWITCHER */
-        .lang-switcher {
-            display: flex;
-            gap: 5px;
-            z-index: 100;
-        }
-        
-        /* DISCLAIMER BANNER */
-        .disclaimer-banner {
-            text-align: center;
-        }
-        .disclaimer-banner p {
-            color: #999;
-            font-size: 10px;
-            margin: 0;
-            line-height: 1.4;
-        }
-        .disclaimer-banner strong {
-            color: #FFFFFF;
-        }
-        .lang-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #888;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 9px;
-            cursor: pointer;
-            font-family: 'Roboto', sans-serif;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        .lang-btn:hover {
-            background: rgba(176, 13, 26, 0.2);
-            border-color: rgba(176, 13, 26, 0.4);
-            color: #e50914;
-        }
-        .lang-btn.active {
-            background: linear-gradient(135deg, #e50914, #b00d1a);
-            border-color: #b00d1a;
-            color: #000;
-        }
-        
-        .main-content {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px;
-            width: 100%;
-        }
-        
-        .register-container {
-            background: linear-gradient(145deg, #1f1f1f 0%, #141414 100%);
-            border-radius: 10px;
-            padding: 20px 24px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
-            max-width: 340px;
-            width: 100%;
-            border: 1px solid rgba(255, 102, 0, 0.2);
-        }
-        .logo { text-align: center; margin-bottom: 12px; }
-        .logo img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 10px; display: block; margin-left: auto; margin-right: auto; }
-        .logo h1 {
-            font-family: 'Roboto', sans-serif;
-            color: #b00d1a;
-            font-size: 24px;
-            font-weight: 700;
-            margin-top: 4px;
-            text-transform: uppercase;
-        }
-        .form-group { margin-bottom: 10px; }
-        .form-group label {
-            display: block;
-            color: #ccc;
-            font-weight: 600;
-            margin-bottom: 4px;
-            font-size: 10px;
-            text-transform: uppercase;
-        }
-        .form-group input {
-            width: 100%;
-            padding: 10px 12px;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid #333;
-            border-radius: 5px;
-            font-size: 13px;
-            color: #fff;
-            font-family: 'Roboto', sans-serif;
-        }
-        .form-group input:focus {
-            outline: none;
-            border-color: #b00d1a;
-            background: rgba(255, 102, 0, 0.05);
-        }
-        .btn-register {
-            width: 100%;
-            padding: 11px;
-            background: linear-gradient(135deg, #e50914, #ff3b4e);
-            color: #000;
-            border: none;
-            border-radius: 5px;
-            font-size: 12px;
-            font-weight: 700;
-            font-family: 'Orbitron', sans-serif;
-            cursor: pointer;
-            margin-top: 6px;
-            text-transform: uppercase;
-        }
-        .btn-register:disabled { opacity: 0.5; cursor: not-allowed; }
-        .error-message {
-            background: rgba(198, 40, 40, 0.15);
-            color: #ff6b6b;
-            padding: 8px 10px;
-            border-radius: 4px;
-            margin-bottom: 10px;
-            font-size: 11px;
-            display: none;
-            text-align: center;
-        }
-        .success-message {
-            background: rgba(46, 125, 50, 0.15);
-            color: #69f0ae;
-            padding: 8px 10px;
-            border-radius: 4px;
-            margin-bottom: 10px;
-            font-size: 11px;
-            display: none;
-        }
-        .info-box {
-            background: rgba(255, 102, 0, 0.1);
-            color: #ffb366;
-            padding: 8px 10px;
-            border-radius: 4px;
-            margin-bottom: 12px;
-            font-size: 11px;
-            text-align: center;
-        }
-        .info-box strong { color: #ff3b4e; }
-        .captcha-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 14px 0 10px 0;
-            min-height: 78px;
-        }
-        .captcha-container .h-captcha {
-            transform: scale(0.85);
-            transform-origin: center center;
-        }
-        .reload-hint { color: #888; font-size: 10px; text-align: center; margin-top: 8px; }
-        .footer-text {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 9px;
-            color: #666;
-        }
-        .footer-text a { color: #e50914; text-decoration: none; }
-        .loading-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.8);
-            z-index: 999;
-            justify-content: center;
-            align-items: center;
-            color: #ff3b4e;
-            font-size: 14px;
-        }
-        .cookie-banner {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: linear-gradient(145deg, #2a2a2a 0%, #1a1a1a 100%);
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            z-index: 1000;
-            border-top: 1px solid rgba(255, 102, 0, 0.3);
-            box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
-        }
-        .cookie-banner.hidden { display: none; }
-        .cookie-banner p {
-            color: #ccc;
-            font-size: 11px;
-            margin: 0;
-            flex: 1;
-        }
-        .cookie-banner button {
-            background: linear-gradient(135deg, #e50914, #ff3b4e);
-            color: #000;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-weight: 700;
-            font-size: 10px;
-            cursor: pointer;
-            font-family: 'Orbitron', sans-serif;
-            text-transform: uppercase;
-        }
-        .form-blocked {
-            opacity: 0.5;
-            pointer-events: none;
-        }
-    
-        /* POPUP DE TERMOS */
-        .terms-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: 2000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .terms-overlay.hidden { display: none; }
-        .terms-popup {
-            background: linear-gradient(145deg, #1f1f1f 0%, #141414 100%);
-            border-radius: 12px;
-            padding: 24px;
-            max-width: 400px;
-            width: 100%;
-            border: 1px solid rgba(255, 102, 0, 0.3);
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
-        }
-        .terms-popup h2 {
-            font-family: 'Orbitron', sans-serif;
-            color: #e50914;
-            font-size: 14px;
-            margin-bottom: 16px;
-            text-align: center;
-            text-transform: uppercase;
-        }
-        .terms-popup .disclaimer {
-            background: rgba(220, 53, 69, 0.1);
-            border: 1px solid rgba(220, 53, 69, 0.3);
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 16px;
-        }
-        .terms-popup .disclaimer p {
-            color: #ff8a8a;
-            font-size: 11px;
-            margin: 0;
-            line-height: 1.5;
-        }
-        .terms-popup .disclaimer strong { color: #ff6b6b; }
-        .terms-popup .checkbox-group {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 16px;
-            padding: 12px;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 8px;
-        }
-        .terms-popup .checkbox-group input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            margin-top: 2px;
-            accent-color: #e50914;
-            cursor: pointer;
-        }
-        .terms-popup .checkbox-group label {
-            color: #ccc;
-            font-size: 11px;
-            cursor: pointer;
-            line-height: 1.4;
-        }
-        .terms-popup .checkbox-group label a {
-            color: #e50914;
-            text-decoration: none;
-        }
-        .terms-popup .checkbox-group label a:hover { text-decoration: underline; }
-        .terms-popup .buttons {
-            display: flex;
-            gap: 10px;
-        }
-        .terms-popup .btn-accept {
-            flex: 1;
-            padding: 10px;
-            background: linear-gradient(135deg, #e50914, #ff3b4e);
-            color: #000;
-            border: none;
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 700;
-            font-family: 'Orbitron', sans-serif;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .terms-popup .btn-accept:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
-        .terms-popup .btn-decline {
-            flex: 1;
-            padding: 10px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #999;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 6px;
-            font-size: 11px;
-            font-weight: 600;
-            font-family: 'Roboto', sans-serif;
-            cursor: pointer;
-            text-transform: uppercase;
-        }
-        .terms-popup .btn-decline:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-    </style>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOFAYGO SERVER — إنشاء حساب</title>
+  <meta name="description" content="أنشئ حسابك في سيرفر فري فاير الخاص">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
+    rel="stylesheet">
+  <script src="js/crypto-js.min.js"></script>
+  <script src="js/api.js" async defer></script>
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --red: #00f8b9;
+      --red-b: #00f8b9;
+      --bg: #050508;
+      --card: rgba(18, 18, 26, .97);
+      --border: rgba(0, 248, 185, .24);
+      --text: #f0f0f0;
+      --muted: #777;
+      --green: #00e676;
+      --r: 16px
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      overflow-x: hidden
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image: linear-gradient(rgba(0, 248, 185, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 248, 185, .04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gm 20s linear infinite
+    }
+
+    @keyframes gm {
+      from {
+        background-position: 0 0
+      }
+
+      to {
+        background-position: 40px 40px
+      }
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% -10%, rgba(0, 248, 185, .10) 0%, transparent 70%)
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      height: 56px;
+      background: rgba(5, 5, 8, .92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none
+    }
+
+    .topbar-logo {
+      height: 34px
+    }
+
+    .topbar-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      text-transform: uppercase
+    }
+
+    .topbar-name em {
+      color: var(--red);
+      font-style: normal
+    }
+
+    .lang-toggle {
+      display: flex;
+      gap: 6px
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .lang-btn.active {
+      background: var(--red);
+      border-color: transparent;
+      color: #000
+    }
+
+    /* LAYOUT */
+    .page {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 76px 16px 40px;
+      min-height: 100vh
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 460px
+    }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      margin-bottom: 28px
+    }
+
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff 0%, var(--red) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin: 12px 0 4px
+    }
+
+    .hero-sub {
+      color: var(--muted);
+      font-size: 12px
+    }
+
+    /* CARD */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px 26px;
+      backdrop-filter: blur(30px);
+      margin-bottom: 12px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .03) inset, 0 20px 50px rgba(0, 0, 0, .6)
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 5px
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 22px
+    }
+
+    /* INFO BOX */
+    .info-box {
+      padding: 10px 14px;
+      background: rgba(0, 248, 185, .1);
+      border: 1px solid rgba(0, 248, 185, .2);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #9ffce8;
+      margin-bottom: 18px;
+      text-align: center
+    }
+
+    .info-box strong {
+      color: var(--red-b)
+    }
+
+    /* FORM */
+    .fg {
+      margin-bottom: 16px
+    }
+
+    .fl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px
+    }
+
+    .iw {
+      position: relative
+    }
+
+    .ii {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      right: 12px;
+      color: var(--muted);
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+      transition: color .2s
+    }
+
+    [dir=ltr] .ii {
+      right: auto;
+      left: 12px
+    }
+
+    .fi {
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      background: rgba(0, 0, 0, .4);
+      border: 1px solid rgba(255, 255, 255, .09);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Cairo', sans-serif;
+      transition: all .25s
+    }
+
+    [dir=ltr] .fi {
+      padding: 11px 14px 11px 38px
+    }
+
+    .fi::placeholder {
+      color: rgba(255, 255, 255, .18)
+    }
+
+    .fi:focus {
+      outline: none;
+      border-color: var(--red);
+      background: rgba(0, 248, 185, .04);
+      box-shadow: 0 0 0 3px rgba(0, 248, 185, .12)
+    }
+
+    .fi:focus+.ii {
+      color: var(--red-b)
+    }
+
+    /* Strength indicator */
+    .str-bar {
+      height: 3px;
+      border-radius: 2px;
+      margin-top: 6px;
+      background: rgba(255, 255, 255, .06);
+      overflow: hidden;
+      display: none
+    }
+
+    .str-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 2px;
+      transition: width .3s, background .3s
+    }
+
+    /* PW TOGGLE */
+    .pw-toggle {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      left: 12px;
+      right: auto;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      transition: color .2s
+    }
+
+    [dir=ltr] .pw-toggle {
+      left: auto;
+      right: 12px
+    }
+
+    .pw-toggle:hover {
+      color: var(--red-b)
+    }
+
+    .pw-toggle svg {
+      width: 16px;
+      height: 16px;
+      display: block
+    }
+
+    /* CAPTCHA */
+    .cap {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0;
+      min-height: 78px
+    }
+
+    /* BUTTONS */
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: all .25s;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #000;
+      box-shadow: 0 4px 18px rgba(0, 248, 185, .3)
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0, 248, 185, .45)
+    }
+
+    .btn-primary:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, .06);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, .1);
+      margin-top: 8px
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, .1);
+      color: #fff
+    }
+
+    .spin {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, .3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: sp .7s linear infinite;
+      display: none
+    }
+
+    .btn.loading .spin {
+      display: block
+    }
+
+    @keyframes sp {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* ALERTS */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      animation: sd .3s ease
+    }
+
+    @keyframes sd {
+      from {
+        opacity: 0;
+        transform: translateY(-6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .alert-error {
+      background: rgba(229, 9, 20, .12);
+      border: 1px solid rgba(229, 9, 20, .3);
+      color: #ff9090
+    }
+
+    .alert-success {
+      background: rgba(0, 230, 118, .1);
+      border: 1px solid rgba(0, 230, 118, .3);
+      color: var(--green)
+    }
+
+    .alert-info {
+      background: rgba(88, 101, 242, .1);
+      border: 1px solid rgba(88, 101, 242, .3);
+      color: #a5b4fc
+    }
+
+    .alert svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      margin-top: 1px
+    }
+
+    /* SPECIAL SCREENS */
+    .screen {
+      display: none
+    }
+
+    .screen.active {
+      display: block
+    }
+
+    .big-username {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--red-b);
+      text-align: center;
+      margin: 12px 0 20px;
+      word-break: break-all
+    }
+
+    .screen-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 6px
+    }
+
+    .screen-sub {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 20px
+    }
+
+    /* TERMS OVERLAY */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .92);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px
+    }
+
+    .overlay.hidden {
+      display: none
+    }
+
+    .terms-popup {
+      background: rgba(18, 18, 26, .99);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 28px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .8)
+    }
+
+    .terms-title {
+      font-family: 'Orbitron', sans-serif;
+      color: var(--red);
+      font-size: 14px;
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      letter-spacing: 1px
+    }
+
+    .terms-warn {
+      background: rgba(0, 248, 185, .08);
+      border: 1px solid rgba(0, 248, 185, .2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      color: #9ffce8;
+      line-height: 1.6
+    }
+
+    .terms-warn strong {
+      color: var(--red-b)
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, .03);
+      border-radius: 10px;
+      margin-bottom: 16px
+    }
+
+    .checkbox-row input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--red);
+      cursor: pointer;
+      flex-shrink: 0
+    }
+
+    .checkbox-row label {
+      font-size: 11px;
+      color: #ccc;
+      cursor: pointer;
+      line-height: 1.5
+    }
+
+    .checkbox-row label a {
+      color: var(--red-b);
+      text-decoration: none
+    }
+
+    .popup-btns {
+      display: flex;
+      gap: 10px
+    }
+
+    .btn-accept {
+      flex: 1;
+      padding: 11px;
+      background: var(--red);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      text-transform: uppercase
+    }
+
+    .btn-accept:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .btn-decline {
+      flex: 1;
+      padding: 11px;
+      background: rgba(255, 255, 255, .07);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer
+    }
+
+    .btn-decline:hover {
+      background: rgba(255, 255, 255, .12);
+      color: #fff
+    }
+
+    /* COOKIE BANNER */
+    .cookie {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 300;
+      background: rgba(13, 13, 18, .97);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      backdrop-filter: blur(20px);
+      transition: transform .3s
+    }
+
+    .cookie.hidden {
+      transform: translateY(100%);
+      pointer-events: none
+    }
+
+    .cookie p {
+      flex: 1;
+      color: #ccc;
+      font-size: 11px;
+      line-height: 1.5
+    }
+
+    .cookie strong {
+      color: var(--red-b)
+    }
+
+    .cookie-btns {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0
+    }
+
+    .cookie-ok {
+      padding: 9px 20px;
+      background: var(--red);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      text-transform: uppercase
+    }
+
+    /* LOADING */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .88);
+      z-index: 400;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .loading-overlay.active {
+      display: flex
+    }
+
+    .big-spin {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(229, 9, 20, .2);
+      border-top-color: var(--red-b);
+      border-radius: 50%;
+      animation: sp .8s linear infinite
+    }
+
+    .loading-text {
+      color: var(--muted);
+      font-size: 14px
+    }
+
+    /* FOOTER */
+    .cf {
+      text-align: center;
+      margin-top: 4px
+    }
+
+    .cf a {
+      color: var(--muted);
+      font-size: 11px;
+      text-decoration: none;
+      margin: 0 6px;
+      transition: color .2s
+    }
+
+    .cf a:hover {
+      color: var(--red-b)
+    }
+
+    .disc {
+      text-align: center;
+      color: rgba(255, 255, 255, .18);
+      font-size: 10px;
+      line-height: 1.6;
+      margin-top: 14px
+    }
+
+    .disc strong {
+      color: rgba(255, 255, 255, .3)
+    }
+
+    @media(max-width:480px) {
+      .card {
+        padding: 22px 16px
+      }
+
+      .topbar {
+        padding: 0 14px
+      }
+
+      .cookie {
+        flex-direction: column;
+        text-align: center
+      }
+
+      .cookie-btns {
+        width: 100%
+      }
+
+      .cookie-ok {
+        flex: 1
+      }
+    }
+  </style>
 </head>
-<<body>
-    <!-- HEADER BAR -->
-    <div class="header-bar">
-        <!-- LANGUAGE SWITCHER -->
-        <div class="lang-switcher">
-            <button class="lang-btn active" onclick="setLanguage('ar')" id="langAR">AR</button>
-            <button class="lang-btn" onclick="setLanguage('en')" id="langEN">EN</button>
-        </div>
-        
-        <!-- DISCLAIMER BANNER -->
-        <div class="disclaimer-banner">
-            <p data-lang-en="This is an <strong>independent community project</strong> and is not affiliated with, authorized, endorsed, or sponsored by <strong>Garena</strong>, <strong>Free Fire</strong>, or any of their subsidiaries." data-lang-ar="هذا <strong>مشروع مجتمعي مستقل</strong> وغير تابع أو معتمد أو مرخص من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong> أو أي من الشركات التابعة لها.">هذا <strong>مشروع مجتمعي مستقل</strong> وغير تابع أو معتمد أو مرخص من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong> أو أي من الشركات التابعة لها.</p>
-        </div>
+
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- TERMS OVERLAY -->
+  <div id="termsOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+    <div class="terms-popup">
+      <h2 class="terms-title" id="termsTitle" data-ar="شروط الخدمة" data-en="Terms of Service">شروط الخدمة</h2>
+      <div class="terms-warn">
+        <p data-ar="<strong>تنبيه:</strong> هذا السيرفر الخاص غير تابع أو مدعوم من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong> أو أي من الشركات التابعة لها."
+          data-en="<strong>Warning:</strong> This private server is NOT affiliated with or endorsed by <strong>Garena</strong>, <strong>Free Fire</strong>, or any of their subsidiaries.">
+          <strong>تنبيه:</strong> هذا السيرفر الخاص غير تابع أو مدعوم من قِبل <strong>Garena</strong> أو <strong>Free
+            Fire</strong>.
+        </p>
+      </div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="termsCheck" onchange="document.getElementById('btnAccept').disabled=!this.checked">
+        <label for="termsCheck"
+          data-ar="لقد قرأت ووافقت على <a href='/terms' target='_blank'>شروط الخدمة</a> و<a href='/privacy' target='_blank'>سياسة الخصوصية</a>، وأفهم أن هذا مشروع مستقل."
+          data-en="I have read and agree to the <a href='/terms' target='_blank'>Terms of Service</a> and <a href='/privacy' target='_blank'>Privacy Policy</a>, and I understand this is an independent project.">
+          لقد قرأت ووافقت على <a href='/terms' target='_blank'>شروط الخدمة</a> و<a href='/privacy' target='_blank'>سياسة
+            الخصوصية</a>، وأفهم أن هذا مشروع مستقل.
+        </label>
+      </div>
+      <div class="popup-btns">
+        <button class="btn-decline" onclick="declineTerms()" data-ar="رفض" data-en="Decline">رفض</button>
+        <button class="btn-accept" id="btnAccept" disabled onclick="acceptTerms()" data-ar="موافق"
+          data-en="Accept">موافق</button>
+      </div>
     </div>
+  </div>
 
-    <!-- POPUP DE TERMOS DE SERVICO -->
-    <div id="termsOverlay" class="terms-overlay">
-        <div class="terms-popup">
-            <h2 data-lang-en="Terms of Service" data-lang-ar="شروط الخدمة">شروط الخدمة</h2>
-            <div class="disclaimer">
-                <p data-lang-en="<strong>WARNING:</strong> This private server is NOT affiliated with, endorsed by, or connected to <strong>Garena</strong>, <strong>Free Fire</strong>, or any of their subsidiaries." data-lang-ar="<strong>تنبيه:</strong> هذا السيرفر الخاص غير تابع أو مدعوم من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong> أو أي من الشركات التابعة لها."><strong>تنبيه:</strong> هذا السيرفر الخاص غير تابع أو مدعوم من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong> أو أي من الشركات التابعة لها.</p>
+  <!-- COOKIE BANNER -->
+  <div id="cookieBanner" class="cookie" role="banner" aria-label="Cookie consent">
+    <p data-ar="يستخدم هذا الموقع ملفات تعريف الارتباط الأساسية للأمان والتحقق. <strong>مطلوبة للتسجيل.</strong>"
+      data-en="This site uses essential cookies for security. <strong>Required to register.</strong>">
+      يستخدم هذا الموقع ملفات تعريف الارتباط الأساسية للأمان والتحقق. <strong>مطلوبة للتسجيل.</strong>
+    </p>
+    <div class="cookie-btns">
+      <button class="cookie-ok" onclick="acceptCookies()" data-ar="موافق" data-en="Accept">موافق</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingOverlay" class="loading-overlay" aria-live="polite" aria-label="Loading">
+    <div class="big-spin" aria-hidden="true"></div>
+    <p class="loading-text" data-ar="جاري بدء جلسة آمنة..." data-en="Initializing secure session...">جاري بدء جلسة
+      آمنة...</p>
+  </div>
+
+  <header class="topbar" role="banner">
+    <a href="/" class="topbar-brand">
+      <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="SOFAYGO" class="topbar-logo">
+      <span class="topbar-name">SOFAYGO <em>SERVER</em></span>
+    </a>
+    <nav class="lang-toggle">
+      <button class="lang-btn active" id="langAR" onclick="setLang('ar')">العربية</button>
+      <button class="lang-btn" id="langEN" onclick="setLang('en')">EN</button>
+    </nav>
+  </header>
+
+  <main class="page" role="main">
+    <div class="wrap">
+      <div class="hero">
+        <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="" class="hero-logo">
+        <h1 class="hero-title">SOFAYGO SERVER</h1>
+        <p class="hero-sub" data-ar="إنشاء حساب جديد" data-en="Create a New Account">إنشاء حساب جديد</p>
+      </div>
+
+      <div class="card">
+        <p class="card-title" data-ar="إنشاء حساب" data-en="Register">إنشاء حساب</p>
+        <p class="card-desc" data-ar="أنشئ حسابك بواسطة اسم المستخدم وكلمة المرور"
+          data-en="Create your account with username and password">أنشئ حسابك بواسطة اسم المستخدم وكلمة المرور</p>
+
+        <div id="alertBox" role="alert" aria-live="polite"></div>
+
+        <!-- MAIN FORM -->
+        <div id="screenForm" class="screen active">
+          <form id="registerForm" novalidate>
+            <div class="fg">
+              <label class="fl" for="username" data-ar="اسم المستخدم" data-en="Username">اسم المستخدم</label>
+              <div class="iw">
+                <input type="text" id="username" name="username" class="fi" required autocomplete="off"
+                  placeholder="اختر اسم مستخدم" data-ph-ar="اختر اسم مستخدم" data-ph-en="Choose a username">
+                <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </div>
             </div>
-            <div class="checkbox-group">
-                <input type="checkbox" id="termsCheckbox" onchange="toggleAcceptButton()">
-                <label for="termsCheckbox" data-lang-en="I have read and agree to the <a href='/terms' target='_blank'>Terms of Service</a> and <a href='/privacy' target='_blank'>Privacy Policy</a>, and I understand that this is an independent project." data-lang-ar="لقد قرأت ووافقت على <a href='/terms' target='_blank'>شروط الخدمة</a> و <a href='/privacy' target='_blank'>سياسة الخصوصية</a>، وأفهم تماماً أن هذا مشروع مستقل.">لقد قرأت ووافقت على <a href='/terms' target='_blank'>شروط الخدمة</a> و <a href='/privacy' target='_blank'>سياسة الخصوصية</a>، وأفهم تماماً أن هذا مشروع مستقل.</label>
+            <div class="fg">
+              <label class="fl" for="password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
+              <div class="iw">
+                <input type="password" id="password" name="password" class="fi" required autocomplete="new-password"
+                  placeholder="أنشئ كلمة مرور" data-ph-ar="أنشئ كلمة مرور" data-ph-en="Create a password"
+                  oninput="updateStrength(this.value)">
+                <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <button type="button" class="pw-toggle" onclick="togglePw('password','eye1')" aria-label="إظهار">
+                  <svg id="eye1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+              <div class="str-bar" id="strBar">
+                <div class="str-fill" id="strFill"></div>
+              </div>
             </div>
-            <div class="buttons">
-                <button class="btn-decline" onclick="declineTerms()" data-lang-en="Decline" data-lang-ar="رفض">رفض</button>
-                <button class="btn-accept" id="btnAcceptTerms" disabled="" onclick="acceptTerms()" data-lang-en="Accept" data-lang-ar="موافق">موافق</button>
+            <div class="fg">
+              <label class="fl" for="confirmPassword" data-ar="تأكيد كلمة المرور" data-en="Confirm Password">تأكيد كلمة
+                المرور</label>
+              <div class="iw">
+                <input type="password" id="confirmPassword" name="confirmPassword" class="fi" required
+                  autocomplete="new-password" placeholder="أكّد كلمة المرور" data-ph-ar="أكّد كلمة المرور"
+                  data-ph-en="Confirm your password">
+                <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 12l2 2 4-4" />
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                <button type="button" class="pw-toggle" onclick="togglePw('confirmPassword','eye2')" aria-label="إظهار">
+                  <svg id="eye2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
             </div>
+            <div class="fg">
+              <label class="fl" for="key" data-ar="مفتاح الوصول (Key)" data-en="Access Key">مفتاح الوصول (Key)</label>
+              <div class="iw">
+                <input type="text" id="key" name="key" class="fi" required autocomplete="off"
+                  placeholder="أدخل مفتاح الوصول" data-ph-ar="أدخل مفتاح الوصول" data-ph-en="Enter your access key">
+                <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                </svg>
+              </div>
+            </div>
+            <div class="cap">
+              <div class="h-captcha" data-sitekey="94bea0ac-d6dc-45ec-adce-d2fe24f06076" data-theme="dark"
+                data-callback="onCaptchaOk" data-expired-callback="onCaptchaExp"></div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="submitBtn" disabled aria-disabled="true">
+              <span id="btnTxt" data-ar="تسجيل الحساب" data-en="Register">تسجيل الحساب</span>
+              <span class="spin" aria-hidden="true"></span>
+            </button>
+          </form>
         </div>
-    </div>
 
-    <div id="cookieConsent" class="cookie-banner">
-        <p data-lang-en="This site uses essential cookies for security. Required to register." data-lang-ar="يستخدم هذا الموقع ملفات تعريف الارتباط الأساسية للأمان والتحقق.">يستخدم هذا الموقع ملفات تعريف الارتباط الأساسية للأمان والتحقق.</p>
-        <button onclick="acceptCookies()" data-lang-en="Accept" data-lang-ar="موافق">موافق</button>
-    </div>
-    <div class="loading-overlay" id="loadingOverlay" data-lang-en="Initializing secure session..." data-lang-ar="جاري بدء جلسة آمنة..." style="display: none;">جاري بدء جلسة آمنة...</div>
-    
-    <div class="main-content">
-        <div class="register-container form-blocked">
-            <div class="logo">
-                <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="SOFAYGO SERVER" style="max-height: 70px; width: auto; object-fit: contain; margin-bottom: 8px;">
-                <h1>SOFAYGO SERVER</h1>
-            </div>
-            <div class="info-box" data-lang-en="Create your account with <strong>username and password</strong>" data-lang-ar="أنشئ حسابك بواسطة <strong>اسم المستخدم وكلمة المرور</strong>">أنشئ حسابك بواسطة <strong>اسم المستخدم وكلمة المرور</strong></div>
-            <div class="error-message" id="errorMessage" style="display: none;"></div>
-            <div class="success-message" id="successMessage" style="display: none;"></div>
-
-            <!-- TELA: este Discord já possui conta -> renovar ou recuperar senha -->
-            <div id="accountExistsScreen" style="display:none; text-align:center;">
-                <p id="aeTitle" style="color:#fff; font-size:15px; margin-bottom:6px;"></p>
-                <p id="aeSub" style="color:#9aa; font-size:12px; margin-bottom:2px;"></p>
-                <p style="color:#fff; font-size:18px; margin-bottom:18px; word-break:break-all;"><strong id="aeUsername"></strong></p>
-                <button type="button" class="btn-register" id="btnRenew" onclick="doRenew()" style="margin-bottom:10px;"></button>
-                <button type="button" class="btn-register" id="btnResetPw" onclick="showResetPassword()" style="background:#3a3a3a;"></button>
-                <div id="aeMessage" style="margin-top:14px; font-size:13px;"></div>
-            </div>
-
-            <!-- TELA: redefinir senha -->
-            <div id="resetPasswordScreen" style="display:none;">
-                <p id="rpTitle" style="color:#fff; font-size:15px; margin-bottom:14px; text-align:center;"></p>
-                <input type="password" id="newPassword" autocomplete="new-password" style="width:100%; padding:12px; margin-bottom:10px; box-sizing:border-box; background:#1c1c1c; border:1px solid #333; border-radius:8px; color:#fff;">
-                <input type="password" id="confirmNewPassword" autocomplete="new-password" style="width:100%; padding:12px; margin-bottom:10px; box-sizing:border-box; background:#1c1c1c; border:1px solid #333; border-radius:8px; color:#fff;">
-                <button type="button" class="btn-register" id="btnDoReset" onclick="doResetPassword()"></button>
-                <div id="rpMessage" style="margin-top:14px; font-size:13px; text-align:center;"></div>
-            </div>
-
-            <form id="registerForm" class="form-blocked">
-                <div class="form-group">
-                    <label for="username" data-lang-en="Username" data-lang-ar="اسم المستخدم">اسم المستخدم</label>
-                    <input type="text" id="username" name="username" required="" data-placeholder-en="Choose a username" data-placeholder-ar="اختر اسم المستخدم" placeholder="اختر اسم المستخدم" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label for="password" data-lang-en="Password" data-lang-ar="كلمة المرور">كلمة المرور</label>
-                    <input type="password" id="password" name="password" required="" data-placeholder-en="Create a password" data-placeholder-ar="أنشئ كلمة المرور" placeholder="أنشئ كلمة المرور" autocomplete="new-password">
-                </div>
-                <div class="form-group">
-                    <label for="confirmPassword" data-lang-en="Confirm Password" data-lang-ar="تأكيد كلمة المرور">تأكيد كلمة المرور</label>
-                    <input type="password" id="confirmPassword" name="confirmPassword" required="" data-placeholder-en="Confirm your password" data-placeholder-ar="أكّد كلمة المرور" placeholder="أكّد كلمة المرور" autocomplete="new-password">
-                </div>
-                <div class="form-group">
-                    <label for="key" data-lang-en="Access Key" data-lang-ar="مفتاح الوصول (Key)">مفتاح الوصول (Key)</label>
-                    <input type="text" id="key" name="key" required="" data-placeholder-en="Enter your access key" data-placeholder-ar="أدخل مفتاح الوصول الخاص بك" placeholder="أدخل مفتاح الوصول الخاص بك" autocomplete="off">
-                </div>
-                <div class="captcha-container">
-                    <div class="h-captcha" data-sitekey="94bea0ac-d6dc-45ec-adce-d2fe24f06076" data-theme="dark" data-size="normal" data-callback="onCaptchaSuccess" data-expired-callback="onCaptchaExpired"></div>
-                </div>
-                <button type="submit" class="btn-register" id="submitBtn" disabled="" data-lang-en="Register" data-lang-ar="تسجيل الحساب">تسجيل الحساب</button>
-                <div class="reload-hint" id="reloadHint" style="display: none;" data-lang-en="Reload to try again" data-lang-ar="أعد تحميل الصفحة للمحاولة مجدداً">أعد تحميل الصفحة للمحاولة مجدداً</div>
-            </form>
-            <div class="footer-text">
-                <a href="/terms" target="_blank" data-lang-en="Terms of Service" data-lang-ar="شروط الخدمة">شروط الخدمة</a> | 
-                <a href="/privacy" target="_blank" data-lang-en="Privacy Policy" data-lang-ar="سياسة الخصوصية">سياسة الخصوصية</a>
-            </div>
+        <!-- ACCOUNT EXISTS -->
+        <div id="screenExists" class="screen">
+          <p class="screen-title" id="aeTitle">هذا الحساب مسجل بالفعل:</p>
+          <p class="screen-sub" id="aeSub">اسم المستخدم:</p>
+          <p class="big-username" id="aeUser"></p>
+          <button class="btn btn-primary" id="btnRenew" onclick="doRenew()"></button>
+          <button class="btn btn-ghost" id="btnReset" onclick="showReset()" style="margin-top:10px"></button>
+          <div id="aeMsg" style="margin-top:14px;font-size:12px;text-align:center"></div>
         </div>
+
+        <!-- RESET PASSWORD -->
+        <div id="screenReset" class="screen">
+          <p class="screen-title" id="rpTitle">أدخل كلمة المرور الجديدة</p>
+          <div class="fg" style="margin-top:16px">
+            <div class="iw">
+              <input type="password" id="newPw" class="fi" autocomplete="new-password"
+                placeholder="كلمة المرور الجديدة">
+            </div>
+          </div>
+          <div class="fg">
+            <div class="iw">
+              <input type="password" id="confirmPw" class="fi" autocomplete="new-password"
+                placeholder="تأكيد كلمة المرور الجديدة">
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btnDoReset" onclick="doReset()">
+            <span id="resetTxt">تغيير كلمة المرور</span>
+            <span class="spin" aria-hidden="true"></span>
+          </button>
+          <div id="rpMsg" style="margin-top:14px;font-size:12px;text-align:center"></div>
+        </div>
+
+        <div class="cf" style="margin-top:18px">
+          <a href="/terms" target="_blank" data-ar="شروط الخدمة" data-en="Terms of Service">شروط الخدمة</a>
+          <a href="/privacy" target="_blank" data-ar="سياسة الخصوصية" data-en="Privacy Policy">سياسة الخصوصية</a>
+        </div>
+      </div>
+
+      <p class="disc"
+        data-ar="هذا مشروع مجتمعي مستقل. غير تابع من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>."
+        data-en="Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.">
+        هذا مشروع مجتمعي مستقل. غير تابع من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.
+      </p>
     </div>
-    <script>
-        // ============================================
-        // LANGUAGE SYSTEM
-        // ============================================
-        let currentLang = localStorage.getItem('register_lang') || 'ar';
-        
-        function setLanguage(lang) {
-            currentLang = lang;
-            localStorage.setItem('register_lang', lang);
-            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-            
-            // Update buttons
-            const btnAR = document.getElementById('langAR');
-            const btnEN = document.getElementById('langEN');
-            if (btnAR) btnAR.classList.toggle('active', lang === 'ar');
-            if (btnEN) btnEN.classList.toggle('active', lang === 'en');
-            
-            // Update all elements with data-lang attributes
-            document.querySelectorAll('[data-lang-' + lang + ']').forEach(el => {
-                const text = el.getAttribute('data-lang-' + lang);
-                if (text) el.innerHTML = text;
-            });
-            
-            // Update placeholders
-            document.querySelectorAll('[data-placeholder-' + lang + ']').forEach(el => {
-                const placeholder = el.getAttribute('data-placeholder-' + lang);
-                if (placeholder) el.placeholder = placeholder;
-            });
-        }
-        
-        // Initialize language on load
-        document.addEventListener('DOMContentLoaded', () => {
-            setLanguage(currentLang);
+  </main>
+
+  <script>
+    let lang = localStorage.getItem('sofaygo_lang') || 'ar';
+    let capToken = null, sessionData = null;
+    let pwStates = {};
+
+    function setLang(v) { lang = v; localStorage.setItem('sofaygo_lang', v); applyLang() }
+    function applyLang() {
+      const d = lang;
+      document.documentElement.dir = d === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = d;
+      ['AR', 'EN'].forEach(l => {
+        document.getElementById('lang' + l).classList.toggle('active', d === l.toLowerCase());
+      });
+      document.querySelectorAll('[data-' + d + ']').forEach(el => {
+        el.innerHTML = el.getAttribute('data-' + d);
+      });
+      document.querySelectorAll('[data-ph-' + d + ']').forEach(el => {
+        el.placeholder = el.getAttribute('data-ph-' + d);
+      });
+    }
+
+    function showScreen(id) {
+      ['screenForm', 'screenExists', 'screenReset'].forEach(s => {
+        document.getElementById(s).classList.toggle('active', s === id);
+      });
+    }
+
+    function showAlert(type, msg) {
+      document.getElementById('alertBox').innerHTML =
+        `<div class="alert alert-${type}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;flex-shrink:0" aria-hidden="true">${type === 'success' ? '<polyline points="20 6 9 17 4 12"/>' :
+          type === 'info' ? '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' :
+            '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
+        }</svg><span>${msg}</span></div>`
+    }
+
+    function togglePw(id, eid) {
+      const inp = document.getElementById(id);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      document.getElementById(eid).innerHTML = show
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+
+    function updateStrength(val) {
+      const bar = document.getElementById('strBar');
+      const fill = document.getElementById('strFill');
+      if (!val) { bar.style.display = 'none'; return }
+      bar.style.display = 'block';
+      let score = 0;
+      if (val.length >= 8) score++; if (val.length >= 12) score++;
+      if (/[A-Z]/.test(val)) score++; if (/[0-9]/.test(val)) score++; if (/[^A-Za-z0-9]/.test(val)) score++;
+      const pct = [0, 25, 50, 75, 90, 100][Math.min(score, 5)];
+      const colors = ['#e50914', '#ff7043', '#ffb300', '#aed604', '#00e676'];
+      fill.style.width = pct + '%'; fill.style.background = colors[Math.min(score - 1, 4)] || '#e50914';
+    }
+
+    function onCaptchaOk(t) { capToken = t; if (sessionData) { document.getElementById('submitBtn').disabled = false; document.getElementById('submitBtn').setAttribute('aria-disabled', 'false') } }
+    function onCaptchaExp() { capToken = null; document.getElementById('submitBtn').disabled = true }
+
+    function getFingerprint() {
+      const c = document.createElement('canvas'), ctx = c.getContext('2d');
+      ctx.fillText('fp', 2, 2);
+      const fp = c.toDataURL().slice(-50);
+      const nav = navigator.userAgent + navigator.language + screen.width + screen.height;
+      return CryptoJS.SHA256(fp + nav).toString().substring(0, 32);
+    }
+    function generateNonce() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join('') }
+    function encryptData(d) {
+      if (!sessionData) throw new Error('No session');
+      const iv = CryptoJS.lib.WordArray.random(16);
+      const key = CryptoJS.enc.Base64.parse(sessionData.key);
+      const enc = CryptoJS.AES.encrypt(d, key, { iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
+      return iv.toString(CryptoJS.enc.Base64) + ':' + enc.toString() + ':' + generateNonce();
+    }
+    function decryptResp(e) {
+      const p = e.split(':'); if (p.length !== 2) throw new Error('Bad format');
+      const iv = CryptoJS.enc.Base64.parse(p[0]);
+      const enc = CryptoJS.enc.Base64.parse(p[1]);
+      const key = CryptoJS.enc.Base64.parse(sessionData.key);
+      const dec = CryptoJS.AES.decrypt({ ciphertext: enc }, key, { iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
+      return JSON.parse(dec.toString(CryptoJS.enc.Utf8));
+    }
+
+    async function initSession() {
+      document.getElementById('loadingOverlay').classList.add('active');
+      try {
+        const r = await fetch('/api/session/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fingerprint: getFingerprint(), action: 'register' })
         });
-        
-        // ============================================
-        // SECURE SESSION SYSTEM
-        // ============================================
-        let sessionData = null;
-        let captchaToken = null;
+        if (!r.ok) throw new Error('Session init failed');
+        sessionData = await r.json();
+        if (!sessionData.session_id || !sessionData.key) throw new Error('Bad session');
+        if (capToken) { document.getElementById('submitBtn').disabled = false }
+      } catch (e) {
+        const ar = lang === 'ar';
+        showAlert('error', ar ? 'خطأ في الجلسة. أعد التحميل.' : 'Session error. Reload.');
+        document.getElementById('submitBtn').disabled = true;
+      } finally { document.getElementById('loadingOverlay').classList.remove('active') }
+    }
 
-        function checkTermsAccepted() {
-            const accepted = localStorage.getItem('terms_accepted');
-            if (!accepted) {
-                document.getElementById('termsOverlay').classList.remove('hidden');
-                document.querySelector('.register-container').classList.add('form-blocked');
-            } else {
-                document.getElementById('termsOverlay').classList.add('hidden');
-            }
-        }
-        
-        function toggleAcceptButton() {
-            const checkbox = document.getElementById('termsCheckbox');
-            const btn = document.getElementById('btnAcceptTerms');
-            btn.disabled = !checkbox.checked;
-        }
-        
-        function acceptTerms() {
-            localStorage.setItem('terms_accepted', 'true');
-            document.getElementById('termsOverlay').classList.add('hidden');
-            document.querySelector('.register-container').classList.remove('form-blocked');
-        }
-        
-        function declineTerms() {
-            window.location.href = 'https://google.com';
-        }
-        
-        function getFingerprint() {
-            const canvas = document.createElement('canvas');
-            const ctx = canvas.getContext('2d');
-            ctx.textBaseline = 'top';
-            ctx.font = '14px Arial';
-            ctx.fillText('fp', 2, 2);
-            const fp = canvas.toDataURL().slice(-50);
-            const nav = navigator.userAgent + navigator.language + screen.width + screen.height + new Date().getTimezoneOffset();
-            return CryptoJS.SHA256(fp + nav).toString().substring(0, 32);
-        }
-        
-        function generateNonce() {
-            const arr = new Uint8Array(16);
-            crypto.getRandomValues(arr);
-            return Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
-        }
-        
-        async function initSecureSession() {
-            document.getElementById('loadingOverlay').style.display = 'flex';
-            try {
-                const fp = getFingerprint();
-                const response = await fetch('/api/session/init', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ fingerprint: fp, action: 'register' })
-                });
-                
-                if (!response.ok) throw new Error('Failed to init session');
-                
-                sessionData = await response.json();
-                if (!sessionData.session_id || !sessionData.key) {
-                    throw new Error('Invalid session data');
-                }
-                console.log('Secure session initialized');
-            } catch (error) {
-                console.error('Session error:', error);
-                const msg = currentLang === 'ar' ? 'حدث خطأ في الجلسة. أعد تحميل الصفحة.' : 'Session error. Please reload.';
-                document.getElementById('errorMessage').textContent = msg;
-                document.getElementById('errorMessage').style.display = 'block';
-                document.getElementById('submitBtn').disabled = true;
-            } finally {
-                document.getElementById('loadingOverlay').style.display = 'none';
-            }
-        }
-        
-        function encryptData(data) {
-            if (!sessionData || !sessionData.key) {
-                throw new Error('Session not initialized');
-            }
-            const nonce = generateNonce();
-            const iv = CryptoJS.lib.WordArray.random(16);
-            const key = CryptoJS.enc.Base64.parse(sessionData.key);
-            const encrypted = CryptoJS.AES.encrypt(data, key, { iv: iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
-            return iv.toString(CryptoJS.enc.Base64) + ':' + encrypted.toString() + ':' + nonce;
-        }
-
-        function decryptResponse(encryptedData) {
-            if (!sessionData || !sessionData.key) throw new Error('Session not initialized');
-            const parts = encryptedData.split(':');
-            if (parts.length !== 2) throw new Error('Invalid response format');
-            const iv = CryptoJS.enc.Base64.parse(parts[0]);
-            const encrypted = CryptoJS.enc.Base64.parse(parts[1]);
-            const key = CryptoJS.enc.Base64.parse(sessionData.key);
-            const decrypted = CryptoJS.AES.decrypt({ ciphertext: encrypted }, key, { iv: iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7 });
-            return JSON.parse(decrypted.toString(CryptoJS.enc.Utf8));
-        }
-        
-        function onCaptchaSuccess(token) { captchaToken = token; if(sessionData) document.getElementById('submitBtn').disabled = false; }
-        function onCaptchaExpired() { captchaToken = null; document.getElementById('submitBtn').disabled = true; }
-        
-        document.getElementById('registerForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const captchaMsg = currentLang === 'ar' ? 'يرجى إكمال اختبار التحقق' : 'Complete the captcha';
-            const sessionMsg = currentLang === 'ar' ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.';
-            const passwordMsg = currentLang === 'ar' ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match';
-            
-            if (!captchaToken) { document.getElementById('errorMessage').textContent = captchaMsg; document.getElementById('errorMessage').style.display = 'block'; return; }
-            if (!sessionData) { document.getElementById('errorMessage').textContent = sessionMsg; document.getElementById('errorMessage').style.display = 'block'; return; }
-            
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-            const key = document.getElementById('key').value.trim();
-            
-            if (password !== confirmPassword) {
-                document.getElementById('errorMessage').textContent = passwordMsg;
-                document.getElementById('errorMessage').style.display = 'block';
-                return;
-            }
-            
-            const submitBtn = document.getElementById('submitBtn');
-            submitBtn.disabled = true;
-            submitBtn.textContent = currentLang === 'ar' ? 'جاري التسجيل...' : 'Registering...';
-            
-            try {
-                const payload = JSON.stringify({ 
-                    username, 
-                    password, 
-                    key,
-                    captcha_token: captchaToken, 
-                    timestamp: Date.now(),
-                    fingerprint: getFingerprint()
-                });
-                const encryptedPayload = encryptData(payload);
-                
-                const response = await fetch('/api/register', { 
-                    method: 'POST', 
-                    headers: { 
-                        'Content-Type': 'application/json',
-                        'X-Session-ID': sessionData.session_id
-                    }, 
-                    body: JSON.stringify({ payload: encryptedPayload }) 
-                });
-                
-                const data = await response.json();
-                
-                let finalData = data;
-                if (data.encrypted && data.payload) {
-                    try {
-                        finalData = decryptResponse(data.payload);
-                    } catch(e) {
-                         console.error("Decryption error:", e);
-                         throw new Error("Response security failure");
-                    }
-                }
-                
-                if (response.status === 429) {
-                    const msg = currentLang === 'ar' ? (finalData.message || 'محاولات كثيرة. انتظر قليلاً.') : (finalData.message || 'Too many attempts. Wait.');
-                    document.getElementById('errorMessage').textContent = msg;
-                    document.getElementById('errorMessage').style.display = 'block';
-                    submitBtn.style.display = 'none';
-                    document.getElementById('reloadHint').style.display = 'block';
-                    return;
-                }
-                
-                if (finalData.account_exists) {
-                    showAccountExists(finalData.username);
-                    return;
-                }
-
-                if (finalData.success) {
-                    const successMsg = currentLang === 'ar' ? 'تم إنشاء الحساب بنجاح!' : 'Account created successfully!';
-                    document.getElementById('successMessage').innerHTML = '✅ ' + successMsg + '<br><strong>UID: ' + finalData.uid + '</strong>';
-                    document.getElementById('successMessage').style.display = 'block';
-                    document.getElementById('errorMessage').style.display = 'none';
-                    submitBtn.style.display = 'none';
-                    sessionData = null;
-                } else {
-                    const errorMsg = currentLang === 'ar' ? (finalData.message || 'خطأ أثناء التسجيل') : (finalData.message || 'Registration error');
-                    document.getElementById('errorMessage').textContent = errorMsg;
-                    document.getElementById('errorMessage').style.display = 'block';
-                    submitBtn.style.display = 'none';
-                    document.getElementById('reloadHint').style.display = 'block';
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                const msg = currentLang === 'ar' ? 'خطأ في الاتصال بالخادم' : 'Connection error';
-                document.getElementById('errorMessage').textContent = msg;
-                document.getElementById('errorMessage').style.display = 'block';
-                submitBtn.style.display = 'none';
-                document.getElementById('reloadHint').style.display = 'block';
-            }
+    document.getElementById('registerForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const ar = lang === 'ar';
+      if (!capToken) { showAlert('error', ar ? 'يرجى إكمال اختبار التحقق' : 'Complete the captcha'); return }
+      if (!sessionData) { showAlert('error', ar ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.'); return }
+      const user = document.getElementById('username').value.trim();
+      const pw = document.getElementById('password').value;
+      const cpw = document.getElementById('confirmPassword').value;
+      const key = document.getElementById('key').value.trim();
+      if (pw !== cpw) { showAlert('error', ar ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match'); return }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true; btn.classList.add('loading');
+      document.getElementById('btnTxt').textContent = ar ? 'جاري التسجيل...' : 'Registering...';
+      try {
+        const payload = JSON.stringify({ username: user, password: pw, key, captcha_token: capToken, timestamp: Date.now(), fingerprint: getFingerprint() });
+        const encPayload = encryptData(payload);
+        const r = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id },
+          body: JSON.stringify({ payload: encPayload })
         });
-        
-        window.addEventListener('load', () => {
-            checkCookieConsent();
-            checkTermsAccepted();
-            initSecureSession();
-        });
-        
-        function checkCookieConsent() {
-            const consent = document.cookie.split('; ').find(c => c.startsWith('cookie_consent='));
-            if (consent && consent.split('=')[1] === 'accepted') {
-                document.getElementById('cookieConsent').classList.add('hidden');
-                document.getElementById('registerForm').classList.remove('form-blocked');
-            } else {
-                document.getElementById('registerForm').classList.add('form-blocked');
-            }
+        let d = await r.json();
+        if (d.encrypted && d.payload) { try { d = decryptResp(d.payload) } catch (ex) { throw new Error('Decrypt fail') } }
+        if (r.status === 429) { showAlert('error', d.message || (ar ? 'محاولات كثيرة. انتظر.' : 'Too many attempts.')); btn.disabled = false; btn.classList.remove('loading'); document.getElementById('btnTxt').setAttribute('data-ar', 'تسجيل الحساب'); applyLang(); return }
+        if (d.account_exists) { showAccountExists(d.username); return }
+        if (d.success) {
+          showAlert('success', ar ? `✅ تم إنشاء الحساب! UID: ${d.uid}` : `✅ Account created! UID: ${d.uid}`);
+          document.getElementById('registerForm').style.display = 'none';
+          sessionData = null;
+        } else {
+          showAlert('error', d.message || (ar ? 'خطأ أثناء التسجيل' : 'Registration error'));
+          btn.disabled = false; btn.classList.remove('loading');
         }
-        
-        function acceptCookies() {
-            document.cookie = 'cookie_consent=accepted; path=/; max-age=' + (365*24*60*60) + '; SameSite=Strict';
-            document.getElementById('cookieConsent').classList.add('hidden');
-            document.getElementById('registerForm').classList.remove('form-blocked');
-        }
+      } catch (ex) {
+        showAlert('error', lang === 'ar' ? 'خطأ في الاتصال بالخادم' : 'Connection error');
+        btn.disabled = false; btn.classList.remove('loading');
+      }
+    });
 
-        // ===== حساب موجود مسبقاً =====
-        function showAccountExists(username) {
-            document.getElementById('registerForm').style.display = 'none';
-            document.getElementById('errorMessage').style.display = 'none';
-            document.getElementById('successMessage').style.display = 'none';
-            document.getElementById('resetPasswordScreen').style.display = 'none';
-            const ar = currentLang === 'ar';
-            document.getElementById('aeUsername').textContent = username || '?';
-            document.getElementById('aeTitle').textContent = ar ? 'هذا الحساب مسجل بالفعل:' : 'This account already exists:';
-            document.getElementById('aeSub').textContent = ar ? 'اسم المستخدم:' : 'Username:';
-            document.getElementById('btnRenew').textContent = ar ? 'تجديد المفتاح' : 'Renew Key';
-            document.getElementById('btnResetPw').textContent = ar ? 'استعادة كلمة المرور' : 'Recover Password';
-            document.getElementById('accountExistsScreen').style.display = 'block';
-        }
+    function showAccountExists(username) {
+      showScreen('screenExists');
+      const ar = lang === 'ar';
+      document.getElementById('aeTitle').textContent = ar ? 'هذا الحساب مسجل بالفعل:' : 'This account already exists:';
+      document.getElementById('aeSub').textContent = ar ? 'اسم المستخدم:' : 'Username:';
+      document.getElementById('aeUser').textContent = username || '?';
+      document.getElementById('btnRenew').textContent = ar ? 'تجديد المفتاح' : 'Renew Key';
+      document.getElementById('btnReset').textContent = ar ? 'استعادة كلمة المرور' : 'Recover Password';
+    }
 
-        async function doRenew() {
-            const ar = currentLang === 'ar';
-            const key = document.getElementById('key').value.trim();
-            const btn = document.getElementById('btnRenew');
-            const msg = document.getElementById('aeMessage');
-            if (!sessionData) { msg.style.color = '#f44'; msg.textContent = ar ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.'; return; }
-            btn.disabled = true; btn.textContent = ar ? 'جاري التجديد...' : 'Renewing...';
-            try {
-                const enc = encryptData(JSON.stringify({ key, timestamp: Date.now(), fingerprint: getFingerprint() }));
-                const r = await fetch('/api/account/renew', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id }, body: JSON.stringify({ payload: enc }) });
-                let d = await r.json();
-                if (d.encrypted && d.payload) { try { d = decryptResponse(d.payload); } catch(e){} }
-                if (d.success) {
-                    msg.style.color = '#4caf50';
-                    msg.textContent = ar ? 'تم تجديد المفتاح بنجاح!' : 'Key renewed successfully!';
-                    document.getElementById('btnRenew').style.display = 'none';
-                    document.getElementById('btnResetPw').style.display = 'none';
-                    sessionData = null;
-                } else {
-                    msg.style.color = '#f44';
-                    msg.textContent = d.message || (ar ? 'خطأ في التجديد' : 'Renew error');
-                    btn.disabled = false; btn.textContent = ar ? 'تجديد المفتاح' : 'Renew Key';
-                }
-            } catch (e) {
-                msg.style.color = '#f44'; msg.textContent = ar ? 'خطأ في الاتصال' : 'Connection error';
-                btn.disabled = false; btn.textContent = ar ? 'تجديد المفتاح' : 'Renew Key';
-            }
-        }
+    async function doRenew() {
+      const ar = lang === 'ar';
+      const key = document.getElementById('key').value.trim();
+      const btn = document.getElementById('btnRenew');
+      const msg = document.getElementById('aeMsg');
+      if (!sessionData) { msg.style.color = '#f44'; msg.textContent = ar ? 'انتهت الجلسة.' : 'Session expired.'; return }
+      btn.disabled = true; btn.textContent = ar ? 'جاري التجديد...' : 'Renewing...';
+      try {
+        const enc = encryptData(JSON.stringify({ key, timestamp: Date.now(), fingerprint: getFingerprint() }));
+        const r = await fetch('/api/account/renew', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id }, body: JSON.stringify({ payload: enc }) });
+        let d = await r.json();
+        if (d.encrypted && d.payload) { try { d = decryptResp(d.payload) } catch (ex) { } }
+        if (d.success) { msg.style.color = '#00e676'; msg.textContent = ar ? 'تم تجديد المفتاح بنجاح!' : 'Key renewed successfully!'; btn.style.display = 'none'; document.getElementById('btnReset').style.display = 'none'; sessionData = null }
+        else { msg.style.color = '#f44'; msg.textContent = d.message || (ar ? 'خطأ في التجديد' : 'Renew error'); btn.disabled = false; btn.textContent = ar ? 'تجديد المفتاح' : 'Renew Key' }
+      } catch (ex) { msg.style.color = '#f44'; msg.textContent = ar ? 'خطأ في الاتصال' : 'Connection error'; btn.disabled = false }
+    }
 
-        function showResetPassword() {
-            const ar = currentLang === 'ar';
-            document.getElementById('accountExistsScreen').style.display = 'none';
-            document.getElementById('resetPasswordScreen').style.display = 'block';
-            document.getElementById('rpTitle').textContent = ar ? 'أدخل كلمة المرور الجديدة' : 'Enter your new password';
-            document.getElementById('newPassword').placeholder = ar ? 'كلمة المرور الجديدة' : 'New password';
-            document.getElementById('confirmNewPassword').placeholder = ar ? 'تأكيد كلمة المرور الجديدة' : 'Confirm new password';
-            document.getElementById('btnDoReset').textContent = ar ? 'تغيير كلمة المرور' : 'Change Password';
-        }
+    function showReset() {
+      showScreen('screenReset');
+      const ar = lang === 'ar';
+      document.getElementById('rpTitle').textContent = ar ? 'أدخل كلمة المرور الجديدة' : 'Enter your new password';
+      document.getElementById('newPw').placeholder = ar ? 'كلمة المرور الجديدة' : 'New password';
+      document.getElementById('confirmPw').placeholder = ar ? 'تأكيد كلمة المرور الجديدة' : 'Confirm new password';
+      document.getElementById('resetTxt').textContent = ar ? 'تغيير كلمة المرور' : 'Change Password';
+    }
 
-        async function doResetPassword() {
-            const ar = currentLang === 'ar';
-            const np = document.getElementById('newPassword').value;
-            const cp = document.getElementById('confirmNewPassword').value;
-            const msg = document.getElementById('rpMessage');
-            if (np.length < 6) { msg.style.color = '#f44'; msg.textContent = ar ? 'يجب أن لا تقل كلمة المرور عن 6 أحرف' : 'Password must be at least 6 characters'; return; }
-            if (np !== cp) { msg.style.color = '#f44'; msg.textContent = ar ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match'; return; }
-            if (!sessionData) { msg.style.color = '#f44'; msg.textContent = ar ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.'; return; }
-            const key = document.getElementById('key').value.trim();
-            const btn = document.getElementById('btnDoReset');
-            btn.disabled = true; btn.textContent = ar ? 'جاري التغيير...' : 'Changing...';
-            try {
-                const enc = encryptData(JSON.stringify({ key, new_password: np, timestamp: Date.now(), fingerprint: getFingerprint() }));
-                const r = await fetch('/api/account/reset_password', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id }, body: JSON.stringify({ payload: enc }) });
-                let d = await r.json();
-                if (d.encrypted && d.payload) { try { d = decryptResponse(d.payload); } catch(e){} }
-                if (d.success) {
-                    msg.style.color = '#4caf50';
-                    msg.textContent = ar ? 'تم تغيير كلمة المرور بنجاح!' : 'Password changed successfully!';
-                    btn.style.display = 'none';
-                    sessionData = null;
-                } else {
-                    msg.style.color = '#f44';
-                    msg.textContent = d.message || (ar ? 'خطأ أثناء تغيير كلمة المرور' : 'Reset error');
-                    btn.disabled = false; btn.textContent = ar ? 'تغيير كلمة المرور' : 'Change Password';
-                }
-            } catch (e) {
-                msg.style.color = '#f44'; msg.textContent = ar ? 'خطأ في الاتصال' : 'Connection error';
-                btn.disabled = false; btn.textContent = ar ? 'تغيير كلمة المرور' : 'Change Password';
-            }
-        }
-    </script>
-</body></html>ody></html>
+    async function doReset() {
+      const ar = lang === 'ar';
+      const np = document.getElementById('newPw').value;
+      const cp = document.getElementById('confirmPw').value;
+      const msg = document.getElementById('rpMsg');
+      if (np.length < 6) { msg.style.color = '#f44'; msg.textContent = ar ? 'يجب أن تكون 6 أحرف على الأقل' : 'At least 6 characters'; return }
+      if (np !== cp) { msg.style.color = '#f44'; msg.textContent = ar ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match'; return }
+      if (!sessionData) { msg.style.color = '#f44'; msg.textContent = ar ? 'انتهت الجلسة.' : 'Session expired.'; return }
+      const key = document.getElementById('key').value.trim();
+      const btn = document.getElementById('btnDoReset');
+      btn.disabled = true; btn.classList.add('loading');
+      try {
+        const enc = encryptData(JSON.stringify({ key, new_password: np, timestamp: Date.now(), fingerprint: getFingerprint() }));
+        const r = await fetch('/api/account/reset_password', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id }, body: JSON.stringify({ payload: enc }) });
+        let d = await r.json();
+        if (d.encrypted && d.payload) { try { d = decryptResp(d.payload) } catch (ex) { } }
+        if (d.success) { msg.style.color = '#00e676'; msg.textContent = ar ? 'تم تغيير كلمة المرور!' : 'Password changed!'; btn.style.display = 'none'; sessionData = null }
+        else { msg.style.color = '#f44'; msg.textContent = d.message || (ar ? 'خطأ' : 'Error'); btn.disabled = false; btn.classList.remove('loading') }
+      } catch (ex) { msg.style.color = '#f44'; msg.textContent = ar ? 'خطأ في الاتصال' : 'Connection error'; btn.disabled = false; btn.classList.remove('loading') }
+    }
+
+    /* TERMS & COOKIES */
+    function acceptTerms() { localStorage.setItem('terms_accepted', '1'); document.getElementById('termsOverlay').classList.add('hidden') }
+    function declineTerms() { window.location.href = 'https://google.com' }
+    function acceptCookies() { document.cookie = 'cookie_consent=accepted; path=/; max-age=' + (365 * 24 * 60 * 60) + '; SameSite=Strict'; document.getElementById('cookieBanner').classList.add('hidden') }
+
+    window.addEventListener('load', () => {
+      applyLang();
+      if (!localStorage.getItem('terms_accepted')) document.getElementById('termsOverlay').classList.remove('hidden');
+      else document.getElementById('termsOverlay').classList.add('hidden');
+      const cc = document.cookie.split('; ').find(c => c.startsWith('cookie_consent='));
+      if (cc && cc.split('=')[1] === 'accepted') document.getElementById('cookieBanner').classList.add('hidden');
+      initSession();
+    });
+  </script>
+</body>
+
+</html>
