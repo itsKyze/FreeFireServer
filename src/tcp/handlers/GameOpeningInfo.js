@@ -123,6 +123,7 @@ const OPEN_MODES = [
     map_id: 7,
     game_mode: 23,
     match_mode: 1,
+    name: "PVP_AlphaIsland_Training",
     sort_id: 6,
     start_time: "00:00",
     end_time: "23:59",
