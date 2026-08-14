@@ -142,7 +142,10 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{City: "training", Fence0: ts.pos, Fence1: ts.pos}
 	}
 
-	if pl.GameMode == 1 {
+	// Battle Royale (Waiting Island) — game_mode 1 (BR Ranked).
+	// The matchmaker normalises the client's game_mode to 1 for BR Ranked in the JWT,
+	// so game_mode==1 is reliable here. map_id==1 is Bermuda.
+	if pl.MapID == 1 && pl.GameMode == 1 {
 		// Battle Royale Waiting Island (Spawn Island)
 		pos := v(135.0, 26.0, -1090.0)
 		face := v(0, 0, 1)

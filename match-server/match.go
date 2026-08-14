@@ -869,8 +869,10 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
-		if m.s != nil && m.s.player.GameMode == 1 {
-			// Battle Royale (Mode 1): Waiting Island countdown finished -> board plane / jump
+		// Detect BR: matchmaker normalises game_mode to 1 for BR Ranked in the JWT.
+		isBR := m.s != nil && m.s.player.MapID == 1 && m.s.player.GameMode == 1
+		if isBR {
+			// Battle Royale Waiting Island countdown finished -> board plane / jump
 			mid := m.s.player.MatchID
 			key := fmt.Sprintf("battle_start_%03d", mid)
 			m.broadcastAll(packet.CmdBattleStart, message.BattleStart(key, mid, mid))

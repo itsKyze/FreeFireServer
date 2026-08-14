@@ -85,6 +85,16 @@ async function queueSize() {
 function buildPrepareToken(account, matchId, team = 0, mode = null) {
   const acc = account || {};
   const sel = acc.selected_items || {};
+
+  // Normalise game_mode for Battle Royale: the client queues with game_mode=15 (CS) even
+  // when the player pressed the BR Ranked button, because the lobby maps both to the same
+  // CS-queue flow. Correct it to game_mode=1 (BR) when map_id=1 and match_mode=1 so that
+  // the Go match-server can distinguish BR from CS and spawn the player on the Waiting Island.
+  let effectiveGameMode = (mode && mode.game_mode) || 15;
+  if (mode && mode.map_id === 1 && mode.match_mode === 1 && effectiveGameMode === 15) {
+    effectiveGameMode = 1; // BR Ranked
+  }
+
   const claims = {
     aid: acc.uid || acc.account_id || 0,
     name: acc.nickname || 'Player',
@@ -92,7 +102,7 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
     role: acc.role || 0,
     mid: matchId,
     map_id: (mode && mode.map_id) || 1,
-    game_mode: (mode && mode.game_mode) || 15,
+    game_mode: effectiveGameMode,
     // team: the custom-room team the host arranged (group_id 1 or 2). 0 = "server chooses" — the
     // matchmaker/queue path passes nothing, so the match server keeps its balance-fill. A room passes
     // the member's group_id so the match faction (entity-id hibyte + FACTION_ID) is deterministic.
@@ -114,7 +124,7 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
     }
   };
   const token = jwt.sign(claims, config.match.jwtSecret, { expiresInSec: config.match.jwtTtlSec });
-  logger.info(`[mm] build_prepare_token aid=${claims.aid} mid=${matchId} map=${claims.map_id} mode=${claims.game_mode}`);
+  logger.info(`[mm] build_prepare_token aid=${claims.aid} mid=${matchId} map=${claims.map_id} mode=${claims.game_mode} (effective, raw=${(mode && mode.game_mode) || 15})`);
   return token;
 }
 
