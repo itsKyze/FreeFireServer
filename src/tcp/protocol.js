@@ -48,5 +48,10 @@ module.exports = {
   EAntiAddiction: enumValues('tcp.EAntiAddiction.Proto'),
   EAntiAddictionBanMode: enumValues('tcp.EAntiAddiction.TotalTimeBanMode'),
   EAntiAddictionAgeState: enumValues('tcp.EAntiAddiction.AgeState'),
+  // Chat / channel enums (EProtocol.CHANNEL=18, EProtocol.CHAT=30)
+  EChannel: enumValues('tcp.EChannel.Proto'),
+  EChannelErr: enumValues('tcp.EChannel.ErrCode'),
+  EChannelType: enumValues('tcp.EChannel.ChannelType'),
+  EChat: enumValues('tcp.EChat.Proto'),
   enumValues
 };
