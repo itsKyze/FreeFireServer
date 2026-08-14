@@ -5,7 +5,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { config, signState } = require('@auth/shared');
 
-const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
+const FRONTEND_DIR = path.resolve(__dirname, '..', '..', '..', 'frontend');
 const KEYS_DIR = path.join(FRONTEND_DIR, 'keys');
 const LOGIN_DIR = path.join(FRONTEND_DIR, 'login');
 const REGISTER_DIR = path.join(FRONTEND_DIR, 'register');
@@ -27,6 +27,17 @@ function buildDiscordAuthorizeUrl(pairId) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
+  // Ensure trailing slash on directories for proper relative asset loading
+  app.get('/keys', (req, res) => {
+    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+  });
+  app.get('/login', (req, res) => {
+    res.sendFile(path.join(LOGIN_DIR, 'index.html'));
+  });
+  app.get('/register', (req, res) => {
+    res.sendFile(path.join(REGISTER_DIR, 'index.html'));
+  });
+
   // Static assets under each frontend section
   app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
   app.use('/login', express.static(LOGIN_DIR, { index: 'index.html' }));
@@ -36,19 +47,6 @@ module.exports = function registerFrontendRoutes(app) {
   app.get('/auth/discord', (req, res) => {
     const authorizeUrl = buildDiscordAuthorizeUrl();
     res.redirect(authorizeUrl);
-  });
-
-  // Dedicated explicit page routes
-  app.get('/keys', (req, res) => {
-    res.sendFile(path.join(KEYS_DIR, 'index.html'));
-  });
-
-  app.get('/login', (req, res) => {
-    res.sendFile(path.join(LOGIN_DIR, 'index.html'));
-  });
-
-  app.get('/register', (req, res) => {
-    res.sendFile(path.join(REGISTER_DIR, 'index.html'));
   });
 
   // Root landing page

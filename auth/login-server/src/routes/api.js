@@ -226,7 +226,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
       ? decryptPayload(req.body.payload, sessionKey)
       : req.body || {};
 
-    const resp = { success: true, message: 'Key renovada com sucesso!' };
+    const resp = { success: true, message: 'Key renewed successfully! | تم تجديد المفتاح بنجاح!' };
     return res.status(200).json(sessionKey ? encryptResponse(resp, sessionKey) : resp);
   }));
 
@@ -240,7 +240,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
       ? decryptPayload(req.body.payload, sessionKey)
       : req.body || {};
 
-    const resp = { success: true, message: 'Senha alterada com sucesso!' };
+    const resp = { success: true, message: 'Password changed successfully! | تم تغيير كلمة المرور بنجاح!' };
     return res.status(200).json(sessionKey ? encryptResponse(resp, sessionKey) : resp);
   }));
 
@@ -277,20 +277,20 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
     if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
       return res.send(`
         <!DOCTYPE html>
-        <html>
-        <head><title>Login Success</title><meta charset="utf-8">
+        <html lang="ar" dir="rtl">
+        <head><title>Login Success | تسجيل الدخول</title><meta charset="utf-8">
         <style>body{background:#111;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;}</style>
         </head>
         <body>
-          <h2 style="color:#4caf50;">✅ Logged in successfully</h2>
-          <p>Bem-vindo(a), <strong>${escape(username)}</strong>!</p>
-          <a href="/keys" style="color:#e50914;margin-top:20px;text-decoration:none;border:1px solid #e50914;padding:8px 16px;border-radius:4px;">Ir para Painel</a>
+          <h2 style="color:#4caf50;">✅ Logged in successfully | تم تسجيل الدخول بنجاح</h2>
+          <p>Welcome, <strong>${escape(username)}</strong>! | مرحباً <strong>${escape(username)}</strong>!</p>
+          <a href="/keys" style="color:#e50914;margin-top:20px;text-decoration:none;border:1px solid #e50914;padding:8px 16px;border-radius:4px;">Go to Panel | الذهاب إلى اللوحة</a>
         </body>
         </html>
       `);
     }
 
-    return res.status(200).json({ success: true, username, message: 'Logged in successfully' });
+    return res.status(200).json({ success: true, username, message: 'Logged in successfully | تم تسجيل الدخول بنجاح' });
   });
 
   app.post('/panel/login', handlePanelLogin);
