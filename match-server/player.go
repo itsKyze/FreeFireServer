@@ -133,9 +133,9 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island) - Weapon selection & Target Range room
-		// Spawn at solid floor elevation Y=1.2 (feet level on room floor)
-		pos := v(704.0, 1.2, 582.0)
+		// Training Grounds (Alpha Island) - Weapon Selection & Target Range Platform
+		// Elevated Y=22.0 ensures player spawns above the training floor collider, not in water
+		pos := v(250.0, 22.0, 250.0)
 		face := v(0, 0, 1)
 		pl.SpawnPos = pos
 		pl.SpawnFace = face
@@ -144,19 +144,16 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{City: "training", Fence0: pos, Fence1: pos}
 	}
 
-	// Battle Royale (Waiting Island) — game_mode 1 (BR Ranked).
-	// The matchmaker normalises the client's game_mode to 1 for BR Ranked in the JWT,
-	// so game_mode==1 is reliable here. map_id==1 is Bermuda.
+	// Battle Royale (Bermuda Main Ground / Peak Center) — game_mode 1 (BR Ranked / Classic).
+	// Spawns player on solid high ground at Peak (Center of Bermuda) Y=85.0 to avoid sea/water.
 	if pl.MapID == 1 && pl.GameMode == 1 {
-		// Battle Royale Waiting Island (Spawn Island - Hall of Fame platform)
-		// Elevated Y=28.5 to ensure player lands on solid platform collider
-		pos := v(135.0, 28.5, -1090.0)
+		pos := v(520.0, 85.0, 60.0)
 		face := v(0, 0, 1)
 		pl.SpawnPos = pos
 		pl.SpawnFace = face
-		log.Printf("[mm-udp] BR Waiting Island spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+		log.Printf("[mm-udp] BR Bermuda (Peak) spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
 			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "waiting_island", Fence0: pos, Fence1: pos}
+		return csArena{City: "bermuda_peak", Fence0: pos, Fence1: pos}
 	}
 
 	var available []csArena
