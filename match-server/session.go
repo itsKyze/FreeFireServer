@@ -102,6 +102,7 @@ type session struct {
 	// 30Hz match-tick delta — the interpolation window stays ≈ the relay interval.
 	moveBase     uint32
 	moveBaseTick int32
+	posLogCount  uint32
 
 	// firing is true while this player holds the trigger (cmd 104 actionType=2 -> cmd 105); streamed
 	// as PRI field 21 START_FIRE_STATE so remote clients render its muzzle flash / tracer.

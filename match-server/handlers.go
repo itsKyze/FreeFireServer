@@ -227,16 +227,11 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	if len(p.Payload) >= 45 && s.moveBase == 0 {
 		s.moveBase = binary.LittleEndian.Uint32(p.Payload[41:45])
 	}
-	if cfg.debugPos {
-		log.Printf("[mm-udp] POS cmd=1001 -> (%.1f,%.1f,%.1f)", pos.X, pos.Y, pos.Z)
+	if s.posLogCount%60 == 0 { // log position every ~2 seconds (60 ticks at 30Hz)
+		log.Printf("[PLAYER-POS] uid=%d ent=%#x map=%d mode=%d -> pos=(%.2f, %.2f, %.2f)",
+			s.player.AccountID, s.entityID, s.player.MapID, s.player.GameMode, pos.X, pos.Y, pos.Z)
 	}
-	// reseedJoinBurst was re-emitting reliable cmd-101 and cmd-230 packets to live gameplay clients
-	// every 1s during position updates. Live clients already receive cmd-101/130 once on join;
-	// re-sending them over reliable RUDP during gameplay causes RUDP stream corruption, retransmit failures,
-	// and client disconnects. Keep disabled for live gameplay clients.
-	// if s.match != nil {
-	// 	s.match.reseedJoinBurst()
-	// }
+	s.posLogCount++
 }
 
 // handlePlayerQuit handles cmd 191 (RUDP_PLAYER_QUIT_REQ): acknowledge with the quit
