@@ -39,6 +39,24 @@ async function handleLoginGetProfile(reqObj, ctx) {
 
   const pet = account.pet || {};
 
+  // Ensure every profile has unlocked_level=8 and all 4 slots pre-opened
+  // so the character skill screen never shows lock icons.
+  const FULL_SLOTS = [
+    { slot_id: 0, skill_id: 0 },
+    { slot_id: 1, skill_id: 0 },
+    { slot_id: 2, skill_id: 0 },
+    { slot_id: 3, skill_id: 0 }
+  ];
+  for (const p of profiles) {
+    if ((p.unlocked_level || 1) < 8) p.unlocked_level = 8;
+    if (!Array.isArray(p.equiped_skills)) p.equiped_skills = [];
+    // Add missing slots (preserve existing skill assignments)
+    for (const slot of FULL_SLOTS) {
+      const exists = p.equiped_skills.some((s) => Number(s.slot_id) === slot.slot_id);
+      if (!exists) p.equiped_skills.push({ slot_id: slot.slot_id, skill_id: slot.skill_id });
+    }
+  }
+
   return {
     profile_res: { profiles },
     skill_res: { account_id: account.uid, skills },

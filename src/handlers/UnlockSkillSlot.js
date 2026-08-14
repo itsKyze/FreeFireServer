@@ -40,8 +40,19 @@ async function handler(reqObj, ctx) {
     if (!hasSlot) {
       prof.equiped_skills.push({ slot_id: slotId, skill_id: 0 });
     }
+    // Slot thresholds: slot0=lv1, slot1=lv2, slot2=lv4, slot3=lv6
+    // Always grant lv8 so all 4 slots are immediately unlocked visually.
+    const SLOT_LEVEL = [1, 2, 4, 6];
+    const needed = SLOT_LEVEL[slotId] || 8;
+    if ((prof.unlocked_level || 1) < needed) {
+      prof.unlocked_level = needed;
+    }
+    // Always ensure max unlock so character screen shows no lock icons
+    if ((prof.unlocked_level || 1) < 8) {
+      prof.unlocked_level = 8;
+    }
     await getRepo().save(account);
-    ctx.logger.info(`[UnlockSkillSlot] uid=${account.uid} avatar=${prof.avatar_id} unlocked slot=${slotId}`);
+    ctx.logger.info(`[UnlockSkillSlot] uid=${account.uid} avatar=${prof.avatar_id} slot=${slotId} level=${prof.unlocked_level}`);
   }
 
   return { profiles };

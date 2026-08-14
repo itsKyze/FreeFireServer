@@ -3,10 +3,7 @@
  *
  * Reference: select_profile @ htpp.py:2810. Flag the requested avatar as
  * selected (clearing the others), sync selected_items from it, persist, and
- * return the selected AvatarProfile. (sync_selected_items_from_profile
- * @ htpp.py:842)
- *
- * Ported from ported_6.js (handleSelectProfile), preserving logic exactly.
+ * return the selected AvatarProfile.
  */
 
 'use strict';
@@ -33,6 +30,10 @@ function handleSelectProfile(reqObj, ctx) {
     return {};
   }
 
+  if ((selected.unlocked_level || 1) < 8) {
+    selected.unlocked_level = 8;
+  }
+
   syncSelectedItemsFromProfile(account, selected);
   ctx.savePlayer();
   ctx.logger.info(`[ported_6] SelectProfile uid=${account.uid} avatar_id=${selectedId}`);
@@ -40,7 +41,7 @@ function handleSelectProfile(reqObj, ctx) {
   return {
     profile: {
       avatar_id: selected.avatar_id || 0,
-      unlocked_level: selected.unlocked_level || 1,
+      unlocked_level: selected.unlocked_level || 8,
       skin_color: selected.skin_color || 0,
       clothes: selected.clothes || [],
       equiped_skills: (selected.equiped_skills || []).map((s) => ({

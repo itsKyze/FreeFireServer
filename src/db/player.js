@@ -125,7 +125,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000005,
@@ -133,7 +133,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000006,
@@ -141,7 +141,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000006,
@@ -149,7 +149,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000007,
@@ -157,7 +157,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000007,
@@ -165,7 +165,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000008,
@@ -173,7 +173,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000008,
@@ -181,7 +181,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000009,
@@ -189,7 +189,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000009,
@@ -197,7 +197,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000010,
@@ -205,7 +205,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000010,
@@ -213,7 +213,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000011,
@@ -221,7 +221,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000011,
@@ -229,7 +229,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000012,
@@ -237,7 +237,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000012,
@@ -245,7 +245,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000013,
@@ -253,7 +253,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000013,
@@ -261,7 +261,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 1906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000014,
@@ -269,7 +269,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000014,
@@ -277,7 +277,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000015,
@@ -285,7 +285,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000015,
@@ -293,7 +293,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000016,
@@ -301,7 +301,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000016,
@@ -309,7 +309,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000017,
@@ -317,7 +317,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000017,
@@ -325,7 +325,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000018,
@@ -333,7 +333,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000018,
@@ -341,7 +341,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 2806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000019,
@@ -349,7 +349,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000019,
@@ -357,7 +357,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000020,
@@ -365,7 +365,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000020,
@@ -373,7 +373,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000021,
@@ -381,7 +381,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000021,
@@ -389,7 +389,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000022,
@@ -397,7 +397,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000022,
@@ -405,7 +405,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000023,
@@ -413,7 +413,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 101000023,
@@ -421,7 +421,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000024,
@@ -429,7 +429,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 3806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000025,
@@ -437,7 +437,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000026,
@@ -445,7 +445,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000027,
@@ -453,7 +453,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000028,
@@ -461,7 +461,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000029,
@@ -469,7 +469,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000030,
@@ -477,7 +477,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000031,
@@ -485,7 +485,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000032,
@@ -493,7 +493,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 4906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000033,
@@ -501,7 +501,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 5006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         },
         {
           avatar_id: 102000034,
@@ -509,7 +509,7 @@ function createDefaultPlayer(uid) {
           equiped_skills: [{ skill_id: 5206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 8
         }
       ]
     },
@@ -754,3 +754,4 @@ module.exports = {
   createFromLogin,
   save
 };
+

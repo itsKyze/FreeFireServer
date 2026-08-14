@@ -1,9 +1,7 @@
 /**
  * GetProfiles  (AvatarProfile -> CSGetProfileListRes)
  * reference: get_profiles @ htpp.py:2385 -> filters blocked avatars, ensures a
- * selected profile exists, persists the fix. (Reference returns empty bytes; we
- * also return the filtered roster, which is what resType CSGetProfileListRes
- * carries.) Ported from ported_5.js.
+ * selected profile exists, persists the fix.
  */
 
 'use strict';
@@ -24,6 +22,22 @@ function handleGetProfiles(reqObj, ctx) {
       p.equiped_skills && p.equiped_skills[0] ? p.equiped_skills[0].skill_id || 0 : 0;
     return !BLOCKED_AVATARS.includes(avatarId) && !BLOCKED_AVATARS.includes(skillId);
   });
+
+  const FULL_SLOTS = [
+    { slot_id: 0, skill_id: 0 },
+    { slot_id: 1, skill_id: 0 },
+    { slot_id: 2, skill_id: 0 },
+    { slot_id: 3, skill_id: 0 }
+  ];
+
+  for (const p of filtered) {
+    if ((p.unlocked_level || 1) < 8) p.unlocked_level = 8;
+    if (!Array.isArray(p.equiped_skills)) p.equiped_skills = [];
+    for (const slot of FULL_SLOTS) {
+      const exists = p.equiped_skills.some((s) => Number(s.slot_id) === slot.slot_id);
+      if (!exists) p.equiped_skills.push({ slot_id: slot.slot_id, skill_id: slot.skill_id });
+    }
+  }
 
   // Ensure exactly one profile is flagged selected (reference [FIX]).
   if (filtered.length && !filtered.some((p) => p.is_selected)) {
