@@ -296,6 +296,24 @@ func (m *Match) sweepDisconnects(now time.Time) {
 	}
 }
 
+func (m *Match) isTraining() bool {
+	if m.s == nil {
+		return false
+	}
+	return m.s.player.MapID == 7 || m.s.player.GameMode == 23
+}
+
+func (m *Match) isBR() bool {
+	if m.s == nil {
+		return false
+	}
+	return m.s.player.MapID == 1 && m.s.player.GameMode == 1
+}
+
+func (m *Match) isCS() bool {
+	return !m.isBR() && !m.isTraining()
+}
+
 // admitFirst runs the join handshake for the FIRST player of a fresh match: pick the arena/spawn,
 // seed the round + enemy bot, answer the join (cmd 100 + cmd 101 self + cmd 101 bot + cmd 130),
 // draw the zone, and start the match loop. m.arena/round/bot are the match's — set once here. Later
@@ -316,9 +334,12 @@ func (m *Match) admitFirst(s *session) {
 	s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished")
 	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
 		"cmd=176 SYNC_REGION_ACTIVITIES (DEFAULT) — trigger dynamic-prefab visibility (jump pads/boxes)")
-	s.sendData(packet.CmdInGameChat, message.SendInGameMessages([]string{"Apenas testando umas coisas aqui"}, "System"))
-	s.broadcastZone()      // draw the safe zone at the NEW city now that the player joined
-	m.broadcastZoneIndex() // name that city in the round-intro UI (cmd 457 per-player zone index)
+
+	if m.isCS() {
+		s.sendData(packet.CmdInGameChat, message.SendInGameMessages([]string{"Apenas testando umas coisas aqui"}, "System"))
+		s.broadcastZone()      // draw the safe zone at the NEW city now that the player joined
+		m.broadcastZoneIndex() // name that city in the round-intro UI (cmd 457 per-player zone index)
+	}
 	s.startCSMatch()
 }
 
@@ -442,7 +463,16 @@ func (m *Match) run() {
 	m.matchStart = time.Now()
 	m.initHP()
 
-	m.enter(time.Now(), phSetupBind, bindDelay)
+	if m.isTraining() {
+		// Training is free sandbox mode: enter Fight directly, hold indefinitely
+		m.enter(time.Now(), phFight, holdDur)
+	} else if m.isBR() {
+		// Battle Royale: 20 seconds Waiting Island countdown on phPrepare
+		m.enter(time.Now(), phPrepare, 20*time.Second)
+	} else {
+		// CS: standard setup bind delay
+		m.enter(time.Now(), phSetupBind, bindDelay)
+	}
 	m.streamClock() // seed the client clock at t=0 (the old serverTimeLoop sent one immediately)
 
 	t := time.NewTicker(baseTick)
@@ -491,10 +521,23 @@ func (m *Match) run() {
 	}
 }
 
-// stream broadcasts the current phase's GRI + PRI for one tick (nothing during the silent
-// setup/intro-wait windows). Mirrors the old streamPhase inner body; sendVar fans out (Step 2).
+// stream pushes the current CS match state to the primary client session (GRI fields 1..5)
+// and the per-player stats (PRI fields 10, 29, 31). A transition forces this so the first GRI
+// lands immediately. Replaces csSyncLoop + streamPhase.
 func (m *Match) stream() {
 	s := m.s
+	if s == nil {
+		return
+	}
+
+	// Always sync Player Replication Info (PRI)
+	s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
+
+	// CS-only sync: CS GRI is strictly for Contra Squad (shop, rounds, safezone countdowns)
+	if !m.isCS() {
+		return
+	}
+
 	phase, ok := griPhase(m.phase)
 	if !ok {
 		return // silent window (clock only)
@@ -509,7 +552,6 @@ func (m *Match) stream() {
 	// timer once match mode 6 made the phase-countdown HUD exist. phaseParam stays constant across a held
 	// phase (fixed deadline), so it doesn't re-fire the client's phase-change handler each tick.
 	state, stateDeadline := m.matchState()
-	s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
 	s.sendVar(packet.CmdGRISync, message.CSGRIInit(m.settings.maxRound, uint8(m.round-1)), 1) // fields 1,2 (round config)
 	s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(state, stateDeadline), 1)            // field 5 (waiting/cancel overlay)
 	s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
@@ -753,14 +795,6 @@ func (m *Match) enterPrepare(now time.Time) {
 	m.startBuyPhase(now) // enough players (custom room, later round, or balanced matchmade teams): buy phase + lock
 }
 
-// startFight begins the Fight phase (ends on the enemy/player-dead condition, not the deadline)
-// and starts the safe zone. holdDur only feeds phaseParam a stable countdown; advancePhase ends
-// Fight via the condition check, which runs before the deadline check.
-func (m *Match) startFight(now time.Time) {
-	m.enter(now, phFight, holdDur)
-	m.startZone()
-}
-
 // teamsReady reports whether the roster is balanced enough to start: both teams have at least one human AND
 // equal counts. allocSlot alternates joiners across the two teams, so 2 players => 1v1 => ready; a lone
 // player sits at 1v0 and keeps waiting.
@@ -835,10 +869,43 @@ func (m *Match) spawnFallbackBot() {
 	log.Printf("[mm-udp] MATCH_BOT: filled the opponent with a bot ent=%#x", m.botEntity)
 }
 
+// startFight begins the Fight phase (ends on the enemy/player-dead condition, not the deadline)
+// and starts the safe zone. holdDur only feeds phaseParam a stable countdown; advancePhase ends
+// Fight via the condition check, which runs before the deadline check.
+func (m *Match) startFight(now time.Time) {
+	m.enter(now, phFight, holdDur)
+	if m.isCS() {
+		m.startZone()
+	}
+}
+
 // advancePhase runs the state machine each tick: Fight ends on a condition, every other phase
 // on its deadline. Each edge fires the side effects + moves to the next phase.
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
+
+	if m.isTraining() {
+		// Training is sandbox — stay in phFight, no phase changes, no teleports
+		return
+	}
+
+	if m.isBR() {
+		switch m.phase {
+		case phPrepare:
+			if !m.deadline.IsZero() && (now.After(m.deadline) || now.Equal(m.deadline)) {
+				// Waiting Island countdown finished -> board plane (cmd 110)
+				mid := m.s.player.MatchID
+				key := fmt.Sprintf("battle_start_%03d", mid)
+				m.broadcastAll(packet.CmdBattleStart, message.BattleStart(key, mid, mid))
+				log.Printf("[mm-udp] BR Waiting Island timer finished -> BATTLE_START (cmd 110) mid=%d sent to board plane!", mid)
+				m.enter(now, phFight, holdDur)
+			}
+		case phFight:
+			// BR Battle: continuous combat, no CS round-end triggers or teleports
+		}
+		return
+	}
+
 	if m.phase == phFight { // condition-based, not a deadline
 		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
 			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
@@ -869,17 +936,6 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
-		// Detect BR: matchmaker normalises game_mode to 1 for BR Ranked in the JWT.
-		isBR := m.s != nil && m.s.player.MapID == 1 && m.s.player.GameMode == 1
-		if isBR {
-			// Battle Royale Waiting Island countdown finished -> board plane / jump
-			mid := m.s.player.MatchID
-			key := fmt.Sprintf("battle_start_%03d", mid)
-			m.broadcastAll(packet.CmdBattleStart, message.BattleStart(key, mid, mid))
-			log.Printf("[mm-udp] BR Waiting Island timer finished -> BATTLE_START (cmd 110) mid=%d sent to board plane!", mid)
-			m.startFight(now)
-			return
-		}
 		if m.started {
 			m.startFight(now) // normal buy phase ended -> Fight
 		} else if cfg.matchBot { // the waiting hold expired with too few players -> bot fill (MATCH_BOT dev) ...
