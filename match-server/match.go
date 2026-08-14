@@ -869,6 +869,15 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
+		if m.s != nil && m.s.player.GameMode == 1 {
+			// Battle Royale (Mode 1): Waiting Island countdown finished -> board plane / jump
+			mid := m.s.player.MatchID
+			key := fmt.Sprintf("battle_start_%03d", mid)
+			m.broadcastAll(packet.CmdBattleStart, message.BattleStart(key, mid, mid))
+			log.Printf("[mm-udp] BR Waiting Island timer finished -> BATTLE_START (cmd 110) mid=%d sent to board plane!", mid)
+			m.startFight(now)
+			return
+		}
 		if m.started {
 			m.startFight(now) // normal buy phase ended -> Fight
 		} else if cfg.matchBot { // the waiting hold expired with too few players -> bot fill (MATCH_BOT dev) ...

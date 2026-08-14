@@ -133,14 +133,24 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island) - use calibrated spawn from spawns.go.
-		// Change trainingSpawnIdx (0-4) in spawns.go to find the correct ground position.
+		// Training Grounds (Alpha Island) - Weapon selection & Target Range room
 		ts := trainingSpawns[trainingSpawnIdx]
 		pl.SpawnPos = ts.pos
 		pl.SpawnFace = ts.face
 		log.Printf("[mm-udp] Training Ground spawn[%d]: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
 			trainingSpawnIdx, pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "training"}
+		return csArena{City: "training", Fence0: ts.pos, Fence1: ts.pos}
+	}
+
+	if pl.GameMode == 1 {
+		// Battle Royale Waiting Island (Spawn Island)
+		pos := v(135.0, 26.0, -1090.0)
+		face := v(0, 0, 1)
+		pl.SpawnPos = pos
+		pl.SpawnFace = face
+		log.Printf("[mm-udp] BR Waiting Island spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return csArena{City: "waiting_island", Fence0: pos, Fence1: pos}
 	}
 
 	var available []csArena
