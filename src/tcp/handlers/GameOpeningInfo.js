@@ -146,11 +146,17 @@ function handler(reqObj, ctx) {
     `[tcp] GameOpeningInfo region="${reqObj.region || ''}" lang="${reqObj.language || ''}" ` +
     `-> ${OPEN_MODES.length} open mode(s)`
   );
+
+  const levelLimits = OPEN_MODES.map((m) => ({
+    map_id: m.map_id,
+    game_mode: m.game_mode,
+    level: 1
+  }));
+
   return {
     opening_info_list: { gameOpeningInfos: OPEN_MODES },
-    // server timezone offset (east of UTC) in seconds; only relevant to timed
-    // events, of which we advertise none.
-    timezone_offset_secs: -new Date().getTimezoneOffset() * 60
+    timezone_offset_secs: -new Date().getTimezoneOffset() * 60,
+    mode_level_limit_list: { mode_level_limits: levelLimits }
   };
 }
 

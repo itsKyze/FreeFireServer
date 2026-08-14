@@ -66,9 +66,41 @@ function csDrop(id, roomType) {
   return obj
 }
 
+function brRule(roomType) {
+  return {
+    map_id: 1,
+    game_mode: 1,
+    group_mode: 0,
+    members: [48, 30, 20, 10],
+    spectators: [0, 1, 2, 4, 8],
+    room_type: roomType,
+    min_member_cnt: 1,
+    enable_voice_chat: true
+  };
+}
+
+function trainingRule(roomType) {
+  return {
+    map_id: 7,
+    game_mode: 23,
+    group_mode: 0,
+    members: [1, 2, 4, 8],
+    spectators: [0, 1, 2],
+    room_type: roomType,
+    min_member_cnt: 1,
+    enable_voice_chat: true
+  };
+}
+
 async function handler(reqObj, ctx) {
   const res = {
-    room_create_rules: [csRule(ROOM_TYPE_CASUAL), csRule(ROOM_TYPE_LEAGUE)],
+    room_create_rules: [
+      csRule(ROOM_TYPE_CASUAL),
+      csRule(ROOM_TYPE_LEAGUE),
+      brRule(ROOM_TYPE_CASUAL),
+      brRule(ROOM_TYPE_LEAGUE),
+      trainingRule(ROOM_TYPE_CASUAL)
+    ],
     room_create_rule_drops: [csDrop(1, ROOM_TYPE_CASUAL)]
   };
   ctx.logger.info(`[tcp] RoomCreateRule uid=${ctx.account.uid} -> ${res.room_create_rules.length} rules / ${res.room_create_rule_drops.length} drops`);
