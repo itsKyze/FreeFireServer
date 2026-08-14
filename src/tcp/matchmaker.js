@@ -31,8 +31,8 @@ const fleet = require('./fleet');
 const { getBus } = require('../bus/instance');
 const { getRepo } = require('../db/repo');
 
-const MIN_PLAYERS = Number(process.env.MM_MIN_PLAYERS || 2);    // form a match at N players...
-const TIMEOUT_MS = Number(process.env.MM_TIMEOUT_MS || 10000);  // ...or after this wait
+const MIN_PLAYERS = Number(process.env.MM_MIN_PLAYERS || 1);    // form a match at N players (1 for solo private server)
+const TIMEOUT_MS = Number(process.env.MM_TIMEOUT_MS || 5000);  // ...or after this wait
 const TICK_MS = Number(process.env.MM_TICK_MS || 1000);         // service poll period (Redis-backed queue)
 const MATCH_SIZE = Number(process.env.MM_MATCH_SIZE || 50);     // cap players per formed match (floods)
 const LEASE_MS = Number(process.env.MM_LEASE_MS || 15000);      // leader lease TTL (failover time upper-bound)
