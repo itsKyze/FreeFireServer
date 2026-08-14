@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SOFAYGO SERVER - Login</title>
+    <script src="js/api.js" async="" defer=""></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Rajdhani', Arial, sans-serif;
+            background: linear-gradient(135deg, #0d0d0d 0%, #1a1a1a 50%, #0d0d0d 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.85);
+            border-bottom: 2px solid #e50914;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+        }
+        .top-bar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .top-bar-logo span.fire { font-size: 22px; }
+        .top-bar-logo span.name {
+            color: #e50914;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .lang-select {
+            background: #111;
+            color: #ccc;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-family: 'Rajdhani', Arial, sans-serif;
+            cursor: pointer;
+        }
+        .container {
+            background: linear-gradient(145deg, #1a1a1a 0%, #111 100%);
+            border: 1px solid #2a2a2a;
+            border-radius: 10px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            margin-top: 60px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .logo .icon { font-size: 42px; }
+        .logo h1 {
+            color: #e50914;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 8px;
+        }
+        .logo p { color: #666; font-size: 13px; margin-top: 4px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            color: #e50914;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0a0a0a;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            color: #eee;
+            font-size: 14px;
+            font-family: 'Rajdhani', Arial, sans-serif;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff3b4e;
+        }
+        .form-group input::placeholder { color: #444; }
+        .captcha-box {
+            margin: 18px 0;
+            display: flex;
+            justify-content: center;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e50914 0%, #ff3b4e 100%);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Rajdhani', Arial, sans-serif;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.2s;
+        }
+        .btn-login:hover { opacity: 0.9; }
+        .btn-login:disabled { opacity: 0.4; cursor: not-allowed; }
+        .error {
+            background: rgba(244,67,54,0.1);
+            border: 1px solid rgba(244,67,54,0.3);
+            color: #f44336;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            text-align: center;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .footer a {
+            color: #555;
+            font-size: 11px;
+            text-decoration: none;
+        }
+        .footer a:hover { color: #e50914; }
+        .disclaimer-text {
+            text-align: center;
+            color: #444;
+            font-size: 10px;
+            margin-top: 20px;
+            max-width: 400px;
+            line-height: 1.4;
+        }
+        .disclaimer-text strong { color: #e50914; }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="top-bar-logo">
+            <img src="https://sofaygotech.github.io/resources/sofaygo_baner.png" alt="SOFAYGO SERVER" style="height: 40px; width: auto; object-fit: contain; vertical-align: middle;">
+            <span class="name">SOFAYGO SERVER</span>
+        </div>
+        <select id="langSelect" class="lang-select" onchange="setLang(this.value)">
+            <option value="ar">العربية (AR)</option>
+            <option value="en">English (EN)</option>
+        </select>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <div class="icon"><img src="https://sofaygotech.github.io/resources/sofaygo_baner.png" alt="SOFAYGO SERVER" style="height: 60px; width: auto; object-fit: contain; vertical-align: middle;"></div>
+            <h1 id="loginTitle">تسجيل الدخول</h1>
+            <p id="loginSubtitle">سجّل الدخول باستخدام بيانات حسابك في اللعبة</p>
+        </div>
+
+        
+
+        <form id="panelLoginForm" method="POST" action="/panel/login">
+            <div class="form-group">
+                <label id="lblUser">اسم المستخدم</label>
+                <input type="text" name="username" id="username" required="" autocomplete="off" placeholder="أدخل اسم المستخدم">
+            </div>
+            <div class="form-group">
+                <label id="lblPass">كلمة المرور</label>
+                <input type="password" name="password" id="password" required="" placeholder="أدخل كلمة المرور">
+            </div>
+            <div class="captcha-box">
+                <div class="h-captcha" data-sitekey="94bea0ac-d6dc-45ec-adce-d2fe24f06076" data-theme="dark" data-callback="onCaptcha" data-expired-callback="onCaptchaExpire"></div>
+            </div>
+            <button type="submit" class="btn-login" id="btnLogin" disabled="">دخول</button>
+        </form>
+
+        <div class="footer">
+            <a href="/terms" id="linkTerms">شروط الخدمة</a> | <a href="/privacy" id="linkPrivacy">سياسة الخصوصية</a>
+        </div>
+    </div>
+
+    <div class="disclaimer-text" id="disclaimerText">هذا مشروع مجتمعي مستقل. غير تابع أو معتمد من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.</div>
+
+    <script>
+        var LANG = {
+            ar: {
+                title: 'حسابي',
+                subtitle: 'سجّل الدخول باستخدام بيانات حسابك في اللعبة',
+                user: 'اسم المستخدم', user_ph: 'أدخل اسم المستخدم',
+                pass: 'كلمة المرور', pass_ph: 'أدخل كلمة المرور',
+                btn: 'تسجيل الدخول', btn_loading: 'جاري الدخول...',
+                captcha_alert: 'يرجى إكمال اختبار التحقق (الكابتشا) أولاً.',
+                terms: 'شروط الخدمة', privacy: 'سياسة الخصوصية',
+                disclaimer: 'هذا مشروع مجتمعي مستقل. غير تابع أو معتمد من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.'
+            },
+            en: {
+                title: 'MY ACCOUNT',
+                subtitle: 'Sign in with your game credentials',
+                user: 'Username', user_ph: 'Enter your username',
+                pass: 'Password', pass_ph: 'Enter your password',
+                btn: 'SIGN IN', btn_loading: 'SIGNING IN...',
+                captcha_alert: 'Please complete the captcha before signing in.',
+                terms: 'Terms of Service', privacy: 'Privacy Policy',
+                disclaimer: 'This is an independent project. Not affiliated, endorsed or connected to <strong>Garena</strong>, <strong>Free Fire</strong> or its subsidiaries.'
+            }
+        };
+
+        function getLang() { return localStorage.getItem('panel_lang') || 'ar'; }
+        function setLang(v) { localStorage.setItem('panel_lang', v); applyLang(); }
+
+        function applyLang() {
+            var lang = getLang();
+            var l = LANG[lang] || LANG.ar;
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            document.getElementById('langSelect').value = lang;
+            document.getElementById('loginTitle').textContent = l.title;
+            document.getElementById('loginSubtitle').textContent = l.subtitle;
+            document.getElementById('lblUser').textContent = l.user;
+            document.getElementById('username').placeholder = l.user_ph;
+            document.getElementById('lblPass').textContent = l.pass;
+            document.getElementById('password').placeholder = l.pass_ph;
+            if (!captchaOk) document.getElementById('btnLogin').textContent = l.btn;
+            document.getElementById('linkTerms').textContent = l.terms;
+            document.getElementById('linkPrivacy').textContent = l.privacy;
+            document.getElementById('disclaimerText').innerHTML = l.disclaimer;
+        }
+
+        var captchaOk = false;
+        function onCaptcha(token) { captchaOk = true; document.getElementById('btnLogin').disabled = false; }
+        function onCaptchaExpire() { captchaOk = false; document.getElementById('btnLogin').disabled = true; }
+
+        document.getElementById('panelLoginForm').onsubmit = function(e) {
+            var l = LANG[getLang()] || LANG.pt;
+            if (!captchaOk) { e.preventDefault(); alert(l.captcha_alert); return false; }
+            document.getElementById('btnLogin').disabled = true;
+            document.getElementById('btnLogin').textContent = l.btn_loading;
+            return true;
+        };
+
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); document.getElementById('panelLoginForm').requestSubmit(); }
+        });
+
+        applyLang();
+    </script>
+
+</body></html>

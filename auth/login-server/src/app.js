@@ -15,23 +15,25 @@ const registerDialogRoutes = require('./routes/dialog');
 const registerDiscordRoutes = require('./routes/discord');
 const registerLegalRoutes = require('./routes/legal');
 const registerPairRoutes = require('./routes/pair');
+const registerApiRoutes = require('./routes/api');
+const registerFrontendRoutes = require('./routes/frontend');
 const renderErrorPage = require('./views/error');
 
 const STATIC_DIR = path.join(__dirname, '..', 'static');
 
 const SERVICE = 'login-server';
 
-// CSP applied to every response. HTML pages carry inline styles, so
-// style-src 'unsafe-inline' is required. There is no inline script anywhere
-// in the login flow (the redirect page uses <meta http-equiv="refresh">).
+// CSP configured to allow Google Fonts, hCaptcha, and frontend scripts/styles
 const CSP_HEADER = [
-  "default-src 'self'",
+  "default-src 'self' https: data: blob:",
   "base-uri 'self'",
-  "frame-ancestors 'none'",
-  "img-src 'self' data:",
-  "style-src 'self' 'unsafe-inline'",
-  "font-src 'self'",
-  "script-src 'self'",
+  "frame-ancestors 'self'",
+  "img-src 'self' data: https: blob:",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.hcaptcha.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://hcaptcha.com https://*.hcaptcha.com https://fonts.googleapis.com",
+  "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
+  "connect-src 'self' https: http:",
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
@@ -58,19 +60,23 @@ function createApp({ guests, accounts, pairings }) {
     next();
   });
 
-  // Serve the polling script under /static/. Same-origin, so the strict
-  // CSP applied above (script-src 'self') allows the WebView to load it.
+  // Serve the polling script under /static/.
   app.use('/static', express.static(STATIC_DIR, {
     maxAge: '1h',
     fallthrough: false,
     index: false,
   }));
 
+  // Core Auth & Microservice routes
   registerMiscRoutes(app);
   registerLegalRoutes(app);
   registerPairRoutes(app, { pairings });
   registerDialogRoutes(app, { pairings });
   registerDiscordRoutes(app, { guests, accounts, pairings });
+
+  // Frontend API & Static Pages
+  registerApiRoutes(app, { guests, accounts });
+  registerFrontendRoutes(app);
 
   // 404 fallback.
   app.use((req, res) => {

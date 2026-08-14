@@ -1,0 +1,58 @@
+'use strict';
+
+const path = require('path');
+const express = require('express');
+const crypto = require('crypto');
+const { config, signState } = require('@auth/shared');
+
+const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
+const KEYS_DIR = path.join(FRONTEND_DIR, 'keys');
+const LOGIN_DIR = path.join(FRONTEND_DIR, 'login');
+const REGISTER_DIR = path.join(FRONTEND_DIR, 'register');
+
+function buildDiscordAuthorizeUrl(pairId) {
+  const state = signState(
+    { redirect_uri: 'fbconnect://success', pair_id: pairId || crypto.randomUUID() },
+    { secret: config.OAUTH_STATE_SECRET }
+  );
+  const params = new URLSearchParams({
+    response_type: 'code',
+    client_id: config.DISCORD_CLIENT_ID,
+    scope: 'identify email',
+    redirect_uri: config.DISCORD_REDIRECT_URI,
+    state,
+    prompt: 'none',
+  });
+  return `https://discord.com/api/oauth2/authorize?${params.toString()}`;
+}
+
+module.exports = function registerFrontendRoutes(app) {
+  // Static assets under each frontend section
+  app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
+  app.use('/login', express.static(LOGIN_DIR, { index: 'index.html' }));
+  app.use('/register', express.static(REGISTER_DIR, { index: 'index.html' }));
+
+  // Discord OAuth initiation shortcut
+  app.get('/auth/discord', (req, res) => {
+    const authorizeUrl = buildDiscordAuthorizeUrl();
+    res.redirect(authorizeUrl);
+  });
+
+  // Dedicated explicit page routes
+  app.get('/keys', (req, res) => {
+    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+  });
+
+  app.get('/login', (req, res) => {
+    res.sendFile(path.join(LOGIN_DIR, 'index.html'));
+  });
+
+  app.get('/register', (req, res) => {
+    res.sendFile(path.join(REGISTER_DIR, 'index.html'));
+  });
+
+  // Root landing page
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+  });
+};
