@@ -64,7 +64,7 @@ router.get('/ver.php', async (req, res) => {
         "code": isServerOpen ? 0 : 1,
         "country_code": process.env.COUNTRY_CODE || "BR",
         "force_to_restart_app": forceRestart,
-        "gdpr_version": 2,
+        "gdpr_version": Number(process.env.GDPR_VERSION || 3),
         "is_firewall_open": false,
         "is_review_server": false,
         "is_server_open": isServerOpen,
