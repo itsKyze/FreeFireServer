@@ -53,7 +53,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           type: 0,
           platform: 0,
           weight: 1,
-          country_code: 'BR',
+          country_code: process.env.COUNTRY_CODE || 'ME',
           using_version: 0,
           active_phone_quality: 0,
           id_last_num: ''
