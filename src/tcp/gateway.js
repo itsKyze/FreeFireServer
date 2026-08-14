@@ -66,17 +66,25 @@ async function isBanned(account) {
 }
 
 function register(entry) {
-  const prev = sessions.get(entry.account.uid);
-  if (prev) {
-    if (prev.graceTimer) {
-      clearTimeout(prev.graceTimer);
-      prev.graceTimer = null;
+  let session = sessions.get(entry.account.uid);
+  if (session) {
+    if (session.graceTimer) {
+      clearTimeout(session.graceTimer);
+      session.graceTimer = null;
     }
-    if (prev.socket && prev.socket !== entry.socket) {
-      try { prev.socket.destroy(); } catch (e) { /* ignore */ }
-    }
+    session.account = entry.account;
+    session.region = entry.region;
+    session.lastSeen = Date.now();
+    session.state = 'CONNECTED';
+    session.sessionVersion = (session.sessionVersion || 0) + 1;
+    if (!session.sockets) session.sockets = new Set();
+    session.sockets.add(entry.socket);
+    session.socket = entry.socket;
+    return session;
   }
+  entry.sockets = new Set([entry.socket]);
   sessions.set(entry.account.uid, entry);
+  return entry;
 }
 
 function handleConnection(socket) {
@@ -123,28 +131,38 @@ function handleConnection(socket) {
     const uidStr = entry ? `uid=${entry.account.uid}` : '(unauth)';
     logger.info(`[TCP_CLOSE] ${uidStr} peer=${peer} hadError=${hadError} duration=${durationMs}ms`);
 
-    if (entry && sessions.get(entry.account.uid) && sessions.get(entry.account.uid).sessionVersion === entry.sessionVersion) {
+    if (entry) {
       const activeSession = sessions.get(entry.account.uid);
-      activeSession.state = 'CONNECTION_LOST';
-      activeSession.disconnectedAt = Date.now();
-
-      logger.info(`[tcp] connection lost uid=${entry.account.uid} (${peer}), entering ${DISCONNECT_GRACE_MS / 1000}s grace period`);
-
-      // Defer room/matchmaker eviction for 30s so quick reconnects preserve state
-      activeSession.graceTimer = setTimeout(() => {
-        const current = sessions.get(entry.account.uid);
-        if (current && current.sessionVersion === entry.sessionVersion && current.state === 'CONNECTION_LOST') {
-          sessions.delete(entry.account.uid);
-          matchmaker.cancel(entry.account.uid);
-          rooms.handleDisconnect(entry.account.uid);
-          groups.leave(entry.account, module.exports);
-          markOffline(entry.account.uid);
-          discordLogger.logPlayerLeave(entry.account.uid, entry.account.nickname || 'Unknown', 'grace_period_expired');
-          logger.info(`[tcp] disconnect grace period expired uid=${entry.account.uid}`);
+      if (activeSession) {
+        if (activeSession.sockets) {
+          activeSession.sockets.delete(socket);
         }
-      }, DISCONNECT_GRACE_MS);
+        if (activeSession.sockets && activeSession.sockets.size > 0) {
+          activeSession.socket = activeSession.sockets.values().next().value;
+          logger.info(`[tcp] socket closed for uid=${entry.account.uid} (${peer}), ${activeSession.sockets.size} active socket(s) remaining`);
+          return;
+        }
+
+        activeSession.state = 'CONNECTION_LOST';
+        activeSession.disconnectedAt = Date.now();
+
+        logger.info(`[tcp] connection lost uid=${entry.account.uid} (${peer}), entering ${DISCONNECT_GRACE_MS / 1000}s grace period`);
+
+        activeSession.graceTimer = setTimeout(() => {
+          const current = sessions.get(entry.account.uid);
+          if (current && (!current.sockets || current.sockets.size === 0) && current.state === 'CONNECTION_LOST') {
+            sessions.delete(entry.account.uid);
+            matchmaker.cancel(entry.account.uid);
+            rooms.handleDisconnect(entry.account.uid);
+            groups.leave(entry.account, module.exports);
+            markOffline(entry.account.uid);
+            discordLogger.logPlayerLeave(entry.account.uid, entry.account.nickname || 'Unknown', 'grace_period_expired');
+            logger.info(`[tcp] disconnect grace period expired uid=${entry.account.uid}`);
+          }
+        }, DISCONNECT_GRACE_MS);
+      }
     } else {
-      logger.info(`[tcp] disconnected ${entry ? 'uid=' + entry.account.uid + ' (stale) ' : '(unauth) '}${peer}`);
+      logger.info(`[tcp] disconnected (unauth) ${peer}`);
     }
   });
   socket.on('error', (e) => logger.warn(`[tcp] socket error ${peer}: ${e.code}`));
@@ -287,38 +305,41 @@ async function handleApp(socket, entry, protocol, payload) {
     `(protocol=${protocol} cmd=${resCmd} ret=${result.ret || 0}, ${content.length}B)`);
 }
 
-// Wrap `content` in a MessageNotify and send it as a framed, AES-encrypted
-// packet (frame cmd = protocol).
+// Wrap `content` in a MessageNotify and send it as a framed packet.
 function sendNotify(socket, accountId, protocol, ret, cmd, content) {
   const MessageNotify = lookup('MessageNotify');
   const bytes = MessageNotify.encode(MessageNotify.fromObject({
     account_id: accountId, protocol, ret, cmd, content: content || Buffer.alloc(0)
   })).finish();
-  // server->client payload is PLAINTEXT protobuf (client never decrypts recvs).
-  socket.write(encodeServerFrame(protocol, Buffer.from(bytes)));
+  try {
+    socket.write(encodeServerFrame(protocol, Buffer.from(bytes)));
+  } catch (e) { /* ignore write errors */ }
+}
+
+function broadcastToEntry(entry, accountId, frame) {
+  if (entry.sockets && entry.sockets.size > 0) {
+    for (const sock of entry.sockets) {
+      try {
+        sock.write(frame);
+      } catch (e) {
+        entry.sockets.delete(sock);
+      }
+    }
+  } else if (entry.socket) {
+    try { entry.socket.write(frame); } catch (e) { /* ignore */ }
+  }
 }
 
 // --- server push API -------------------------------------------------------
 
-/**
- * Send raw bytes as a frame with command `cmd`. NOTE: server->client payloads
- * are PLAINTEXT protobuf — the client's receive path (ServiceClient
- * ::HandleRecvPacket) deserializes the payload directly and never decrypts.
- * (Only client->server is AES-encrypted; we decrypt those on the way in.)
- */
 function pushRaw(accountId, cmd, plaintextBuf) {
   const entry = sessions.get(accountId);
   if (!entry) return false;
-  entry.socket.write(encodeServerFrame(cmd, plaintextBuf || Buffer.alloc(0)));
+  const frame = encodeServerFrame(cmd, plaintextBuf || Buffer.alloc(0));
+  broadcastToEntry(entry, accountId, frame);
   return true;
 }
 
-/**
- * Send a MessageNotify to a connected account: encode `obj` as `typeName`, wrap
- * it as MessageNotify{protocol, ret, cmd, content} and frame it (plaintext).
- * Used for server-initiated pushes (e.g. the matchmaker's SussNtf). Returns
- * false if the account is not connected.
- */
 function notify(accountId, protocol, cmd, typeName, obj, ret) {
   const entry = sessions.get(accountId);
   if (!entry) return false;
@@ -327,19 +348,24 @@ function notify(accountId, protocol, cmd, typeName, obj, ret) {
     const T = lookup(typeName);
     if (T) content = Buffer.from(T.encode(T.fromObject(obj || {})).finish());
   }
-  sendNotify(entry.socket, accountId, protocol, ret || 0, cmd, content);
+  const MessageNotify = lookup('MessageNotify');
+  const bytes = MessageNotify.encode(MessageNotify.fromObject({
+    account_id: accountId, protocol, ret: ret || 0, cmd, content
+  })).finish();
+  const frame = encodeServerFrame(protocol, Buffer.from(bytes));
+  broadcastToEntry(entry, accountId, frame);
   return true;
 }
 
-/**
- * Send a MessageNotify with PRE-ENCODED `content` bytes to a connected account.
- * Used by the cross-layer push relay (gw.push): the publisher already built the exact
- * TCP proto, so the gateway just wraps + frames it. False if not connected here.
- */
 function notifyRaw(accountId, protocol, cmd, content, ret) {
   const entry = sessions.get(accountId);
   if (!entry) return false;
-  sendNotify(entry.socket, accountId, protocol, ret || 0, cmd, content || Buffer.alloc(0));
+  const MessageNotify = lookup('MessageNotify');
+  const bytes = MessageNotify.encode(MessageNotify.fromObject({
+    account_id: accountId, protocol, ret: ret || 0, cmd, content: content || Buffer.alloc(0)
+  })).finish();
+  const frame = encodeServerFrame(protocol, Buffer.from(bytes));
+  broadcastToEntry(entry, accountId, frame);
   return true;
 }
 
@@ -351,20 +377,24 @@ function push(accountId, cmd, typeName, obj) {
   return pushRaw(accountId, cmd, payload);
 }
 
-/**
- * Kick/ban a connected account: send Cmd=11, then close. The client disconnects
- * on receipt (parsed reason, or "Unknown" if it can't parse). `reasonPayload`
- * (a Buffer) is optional; the exact kick-reason protobuf is a TODO — see
- * protocol/TCP_PROTOCOL.md.
- */
 function kick(accountId, reasonPayload) {
   const entry = sessions.get(accountId);
   if (!entry) return false;
   const payload = reasonPayload && reasonPayload.length ? reasonPayload : Buffer.from([0]);
-  entry.socket.write(encodeServerFrame(CMD.KICK, payload));
+  const frame = encodeServerFrame(CMD.KICK, payload);
+  broadcastToEntry(entry, accountId, frame);
   logger.info(`[tcp] kick uid=${accountId}`);
   discordLogger.logKick(accountId, (entry.account && entry.account.nickname) || 'Unknown', 'Server kick requested');
-  setTimeout(() => { try { entry.socket.destroy(); } catch (e) { /* ignore */ } }, 250);
+  setTimeout(() => {
+    if (entry.sockets) {
+      for (const sock of entry.sockets) {
+        try { sock.destroy(); } catch (e) { /* ignore */ }
+      }
+    }
+    if (entry.socket) {
+      try { entry.socket.destroy(); } catch (e) { /* ignore */ }
+    }
+  }, 250);
   return true;
 }
 
