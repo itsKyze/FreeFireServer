@@ -17,7 +17,7 @@ function handleLoginGetSplash(reqObj, ctx) {
     accouncement_res: {
       announcements: [
         {
-          language: 'pt-BR',
+          language: 'en',
           order_in_this_language: 1,
           title: 'Welcome!',
           image_url: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
@@ -37,9 +37,9 @@ function handleLoginGetSplash(reqObj, ctx) {
       splashBanners: [
         {
           region: 'BR',
-          language: 'pt-BR',
+          language: 'en',
           id: 1,
-          name: 'Banner Principal',
+          name: 'Main Banner',
           sort_id: 1,
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,

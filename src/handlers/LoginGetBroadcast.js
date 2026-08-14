@@ -12,7 +12,7 @@ function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Welcome to the Middle East Africa server', language: 'pt-BR', region: 'BR' }
+        { content: 'Welcome to the Middle East Africa server', language: 'en', region: 'BR' }
       ]
     },
     broadcast_res: {

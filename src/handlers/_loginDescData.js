@@ -42,9 +42,9 @@ module.exports = {
         {
           "group_id": 2511244,
           "activity_id": 25112443,
-          "act_title": "Defenda sua posição!!",
-          "act_text": "Use Paredes de Gel pra surfar na onda do oniguiri!",
-          "award_context": "Use 0/15 Paredes de Gel",
+          "act_title": "Defend your position!!",
+          "act_text": "Use Gloo Walls to ride the onigiri wave!",
+          "award_context": "Use 0/15 Gloo Walls",
           "sort_id": 26,
           "start_time": 1732806000,
           "end_time": 1733122799,

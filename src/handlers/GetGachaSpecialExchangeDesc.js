@@ -9,12 +9,12 @@
 'use strict';
 
 function handler(reqObj) {
-  const language = (reqObj && reqObj.language) || 'pt-br';
+  const language = (reqObj && reqObj.language) || 'en';
   return {
     chest_special_exchange_descs: [
       {
         forge_tab_id: 1,
-        tab_name: 'Gacha Especial',
+        tab_name: 'Special Gacha',
         item_id: 101,
         item_num: 1,
         sort_id: 1,
