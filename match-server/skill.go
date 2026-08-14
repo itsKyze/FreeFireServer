@@ -26,66 +26,73 @@ type skillDef struct {
 	speedBoost bool
 }
 
-// skillDB maps skillID → skillDef.
+// skillDB maps Free Fire skillID → skillDef.
+// Supports both primary canonical IDs (from GetSkills.js) and legacy/variant IDs.
 var skillDB = map[uint32]skillDef{
-	// Alok — Healing Heartbeat (heals 5 HP/s for 5 s, 15 s CD)
-	2006: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5},
-	4706: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5}, // skin variant
+	// Alok — Drop the Beat (heals 5 HP/s for 5 s, 15 s CD, 15% speed boost)
+	2006: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
+	4706: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
 
-	// Chrono — Time Turner (barrier, 6 s, 50 s CD)
-	3406: {durationMs: 6000, cooldownMs: 50000},
-	3456: {durationMs: 6000, cooldownMs: 40000}, // level 6
+	// Chrono — Time Turner (force field barrier, 6 s, 45 s CD)
+	3006: {durationMs: 6000, cooldownMs: 45000},
+	3406: {durationMs: 6000, cooldownMs: 45000},
+	3456: {durationMs: 6000, cooldownMs: 40000},
 
-	// Skyler — Riptide Rhythm (destroys gloos, heals 4 HP per gloo, 60 s CD)
-	2206: {durationMs: 2000, cooldownMs: 60000, healFlat: 20},
+	// Skyler — Riptide Rhythm (sonic wave, heals 20 HP, 40 s CD)
+	3206: {durationMs: 2000, cooldownMs: 40000, healFlat: 20},
+	2206: {durationMs: 2000, cooldownMs: 40000, healFlat: 20},
 
-	// A124 — Thrill of Battle (convert EP→HP instantly, 10 s CD)
+	// Steffie — Painted Refuge (graffiti area, 5 s, 30 s CD, heals 15 HP)
+	2306: {durationMs: 5000, cooldownMs: 30000, healFlat: 15},
+	8006: {durationMs: 5000, cooldownMs: 30000, healFlat: 15},
+
+	// Xayne — Xtreme Encounter (instant burst 80 HP, 60 s CD)
+	3306: {durationMs: 5000, cooldownMs: 60000, healFlat: 80},
+	12006: {durationMs: 5000, cooldownMs: 60000, healFlat: 80},
+
+	// Dimitri — Healing Heartbeat (heals 3 HP/s for 6 s, 60 s CD)
+	3606: {durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
+	13006: {durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
+
+	// Kenta — Swordsman's Wrath (frontal barrier shield, 4 s, 45 s CD)
+	4106: {durationMs: 4000, cooldownMs: 45000},
+	15006: {durationMs: 4000, cooldownMs: 45000},
+
+	// Tatsuya — Rebel Rush (rapid sprint dash, 1 s, 15 s CD)
+	4306: {durationMs: 1000, cooldownMs: 15000, speedBoost: true},
+	18006: {durationMs: 1000, cooldownMs: 15000, speedBoost: true},
+
+	// Santino — Shape Splitter (spawn mannequin, 8 s, 60 s CD)
+	4506: {durationMs: 8000, cooldownMs: 60000},
+	19006: {durationMs: 8000, cooldownMs: 60000},
+
+	// Orion — Crimson Crush (crimson shield, 3 s, 15 s CD, 10 HP/s)
+	4906: {durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
+	21006: {durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
+
+	// Iris — Wall Brawl (track and penetrate gloo walls, 10 s, 45 s CD)
+	4806: {durationMs: 10000, cooldownMs: 45000},
+	17006: {durationMs: 10000, cooldownMs: 45000},
+
+	// A124 — Thrill of Battle (instant EP->HP conversion, 10 s CD)
+	1906: {durationMs: 0, cooldownMs: 10000, healFlat: 50},
 	1406: {durationMs: 0, cooldownMs: 10000, healFlat: 50},
 
-	// Wukong — Camouflage (disguise for 10 s, 200 s CD)
-	4106: {durationMs: 10000, cooldownMs: 200000},
+	// Kapella — Healing Song (instant 30 HP, 30 s CD)
+	2506: {durationMs: 0, cooldownMs: 30000, healFlat: 30},
+	5006: {durationMs: 0, cooldownMs: 30000, healFlat: 30},
 
-	// Kelly / Dash — sprint boost (6 s, 22 s CD)
-	1006: {durationMs: 6000, cooldownMs: 22000, speedBoost: true},
-
-	// Kapella — Healing Song
-	5006: {durationMs: 0, cooldownMs: 45000, healFlat: 30},
-
-	// Jai — Raging Reload (instant, 20 s CD)
-	6006: {durationMs: 0, cooldownMs: 20000},
-
-	// Nairi — Ice Iron (6 s, 45 s CD)
-	7006: {durationMs: 6000, cooldownMs: 45000},
-
-	// Steffie — Painted Refuge (5 s, 30 s CD)
-	8006: {durationMs: 5000, cooldownMs: 30000},
-
-	// D-Bee — Bullet Beats (5 s, 20 s CD)
-	9106: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
-
-	// Clu — Tracing Steps (5 s, 50 s CD)
-	10006: {durationMs: 5000, cooldownMs: 50000},
-
-	// Maro — Falcon Fervor
-	11006: {durationMs: 0, cooldownMs: 30000},
-
-	// Xayne — Xtreme Encounter (instant burst heal 80 HP, 100 s CD)
-	12006: {durationMs: 0, cooldownMs: 100000, healFlat: 80},
-
-	// Dimitri — Healing Heartbeat v2 (heal 3 HP/s, 6 s, 85 s CD)
-	13006: {durationMs: 6000, cooldownMs: 85000, healPerSec: 3},
-
-	// Otho — Memory Mist (5 s, 60 s CD)
-	14006: {durationMs: 5000, cooldownMs: 60000},
-
-	// Kenta — Swordsman's Wrath (barrier 3 s, 70 s CD)
-	15006: {durationMs: 3000, cooldownMs: 70000},
-
-	// Thiva — Vital Vibes (5 s, 30 s CD)
+	// Thiva — Vital Vibes (5 HP/s for 5 s, 30 s CD)
+	3506: {durationMs: 5000, cooldownMs: 30000, healPerSec: 5},
 	16006: {durationMs: 5000, cooldownMs: 30000, healPerSec: 5},
 
-	// Luqueta — Hat Trick
-	17006: {durationMs: 0, cooldownMs: 45000, healFlat: 25},
+	// Wukong — Camouflage (bush disguise, 15 s, 120 s CD)
+	606: {durationMs: 15000, cooldownMs: 120000},
+
+	// Kelly — Dash (5 s speed boost, 20 s CD)
+	406: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
+	2806: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
+	1006: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
 }
 
 // buildSkillStatePayload encodes the CmdSyncActiveSkillState (cmd 246) payload.
@@ -136,8 +143,8 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 
 	def, known := skillDB[skillID]
 	if !known {
-		// Unknown skill: give a short generic effect
-		def = skillDef{durationMs: 4000, cooldownMs: 30000, healFlat: 10}
+		// Unknown skill: give a default 5s active + 5 HP/s HoT + 25s cooldown
+		def = skillDef{durationMs: 5000, cooldownMs: 25000, healPerSec: 5}
 	}
 
 	m := s.match
@@ -152,7 +159,10 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 	stateActive := buildSkillStatePayload(s.entityID, skillID, SkillSyncStartEffecting)
 	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
 
-	// 3. Apply instant heal
+	// 3. Relay CmdSyncActSkill (cmd 253) for clients listening on action sync
+	m.broadcastAll(packet.CmdSyncActSkill, p.Payload)
+
+	// 4. Apply instant heal
 	if def.healFlat > 0 {
 		hp := m.entityHP(s.entityID)
 		if hp > 0 {
@@ -167,8 +177,7 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 		}
 	}
 
-	// 4. Arm the tick-based skill state so stepSkill() handles the rest on the match goroutine.
-	//    This is race-free: handleUseActiveSkill runs on the match goroutine (via mailbox).
+	// 5. Arm the tick-based skill state so stepSkill() handles the rest on the match goroutine.
 	s.skillActive = true
 	s.skillStopped = false
 	s.skillCDRefresh = false
@@ -188,7 +197,7 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 
 // stepSkill is called every match tick (run()-driven, like stepEP), handling:
 //   - Heal-over-time ticks while the skill is active
-//   - Sending SkillSyncStopEffecting when the effect duration expires
+//   - Sending SkillSyncStopEffecting + CmdStopActiveSkill when the effect duration expires
 //   - Sending SkillSyncRefreshCD when the cooldown expires
 //
 // All execution is on the match goroutine — no goroutines, no locks needed.
@@ -215,10 +224,13 @@ func (s *session) stepSkill(now time.Time) {
 			}
 		}
 
-		// Check if effect duration has expired → send StopEffecting
+		// Check if effect duration has expired → send StopEffecting + CmdStopActiveSkill
 		if now.After(s.skillEnd) || now.Equal(s.skillEnd) {
 			stateStop := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncStopEffecting)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
+			if len(s.skillPayload) > 0 {
+				m.broadcastAll(packet.CmdStopActiveSkill, s.skillPayload)
+			}
 			log.Printf("[mm-udp] SKILL_STOP ent=%#x skillID=%d", s.entityID, s.skillID)
 			s.skillActive = false
 			s.skillStopped = true
