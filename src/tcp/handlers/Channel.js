@@ -4,20 +4,17 @@
  * CHANNEL handlers (EProtocol.CHANNEL = 18).
  *
  * The client uses channels for ALL in-game text chat:
- *   - Group chat  (ChannelType = GROUP = 0)
- *   - Room chat   (ChannelType = ROOM  = 3)
- *   - World chat  (ChannelType = WORLD = 5)
+ *   - Group / Team chat  (ChannelType = GROUP = 0)
+ *   - Room chat          (ChannelType = ROOM  = 3)
+ *   - World chat         (ChannelType = WORLD = 5)
  *
  * Flow:
  *   1. Client sends JOIN_CHANNEL (subcmd=3) with channel_id / channel_type.
- *      Server replies with JOIN_CHANNEL (same subcmd, ret=0) → client unlocks the send button.
+ *      Server replies with ChannelIDReq (ret=0) → client unlocks the send button.
  *   2. Client sends TEXT_MSG (subcmd=1) with the message.
- *      Server ACKs to the sender (ret=0) AND broadcasts TEXT_MSG_NTF (subcmd=2) to
- *      every OTHER member of the same channel so they see the message in real time.
+ *      Server ACKs to the sender (subcmd=1, ret=0) AND broadcasts TEXT_MSG_NTF (subcmd=2) to
+ *      ALL channel members (including sender) so the UI renders the chat bubble in real time.
  *   3. Client sends LEAVE_CHANNEL (subcmd=4) on exit → server ACKs.
- *
- * Channel membership is tracked in-memory per gateway node.
- * For a small private server this is sufficient; no Redis fan-out needed.
  */
 
 const { EProtocol, EChannel } = require('../protocol');
@@ -46,12 +43,16 @@ function getMembers(key) {
 
 // ── JOIN_CHANNEL (subcmd = 3) ─────────────────────────────────────────────────
 async function handleJoin(reqObj, ctx) {
-  const { channel_id, channel_type } = reqObj;
+  const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
   const key = channelKey(channel_id, channel_type);
   joinChannel(key, ctx.account.uid);
   ctx.logger.info(`[channel] uid=${ctx.account.uid} joined channel key=${key}`);
-  // Reply with empty success → client sees channel as active
-  return {};
+  return {
+    channel_id: channel_id || 0,
+    channel_type: channel_type || 0,
+    channel_lang: channel_lang || '',
+    channel_secret: channel_secret || ''
+  };
 }
 
 // ── TEXT_MSG (subcmd = 1) ─────────────────────────────────────────────────────
@@ -59,33 +60,30 @@ async function handleTextMsg(reqObj, ctx) {
   const { channel_id, channel_type, content } = reqObj;
   const key = channelKey(channel_id, channel_type);
 
-  // Make sure sender is in the channel
+  // Ensure sender is registered in this channel
   joinChannel(key, ctx.account.uid);
 
   const sendAt = reqObj.send_at || Math.floor(Date.now() / 1000);
 
   // Build sender BriefProfile for the NTF
-  let profile = reqObj.profile || null;
-  if (!profile) {
-    try {
-      const acc = await getRepo().getById(ctx.account.uid);
-      if (acc) {
-        profile = {
-          account_id: acc.uid,
-          nickname: acc.nickname || '',
-          head_pic: acc.head_pic || 0,
-          avatar_id: acc.avatar_id || 0,
-          rank: acc.rank || 0
-        };
-      }
-    } catch (e) { /* best effort */ }
-  }
+  const sel = ctx.account.selected_items || {};
+  const profile = {
+    account_id: ctx.account.uid,
+    nickname: ctx.account.nickname || 'Player',
+    head_pic: sel.head_pic || ctx.account.head_pic || 902000074,
+    avatar_id: sel.avatar_id || ctx.account.avatar_id || 102000015,
+    banner_id: sel.banner_id || ctx.account.banner_id || 901000029,
+    rank: ctx.account.rank || 1,
+    cs_rank: ctx.account.cs_rank || 1,
+    region: ctx.account.region || 'US',
+    badge_cnt: 999
+  };
 
   const ntfObj = {
     sender_id: ctx.account.uid,
-    channel_id,
-    channel_type,
-    content,
+    channel_id: channel_id || 0,
+    channel_type: channel_type || 0,
+    content: content || '',
     send_at: sendAt,
     group_id: reqObj.group_id || 0,
     msg_type: reqObj.msg_type || 0,
@@ -94,11 +92,22 @@ async function handleTextMsg(reqObj, ctx) {
     channel_lang: reqObj.channel_lang || ''
   };
 
-  // Broadcast TEXT_MSG_NTF (subcmd = 2) to all OTHER members in the channel
+  // Broadcast TEXT_MSG_NTF (subcmd = 2) to ALL members in this channel (including sender)
   const members = getMembers(key);
+  const targets = new Set(members);
+  targets.add(ctx.account.uid); // always include sender so their chat UI shows the message
+
+  // For World Chat (type 5), also broadcast to all online players in the gateway
+  if (channel_type === 5 || channel_type === 1) {
+    if (ctx.gateway && ctx.gateway.sessions) {
+      for (const uid of ctx.gateway.sessions.keys()) {
+        targets.add(uid);
+      }
+    }
+  }
+
   let delivered = 0;
-  for (const uid of members) {
-    if (uid === ctx.account.uid) continue; // skip sender
+  for (const uid of targets) {
     const sent = ctx.gateway.notify(
       uid,
       EProtocol.CHANNEL,        // 18
@@ -111,11 +120,11 @@ async function handleTextMsg(reqObj, ctx) {
   }
 
   ctx.logger.info(
-    `[channel] uid=${ctx.account.uid} -> channel key=${key} msg="${content}" delivered=${delivered}/${members.size - 1}`
+    `[channel] uid=${ctx.account.uid} -> channel key=${key} msg="${content}" delivered=${delivered}/${targets.size}`
   );
 
-  // ACK to sender (subcmd = 1, ret = 0)
-  return {};
+  // Return the TextMsgReq so the client gets a complete ACK response on subcmd=1
+  return ntfObj;
 }
 
 // ── LEAVE_CHANNEL (subcmd = 4) ────────────────────────────────────────────────
@@ -124,19 +133,20 @@ async function handleLeave(reqObj, ctx) {
   const key = channelKey(channel_id, channel_type);
   leaveChannel(key, ctx.account.uid);
   ctx.logger.info(`[channel] uid=${ctx.account.uid} left channel key=${key}`);
-  return {};
+  return {
+    channel_id: channel_id || 0,
+    channel_type: channel_type || 0
+  };
 }
 
-// ── REPORT_CHAT (EChat.REPORT_CHAT = 1, but on EProtocol.CHAT = 30) ──────────
-// No-op — just ACK so the client doesn't hang.
+// ── REPORT_CHAT / LIKE_MSG ───────────────────────────────────────────────────
 async function handleReportChat(reqObj, ctx) {
-  ctx.logger.info(`[channel] REPORT_CHAT uid=${ctx.account.uid} (ignored)`);
+  ctx.logger.info(`[channel] REPORT_CHAT uid=${ctx.account.uid}`);
   return {};
 }
 
-// ── LIKE_MSG (EChat.LIKE_MSG = 2, on EProtocol.CHAT = 30) ────────────────────
 async function handleLikeMsg(reqObj, ctx) {
-  ctx.logger.info(`[channel] LIKE_MSG uid=${ctx.account.uid} (ignored)`);
+  ctx.logger.info(`[channel] LIKE_MSG uid=${ctx.account.uid}`);
   return {};
 }
 
@@ -146,23 +156,23 @@ module.exports = [
     protocol: EProtocol.CHANNEL,   // 18
     subcmd:   EChannel.TEXT_MSG,   // 1
     reqType:  'tcp.TextMsgReq',
-    resType:  null,                // ACK has no body
+    resType:  'tcp.TextMsgReq',
     resCmd:   EChannel.TEXT_MSG,   // 1
     handler:  handleTextMsg
   },
   {
     protocol: EProtocol.CHANNEL,
-    subcmd:   EChannel.TEXT_MSG_NTF,   // 2 — client may send; just ACK
+    subcmd:   EChannel.TEXT_MSG_NTF,   // 2
     reqType:  'tcp.TextMsgReq',
-    resType:  null,
+    resType:  'tcp.TextMsgReq',
     resCmd:   EChannel.TEXT_MSG_NTF,
-    handler:  async (req, ctx) => ({})
+    handler:  async (req) => req
   },
   {
     protocol: EProtocol.CHANNEL,
     subcmd:   EChannel.JOIN_CHANNEL,   // 3
     reqType:  'tcp.ChannelIDReq',
-    resType:  null,
+    resType:  'tcp.ChannelIDReq',
     resCmd:   EChannel.JOIN_CHANNEL,
     handler:  handleJoin
   },
@@ -170,7 +180,7 @@ module.exports = [
     protocol: EProtocol.CHANNEL,
     subcmd:   EChannel.LEAVE_CHANNEL,  // 4
     reqType:  'tcp.ChannelIDReq',
-    resType:  null,
+    resType:  'tcp.ChannelIDReq',
     resCmd:   EChannel.LEAVE_CHANNEL,
     handler:  handleLeave
   },
@@ -178,14 +188,14 @@ module.exports = [
     protocol: EProtocol.CHANNEL,
     subcmd:   EChannel.JOIN_WORLD_CHAN_NTF,  // 5
     reqType:  'tcp.ChannelIDReq',
-    resType:  null,
+    resType:  'tcp.ChannelIDReq',
     resCmd:   EChannel.JOIN_WORLD_CHAN_NTF,
-    handler:  async (req, ctx) => ({})
+    handler:  async (req) => req
   },
-  // ── EProtocol.CHAT = 30 (like/report reactions) ─────────────────────────
+  // ── EProtocol.CHAT = 30 ─────────────────────────────────────────────────
   {
     protocol: EProtocol.CHAT,     // 30
-    subcmd:   1,                  // EChat.REPORT_CHAT
+    subcmd:   1,
     reqType:  'tcp.ReportChatReq',
     resType:  null,
     resCmd:   1,
@@ -193,7 +203,7 @@ module.exports = [
   },
   {
     protocol: EProtocol.CHAT,     // 30
-    subcmd:   2,                  // EChat.LIKE_MSG
+    subcmd:   2,
     reqType:  'tcp.LikeMsgReq',
     resType:  null,
     resCmd:   2,
