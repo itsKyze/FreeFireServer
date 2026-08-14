@@ -12,7 +12,7 @@ function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Welcome to the Middle East Africa server', language: 'pt-BR', region: 'BR' }
+        { content: 'Welcome to the Middle East server', language: process.env.DEFAULT_LANGUAGE || 'en', region: process.env.DEFAULT_REGION || 'ME' }
       ]
     },
     broadcast_res: {
@@ -20,7 +20,7 @@ function handler(reqObj, ctx) {
         {
           nickname: 'System',
           navigation_type: 0,
-          source: 'Welcome to the Middle East Africa server',
+          source: 'Welcome to the Middle East server',
           item_id: 0,
           time_stamp: Date.now(),
           source_id: 1

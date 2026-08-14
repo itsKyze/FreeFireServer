@@ -17,17 +17,17 @@ function handleLoginGetSplash(reqObj, ctx) {
     accouncement_res: {
       announcements: [
         {
-          language: 'pt-BR',
+          language: process.env.DEFAULT_LANGUAGE || 'en',
           order_in_this_language: 1,
           title: 'Welcome!',
           image_url: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
           fb_page_id: '',
           image_url_for_lobby: 'https://sofaygotech.github.io/resources/sofaygo_baner.png',
           link_url: 'https://example.com',
-          desc: 'Welcome to the Middle East Africa server',
+          desc: 'Welcome to the Middle East Server',
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
-          region: 'BR',
+          region: process.env.DEFAULT_REGION || 'ME',
           id: 0,
           use_embedded_browser: true
         }
@@ -36,10 +36,10 @@ function handleLoginGetSplash(reqObj, ctx) {
     splash_res: {
       splashBanners: [
         {
-          region: 'BR',
-          language: 'pt-BR',
+          region: process.env.DEFAULT_REGION || 'ME',
+          language: process.env.DEFAULT_LANGUAGE || 'en',
           id: 1,
-          name: 'Banner Principal',
+          name: 'Main Banner',
           sort_id: 1,
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
@@ -53,7 +53,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           type: 0,
           platform: 0,
           weight: 1,
-          country_code: 'BR',
+          country_code: process.env.COUNTRY_CODE || 'ME',
           using_version: 0,
           active_phone_quality: 0,
           id_last_num: ''

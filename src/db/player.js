@@ -39,7 +39,7 @@ const logger = require('../logger');
 
 const db = accounts.db;
 
-const DEFAULT_REGION = 'BR';
+const DEFAULT_REGION = process.env.DEFAULT_REGION || 'ME';
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template
@@ -64,8 +64,8 @@ function DEFAULT_PLAYER() {
 
     banned: false,
     account_type: 0,
-    region: 'BR',
-    language: null,
+    region: DEFAULT_REGION,
+    language: 'en',
 
     level: 100,
     exp: 250000,
