@@ -109,7 +109,7 @@ module.exports = {
   maintenance: {
     enabled: _bool(process.env.MAINTENANCE_MODE, false),
     announcement: process.env.MAINTENANCE_ANNOUNCEMENT || 'The server is currently under maintenance. Please try again later.',
-    region: process.env.MAINTENANCE_REGION || 'ALL',
+    region: process.env.MAINTENANCE_REGION || '',
     forceRestart: _bool(process.env.FORCE_RESTART_APP, false),
     billboardMsg: process.env.BILLBOARD_MSG || ''
   },

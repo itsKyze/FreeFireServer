@@ -47,16 +47,14 @@ router.get('/ver.php', async (req, res) => {
                           process.env.IS_SERVER_OPEN === 'false' ||
                           (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
-    const maintenanceAnnouncement = process.env.MAINTENANCE_ANNOUNCEMENT ||
-      (config.maintenance && config.maintenance.announcement) ||
-      (isMaintenance ? 'The server is currently under maintenance. Please try again later.' : '');
-    const maintenanceRegion = process.env.MAINTENANCE_REGION ||
-      (config.maintenance && config.maintenance.region) ||
-      (isMaintenance ? 'ALL' : '');
-    const forceRestart = process.env.FORCE_RESTART_APP === 'true' ||
-      (config.maintenance && config.maintenance.forceRestart === true);
-    const billboardMsg = process.env.BILLBOARD_MSG ||
-      (config.maintenance && config.maintenance.billboardMsg) || '';
+    const maintenanceAnnouncement = isMaintenance
+      ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.')
+      : '';
+    const maintenanceRegion = isMaintenance
+      ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
+      : '';
+    const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
+    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || '';
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
