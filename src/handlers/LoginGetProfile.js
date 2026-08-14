@@ -23,8 +23,9 @@ async function handleLoginGetProfile(reqObj, ctx) {
 
   const profiles = (account.profile && account.profile.profiles) || [];
 
-  // Collect unique skill ids from equiped skills + selected loadouts (sorted).
-  const skillSet = new Set();
+  // Collect all skills (predefined list + account's equipped skills)
+  const { ALL_CHARACTER_SKILLS } = require('./GetSkills');
+  const skillSet = new Set(ALL_CHARACTER_SKILLS || []);
   for (const p of profiles) {
     for (const s of p.equiped_skills || []) {
       if (s.skill_id > 0) skillSet.add(s.skill_id);

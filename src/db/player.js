@@ -96,18 +96,28 @@ function createDefaultPlayer(uid) {
         {
           avatar_id: 102000004,
           clothes: [203000001, 211000000, 204000001, 205000001],
-          equiped_skills: [{ skill_id: 102000004, slot_id: 0 }],
+          equiped_skills: [
+            { skill_id: 406, slot_id: 0 },   // Kelly Dash
+            { skill_id: 206, slot_id: 1 },   // Andrew Armor Specialist
+            { skill_id: 1306, slot_id: 2 },  // Antonio Gangster's Spirit (+HP)
+            { skill_id: 2006, slot_id: 3 }   // Alok Drop the Beat (Active Skill)
+          ],
           is_selected: true,
           skin_color: 5,
-          unlocked_level: 1
+          unlocked_level: 6
         },
         {
           avatar_id: 101000001,
           clothes: [203000166],
-          equiped_skills: [{ skill_id: 101000001, slot_id: 0 }],
+          equiped_skills: [
+            { skill_id: 406, slot_id: 0 },
+            { skill_id: 206, slot_id: 1 },
+            { skill_id: 1306, slot_id: 2 },
+            { skill_id: 2006, slot_id: 3 }
+          ],
           is_selected: false,
           skin_color: 38,
-          unlocked_level: 1
+          unlocked_level: 6
         },
         {
           avatar_id: 102000005,
@@ -513,8 +523,8 @@ function createDefaultPlayer(uid) {
       clothes: [203000001, 211000000, 204000001, 205000001],
       banner_id: 900000014,
       head_pic: 902000003,
-      loadouts: [102000004, 102000005],
-      slots: [102000004, 1, 2, 3, 907000010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      loadouts: [406, 206, 1306, 2006],
+      slots: [406, 206, 1306, 2006, 907000010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
 
     backpack: { items: [] },
