@@ -26,7 +26,8 @@ const config = require('../../config/default');
 
 // --- constants -------------------------------------------------------------
 
-const DEFAULT_REGION = 'BR';
+const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'US';
+const DEFAULT_LANGUAGE = (config.protocol && config.protocol.defaultLanguage) || 'en';
 const TOKEN_TTL = 28800; // seconds (8h), matches reference MajorLoginRes.ttl
 
 // --- time / id helpers -----------------------------------------------------
@@ -272,6 +273,7 @@ function syncSelectedItemsFromProfile(account, profile) {
 module.exports = {
   // constants
   DEFAULT_REGION,
+  DEFAULT_LANGUAGE,
   TOKEN_TTL,
   // time / id
   nowSecs,
