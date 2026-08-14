@@ -109,9 +109,26 @@ func (w *Writer) ogjkhjafnhb(pi PlayerInfo) {
 func (w *Writer) pkpamkedcdc(pi PlayerInfo) {
 	w.U32(pi.Avatar)      // NIDNCDNNGME
 	w.U32(pi.Color)       // FJNBPPGHKEO
-	w.U32List(pi.Clothes) // COPDEIABDCP : List<u32> (count=0)
-	w.I16(0)              // MCPGFPHMOGM : List<u32> (count=0, read-ahead)
-	w.U32(pi.Banner)      //   GFAAFGKJNCN (trailing u32 of MCPGFPHMOGM)
+	w.U32List(pi.Clothes) // COPDEIABDCP : List<u32> (clothes)
+
+	// MCPGFPHMOGM is the EQUIPPED SKILLS list (read-ahead list: count + u32 items + trailing u32 banner).
+	// Extract equipped skill IDs from pi.Slots (< 100000).
+	var equippedSkills []uint32
+	for _, s := range pi.Slots {
+		if s > 0 && s < 100000 {
+			equippedSkills = append(equippedSkills, s)
+		}
+	}
+	// Fallback to default Kelly/Andrew/Antonio/Alok skills if none passed:
+	if len(equippedSkills) == 0 {
+		equippedSkills = []uint32{406, 206, 1306, 2006}
+	}
+
+	w.I16(int16(len(equippedSkills))) // MCPGFPHMOGM count
+	for _, sk := range equippedSkills {
+		w.U32(sk)
+	}
+	w.U32(pi.Banner)      // GFAAFGKJNCN (trailing u32 of MCPGFPHMOGM)
 	w.U32(pi.Head)        // HNMAFLDDGOK
 	w.Str("")             // IAGGMHCJINB
 	w.U32(0)              // FIGHLIMBFAB
@@ -119,7 +136,7 @@ func (w *Writer) pkpamkedcdc(pi PlayerInfo) {
 	w.U32(0)              // GKEJIDBNKKN
 	w.U32(0)              // AMOLNHICINI
 	w.U32(0)              // BNMIJIJLBLD
-	w.U32List(pi.Slots)   // CLJLCLADHNP : List<u32> (count=0)
+	w.U32List(pi.Slots)   // CLJLCLADHNP : List<u32>
 	w.Bool(false)         // HGOLHAJOKNI
 	w.U32(0)              // PGBDNENMCGB (badge count)
 	w.U32(0)              // CFOEDHFJKCJ (badge id)

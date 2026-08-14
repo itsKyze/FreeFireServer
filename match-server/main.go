@@ -129,9 +129,6 @@ func serve(conn *net.UDPConn, key []byte) {
 			hexLen = 64
 		}
 		rawHex := hex.EncodeToString(buf[:hexLen])
-		nowStr := time.Now().Format("15:04:05.000")
-		log.Printf("[mm-udp] UDP_DATAGRAM_RECEIVED remote=%v local=%v bytes=%d timestamp=%s raw_hex=%s",
-			remote, conn.LocalAddr(), n, nowStr, rawHex)
 
 		// STAGE 2: RUDP Header & DoS Guard Validation
 		ip := remote.IP.String()
@@ -142,7 +139,6 @@ func serve(conn *net.UDPConn, key []byte) {
 				remote, n, buf[0], rawHex)
 			continue
 		}
-		log.Printf("[mm-udp] RUDP_HEADER_PARSED remote=%v bytes=%d msg_key=0x6c", remote, n)
 
 		// STAGE 3: Packet Decoding (TEA Decrypt + CRC7 Check)
 		p, err := packet.Decode(append([]byte(nil), buf[:n]...), key)
@@ -153,8 +149,6 @@ func serve(conn *net.UDPConn, key []byte) {
 				remote, n, err.Error(), rawHex)
 			continue
 		}
-		log.Printf("[mm-udp] RUDP_COMMAND_PARSED remote=%v cmd=%d so=%d seq=%d order=%d flags=%d len=%d",
-			remote, p.Cmd, p.SendOption, p.SeqID, p.OrderID, p.Flags, len(p.Payload))
 
 		raddr := remote.String()
 		sessionsMu.Lock()
