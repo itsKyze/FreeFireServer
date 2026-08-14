@@ -528,6 +528,10 @@ function createDefaultPlayer(uid) {
   };
 }
 
+// Alias exported as DEFAULT_PLAYER so existing callers inside this module
+// and in src/db/repo/postgres.js continue to work without renaming.
+const DEFAULT_PLAYER = createDefaultPlayer;
+
 // ---------------------------------------------------------------------------
 // prepared statements
 // ---------------------------------------------------------------------------

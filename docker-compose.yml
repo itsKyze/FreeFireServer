@@ -67,7 +67,9 @@ x-node: &node
     # Anti-Addiction & Moderation
     ANTI_ADDICTION_OPEN: ${ANTI_ADDICTION_OPEN:-true}
     ANTI_ADDICTION_BAN_MODE: ${ANTI_ADDICTION_BAN_MODE:-0}
-  depends_on: [redis]
+  depends_on:
+    redis:
+      condition: service_healthy
 
 # Shared config for the two auth services (Discord-OAuth "fbconnect"). Each
 # overrides command + labels. Served over plain HTTP on the `web` entrypoint
@@ -100,7 +102,11 @@ x-auth: &auth
     OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:?set OAUTH_STATE_SECRET in .env}
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)
-  depends_on: [postgres, mongo]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    mongo:
+      condition: service_started
 
 services:
   traefik:
@@ -135,6 +141,12 @@ services:
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
   postgres:
     image: postgres:16-alpine
@@ -239,7 +251,7 @@ services:
     command: ["node", "src/servers/settlement.js"]
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
 
@@ -255,7 +267,7 @@ services:
       replicas: ${MATCHMAKER_REPLICAS:-1}
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
       migrate:
         condition: service_completed_successfully
 
@@ -288,7 +300,9 @@ services:
       MATCH_TELEPORT: ${MATCH_TELEPORT:-}
     ports:
       - "${GAME_SERVER_PORT:-10100}:${GAME_SERVER_PORT:-10100}/udp"
-    depends_on: [redis]
+    depends_on:
+      redis:
+        condition: service_healthy
 
   # Fleet member example — uncomment + copy per extra instance to scale match capacity.
   # Each needs a UNIQUE published UDP port and a matching MATCH_ADVERTISE (same public
