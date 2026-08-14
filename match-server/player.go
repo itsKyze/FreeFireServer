@@ -133,14 +133,13 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island) - spawn on solid ground platform at
-		// map center. The previous elevated spawn (Y=200) relied on a parachute
-		// that the client never triggers, so the player fell through the map
-		// (sank / appeared inside geometry). Ground-level spawn is stable.
-		pl.SpawnPos = message.Vec3{X: 0.0, Y: 1.0, Z: 0.0}
-		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
-		log.Printf("[mm-udp] Training Ground spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
-			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		// Training Grounds (Alpha Island) - use calibrated spawn from spawns.go.
+		// Change trainingSpawnIdx (0-4) in spawns.go to find the correct ground position.
+		ts := trainingSpawns[trainingSpawnIdx]
+		pl.SpawnPos = ts.pos
+		pl.SpawnFace = ts.face
+		log.Printf("[mm-udp] Training Ground spawn[%d]: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+			trainingSpawnIdx, pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
 		return csArena{City: "training"}
 	}
 
