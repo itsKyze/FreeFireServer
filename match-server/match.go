@@ -387,6 +387,30 @@ func (m *Match) setupMatch(s *session) {
 // 101 for every existing entity (roster incl. self + bot) + cmd 130; each already-present human gets
 // a cmd 101 for the joiner; then everyone re-binds and the joiner sees the zone.
 func (m *Match) admitLater(s *session) {
+	// Reconnection / BattleStart transition check: if this account already exists in the match,
+	// re-bind the network transport instead of creating a duplicate second player!
+	for _, p := range m.players {
+		if p.player.AccountID != 0 && p.player.AccountID == s.player.AccountID {
+			p.conn = s.conn
+			p.remote = s.remote
+			p.out = s.out
+			p.key = s.key
+			s.entityID = p.entityID
+			s.slot = p.slot
+			s.team = p.team
+			s.faction = p.faction
+			log.Printf("[mm-udp] player uid=%d re-bound to existing entity %#x (BattleStart/reconnect from %v)",
+				s.player.AccountID, p.entityID, s.remote)
+			s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2), "cmd=100 join res (re-bind)")
+			s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(p.player, m.serverTick()),
+				fmt.Sprintf("cmd=101 self ent=%d %q", p.player.EntityID, p.player.Name))
+			s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished")
+			s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
+				"cmd=176 SYNC_REGION_ACTIVITIES (DEFAULT)")
+			return
+		}
+	}
+
 	m.addPlayer(s)
 	s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
 	s.playerPos = s.player.SpawnPos
