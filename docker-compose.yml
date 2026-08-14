@@ -56,6 +56,16 @@ x-node: &node
     REPLAY_WINDOW_MS: ${REPLAY_WINDOW_MS:-30000}
     REPLAY_MAX_ENTRIES: ${REPLAY_MAX_ENTRIES:-100000}
     REPLAY_EXCLUDE: ${REPLAY_EXCLUDE:-LogEvent,NetworkLogEvent}
+    # Maintenance & Launcher Messages
+    MAINTENANCE_MODE: ${MAINTENANCE_MODE:-false}
+    IS_SERVER_OPEN: ${IS_SERVER_OPEN:-true}
+    MAINTENANCE_ANNOUNCEMENT: ${MAINTENANCE_ANNOUNCEMENT:-}
+    MAINTENANCE_REGION: ${MAINTENANCE_REGION:-}
+    FORCE_RESTART_APP: ${FORCE_RESTART_APP:-false}
+    BILLBOARD_MSG: ${BILLBOARD_MSG:-}
+    # Anti-Addiction & Moderation
+    ANTI_ADDICTION_OPEN: ${ANTI_ADDICTION_OPEN:-true}
+    ANTI_ADDICTION_BAN_MODE: ${ANTI_ADDICTION_BAN_MODE:-0}
   depends_on: [redis]
 
 # Shared config for the two auth services (Discord-OAuth "fbconnect"). Each

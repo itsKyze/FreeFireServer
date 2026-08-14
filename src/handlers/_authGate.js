@@ -98,9 +98,23 @@ async function checkBan(openId, account) {
   }
 }
 
+function checkMaintenance() {
+  const isMaintenance = process.env.MAINTENANCE_MODE === 'true' ||
+                        process.env.IS_SERVER_OPEN === 'false' ||
+                        (config.maintenance && config.maintenance.enabled === true);
+  if (isMaintenance) {
+    const msg = process.env.MAINTENANCE_ANNOUNCEMENT ||
+      (config.maintenance && config.maintenance.announcement) ||
+      'The server is currently under maintenance. Please try again later.';
+    return { status: 503, reason: `maintenance: ${msg}`, kick: true };
+  }
+  return null;
+}
+
 // version + signature + registration, short-circuiting on the first failure.
 async function runLoginGate(reqObj, openId) {
   return (
+    checkMaintenance() ||
     checkVersion(reqObj) ||
     checkSignature(reqObj) ||
     (await checkRegistration(openId, reqObj && reqObj.login_token))
