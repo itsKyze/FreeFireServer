@@ -1,14 +1,13 @@
 /**
  * GetProfiles  (AvatarProfile -> CSGetProfileListRes)
- * reference: get_profiles @ htpp.py:2385 -> filters blocked avatars, ensures a
- * selected profile exists, persists the fix.
+ *
+ * Returns the player's character profiles list.
  */
 
 'use strict';
 
 const { requireAccount } = require('./_shared');
 
-// Avatars the reference hides from the 1.17+ client (get_profiles).
 const BLOCKED_AVATARS = [102000008];
 
 function handleGetProfiles(reqObj, ctx) {
@@ -23,29 +22,10 @@ function handleGetProfiles(reqObj, ctx) {
     return !BLOCKED_AVATARS.includes(avatarId) && !BLOCKED_AVATARS.includes(skillId);
   });
 
-  const FULL_SLOTS = [
-    { slot_id: 0, skill_id: 0 },
-    { slot_id: 1, skill_id: 0 },
-    { slot_id: 2, skill_id: 0 },
-    { slot_id: 3, skill_id: 0 }
-  ];
-
-  for (const p of filtered) {
-    if ((p.unlocked_level || 1) < 8) p.unlocked_level = 8;
-    if (!Array.isArray(p.equiped_skills)) p.equiped_skills = [];
-    for (const slot of FULL_SLOTS) {
-      const exists = p.equiped_skills.some((s) => Number(s.slot_id) === slot.slot_id);
-      if (!exists) p.equiped_skills.push({ slot_id: slot.slot_id, skill_id: slot.skill_id });
-    }
-  }
-
-  // Ensure exactly one profile is flagged selected (reference [FIX]).
+  // Ensure exactly one profile is flagged selected
   if (filtered.length && !filtered.some((p) => p.is_selected)) {
     filtered[0].is_selected = true;
     ctx.savePlayer();
-    ctx.logger.info(
-      `[ported_5] GetProfiles uid=${account.uid} forced selected avatar=${filtered[0].avatar_id}`
-    );
   }
 
   return { profiles: filtered };
