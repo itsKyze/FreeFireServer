@@ -65,7 +65,7 @@ function DEFAULT_PLAYER() {
     banned: false,
     account_type: 0,
     region: 'BR',
-    language: 'en',
+    language: null,
 
     level: 100,
     exp: 250000,
