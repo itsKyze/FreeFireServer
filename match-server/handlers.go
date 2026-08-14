@@ -57,6 +57,12 @@ func (s *session) route(p *packet.Packet) {
 		s.handleTryUseInventory(p)
 	case packet.CmdEmote: // 369 — play emote: relay the animation to others
 		s.handleEmote(p)
+	case packet.CmdUseActiveSkill: // 244 — trigger active skill (Alok/Chrono/Skyler/etc.)
+		s.handleUseActiveSkill(p)
+	case packet.CmdStopActiveSkill: // 245 — active skill ended
+		s.handleStopActiveSkill(p)
+	case packet.CmdSyncActSkill: // 253 — active skill sync
+		s.handleSyncActSkill(p)
 	case packet.CmdBattleFlagReq: // 276 — client planted a flag-emote flag: spawn/replace the named world object
 		s.handleBattleFlagReq(p)
 	case packet.CmdEquipAttachment: // 122 — client's manual attachment equip (server auto-maxes)

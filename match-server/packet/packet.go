@@ -103,7 +103,10 @@ const (
 	CmdJoinMatchPost        = 440  // client -> server: RUDP_JOIN_MATCH_POST (match metadata + small/tail prepare_token)
 	CmdSyncServerTime       = 1000 // server -> client: uint32 ServerGameTickCount; client clock = tick/30s (drives the CS timers)
 	CmdClientPos            = 1001 // client -> server: per-tick position/state update (carries the local player's world pos)
-	CmdClientPosV2          = 1012 // server -> client: UDP_PLAYER_STATE_SYNC_V2 — the remote-movement broadcast 1.70.1 actually applies (1001 downstream is ignored on this build)
+	CmdUseActiveSkill       = 244  // client -> server: RUDP_USE_ACTIVE_SKILL — player triggered active skill
+	CmdStopActiveSkill      = 245  // client -> server: RUDP_STOP_ACTIVE_SKILL — active skill ended
+	CmdSyncActiveSkillState = 246  // server -> client: RUDP_SYNC_ACTIVE_SKILL_STATE — active skill state sync
+	CmdSyncActSkill         = 253  // bidirectional: RUDP_SYNC_ACTSKILL — active skill action sync
 	CmdInGameChat           = 1030 // server -> client: apparently sends a chat message? unsure
 )
 
