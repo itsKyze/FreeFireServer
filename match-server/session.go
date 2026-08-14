@@ -135,6 +135,19 @@ type session struct {
 	// hits, broken (piece cleared) at 0. See durability.go.
 	vestData, helmetData uint32
 	vestDur, helmetDur   uint16
+
+	// Active skill state (run()-driven, like stepEP). When a player uses their active skill,
+	// skillActive is set true, skillID/skillEnd/skillCDEnd are recorded, and stepSkill drives
+	// the HoT ticks, StopEffecting, and RefreshCD — all on the match goroutine (no races).
+	skillActive    bool
+	skillID        uint32
+	skillHealSec   int           // HP per second to heal (0 = no HoT)
+	skillEnd       time.Time     // when effect ends
+	skillCDEnd     time.Time     // when cooldown expires -> RefreshCD
+	skillLastHeal  time.Time     // last HoT tick
+	skillStopped   bool          // StopEffecting already sent (so we send it only once)
+	skillCDRefresh bool          // waiting for RefreshCD only (effect already stopped)
+	skillPayload   []byte        // original C->S payload for relay
 }
 
 // write queues one packet to this session's remote through its Writer, which owns the

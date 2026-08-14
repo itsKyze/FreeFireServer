@@ -23,12 +23,10 @@ type skillDef struct {
 	cooldownMs int // cooldown before the skill can be reused (ms)
 	healFlat   int // immediate HP gain on use
 	healPerSec int // HP/sec healed during duration
-	speedBoost bool // apply speed boost during duration (relay only)
+	speedBoost bool
 }
 
-// skillDB maps skillID → skillDef. Covers the most common active characters.
-// Skills not listed here still broadcast correctly (client drives the animation),
-// the server just won't apply server-side HP/cooldown logic.
+// skillDB maps skillID → skillDef.
 var skillDB = map[uint32]skillDef{
 	// Alok — Healing Heartbeat (heals 5 HP/s for 5 s, 15 s CD)
 	2006: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5},
@@ -36,8 +34,7 @@ var skillDB = map[uint32]skillDef{
 
 	// Chrono — Time Turner (barrier, 6 s, 50 s CD)
 	3406: {durationMs: 6000, cooldownMs: 50000},
-	// Chrono level 6
-	3456: {durationMs: 6000, cooldownMs: 40000},
+	3456: {durationMs: 6000, cooldownMs: 40000}, // level 6
 
 	// Skyler — Riptide Rhythm (destroys gloos, heals 4 HP per gloo, 60 s CD)
 	2206: {durationMs: 2000, cooldownMs: 60000, healFlat: 20},
@@ -51,7 +48,7 @@ var skillDB = map[uint32]skillDef{
 	// Kelly / Dash — sprint boost (6 s, 22 s CD)
 	1006: {durationMs: 6000, cooldownMs: 22000, speedBoost: true},
 
-	// Kapella — Healing Song (passive-style, treat as instant heal burst)
+	// Kapella — Healing Song
 	5006: {durationMs: 0, cooldownMs: 45000, healFlat: 30},
 
 	// Jai — Raging Reload (instant, 20 s CD)
@@ -69,7 +66,7 @@ var skillDB = map[uint32]skillDef{
 	// Clu — Tracing Steps (5 s, 50 s CD)
 	10006: {durationMs: 5000, cooldownMs: 50000},
 
-	// Maro — Falcon Fervor (sniper boost, passive; treat as 0 duration)
+	// Maro — Falcon Fervor
 	11006: {durationMs: 0, cooldownMs: 30000},
 
 	// Xayne — Xtreme Encounter (instant burst heal 80 HP, 100 s CD)
@@ -84,14 +81,15 @@ var skillDB = map[uint32]skillDef{
 	// Kenta — Swordsman's Wrath (barrier 3 s, 70 s CD)
 	15006: {durationMs: 3000, cooldownMs: 70000},
 
-	// Thiva — Vital Vibes (passive heal, 5 s, 30 s CD)
+	// Thiva — Vital Vibes (5 s, 30 s CD)
 	16006: {durationMs: 5000, cooldownMs: 30000, healPerSec: 5},
 
-	// Luqueta — Hat Trick (HP boost on kill — treat as heal burst)
+	// Luqueta — Hat Trick
 	17006: {durationMs: 0, cooldownMs: 45000, healFlat: 25},
 }
 
-// buildSkillStatePayload encodes [entityID u32][skillID u32][status u32]
+// buildSkillStatePayload encodes the CmdSyncActiveSkillState (cmd 246) payload.
+// Format: [entityID u32 LE][skillID u32 LE][status u32 LE]
 func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32) []byte {
 	buf := make([]byte, 12)
 	binary.LittleEndian.PutUint32(buf[0:], entityID)
@@ -113,7 +111,9 @@ func (m *Match) broadcastAll(cmd uint16, payload []byte) {
 }
 
 // handleUseActiveSkill handles cmd 244 (RUDP_USE_ACTIVE_SKILL): player pressed active skill button.
+// All state mutation happens here on the match goroutine — no spawned goroutines, no races.
 func (s *session) handleUseActiveSkill(p *packet.Packet) {
+	// Parse skillID from the 8-byte payload: [entityID u32][skillID u32]
 	var skillID uint32
 	if len(p.Payload) >= 8 {
 		skillID = binary.LittleEndian.Uint32(p.Payload[4:])
@@ -127,36 +127,32 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 
 	log.Printf("[mm-udp] USE_ACTIVE_SKILL ent=%#x skillID=%d payload=%x", s.entityID, skillID, p.Payload)
 
-	stateActive := buildSkillStatePayload(s.entityID, skillID, SkillSyncStartEffecting)
-
-	if s.match != nil {
-		// 1. Relay the raw skill-use packet to all (client drives animation)
-		s.match.broadcastAll(packet.CmdUseActiveSkill, p.Payload)
-		// 2. Broadcast state=1 (StartEffecting) so every client starts the cooldown bar
-		s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
-
-		// 3. Server-side effect: heal / boost
-		def, known := skillDB[skillID]
-		if known {
-			s.applySkillEffect(skillID, def)
-		} else {
-			// Unknown skill — still apply a small instant heal so the player feels something
-			s.applySkillEffect(skillID, skillDef{durationMs: 4000, cooldownMs: 30000, healFlat: 10})
-		}
-	} else {
-		s.sendDataLog(packet.CmdUseActiveSkill, p.Payload, "CmdUseActiveSkill echo")
-		s.sendDataLog(packet.CmdSyncActiveSkillState, stateActive, "CmdSyncActiveSkillState active")
+	// If skill is still on cooldown, ignore
+	now := time.Now()
+	if s.skillActive || s.skillCDRefresh {
+		log.Printf("[mm-udp] SKILL_BLOCKED ent=%#x skillID=%d (still on CD or active)", s.entityID, skillID)
+		return
 	}
-}
 
-// applySkillEffect runs the server-side HP/cooldown logic for a used skill.
-func (s *session) applySkillEffect(skillID uint32, def skillDef) {
+	def, known := skillDB[skillID]
+	if !known {
+		// Unknown skill: give a short generic effect
+		def = skillDef{durationMs: 4000, cooldownMs: 30000, healFlat: 10}
+	}
+
 	m := s.match
 	if m == nil {
 		return
 	}
 
-	// Instant heal
+	// 1. Relay the raw C→S packet to all players (drives their client animation)
+	m.broadcastAll(packet.CmdUseActiveSkill, p.Payload)
+
+	// 2. Broadcast StartEffecting so every client starts the cooldown bar animation
+	stateActive := buildSkillStatePayload(s.entityID, skillID, SkillSyncStartEffecting)
+	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
+
+	// 3. Apply instant heal
 	if def.healFlat > 0 {
 		hp := m.entityHP(s.entityID)
 		if hp > 0 {
@@ -171,59 +167,93 @@ func (s *session) applySkillEffect(skillID uint32, def skillDef) {
 		}
 	}
 
-	// Heal-over-time during skill duration
-	if def.healPerSec > 0 && def.durationMs > 0 {
-		entityID := s.entityID
-		ticks := def.durationMs / 1000
-		healPerTick := def.healPerSec
-		go func() {
-			for i := 0; i < ticks; i++ {
-				time.Sleep(1 * time.Second)
-				hp := m.entityHP(entityID)
+	// 4. Arm the tick-based skill state so stepSkill() handles the rest on the match goroutine.
+	//    This is race-free: handleUseActiveSkill runs on the match goroutine (via mailbox).
+	s.skillActive = true
+	s.skillStopped = false
+	s.skillCDRefresh = false
+	s.skillID = skillID
+	s.skillHealSec = def.healPerSec
+	s.skillPayload = append([]byte(nil), p.Payload...)
+	s.skillLastHeal = now
+
+	if def.durationMs > 0 {
+		s.skillEnd = now.Add(time.Duration(def.durationMs) * time.Millisecond)
+	} else {
+		// Instant skill: mark as already ended so stepSkill immediately sends StopEffecting
+		s.skillEnd = now
+	}
+	s.skillCDEnd = now.Add(time.Duration(def.durationMs+def.cooldownMs) * time.Millisecond)
+}
+
+// stepSkill is called every match tick (run()-driven, like stepEP), handling:
+//   - Heal-over-time ticks while the skill is active
+//   - Sending SkillSyncStopEffecting when the effect duration expires
+//   - Sending SkillSyncRefreshCD when the cooldown expires
+//
+// All execution is on the match goroutine — no goroutines, no locks needed.
+func (s *session) stepSkill(now time.Time) {
+	m := s.match
+
+	// === Phase 1: Effect is active ===
+	if s.skillActive && !s.skillStopped {
+		// Heal-over-time tick (1s intervals)
+		if s.skillHealSec > 0 {
+			if now.Sub(s.skillLastHeal) >= time.Second {
+				hp := m.entityHP(s.entityID)
 				if hp > 0 && hp < m.settings.maxHP {
-					gain := uint16(healPerTick)
+					gain := uint16(s.skillHealSec)
 					if hp+gain > m.settings.maxHP {
 						gain = m.settings.maxHP - hp
 					}
-					m.hp[entityID] = hp + gain
-					// Find the session and send PRISync
-					for _, pl := range m.players {
-						if pl != nil && pl.entityID == entityID {
-							pl.sendVar(packet.CmdPRISync, m.priPayload(), 1)
-							break
-						}
+					if gain > 0 {
+						m.hp[s.entityID] = hp + gain
+						s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
 					}
 				}
+				s.skillLastHeal = s.skillLastHeal.Add(time.Second)
 			}
-		}()
-	}
+		}
 
-	// After skill duration, send StopEffecting + RefreshCD
-	if def.durationMs > 0 {
-		entityID := s.entityID
-		go func() {
-			time.Sleep(time.Duration(def.durationMs) * time.Millisecond)
-			stateStop := buildSkillStatePayload(entityID, skillID, SkillSyncStopEffecting)
+		// Check if effect duration has expired → send StopEffecting
+		if now.After(s.skillEnd) || now.Equal(s.skillEnd) {
+			stateStop := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncStopEffecting)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
-
-			// After cooldown, send RefreshCD so the skill button re-enables
-			time.Sleep(time.Duration(def.cooldownMs) * time.Millisecond)
-			stateRefresh := buildSkillStatePayload(entityID, skillID, SkillSyncRefreshCD)
-			m.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
-			log.Printf("[mm-udp] SKILL_COOLDOWN_DONE ent=%#x skillID=%d", entityID, skillID)
-		}()
-	} else {
-		// Instant skill (no duration): immediately mark as stopped + schedule CD refresh
-		entityID := s.entityID
-		stateStop := buildSkillStatePayload(entityID, skillID, SkillSyncStopEffecting)
-		m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
-		go func() {
-			time.Sleep(time.Duration(def.cooldownMs) * time.Millisecond)
-			stateRefresh := buildSkillStatePayload(entityID, skillID, SkillSyncRefreshCD)
-			m.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
-			log.Printf("[mm-udp] SKILL_COOLDOWN_DONE ent=%#x skillID=%d", entityID, skillID)
-		}()
+			log.Printf("[mm-udp] SKILL_STOP ent=%#x skillID=%d", s.entityID, s.skillID)
+			s.skillActive = false
+			s.skillStopped = true
+			s.skillCDRefresh = true // now waiting for cooldown
+		}
+		return
 	}
+
+	// === Phase 2: Waiting for cooldown to expire ===
+	if s.skillCDRefresh {
+		if now.After(s.skillCDEnd) || now.Equal(s.skillCDEnd) {
+			stateRefresh := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncRefreshCD)
+			m.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
+			log.Printf("[mm-udp] SKILL_COOLDOWN_DONE ent=%#x skillID=%d", s.entityID, s.skillID)
+			s.skillCDRefresh = false
+			s.skillStopped = false
+		}
+	}
+}
+
+// resetSkill clears the skill state on round reset so the player can use their skill again.
+func (s *session) resetSkill() {
+	if s.skillActive || s.skillCDRefresh {
+		// Force-refresh so the client's CD bar resets too
+		stateRefresh := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncRefreshCD)
+		if s.match != nil {
+			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
+		}
+	}
+	s.skillActive = false
+	s.skillStopped = false
+	s.skillCDRefresh = false
+	s.skillID = 0
+	s.skillHealSec = 0
+	s.skillPayload = nil
 }
 
 // handleStopActiveSkill handles cmd 245 (RUDP_STOP_ACTIVE_SKILL): active skill duration ended.

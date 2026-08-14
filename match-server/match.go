@@ -480,6 +480,7 @@ func (m *Match) run() {
 			for _, p := range m.players {
 				p.stepHeal(now)        // medkit heal-over-time, per player (run()-driven)
 				p.stepEP(now)          // mushroom EP -> HP regen, per player
+				p.stepSkill(now)       // active skill HoT + StopEffecting + RefreshCD
 				p.stepHealChannel(now) // stop a stuck medkit cure animation on interrupt/timeout
 			}
 			if now.Sub(lastClock) >= clockTick {
@@ -988,6 +989,7 @@ func (m *Match) postBannerEdge(now time.Time) {
 	for _, p := range m.players {
 		p.playerPos = p.player.SpawnPos // reset so the shrinking zone can't damage a stale position
 		p.resetEP()                     // fresh round: clear the mushroom EP buffer + per-round count
+		p.resetSkill()                  // fresh round: clear active skill state + send RefreshCD
 		p.sendMushroomCount()           // cmd 533: reset the shop's mushroom "N/2" label for the new round (m_PurchaseCnt persists client-side otherwise)
 	}
 	s.clearWalls()    // gloo walls are per-round world state
