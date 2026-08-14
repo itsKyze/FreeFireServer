@@ -253,6 +253,11 @@ function mapProfileToAvatarProfile(p) {
  * Port of sync_selected_items_from_profile (htpp.py:842) — ported_6. Copies the
  * profile's avatar/skin/clothes onto selected_items and rebuilds the 16-slot
  * skill layout from the profile's equipped skills.
+ *
+ * Fix v2: always start from a fresh 16-slot array of zeros so stale skill IDs
+ * from the previous profile cannot survive a profile switch. Without this reset,
+ * switching away from a profile that had skills left ghost entries in slots that
+ * the new profile did not overwrite, and the skill HUD showed incorrect skills.
  */
 function syncSelectedItemsFromProfile(account, profile) {
   if (!profile) return;
@@ -260,12 +265,18 @@ function syncSelectedItemsFromProfile(account, profile) {
   const selected = account.selected_items;
   selected.avatar_id = profile.avatar_id || 0;
   selected.skin_color = profile.skin_color || 0;
-  selected.clothes = profile.clothes || [];
+  selected.clothes = Array.isArray(profile.clothes) ? profile.clothes.slice() : [];
 
-  const slots = selected.slots && selected.slots.length ? selected.slots : new Array(16).fill(0);
+  // Always start from 16 empty slots — never carry over stale entries from the
+  // previous profile.  Slot ids from the profile's equiped_skills are 0-based
+  // (slot_id=0 is the primary skill slot rendered leftmost in the HUD).
+  const slots = new Array(16).fill(0);
   for (const skill of profile.equiped_skills || []) {
-    const slotId = skill.slot_id || 0;
-    if (slotId >= 0 && slotId < slots.length) slots[slotId] = skill.skill_id || 0;
+    const slotId = Number(skill.slot_id) || 0;
+    const skillId = Number(skill.skill_id) || 0;
+    if (slotId >= 0 && slotId < slots.length && skillId > 0) {
+      slots[slotId] = skillId;
+    }
   }
   selected.slots = slots;
 }
