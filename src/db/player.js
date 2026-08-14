@@ -39,7 +39,7 @@ const logger = require('../logger');
 
 const db = accounts.db;
 
-const DEFAULT_REGION = process.env.DEFAULT_REGION || 'ME';
+const DEFAULT_REGION = 'BR';
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template
@@ -64,8 +64,8 @@ function DEFAULT_PLAYER() {
 
     banned: false,
     account_type: 0,
-    region: DEFAULT_REGION,
-    language: 'en',
+    region: 'BR',
+    language: null,
 
     level: 100,
     exp: 250000,
@@ -90,7 +90,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000004,
           clothes: [203000001, 211000000, 204000001, 205000001],
-          equiped_skills: [{skill_id: 102000004, slot_id: 0}],
+          equiped_skills: [{ skill_id: 102000004, slot_id: 0 }],
           is_selected: true,
           skin_color: 5,
           unlocked_level: 1
@@ -98,7 +98,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000001,
           clothes: [203000166],
-          equiped_skills: [{skill_id: 101000001, slot_id: 0}],
+          equiped_skills: [{ skill_id: 101000001, slot_id: 0 }],
           is_selected: false,
           skin_color: 38,
           unlocked_level: 1
@@ -106,7 +106,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000005,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 406, slot_id: 0}],
+          equiped_skills: [{ skill_id: 406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -114,7 +114,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000005,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -122,7 +122,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000006,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 306, slot_id: 0}],
+          equiped_skills: [{ skill_id: 306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -130,7 +130,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000006,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -138,7 +138,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000007,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 706, slot_id: 0}],
+          equiped_skills: [{ skill_id: 706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -146,7 +146,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000007,
           clothes: [203000092],
-          equiped_skills: [{skill_id: 506, slot_id: 0}],
+          equiped_skills: [{ skill_id: 506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -154,7 +154,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000008,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 806, slot_id: 0}],
+          equiped_skills: [{ skill_id: 806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -162,7 +162,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000008,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 906, slot_id: 0}],
+          equiped_skills: [{ skill_id: 906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -170,7 +170,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000009,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1006, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -178,7 +178,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000009,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -186,7 +186,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000010,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1306, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -194,7 +194,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000010,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -202,7 +202,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000011,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -210,7 +210,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000011,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1406, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -218,7 +218,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000012,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1506, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -226,7 +226,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000012,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1706, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -234,7 +234,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000013,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1806, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -242,7 +242,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000013,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 1906, slot_id: 0}],
+          equiped_skills: [{ skill_id: 1906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -250,7 +250,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000014,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2006, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -258,7 +258,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000014,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -266,7 +266,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000015,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -274,7 +274,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000015,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2506, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -282,7 +282,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000016,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2306, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -290,7 +290,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000016,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2406, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -298,7 +298,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000017,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2706, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -306,7 +306,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000017,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2606, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -314,7 +314,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000018,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2906, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -322,7 +322,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000018,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 2806, slot_id: 0}],
+          equiped_skills: [{ skill_id: 2806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -330,7 +330,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000019,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3006, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -338,7 +338,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000019,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -346,7 +346,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000020,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -354,7 +354,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000020,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3506, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -362,7 +362,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000021,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3306, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -370,7 +370,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000021,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3906, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -378,7 +378,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000022,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3406, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -386,7 +386,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000022,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4406, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4406, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -394,7 +394,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000023,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3606, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -402,7 +402,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 101000023,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4806, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -410,7 +410,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000024,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 3806, slot_id: 0}],
+          equiped_skills: [{ skill_id: 3806, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -418,7 +418,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000025,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4006, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -426,7 +426,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000026,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4106, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4106, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -434,7 +434,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000027,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -442,7 +442,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000028,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4306, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4306, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -450,7 +450,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000029,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4506, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4506, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -458,7 +458,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000030,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4606, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4606, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -466,7 +466,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000031,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4706, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4706, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -474,7 +474,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000032,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 4906, slot_id: 0}],
+          equiped_skills: [{ skill_id: 4906, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -482,7 +482,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000033,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 5006, slot_id: 0}],
+          equiped_skills: [{ skill_id: 5006, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -490,7 +490,7 @@ function DEFAULT_PLAYER() {
         {
           avatar_id: 102000034,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{skill_id: 5206, slot_id: 0}],
+          equiped_skills: [{ skill_id: 5206, slot_id: 0 }],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1

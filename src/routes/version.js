@@ -34,7 +34,7 @@ function loginServerUrl(req, localIp) {
     }
     const hostHeader = (req.headers && req.headers.host) ? req.headers.host.split(':')[0] : '';
     const isInternal = !hostHeader || hostHeader === 'localhost' || hostHeader === '127.0.0.1' ||
-                       hostHeader.startsWith('172.') || hostHeader.startsWith('10.');
+        hostHeader.startsWith('172.') || hostHeader.startsWith('10.');
     if (!isInternal) return 'http://' + hostHeader + ':' + loginPort + '/';
     return 'http://' + localIp + ':' + loginPort + '/';
 }
@@ -44,15 +44,15 @@ router.get('/ver.php', async (req, res) => {
     const localIp = loginDomain ? '' : await getLocalIp();
 
     const isMaintenance = process.env.MAINTENANCE_MODE === 'true' ||
-                          process.env.IS_SERVER_OPEN === 'false' ||
-                          (config.maintenance && config.maintenance.enabled === true);
+        process.env.IS_SERVER_OPEN === 'false' ||
+        (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
     const maintenanceAnnouncement = isMaintenance
-      ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.')
-      : '';
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.')
+        : '';
     const maintenanceRegion = isMaintenance
-      ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
-      : '';
+        ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
+        : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
     const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || '';
 
@@ -62,7 +62,7 @@ router.get('/ver.php', async (req, res) => {
         "cdn_url": "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
         "code": isServerOpen ? 0 : 1,
-        "country_code": process.env.COUNTRY_CODE || "ME",
+        "country_code": process.env.COUNTRY_CODE || "BR",
         "force_to_restart_app": forceRestart,
         "gdpr_version": 2,
         "is_firewall_open": false,

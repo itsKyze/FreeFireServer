@@ -124,7 +124,7 @@ async function handleGetLoginData(reqObj, ctx) {
     return_at: 0,
     network_log_url: serverUrl(ctx) + '/',
     ping_addr_desc_list: [
-      { ip: matchHost, is_traceroute: false }
+      {ip: matchHost, is_traceroute: false}
     ],
     ip_region: "https://brnetwork.ggblueshark.com/",
     ranking_peak_threshold: 0,

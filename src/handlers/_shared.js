@@ -26,8 +26,8 @@ const config = require('../../config/default');
 
 // --- constants -------------------------------------------------------------
 
+const DEFAULT_REGION = 'BR';
 const TOKEN_TTL = 28800; // seconds (8h), matches reference MajorLoginRes.ttl
-const DEFAULT_REGION = process.env.DEFAULT_REGION || (config.protocol && config.protocol.defaultRegion) || 'ME';
 
 // --- time / id helpers -----------------------------------------------------
 
