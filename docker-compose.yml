@@ -266,6 +266,12 @@ services:
       # in the fleet (the matchmaker uses its static address). Single instance: set it to
       # MATCH_PUBLIC_HOST:GAME_SERVER_PORT.
       MATCH_ADVERTISE: ${MATCH_ADVERTISE:-}
+      # Diagnostics (off by default; set in .env to test).
+      # MATCH_DEBUG_POS=1 logs every client cmd-1001 position -> find training coordinates.
+      # MATCH_SPAWN="x,y,z" forces the spawn instead of the random arena / training default.
+      MATCH_DEBUG_POS: ${MATCH_DEBUG_POS:-0}
+      MATCH_SPAWN: ${MATCH_SPAWN:-}
+      MATCH_TELEPORT: ${MATCH_TELEPORT:-}
     ports:
       - "${GAME_SERVER_PORT:-10100}:${GAME_SERVER_PORT:-10100}/udp"
     depends_on: [redis]
