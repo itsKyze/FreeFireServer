@@ -124,9 +124,9 @@ async function handleGetLoginData(reqObj, ctx) {
     return_at: 0,
     network_log_url: serverUrl(ctx) + '/',
     ping_addr_desc_list: [
-      {ip: matchHost, is_traceroute: false}
+      { ip: matchHost, is_traceroute: false }
     ],
-    ip_region: "https://menetwork.ggblueshark.com/",
+    ip_region: "https://brnetwork.ggblueshark.com/",
     ranking_peak_threshold: 0,
     last_login_at: account.token_created_at || 0,
     is_anti_addiction_open: process.env.ANTI_ADDICTION_OPEN === 'true' || (config.antiAddiction && config.antiAddiction.enabled) || false,
