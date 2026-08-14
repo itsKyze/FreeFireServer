@@ -62,7 +62,7 @@ router.get('/ver.php', async (req, res) => {
         "cdn_url": "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
         "code": isServerOpen ? 0 : 1,
-        "country_code": process.env.COUNTRY_CODE || "BR",
+        "country_code": process.env.COUNTRY_CODE || (config.protocol && config.protocol.defaultRegion) || "US",
         "force_to_restart_app": forceRestart,
         "gdpr_version": Number(process.env.GDPR_VERSION || 3),
         "is_firewall_open": false,

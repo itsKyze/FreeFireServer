@@ -39,7 +39,8 @@ const logger = require('../logger');
 
 const db = accounts.db;
 
-const DEFAULT_REGION = 'BR';
+const config = require('../../config/default');
+const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'US';
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template
@@ -48,15 +49,20 @@ const DEFAULT_REGION = 'BR';
 // (htpp.py ~line 1937): sensible, non-empty defaults so the client boots
 // straight into the lobby with a usable roster, wallet and selected items.
 // Returned via a factory so every new account gets its own deep copy (no
-// shared array/object references between accounts).
+// mutated-prototype bugs across players).
 // ---------------------------------------------------------------------------
-function DEFAULT_PLAYER() {
+
+function createDefaultPlayer(uid) {
   return {
-    uid: 0,
-    account_id: 0,
-    open_id: null,
-    open_id_type: null,
-    nickname: 'Player',
+    uid,
+    account_id: uid,
+    plat_id: 1,
+    open_id: String(uid),
+    open_id_type: '0',
+    nickname: `Player_${uid}`,
+    created_at: Math.floor(Date.now() / 1000),
+    last_login_at: Math.floor(Date.now() / 1000),
+
     device_id: null,
     client_version: null,
     token: null,
@@ -64,8 +70,8 @@ function DEFAULT_PLAYER() {
 
     banned: false,
     account_type: 0,
-    region: 'BR',
-    language: null,
+    region: DEFAULT_REGION,
+    language: 'en',
 
     level: 100,
     exp: 250000,

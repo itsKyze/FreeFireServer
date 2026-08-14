@@ -6,13 +6,13 @@
  * broadcast message. LoginGet* endpoints are public (no token), so no account.
  */
 
-'use strict';
+const { DEFAULT_REGION } = require('./_shared');
 
 function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Welcome to the Middle East Africa server', language: 'en', region: 'BR' }
+        { content: 'Welcome to the Middle East Africa server', language: 'en', region: DEFAULT_REGION }
       ]
     },
     broadcast_res: {

@@ -8,7 +8,7 @@
 
 'use strict';
 
-const { nowSecs } = require('./_shared');
+const { nowSecs, DEFAULT_REGION } = require('./_shared');
 
 function handleLoginGetSplash(reqObj, ctx) {
   const t = nowSecs();
@@ -27,7 +27,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           desc: 'Welcome to the Middle East Africa server',
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
-          region: 'BR',
+          region: DEFAULT_REGION,
           id: 0,
           use_embedded_browser: true
         }
@@ -36,7 +36,7 @@ function handleLoginGetSplash(reqObj, ctx) {
     splash_res: {
       splashBanners: [
         {
-          region: 'BR',
+          region: DEFAULT_REGION,
           language: 'en',
           id: 1,
           name: 'Main Banner',
@@ -53,7 +53,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           type: 0,
           platform: 0,
           weight: 1,
-          country_code: 'BR',
+          country_code: DEFAULT_REGION,
           using_version: 0,
           active_phone_quality: 0,
           id_last_num: ''

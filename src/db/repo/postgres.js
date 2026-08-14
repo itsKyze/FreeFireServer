@@ -11,7 +11,7 @@
 // module so the Postgres path no longer depends on better-sqlite3.
 const { Pool } = require('pg');
 
-const { DEFAULT_PLAYER, deriveOpenId } = require('../player');
+const { DEFAULT_PLAYER, deriveOpenId, DEFAULT_REGION } = require('../player');
 const logger = require('../../logger');
 
 // Turn an accounts row into the rich player document. `state` (JSONB) is already
@@ -140,8 +140,8 @@ class PostgresRepo {
         openId,
         req.open_id_type != null ? String(req.open_id_type) : null,
         req.nickname ? String(req.nickname) : 'Player',
-        req.region ? String(req.region) : 'BR',
-        req.language ? String(req.language) : null,
+        req.region ? String(req.region) : DEFAULT_REGION,
+        req.language ? String(req.language) : 'en',
         req.device_id ? String(req.device_id) : null,
         req.client_version ? String(req.client_version) : null,
         100, 0, now, now, null, 0, JSON.stringify(req), '{}'
@@ -154,8 +154,8 @@ class PostgresRepo {
     acc.open_id = openId;
     acc.open_id_type = req.open_id_type != null ? String(req.open_id_type) : null;
     if (req.nickname) acc.nickname = String(req.nickname);
-    acc.region = req.region ? String(req.region) : 'BR';
-    acc.language = req.language ? String(req.language) : null;
+    acc.region = req.region ? String(req.region) : DEFAULT_REGION;
+    acc.language = req.language ? String(req.language) : 'en';
     acc.device_id = req.device_id ? String(req.device_id) : null;
     acc.client_version = req.client_version ? String(req.client_version) : null;
     acc.created_at = now;
@@ -165,13 +165,14 @@ class PostgresRepo {
     return this.save(acc);
   }
 
-  async getLeaderboard(region = 'BR', limit = 50, offset = 0) {
+  async getLeaderboard(region = DEFAULT_REGION, limit = 50, offset = 0) {
+    const reg = region || DEFAULT_REGION;
     const { rows } = await this.pool.query(
       `SELECT a.* FROM accounts a
        WHERE a.region = $1 OR $1 = ''
        ORDER BY (COALESCE((a.state->>'ranking_points')::int, a.level * 10)) DESC, a.account_id ASC
        LIMIT $2 OFFSET $3`,
-      [region || 'BR', limit, offset]
+      [reg, limit, offset]
     );
     return rows.map(rowToAccount);
   }
