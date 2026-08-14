@@ -45,5 +45,8 @@ module.exports = {
   ECustomRoomErr: enumValues('tcp.ERoom.ErrCode'),
   EGroup: enumValues('tcp.EGroup.Proto'),
   EGroupErr: enumValues('tcp.EGroup.ErrCode'),
+  EAntiAddiction: enumValues('tcp.EAntiAddiction.Proto'),
+  EAntiAddictionBanMode: enumValues('tcp.EAntiAddiction.TotalTimeBanMode'),
+  EAntiAddictionAgeState: enumValues('tcp.EAntiAddiction.AgeState'),
   enumValues
 };

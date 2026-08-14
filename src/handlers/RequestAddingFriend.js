@@ -44,11 +44,17 @@ async function handleRequestAddingFriend(reqObj, ctx) {
           cmd: EFriend.REQUEST_NTF,
           content
         });
-        ctx.logger.info(`[ported_2] pushed REQUEST_NTF -> uid=${addee} (adder=${adder})`);
+        ctx.logger.info(`[friend] pushed REQUEST_NTF -> uid=${addee} (adder=${adder})`);
+
+        // If the requesting player has active anti-addiction or restriction info, notify recipient
+        if (adderAcc.ban_mode || adderAcc.anti_addiction) {
+          const { sendPlayerAntiAddictionNtf } = require('../tcp/antiaddiction');
+          await sendPlayerAntiAddictionNtf(Number(addee), adderAcc.nickname || '', adderAcc.ban_mode || 0);
+        }
       }
     }
   } catch (err) {
-    ctx.logger.warn(`[ported_2] friend-request push failed: ${err.message}`);
+    ctx.logger.warn(`[friend] friend-request push failed: ${err.message}`);
   }
   return {};
 }

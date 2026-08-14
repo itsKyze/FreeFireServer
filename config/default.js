@@ -105,6 +105,19 @@ module.exports = {
     tcp: process.env.TCP_PUBLIC_HOST || '',
     match: process.env.MATCH_PUBLIC_HOST || ''
   },
+  // Maintenance and launcher message configurations
+  maintenance: {
+    enabled: _bool(process.env.MAINTENANCE_MODE, false),
+    announcement: process.env.MAINTENANCE_ANNOUNCEMENT || 'The server is currently under maintenance. Please try again later.',
+    region: process.env.MAINTENANCE_REGION || 'ALL',
+    forceRestart: _bool(process.env.FORCE_RESTART_APP, false),
+    billboardMsg: process.env.BILLBOARD_MSG || ''
+  },
+  // Anti-Addiction & restriction configurations
+  antiAddiction: {
+    enabled: _bool(process.env.ANTI_ADDICTION_OPEN, true),
+    defaultBanMode: Number(process.env.ANTI_ADDICTION_BAN_MODE || 0)
+  },
   // This process/instance id — presence keys, bus consumer names, match allocation.
   nodeId: process.env.NODE_ID || require('os').hostname()
 };

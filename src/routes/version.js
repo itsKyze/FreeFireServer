@@ -42,24 +42,40 @@ function loginServerUrl(req, localIp) {
 router.get('/ver.php', async (req, res) => {
     const requestIp = req.headers['x-forwarded-for'] || req.ip;
     const localIp = loginDomain ? '' : await getLocalIp();
-    data = {
+
+    const isMaintenance = process.env.MAINTENANCE_MODE === 'true' ||
+                          process.env.IS_SERVER_OPEN === 'false' ||
+                          (config.maintenance && config.maintenance.enabled === true);
+    const isServerOpen = !isMaintenance;
+    const maintenanceAnnouncement = process.env.MAINTENANCE_ANNOUNCEMENT ||
+      (config.maintenance && config.maintenance.announcement) ||
+      (isMaintenance ? 'The server is currently under maintenance. Please try again later.' : '');
+    const maintenanceRegion = process.env.MAINTENANCE_REGION ||
+      (config.maintenance && config.maintenance.region) ||
+      (isMaintenance ? 'ALL' : '');
+    const forceRestart = process.env.FORCE_RESTART_APP === 'true' ||
+      (config.maintenance && config.maintenance.forceRestart === true);
+    const billboardMsg = process.env.BILLBOARD_MSG ||
+      (config.maintenance && config.maintenance.billboardMsg) || '';
+
+    const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
-        "billboard_msg": "",
+        "billboard_msg": billboardMsg,
         "cdn_url": "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
-        "code": 0,
-        "country_code": "BR",
-        "force_to_restart_app": false,
+        "code": isServerOpen ? 0 : 1,
+        "country_code": process.env.COUNTRY_CODE || "BR",
+        "force_to_restart_app": forceRestart,
         "gdpr_version": 2,
         "is_firewall_open": false,
         "is_review_server": false,
-        "is_server_open": true,
-        "maintenance_announcement": "",
-        "maintenance_region": "",
+        "is_server_open": isServerOpen,
+        "maintenance_announcement": maintenanceAnnouncement,
+        "maintenance_region": maintenanceRegion,
         "remote_option_version": "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalpetres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48",
         "remote_version": version,
         "server_url": loginServerUrl(req, localIp)
-    }
+    };
     res.json(data);
 });
 

@@ -129,14 +129,14 @@ async function handleGetLoginData(reqObj, ctx) {
     ip_region: "https://brnetwork.ggblueshark.com/",
     ranking_peak_threshold: 0,
     last_login_at: account.token_created_at || 0,
-    is_anti_addiction_open: false,
+    is_anti_addiction_open: process.env.ANTI_ADDICTION_OPEN === 'true' || (config.antiAddiction && config.antiAddiction.enabled) || false,
     // --- remaining LoginRes fields ---------------------------------------
     // NOTE: proto3 does not put default scalars (0 / "" / false) on the wire,
     // so the zero-valued ones below won't appear in a defaults:false decode —
     // the client reads them as their defaults regardless. They are listed for
     // completeness; message/enum fields ARE emitted so the client sees them.
 
-    age_state: 2,                       // tcp.AgeState ADULT (avoids under-age limits)
+    age_state: account.age_state || 2,  // tcp.AgeState ADULT (avoids under-age limits)
     ab_test_choices: { choices: [] },
     mem_value: '',
     register_variant: 0,
@@ -147,9 +147,16 @@ async function handleGetLoginData(reqObj, ctx) {
     check_name: [],
     skyboard_display: 0,
     mic_muted_seconds: 0,
-    is_optional_item_ab_test: false
-    // blacklist (field 49) intentionally OMITTED: a non-null blacklist makes the
-    // client (ProcessLastLoginRes) treat the account as forbidden.
+    is_optional_item_ab_test: false,
+    // When account is explicitly marked as banned/blacklisted, supply the blacklist payload
+    // so the game client displays the ban prompt with duration and reason.
+    ...(account.banned ? {
+      blacklist: {
+        ban_reason: account.ban_reason || 3, // OTHERS / Policy
+        expire_duration: account.ban_duration || (86400 * 30),
+        ban_time: account.ban_time || now
+      }
+    } : {})
   };
 }
 
