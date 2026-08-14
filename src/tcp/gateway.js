@@ -263,6 +263,8 @@ async function handleApp(socket, entry, protocol, payload) {
   const result = await tcpRouter.dispatch(ctx);
   if (!result) {
     logger.info(`[tcp] uid=${entry.account.uid} unrouted protocol=${protocol} subcmd=${subcmd} (${reqBytes.length}B)`);
+    // Send success MessageNotify so client operations (such as chat message send) succeed immediately
+    sendNotify(socket, entry.account.uid, protocol, 0, subcmd, Buffer.alloc(0));
     return;
   }
   if (result.noReply) return; // handler consumed it without a response

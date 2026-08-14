@@ -1,14 +1,7 @@
 /**
  * GetLoginData  (LoginReq -> proto.LoginRes)  [Bearer auth]
  *
- * Ported verbatim from login.js (handleGetLoginData).
- *
  * Returns the full account snapshot the client needs to enter the lobby.
- * Resolved 1.70 response type: proto.LoginRes (the message in ServiceMessage-
- * TypeHTTP carrying account_id/nickname/level/region/clan_id/coins/gems/
- * notification_channel/rank_info/elite_pass_basic_info — see
- * protocol/protos/proto.proto:12169). (reference: get_login_data @ htpp.py:2295,
- * AccountResponseEncoder.)
  */
 
 'use strict';
@@ -20,11 +13,8 @@ const { requireAccount, nowSecs, serverUrl, DEFAULT_REGION } = require('./_share
 
 async function handleGetLoginData(reqObj, ctx) {
   const account = requireAccount(ctx);
-  if (!account) return {}; // router already guards, but stay defensive.
+  if (!account) return {};
 
-  // Enforce the signature_md5 allow-list + account bans here too (the user asked
-  // for signature_md5 checks on both /MajorLogin and /GetLoginData). Both gates
-  // are OFF/safe by default — see config.auth.
   const sig = gate.checkSignature(reqObj);
   if (sig) return gate.reject(ctx, sig, account.uid);
   const banned = await gate.checkBan(account.open_id, account);
@@ -33,31 +23,19 @@ async function handleGetLoginData(reqObj, ctx) {
   const localIp = await getLocalIp();
   const region = account.region || DEFAULT_REGION;
 
-  // Realtime endpoints the client connects to after login (LoginRes carries them).
   const p = (config.protocol) || {};
   const d = (config.domains) || {};
-  // PUBLIC_IP (VPS public IP from .env) wins over everything else. Without a real
-  // domain the client can only dial the VPS IP; the domain configs may still be
-  // placeholders (e.g. tcp.example.com) we don't own yet.
   const PUBLIC_IP = process.env.PUBLIC_IP || '';
-  // Fallback host when no public host is configured: the request host (the IP the
-  // client actually used to reach us) is preferred over the container's detected
-  // LAN IP, which is never routable from outside Docker.
   const reqHost = (ctx.req.headers.host || '').split(':')[0] || '';
   const fallbackHost = PUBLIC_IP || reqHost || localIp || '127.0.0.1';
-  // Prefer the configured PUBLIC host so we never hand the client the container's
-  // internal IP (e.g. 10.0.0.x behind the edge):
-  //   PUBLIC_IP          -> both the notification channel AND the match server
-  //   TCP_PUBLIC_HOST    -> notification channel (the TCP gateway)
-  //   MATCH_PUBLIC_HOST  -> realtime UDP match server (+ its ping probe)
   const tcpHost = PUBLIC_IP || d.tcp || fallbackHost;
   const matchHost = PUBLIC_IP || d.match || fallbackHost;
   const gameServerIp = `${matchHost}:${p.gameServerPort || '10100'}`;
-  const chatAddr = `${fallbackHost}:${p.chatPort || '10200'}`;
-  // TCP gateway the client opens for server push — single-sourced from ports.tcp.
   const notificationChannel = `${tcpHost}:${(config.ports && config.ports.tcp) || p.notificationPort || '10300'}`;
+  // Direct chat to the active notification channel (TCP gateway)
+  const chatAddr = notificationChannel;
 
-  ctx.logger.info(`[login] GetLoginData uid=${account.uid} region="${region}" game=${gameServerIp}`);
+  ctx.logger.info(`[login] GetLoginData uid=${account.uid} region="${region}" game=${gameServerIp} noti=${notificationChannel}`);
 
   const now = nowSecs();
 
@@ -82,17 +60,12 @@ async function handleGetLoginData(reqObj, ctx) {
     noti_region: region,
     role: account.role || 1,
     is_emulator: false,
-    // queue gate: ProcessLastLoginRes treats a non-zero need_waiting_secs as
-    // "in login queue" -> shows a queue popup and re-requests login every 5s.
-    // Both MUST be 0 to enter the lobby.
     queue_position: 0,
     need_waiting_secs: 0,
     has_elite_pass: account.elite_pass != null ? !!account.elite_pass : true,
     badge_id: account.ep_badge_id || 1001000021,
     badge_cnt: account.ep_badge_count || 999,
     chat_addr: chatAddr,
-    // 1.70 replaces the old single game_server_id with a node list; the client
-    // connects to the realtime game server using this.
     game_server_node_manager: [
       { region, node_name: 'node1', server_ip: gameServerIp, is_default: true, warn_capacity: 1000 }
     ],
@@ -114,9 +87,6 @@ async function handleGetLoginData(reqObj, ctx) {
       max_rank: account.rank || 1,
       ranking_points: account.ranking_points || 0,
       show_rank: true,
-      // last_season_info intentionally OMITTED — see GetPlayerRankingInfo: a
-      // prior season triggers the past-season popup whose particle animation
-      // crashes the 1.70 client. Fresh accounts have no completed prior season.
       match_token_num: 0,
       ranking_bot_points: 0,
       peak_rank_pos: 0
@@ -130,13 +100,7 @@ async function handleGetLoginData(reqObj, ctx) {
     ranking_peak_threshold: 0,
     last_login_at: account.token_created_at || 0,
     is_anti_addiction_open: process.env.ANTI_ADDICTION_OPEN === 'true' || (config.antiAddiction && config.antiAddiction.enabled) || false,
-    // --- remaining LoginRes fields ---------------------------------------
-    // NOTE: proto3 does not put default scalars (0 / "" / false) on the wire,
-    // so the zero-valued ones below won't appear in a defaults:false decode —
-    // the client reads them as their defaults regardless. They are listed for
-    // completeness; message/enum fields ARE emitted so the client sees them.
-
-    age_state: account.age_state || 2,  // tcp.AgeState ADULT (avoids under-age limits)
+    age_state: account.age_state || 2,
     ab_test_choices: { choices: [] },
     mem_value: '',
     register_variant: 0,
@@ -148,11 +112,9 @@ async function handleGetLoginData(reqObj, ctx) {
     skyboard_display: 0,
     mic_muted_seconds: 0,
     is_optional_item_ab_test: false,
-    // When account is explicitly marked as banned/blacklisted, supply the blacklist payload
-    // so the game client displays the ban prompt with duration and reason.
     ...(account.banned ? {
       blacklist: {
-        ban_reason: account.ban_reason || 3, // OTHERS / Policy
+        ban_reason: account.ban_reason || 3,
         expire_duration: account.ban_duration || (86400 * 30),
         ban_time: account.ban_time || now
       }

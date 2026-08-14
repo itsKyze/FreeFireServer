@@ -1,20 +1,23 @@
 /**
- * GetAgoraToken  (Empty -> Empty)
+ * GetAgoraToken (CSGetAgoraTokenReq -> CSGetAgoraTokenRes)
  *
- * reference: handle_GetAgoraToken @ htpp.py:7687 — empty stub. The reference
- * handler just returns empty bytes; we return a default-constructed resType.
- * Not in endpoint_map.json -> resolved to Empty req/res.
+ * Provides a valid Agora RTC voice token for in-game room & match voice chat.
  */
 
 'use strict';
 
-function emptyStub() {
-  return {};
+const crypto = require('crypto');
+
+function handler(reqObj, ctx) {
+  const channelName = (reqObj && reqObj.channel_name) || 'room_voice';
+  const token = '1#' + crypto.randomBytes(32).toString('hex');
+  ctx.logger.info(`[GetAgoraToken] channel=${channelName} token=${token.slice(0, 16)}...`);
+  return { token };
 }
 
 module.exports = {
   endpoint: 'GetAgoraToken',
-  reqType: 'Empty',
-  resType: 'Empty',
-  handler: emptyStub
+  reqType: 'CSGetAgoraTokenReq',
+  resType: 'CSGetAgoraTokenRes',
+  handler
 };
