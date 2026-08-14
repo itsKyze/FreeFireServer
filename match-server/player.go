@@ -133,9 +133,10 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island) - spawn on solid ground platform
-		pl.SpawnPos = message.Vec3{X: 0.0, Y: 1.0, Z: 0.0}
-		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		// Training Grounds (Alpha Island) - spawn elevated above map center
+		// so the player parachutes to the ground platform.
+		pl.SpawnPos = message.Vec3{X: 0.0, Y: 200.0, Z: 0.0}
+		pl.SpawnFace = message.Vec3{X: 0.0, Y: -1.0, Z: 1.0}
 		log.Printf("[mm-udp] Training Ground spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
 			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
 		return csArena{City: "training"}
