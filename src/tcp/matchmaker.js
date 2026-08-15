@@ -86,14 +86,12 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
   const acc = account || {};
   const sel = acc.selected_items || {};
 
-  // Normalise game_mode for Battle Royale: the client queues with game_mode=15 (CS) even
-  // when the player pressed the BR Ranked button, because the lobby maps both to the same
-  // CS-queue flow. Correct it to game_mode=1 (BR) when map_id=1 and match_mode=1 so that
-  // the Go match-server can distinguish BR from CS and spawn the player on the Waiting Island.
-  let effectiveGameMode = (mode && mode.game_mode) || 15;
-  if (mode && mode.map_id === 1 && mode.match_mode === 1 && effectiveGameMode === 15) {
-    effectiveGameMode = 1; // BR Ranked
-  }
+  // FIX (Bug 5 – Mode Switching): pass the client's game_mode verbatim to the match-server.
+  // The old heuristic forced game_mode=1 (BR) whenever map_id=1 && match_mode=1 && game_mode=15,
+  // which overwrote CS Ranked (15) with BR (1) and made the Go server run the wrong mode.
+  // The match-server's isClashSquad() and choosePlayerSpawn() already key off game_mode, so
+  // CS (15,7), BR (1,2), Training (23), and Lone Wolf (49) all route correctly without patching.
+  const effectiveGameMode = (mode && mode.game_mode != null) ? Number(mode.game_mode) : 15;
 
   const claims = {
     aid: acc.uid || acc.account_id || 0,

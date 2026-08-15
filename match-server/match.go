@@ -158,6 +158,8 @@ func newMatch(s *session) *Match {
 // mode. Training (city=="training", MapID==7, GameMode==23) and Battle Royale
 // (city=="waiting_island", GameMode==1/2) must NEVER trigger CS round transitions,
 // arena switches, or endFight scoring — this guard is the single choke-point.
+// FIX (Bug 3 + 4): added GameMode==49 (Lone Wolf) which is also non-CS but
+// was previously missing, causing it to hit CS round-end paths.
 func (m *Match) isClashSquad() bool {
 	gm := m.s.player.GameMode
 	if m.arena.City == "training" {
@@ -166,7 +168,7 @@ func (m *Match) isClashSquad() bool {
 	if m.arena.City == "waiting_island" {
 		return false
 	}
-	if gm == 23 || gm == 1 || gm == 2 {
+	if gm == 23 || gm == 1 || gm == 2 || gm == 49 {
 		return false
 	}
 	if m.s.player.MapID == 7 {
@@ -884,7 +886,7 @@ func (m *Match) advancePhase(now time.Time) {
 			m.enter(now, phFight, 24*time.Hour) // Training has no buy countdown, open indefinitely
 			return
 		}
-		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 {
+		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 || m.s.player.GameMode == 49 {
 			m.started = false
 			m.enter(now, phPrepare, 10*time.Second) // 10s lobby countdown -> Airplane transition
 			return
@@ -897,8 +899,15 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
-		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 {
-			// Waiting lobby finished -> start Battle Royale & Plane / Drop Phase!
+		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 || m.s.player.GameMode == 49 {
+			// Waiting lobby countdown finished — start Battle Royale: stop zone damage so the
+			// plane flight doesn't kill the player, send BattleStart, then teleport to plane.
+			// FIX (Bug 3): m.stopZone() MUST be called before BattleStart. Without it the
+			// safe zone (radius=300m centred on the waiting island) fires zone damage every 2s
+			// against the plane position (450,350,-200), which is thousands of metres away,
+			// instantly killing the player, triggering endFight, round transitions, and repeated
+			// cmd-145 teleports to CS arena spawns (the "teleport loop" bug).
+			m.stopZone()
 			m.started = true
 			m.enter(now, phFight, 30*time.Minute)
 			m.broadcastData(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", m.s.player.MatchID), uint64(m.s.player.MatchID), uint64(m.s.player.MatchID)), "cmd=110 BattleStart -> Airplane flight")
@@ -941,6 +950,12 @@ func (m *Match) advancePhase(now time.Time) {
 		m.round++
 		s.broadcastZone()      // draw the NEW city's safe zone now the player teleported
 		m.broadcastZoneIndex() // name the NEW city in the round-intro UI (cmd 457)
+		// FIX (Bug 4 – CS Barrier): re-send SYNC_REGION_ACTIVITIES so the client instantiates
+		// the spawn fence colliders (OJFMJOHPCNI_EDynamicColliderType_SpawnFence) for the new city.
+		// Without cmd 176 here, the client doesn't rebuild the dynamic collision objects after the
+		// first round, causing the pre-round fence barrier to be missing in subsequent rounds.
+		m.broadcastData(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
+			"cmd=176 SYNC_REGION_ACTIVITIES (round transition — respawn fences for new city)")
 		m.enter(now, phIntroWait, bindDelay)
 	case phIntroWait:
 		m.enter(now, phIntro, introReveal+introSettle)

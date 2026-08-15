@@ -54,7 +54,7 @@ module.exports = {
         { "id": 1, "is_open": true },
         { "id": 2, "is_open": true },
         { "id": 3, "is_open": true },
-        { "id": 6, "is_open": false },
+        { "id": 6, "is_open": true },  // FIX: World Chat (WORLD channel switch) — was false, now enabled
         { "id": 10, "is_open": true },
         { "id": 11, "is_open": true },
         { "id": 12, "is_open": true },

@@ -31,7 +31,8 @@ const MEMBERS_KEY = 'room:members';
 const SEQ_KEY = 'room:seq';
 
 const ROOM_STATE = { WAITING: 0, STARTING: 1, INGAME: 2 }; // reference tcpp.py CustomRoomInfo.state
-const ROLE_MEMBER = 1;    // tcp.ERoom.PlayerRole: NONE=0, MEMBER=1, SPECTATOR=2
+const ROLE_MEMBER  = 1;    // tcp.ERoom.PlayerRole: MEMBER=1 — shows the READY button in lobby
+const ROLE_CAPTAIN = 2;    // tcp.ERoom.PlayerRole: CAPTAIN=2 — shows the crown + START button
 const DEFAULT_MAX_MEMBERS = 8; // CS custom default (match-server manager caps at 8 too)
 const NUM_TEAMS = 2;           // CS = two groups/teams
 
@@ -84,11 +85,20 @@ function memberFromAccount(account, groupId, seat, role = ROLE_MEMBER) {
   };
 }
 
-function playerInfo(m, mapId) {
+// FIX (Bug 2 – Team Owner Recognition):
+// The original always set ready:true and role:ROLE_MEMBER for every player, so the room owner
+// appeared as a normal participant with a "Ready" button instead of a "Start" button + crown.
+// isOwner is passed from toRoomInfo() when it knows who the room.owner is.
+function playerInfo(m, mapId, isOwner) {
+  const isCap = isOwner || (m.role != null && Number(m.role) === ROLE_CAPTAIN);
   return {
     group_id: m.group_id, account_id: m.account_id, nickname: m.nickname,
-    head_pic: m.head_pic || 0, banner_id: m.banner_id || 0, ready: true,
-    role: m.role || ROLE_MEMBER, rank: m.rank || 0, ranking_points: 0,
+    head_pic: m.head_pic || 0, banner_id: m.banner_id || 0,
+    // Captain (owner): ready MUST be false (captain doesn't press Ready, they press Start)
+    // Members: preserve their stored ready state
+    ready: isCap ? false : !!m.ready,
+    role: isCap ? ROLE_CAPTAIN : ROLE_MEMBER,
+    rank: m.rank || 0, ranking_points: 0,
     cs_rank: m.cs_rank || 0, cs_ranking_points: 0,
     // A FILLED seat's name is drawn GRAY (NAME_WARNING — reads as "offline") unless its
     // available_maps CONTAINS RoomInfo.map_id (UIRoomPlayerItemController::SetUIData @0x2bc0ce0).
@@ -115,7 +125,9 @@ function toRoomInfo(room) {
         ? m.seat
         : seats.findIndex((x) => x.account_id === 0);
       if (s < 0 || s >= perTeam) s = 0;
-      seats[s] = playerInfo(m, room.map_id);
+      // FIX: pass isOwner so the captain renders with role=2 + ready=false (crown + Start button)
+      const isOwner = m.account_id === room.owner;
+      seats[s] = playerInfo(m, room.map_id, isOwner);
     }
     groups.push({ id: gid, name: `Team ${gid}`, abbr_name: `T${gid}`, members: seats });
   }
@@ -210,7 +222,8 @@ async function create(account, req) {
     room_setting2: req.room_setting2 || 0,
     is_cs_advanced: !!req.is_cs_advanced,
     cs_advanced_b64: Buffer.isBuffer(req.cs_advanced_setting) ? req.cs_advanced_setting.toString('base64') : '',
-    members: [memberFromAccount(account, 1, 0, ROLE_MEMBER)], // owner: team 1, seat 0
+    // FIX (Bug 2): Creator is CAPTAIN (role=2). Was ROLE_MEMBER which gave owner a "Ready" button.
+    members: [memberFromAccount(account, 1, 0, ROLE_CAPTAIN)], // owner: team 1, seat 0, captain
     createdAt: Date.now()
   };
   await saveRoom(bus, room);

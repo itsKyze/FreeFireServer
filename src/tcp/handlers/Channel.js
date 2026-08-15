@@ -5,6 +5,7 @@
  *
  * The client uses channels for ALL in-game text chat:
  *   - Group / Team chat  (ChannelType = GROUP = 0)
+ *   - Clan chat          (ChannelType = CLAN  = 1)
  *   - Room chat          (ChannelType = ROOM  = 3)
  *   - World chat         (ChannelType = WORLD = 5)
  *
@@ -15,13 +16,20 @@
  *      Server ACKs to the sender (subcmd=1, ret=0) AND broadcasts TEXT_MSG_NTF (subcmd=2) to
  *      ALL channel members (including sender) so the UI renders the chat bubble in real time.
  *   3. Client sends LEAVE_CHANNEL (subcmd=4) on exit → server ACKs.
+ *   4. Client sends JOIN_WORLD_CHAN_NTF (subcmd=5) when it opens the World Chat tab →
+ *      server registers the player into the world channel (key=5:0).
  */
 
 const { EProtocol, EChannel } = require('../protocol');
-const { getRepo } = require('../../db/repo');
 
 // channelKey -> Set<uid>
 const channelMembers = new Map();
+
+// Reverse lookup: uid -> Set<channelKey> so leaveAll() on disconnect is O(channels), not O(all)
+const memberChannels = new Map();
+
+// WORLD channel key — always channel_id=0, channel_type=5
+const WORLD_CHANNEL_KEY = '5:0';
 
 function channelKey(channelId, channelType) {
   return `${channelType}:${channelId}`;
@@ -30,11 +38,33 @@ function channelKey(channelId, channelType) {
 function joinChannel(key, uid) {
   if (!channelMembers.has(key)) channelMembers.set(key, new Set());
   channelMembers.get(key).add(uid);
+  // Reverse map
+  if (!memberChannels.has(uid)) memberChannels.set(uid, new Set());
+  memberChannels.get(uid).add(key);
 }
 
 function leaveChannel(key, uid) {
   const s = channelMembers.get(key);
-  if (s) { s.delete(uid); if (s.size === 0) channelMembers.delete(key); }
+  if (s) {
+    s.delete(uid);
+    if (s.size === 0) channelMembers.delete(key);
+  }
+  const r = memberChannels.get(uid);
+  if (r) {
+    r.delete(key);
+    if (r.size === 0) memberChannels.delete(uid);
+  }
+}
+
+/** Remove a player from ALL channels on disconnect */
+function leaveAll(uid) {
+  const keys = memberChannels.get(uid);
+  if (!keys) return;
+  for (const key of keys) {
+    const s = channelMembers.get(key);
+    if (s) { s.delete(uid); if (s.size === 0) channelMembers.delete(key); }
+  }
+  memberChannels.delete(uid);
 }
 
 function getMembers(key) {
@@ -46,12 +76,32 @@ async function handleJoin(reqObj, ctx) {
   const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
   const key = channelKey(channel_id, channel_type);
   joinChannel(key, ctx.account.uid);
+
+  // Auto-join the World channel too so WORLD senders reach this player immediately
+  if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
+    joinChannel(WORLD_CHANNEL_KEY, ctx.account.uid);
+  }
+
   ctx.logger.info(`[channel] uid=${ctx.account.uid} joined channel key=${key}`);
   return {
     channel_id: channel_id || 0,
     channel_type: channel_type || 0,
     channel_lang: channel_lang || '',
     channel_secret: channel_secret || ''
+  };
+}
+
+// ── JOIN_WORLD_CHAN_NTF (subcmd = 5) — client opened the World Chat tab ───────
+async function handleJoinWorld(reqObj, ctx) {
+  const uid = ctx.account.uid;
+  joinChannel(WORLD_CHANNEL_KEY, uid);
+  ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
+  // Reply with the world channel info (channel_id=0, type=5)
+  return {
+    channel_id: reqObj.channel_id || 0,
+    channel_type: 5,
+    channel_lang: reqObj.channel_lang || '',
+    channel_secret: reqObj.channel_secret || ''
   };
 }
 
@@ -92,16 +142,17 @@ async function handleTextMsg(reqObj, ctx) {
     channel_lang: reqObj.channel_lang || ''
   };
 
-  // Broadcast TEXT_MSG_NTF (subcmd = 2) to ALL members in this channel (including sender)
-  const members = getMembers(key);
-  const targets = new Set(members);
-  targets.add(ctx.account.uid); // always include sender so their chat UI shows the message
+  // Collect delivery targets
+  const targets = new Set(getMembers(key));
+  targets.add(ctx.account.uid); // always include sender
 
-  // For World Chat (type 5), also broadcast to all online players in the gateway
+  // For World Chat (type=5) and Clan Chat (type=1): fan out to ALL online gateway sessions
   if (channel_type === 5 || channel_type === 1) {
     if (ctx.gateway && ctx.gateway.sessions) {
       for (const uid of ctx.gateway.sessions.keys()) {
         targets.add(uid);
+        // Register them so future world messages reach them
+        if (channel_type === 5) joinChannel(WORLD_CHANNEL_KEY, uid);
       }
     }
   }
@@ -190,7 +241,7 @@ module.exports = [
     reqType:  'tcp.ChannelIDReq',
     resType:  'tcp.ChannelIDReq',
     resCmd:   EChannel.JOIN_WORLD_CHAN_NTF,
-    handler:  async (req) => req
+    handler:  handleJoinWorld  // FIX: was a passthrough; now registers the player in the world channel
   },
   // ── EProtocol.CHAT = 30 ─────────────────────────────────────────────────
   {
@@ -210,3 +261,5 @@ module.exports = [
     handler:  handleLikeMsg
   }
 ];
+
+module.exports.leaveAll = leaveAll;
