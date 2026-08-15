@@ -63,9 +63,9 @@ var brZonePhases = []BRZonePhase{
 	{Name: "Phase7-Final", OuterR: 15.0, InnerR: 3.0, WaitDur: 20 * time.Second, ShrinkDur: 30 * time.Second, DmgPerTick: 15},
 }
 
-// brMapCenter is Bermuda's geographical centre, used as the Phase-0 zone centre.
-// Source: Bermuda_NewTerrain.unity world origin offset.
-var brMapCenter = message.Vec3{X: 600.0, Y: 0.0, Z: 300.0}
+// brMapCenter is Bermuda's exact geographical centre extracted from
+// PVP_Paradise_Mode_BattleRoyale.unity (SafeZone OuterSphere / AirtransportLine center).
+var brMapCenter = message.Vec3{X: 531.0, Y: 350.0, Z: 54.0}
 
 // brZoneRadius returns (outerR, innerR) for the given phase index.
 func brZoneRadius(phase int) (outer, inner float64) {
