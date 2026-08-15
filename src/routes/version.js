@@ -39,7 +39,7 @@ function loginServerUrl(req, localIp) {
     return 'http://' + localIp + ':' + loginPort + '/';
 }
 
-router.get('/ver.php', async (req, res) => {
+router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/GetServerStatus', '/GetBillboard', '/GetAnnouncement'], async (req, res) => {
     const requestIp = req.headers['x-forwarded-for'] || req.ip;
     const localIp = loginDomain ? '' : await getLocalIp();
 
@@ -48,20 +48,20 @@ router.get('/ver.php', async (req, res) => {
         (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
     const maintenanceAnnouncement = isMaintenance
-        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.')
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server will be ready soon.\nالخادم سيكون جاهزاً قريباً - صيانة.')
         : '';
     const maintenanceRegion = isMaintenance
         ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
         : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
-    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || '';
+    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Server Maintenance / صيانة السيرفر' : '');
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
         "billboard_msg": billboardMsg,
         "cdn_url": "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
-        "code": isServerOpen ? 0 : 1,
+        "code": 0, // In Free Fire JSON protocol: code MUST ALWAYS be 0 so client parses JSON payload correctly
         "country_code": process.env.COUNTRY_CODE || "BR",
         "force_to_restart_app": forceRestart,
         "gdpr_version": Number(process.env.GDPR_VERSION || 3),

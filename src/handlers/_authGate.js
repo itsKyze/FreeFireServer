@@ -19,6 +19,7 @@ const logger = require('../logger');
 const discordLogger = require('../services/discordLogger');
 const authStore = require('../db/authStore');
 const { getBus } = require('../bus/instance');
+const protos = require('../protocol/protos');
 
 const A = config.auth || {};
 
@@ -117,7 +118,9 @@ function checkMaintenance() {
     const msg = process.env.MAINTENANCE_ANNOUNCEMENT ||
       (config.maintenance && config.maintenance.announcement) ||
       'The server is currently under maintenance. Please try again later.';
-    return { status: 503, reason: `maintenance: ${msg}`, kick: true };
+    // Use status 200 so the client correctly parses the maintenance response.
+    // kick=false: no TCP kick for maintenance — just block login gracefully.
+    return { status: 200, reason: `maintenance: ${msg}`, maintenance: true, maintenanceMsg: msg, kick: false };
   }
   return null;
 }
@@ -166,6 +169,30 @@ function reject(ctx, decision, uid) {
     details: { endpoint: ctx.endpoint, reason: decision.reason }
   });
   if (decision.kick) revoke(uid, decision.reason);
+
+  // Maintenance: encode a minimal MajorLoginRes with account_id=0 so that the
+  // Free Fire client correctly reads the protobuf response and shows the official
+  // maintenance dialog from the ver.php response fields (is_server_open=false +
+  // maintenance_announcement). A bare HTTP 503 causes client to show generic network error.
+  if (decision.maintenance) {
+    const maintenanceMsg = decision.maintenanceMsg || 'Server under maintenance. Please try again later.';
+    try {
+      const ResType = protos.lookup('MajorLoginRes');
+      if (ResType) {
+        const msg = ResType.create({ account_id: 0, lock_region: '', server_url: '' });
+        const payload = ResType.encode(msg).finish();
+        ctx.res.status(200).set('Content-Type', 'application/octet-stream').send(Buffer.from(payload));
+      } else {
+        // Fallback: send empty 200 so client doesn't show a network error
+        ctx.res.status(200).type('text/plain').end();
+      }
+    } catch (e) {
+      logger.warn(`[authgate] maintenance encode failed: ${e.message}`);
+      ctx.res.status(200).type('text/plain').end();
+    }
+    return undefined;
+  }
+
   try {
     ctx.res.status(status).type('text/plain').end();
   } catch (e) {
