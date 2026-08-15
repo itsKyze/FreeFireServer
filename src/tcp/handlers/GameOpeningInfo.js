@@ -117,16 +117,37 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/br_ranked.png"
+  },
+  // Training Grounds (AlphaIsland) — tag: 0 (standalone: unlocks & lights up the bottom-bar "التدريب" button without appearing as a card in BR/CS tabs)
+  {
+    map_id: 7,
+    game_mode: 23,
+    match_mode: 1,
+    name: "PVP_AlphaIsland_Training",
+    sort_id: 99,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Training Grounds",
+    language: "en",
+    limited_count: 0,
+    tag: 0,
+    difficulty: "1"
   }
 ];
 
-// Mode level limits list — defines the level required to unlock each mode
+// Mode level limits list — defines the level required to unlock each mode & bottom bar button
 const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 1, game_mode: 1, level: 1 },   // BR Ranked
   { map_id: 1, game_mode: 2, level: 1 },   // BR Classic
   { map_id: 1, game_mode: 7, level: 1 },   // CS Classic
   { map_id: 1, game_mode: 15, level: 1 },  // CS Ranked
-  { map_id: 1, game_mode: 49, level: 1 }   // Lone Wolf
+  { map_id: 1, game_mode: 49, level: 1 },  // Lone Wolf
+  { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
 ];
 
 function handler(reqObj, ctx) {
