@@ -13,9 +13,9 @@ import (
 // renders the circle + shows the timer; it never deducts HP itself, so we apply the
 // out-of-zone damage here (CS is a fixed 50 HP every 3s).
 const (
-	zoneMargin      = 55.0             // metres of buffer beyond the gates for the outer circle
+	zoneMargin      = 85.0             // metres of buffer beyond the gates for the outer circle (spacious)
 	zoneInnerRatio  = 0.05             // fully-shrunk radius as a fraction of the outer
-	zoneDefaultR    = 80.0             // outer radius when there is no arena (fixed MATCH_SPAWN)
+	zoneDefaultR    = 120.0            // outer radius when there is no arena (fixed MATCH_SPAWN)
 	zoneWaitDur     = 90 * time.Second // Fight time before the zone starts shrinking
 	zoneShrinkDur   = 45 * time.Second // time to shrink outer -> inner
 	zoneDamage      = 25               // HP lost per tick outside the zone (CS fixed)
@@ -50,8 +50,8 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 	if s.match != nil && s.match.arena.City != "" {
 		span := s.match.arena.gateSpan()
 		radius := span/2 + zoneMargin
-		if radius < 75.0 {
-			radius = 75.0 // Minimum 75m radius so towns are never suffocatingly small
+		if radius < 90.0 {
+			radius = 90.0 // Minimum 90m radius so towns are never suffocatingly small
 		}
 		return s.match.arena.center(), radius
 	}

@@ -271,8 +271,8 @@ func (s *session) handleStopRescue(p *packet.Packet) {
 
 // handleManualZoneEnterOrExit handles cmd 320: player entered or exited a manual trigger zone (e.g. portals on AlphaIsland).
 func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
-	log.Printf("[mm-udp] cmd=320 ManualZoneEnterOrExit playerPos=(%.2f, %.2f, %.2f) payload=%x",
-		s.playerPos.X, s.playerPos.Y, s.playerPos.Z, p.Payload)
+	log.Printf("[mm-udp] cmd=320 ManualZoneEnterOrExit playerPos=(%.2f, %.2f, %.2f) len=%d payload=%x",
+		s.playerPos.X, s.playerPos.Y, s.playerPos.Z, len(p.Payload), p.Payload)
 
 	if s.match == nil {
 		return
@@ -280,23 +280,47 @@ func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
 
 	// In Training Mode (AlphaIsland, MapID 7 or GameMode 23):
 	if s.player.MapID == 7 || s.player.GameMode == 23 {
-		// Check player's proximity to known portals:
-		// 1. Portal to Combat Zone (LevelPortal1001 @ 56.4, 11.1, 17.6 or LevelPortal1009 @ 57.5, 11.2, 13.1)
-		if dist2D(s.playerPos, message.Vec3{X: 56.4, Y: 11.1, Z: 17.6}) < 8.0 || dist2D(s.playerPos, message.Vec3{X: 57.5, Y: 11.2, Z: 13.1}) < 8.0 {
+		zoneID := uint32(0)
+		if len(p.Payload) >= 8 {
+			zoneID = binary.LittleEndian.Uint32(p.Payload[4:8])
+		}
+
+		// 1. Portal to Combat Zone (Left door, LevelPortal1001 / LevelPortal1009 @ X < 58.0)
+		if zoneID == 1001 || zoneID == 1009 || dist2D(s.playerPos, message.Vec3{X: 56.4, Y: 11.1, Z: 17.6}) < 12.0 || dist2D(s.playerPos, message.Vec3{X: 57.5, Y: 11.2, Z: 13.1}) < 12.0 || (s.playerPos.X < 58.0 && s.playerPos.Z > 10.0 && s.playerPos.Z < 22.0) {
 			s.teleportTo(message.Vec3{X: 10.09, Y: 8.91, Z: 79.87}, message.Vec3{X: 0, Y: 0, Z: 1})
-			log.Printf("[mm-udp] Teleported player %d to Combat Zone", s.player.AccountID)
+			log.Printf("[mm-udp] Teleported player %d to Combat Zone (zoneID=%d)", s.player.AccountID, zoneID)
 			return
 		}
 
-		// 2. Portal to Social Island (LevelPortal1002 @ 68.6, 11.1, 12.3 or LevelPortal1012 @ 69.4, 11.2, 17.6)
-		if dist2D(s.playerPos, message.Vec3{X: 68.6, Y: 11.1, Z: 12.3}) < 8.0 || dist2D(s.playerPos, message.Vec3{X: 69.4, Y: 11.2, Z: 17.6}) < 8.0 {
+		// 2. Portal to Social / Friendship Island (Right door, LevelPortal1002 / LevelPortal1012 @ X > 67.0)
+		if zoneID == 1002 || zoneID == 1012 || dist2D(s.playerPos, message.Vec3{X: 68.6, Y: 11.1, Z: 12.3}) < 12.0 || dist2D(s.playerPos, message.Vec3{X: 69.4, Y: 11.2, Z: 17.6}) < 12.0 || (s.playerPos.X > 67.0 && s.playerPos.Z > 10.0 && s.playerPos.Z < 22.0) {
 			s.teleportTo(message.Vec3{X: 58.62, Y: 11.22, Z: -15.03}, message.Vec3{X: 0, Y: 0, Z: -1})
-			log.Printf("[mm-udp] Teleported player %d to Social / Friendship Island", s.player.AccountID)
+			log.Printf("[mm-udp] Teleported player %d to Social / Friendship Island (zoneID=%d)", s.player.AccountID, zoneID)
 			return
 		}
 
-		// 3. Exit Portals from Combat Zone or Social Island back to Armory (LevelPortal1007 @ 90.3, 10.2, 60.8 or LevelPortal1011 @ 79.2, 10.1, -12.7)
-		if dist2D(s.playerPos, message.Vec3{X: 90.35, Y: 10.21, Z: 60.88}) < 10.0 || dist2D(s.playerPos, message.Vec3{X: 79.2, Y: 10.12, Z: -12.79}) < 10.0 {
+		// 3. Portal to Gloo Wall Training School (Back/Side door, LevelPortal1003 / LevelPortal1010 @ Z < 8.0)
+		if zoneID == 1003 || zoneID == 1010 || dist2D(s.playerPos, message.Vec3{X: 63.25, Y: 11.51, Z: 8.0}) < 10.0 || (s.playerPos.Z < 10.0 && s.playerPos.X > 58.0 && s.playerPos.X < 68.0) {
+			s.teleportTo(message.Vec3{X: 18.5, Y: 11.0, Z: -50.0}, message.Vec3{X: 0, Y: 0, Z: 1})
+			// Give player gloo walls to practice in the gloo wall school
+			gUID := s.nextUID()
+			s.clientUIDs[gUID] = lootItem{unique: gUID, data: glooDataID, count: 99}
+			s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotBuilding, Data: glooDataID, Unique: gUID})
+			body := message.SyncInventory(s.player.EntityID, []message.InvItem{{Unique: gUID, Data: glooDataID, Count: 99}}, nil, s.equipment, s.itemOnHand)
+			s.match.broadcastData(packet.CmdSyncInventory, body, "cmd=174 Gloo Wall Training practice kit")
+			log.Printf("[mm-udp] Teleported player %d to Gloo Wall Training School", s.player.AccountID)
+			return
+		}
+
+		// 4. Portal to Target Shooting Range (Back door @ Z > 22.0)
+		if zoneID == 1004 || zoneID == 1008 || dist2D(s.playerPos, message.Vec3{X: 63.25, Y: 11.51, Z: 26.0}) < 10.0 || (s.playerPos.Z > 23.0 && s.playerPos.X > 58.0 && s.playerPos.X < 68.0) {
+			s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 40.0}, message.Vec3{X: 0, Y: 0, Z: 1})
+			log.Printf("[mm-udp] Teleported player %d to Target Shooting Range", s.player.AccountID)
+			return
+		}
+
+		// 5. Exit Portals back to Training Armory room
+		if zoneID == 1007 || zoneID == 1011 || dist2D(s.playerPos, message.Vec3{X: 90.35, Y: 10.21, Z: 60.88}) < 15.0 || dist2D(s.playerPos, message.Vec3{X: 79.2, Y: 10.12, Z: -12.79}) < 15.0 || dist2D(s.playerPos, message.Vec3{X: 18.5, Y: 11.0, Z: -45.0}) < 10.0 {
 			s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}, message.Vec3{X: 0, Y: 0, Z: 1})
 			log.Printf("[mm-udp] Teleported player %d back to Training Armory", s.player.AccountID)
 			return

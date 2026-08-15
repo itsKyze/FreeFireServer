@@ -747,14 +747,14 @@ func (m *Match) enterPrepare(now time.Time) {
 		return
 	}
 	if !m.started && !m.teamsReady() {
+		// If testing with bot fill (MATCH_BOT is enabled), spawn the enemy bot immediately
+		// so the buy phase (laser fence, timer, shop) starts right away!
+		if cfg.matchBot && m.botEntity == 0 {
+			m.spawnFallbackBot()
+			m.startBuyPhase(now)
+			return
+		}
 		if m.settings.isCustom {
-			// Custom room: the "enough players" wait/cancel is matchmaking-only. Start NOW instead of the
-			// 30s hold — filling the bot opponent immediately when MATCH_BOT is on (the match server is
-			// solo-vs-bot, so a lone host still needs an enemy). A balanced multi-human room already has
-			// teamsReady()==true and never reaches here.
-			if cfg.matchBot && m.botEntity == 0 {
-				m.spawnFallbackBot()
-			}
 			m.startBuyPhase(now)
 			return
 		}
@@ -886,7 +886,7 @@ func (m *Match) advancePhase(now time.Time) {
 		}
 		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 {
 			m.started = false
-			m.enter(now, phPrepare, 30*time.Second) // 30s lobby timer
+			m.enter(now, phPrepare, 10*time.Second) // 10s lobby countdown -> Airplane transition
 			return
 		}
 		m.enterPrepare(now) // -> hold Prepare + waiting overlay (too few players), or the normal buy phase
