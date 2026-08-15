@@ -42,12 +42,21 @@ async function handleMajorLogin(reqObj, ctx) {
     return undefined;
   }
 
-  const banned = await gate.checkBan(openId, account);
-  if (banned) return gate.reject(ctx, banned, account.uid);
+  const now = nowSecs();
+  const isBanned = account.banned === true;
+
+  if (isBanned && account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now) {
+    account.banned = false;
+    account.ban_reason = 0;
+    account.ban_reason_detail = '';
+    account.ban_time = 0;
+    account.ban_duration = 0;
+    account.unban_time = 0;
+  }
 
   const token = newToken();
   account.token = token;
-  account.token_created_at = nowSecs();
+  account.token_created_at = now;
   if (reqObj.device_id) account.device_id = String(reqObj.device_id);
   if (reqObj.client_version) account.client_version = String(reqObj.client_version);
   await getRepo().save(account);
@@ -55,7 +64,7 @@ async function handleMajorLogin(reqObj, ctx) {
   const region = account.region || '';
 
   ctx.logger.info(
-    `[login] MajorLogin uid=${account.uid} open_id=${account.open_id} region="${region}"`
+    `[login] PlatformLogin uid=${account.uid} open_id=${account.open_id} region="${region}" banned=${account.banned || false}`
   );
 
   return {
@@ -69,7 +78,16 @@ async function handleMajorLogin(reqObj, ctx) {
     token,
     ttl: TOKEN_TTL,
     server_url: serverUrl(ctx),
-    emulator_score: 0
+    emulator_score: 0,
+    ...(account.banned ? {
+      blacklist: {
+        ban_reason: Number(account.ban_reason) || 3,
+        expire_duration: (account.unban_time && Number(account.unban_time) > now)
+          ? (Number(account.unban_time) - now)
+          : (Number(account.ban_duration) || 2592000),
+        ban_time: Number(account.ban_time) || now
+      }
+    } : {})
   };
 }
 

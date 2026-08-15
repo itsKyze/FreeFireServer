@@ -17,8 +17,6 @@ async function handleGetLoginData(reqObj, ctx) {
 
   const sig = gate.checkSignature(reqObj);
   if (sig) return gate.reject(ctx, sig, account.uid);
-  const banned = await gate.checkBan(account.open_id, account);
-  if (banned) return gate.reject(ctx, banned, account.uid);
 
   const localIp = await getLocalIp();
   const region = account.region || DEFAULT_REGION;
