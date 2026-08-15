@@ -26,7 +26,25 @@ module.exports = {
           "language": "default",
           "advertisment_url": "OB17/Installment/Tutorial2BR_pt.png",
           "ad_start_time": 1553050800,
-          "ad_end_time": 1868929199
+          "ad_end_time": 2147483647
+        },
+        {
+          "id": 20210201,
+          "type": 59,
+          "sort_id": 1,
+          "language": "default",
+          "advertisment_url": "UI/LegendCloth/LegendCloth_Bg",
+          "ad_start_time": 1553050800,
+          "ad_end_time": 2147483647
+        },
+        {
+          "id": 20210202,
+          "type": 64,
+          "sort_id": 1,
+          "language": "default",
+          "advertisment_url": "UI/LegendCloth/LegendCloth_Pick_Item_Bg",
+          "ad_start_time": 1553050800,
+          "ad_end_time": 2147483647
         }
       ]
     },

@@ -8,140 +8,48 @@
 'use strict';
 
 // Definitions for Legend Clothes Sets and their unlock progression
-const LEGEND_CLOTHES_DATA = [
-  // Set 1: Cobra Rage
-  {
-    set_id: 1,
-    unlock_level: 1,
-    legend_cloth_id: 214000001,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90001,
-    unlock_booyah_emote: 90002,
-    arrive_anim_id: 1001
-  },
-  {
-    set_id: 1,
-    unlock_level: 2,
-    legend_cloth_id: 214000002,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90001,
-    unlock_booyah_emote: 90002,
-    arrive_anim_id: 1001
-  },
-  {
-    set_id: 1,
-    unlock_level: 3,
-    legend_cloth_id: 214000003,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90001,
-    unlock_booyah_emote: 90002,
-    arrive_anim_id: 1001
-  },
-  {
-    set_id: 1,
-    unlock_level: 4,
-    legend_cloth_id: 214000004,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90001,
-    unlock_booyah_emote: 90002,
-    arrive_anim_id: 1001
-  },
-
-  // Set 2: Rampage New Dawn (Nebula Grandmaster)
-  {
-    set_id: 2,
-    unlock_level: 1,
-    legend_cloth_id: 214000005,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90003,
-    unlock_booyah_emote: 90004,
-    arrive_anim_id: 1002
-  },
-  {
-    set_id: 2,
-    unlock_level: 2,
-    legend_cloth_id: 214000006,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90003,
-    unlock_booyah_emote: 90004,
-    arrive_anim_id: 1002
-  },
-  {
-    set_id: 2,
-    unlock_level: 3,
-    legend_cloth_id: 214000007,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90003,
-    unlock_booyah_emote: 90004,
-    arrive_anim_id: 1002
-  },
-  {
-    set_id: 2,
-    unlock_level: 4,
-    legend_cloth_id: 214000008,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90003,
-    unlock_booyah_emote: 90004,
-    arrive_anim_id: 1002
-  },
-
-  // Set 3: Booyah Day 2021 (Alpha Flameborn)
-  {
-    set_id: 3,
-    unlock_level: 1,
-    legend_cloth_id: 214000009,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90005,
-    unlock_booyah_emote: 90006,
-    arrive_anim_id: 1003
-  },
-  {
-    set_id: 3,
-    unlock_level: 2,
-    legend_cloth_id: 214000010,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90005,
-    unlock_booyah_emote: 90006,
-    arrive_anim_id: 1003
-  },
-  {
-    set_id: 3,
-    unlock_level: 3,
-    legend_cloth_id: 214000011,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90005,
-    unlock_booyah_emote: 90006,
-    arrive_anim_id: 1003
-  },
-  {
-    set_id: 3,
-    unlock_level: 4,
-    legend_cloth_id: 214000012,
-    cdt_type: 0,
-    cdt_value: 0,
-    unlock_lead_emote: 90005,
-    unlock_booyah_emote: 90006,
-    arrive_anim_id: 1003
-  }
+// Maps both numeric set_id and full item ID ranges for all legendary outfits
+const SET_DEFS = [
+  { setId: 214000000, startId: 214000001, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1001 },
+  { setId: 214000001, startId: 214000001, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1001 },
+  { setId: 214000005, startId: 214000005, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1002 },
+  { setId: 214000009, startId: 214000009, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1003 },
+  { setId: 214000013, startId: 214000013, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1004 },
+  { setId: 214000017, startId: 214000017, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1005 },
+  { setId: 214000021, startId: 214000021, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1006 },
+  { setId: 214000025, startId: 214000025, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1007 },
+  { setId: 214000029, startId: 214000029, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1008 },
+  { setId: 214000033, startId: 214000033, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1009 },
+  { setId: 214000037, startId: 214000037, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1010 },
+  { setId: 214000045, startId: 214000045, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1011 },
+  { setId: 214000049, startId: 214000049, count: 4, leadEmote: 909000048, booyahEmote: 909000015, arriveAnim: 1012 }
 ];
 
+const LEGEND_CLOTHES_DATA = [];
+
+for (const def of SET_DEFS) {
+  for (let lvl = 1; lvl <= def.count; lvl++) {
+    const clothId = def.startId + (lvl - 1);
+    LEGEND_CLOTHES_DATA.push({
+      set_id: def.setId,
+      unlock_level: lvl,
+      legend_cloth_id: clothId,
+      cdt_type: 0, // LegendClothCdtType_NONE
+      cdt_value: 0,
+      unlock_lead_emote: def.leadEmote,
+      unlock_booyah_emote: def.booyahEmote,
+      arrive_anim_id: def.arriveAnim
+    });
+  }
+}
+
 function handleGetLegendClothesDesc(reqObj, ctx) {
-  ctx.logger.info(`GetLegendClothesDesc legend_cloth_id=${reqObj && reqObj.legend_cloth_id}`);
-  
-  if (reqObj && reqObj.legend_cloth_id) {
+  const reqId = reqObj && reqObj.legend_cloth_id;
+  ctx.logger.info(`GetLegendClothesDesc legend_cloth_id=${reqId}`);
+
+  if (reqId) {
     const filtered = LEGEND_CLOTHES_DATA.filter(
-      (item) => item.legend_cloth_id === reqObj.legend_cloth_id || item.set_id === reqObj.legend_cloth_id
+      (item) => item.legend_cloth_id === reqId || item.set_id === reqId
     );
     if (filtered.length > 0) {
       return { legend_clothes: filtered };
