@@ -852,6 +852,16 @@ func (m *Match) advancePhase(now time.Time) {
 	case phSetupWait:
 		s.sendCSShop()
 		s.sendStartingLoadout()
+		if m.arena.City == "training" {
+			m.started = true
+			m.enter(now, phFight, 24*time.Hour) // Training has no buy countdown, open indefinitely
+			return
+		}
+		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 {
+			m.started = false
+			m.enter(now, phPrepare, 30*time.Second) // 30s lobby timer
+			return
+		}
 		m.enterPrepare(now) // -> hold Prepare + waiting overlay (too few players), or the normal buy phase
 	case phCancelled: // the "Match cancelled" hold ended -> return everyone to the lobby + reap the match
 		s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(message.CSDrawMatchEnd, 0), 1)
@@ -860,6 +870,16 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
+		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 {
+			// Waiting lobby finished -> start Battle Royale & Plane / Drop Phase!
+			m.started = true
+			m.enter(now, phFight, 30*time.Minute)
+			m.broadcastData(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", m.s.player.MatchID), uint64(m.s.player.MatchID), uint64(m.s.player.MatchID)), "cmd=110 BattleStart -> Airplane flight")
+			for _, p := range m.players {
+				p.teleportTo(message.Vec3{X: 450.0, Y: 350.0, Z: -200.0}, message.Vec3{X: 0, Y: 0, Z: 1})
+			}
+			return
+		}
 		if m.started {
 			m.startFight(now) // normal buy phase ended -> Fight
 		} else if cfg.matchBot { // the waiting hold expired with too few players -> bot fill (MATCH_BOT dev) ...

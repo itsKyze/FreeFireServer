@@ -133,39 +133,87 @@ func (s *session) giveLoadout(resetCoins bool) {
 	s.clientUIDs = map[uint32]lootItem{ // medkits always; the USP is added below unless NoLoadout
 		medkitID: {unique: medkitID, data: medkitData, count: 2, runtime: 2},
 	}
-	if !noLoadout {
-		s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotSecondary, Data: uspData, Unique: uspUID}) // USP
-		s.weapons[message.SlotSecondary] = csWeapon{slot: message.SlotSecondary, data: uspData, unique: uspUID, ammo: pistolAmmo}
-		s.clientUIDs[uspUID] = lootItem{unique: uspUID, data: uspData, count: 1, runtime: uspMag}
+	isTraining := s.player.MapID == 7 || s.player.GameMode == 23
+	if isTraining {
+		s.coins = 99999
 	}
-	if noLoadout {
-		s.itemOnHand = 0 // no gun -> hold fists (melee slot)
-	} else {
-		s.itemOnHand = uspUID
-	}
-	s.attachments = nil // fresh loadout: forget the old weapons' mounts (the cmd 327 wipe below drops them client-side too)
-	s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
-	s.clearArmor() // the loadout wipe (cmd 327) drops the client's armor too — clear the durability bars
-	// Max the starter USP's attachments too (magazine/muzzle) so its ammo is full and it
-	// matches bought guns; the attachment items ride the cmd 174 below, then cmd 124 mounts them.
-	// medkits ride the cmd 174 always; the USP (+ its ammo reserve + maxed attachments) only when
-	// the player gets a free loadout (NoLoadout skips it).
+
 	inv := []message.InvItem{
-		{Unique: medkitID, Data: medkitData, Count: 2, Runtime: 2}, // 2x medkits (Runtime = stack count for the HUD)
+		{Unique: medkitID, Data: medkitData, Count: 10, Runtime: 10},
 	}
 	var uspAttach []message.InvItem
 	var uspEquips []attachEquip
-	if !noLoadout {
+
+	if isTraining {
+		// In Training Mode: Equip AK47, MP40, Desert Eagle, Gloo Walls, and plenty of Ammo!
+		akUID := s.nextUID()
+		mpUID := s.nextUID()
+		deUID := s.nextUID()
+		glooUID := s.nextUID()
+
+		akMag := loadedMagFor(2, SkinForWeapon(2, s.player.Slots))
+		mpMag := loadedMagFor(6, SkinForWeapon(6, s.player.Slots))
+		deMag := loadedMagFor(8, SkinForWeapon(8, s.player.Slots))
+
+		s.equipment = append(s.equipment,
+			message.Equipment{Slot: message.SlotPrimary1, Data: 2, Unique: akUID},
+			message.Equipment{Slot: message.SlotPrimary2, Data: 6, Unique: mpUID},
+			message.Equipment{Slot: message.SlotSecondary, Data: 8, Unique: deUID},
+			message.Equipment{Slot: message.SlotBuilding, Data: glooDataID, Unique: glooUID},
+		)
+
+		s.weapons[message.SlotPrimary1] = csWeapon{slot: message.SlotPrimary1, data: 2, unique: akUID, ammo: 201}
+		s.weapons[message.SlotPrimary2] = csWeapon{slot: message.SlotPrimary2, data: 6, unique: mpUID, ammo: 205}
+		s.weapons[message.SlotSecondary] = csWeapon{slot: message.SlotSecondary, data: 8, unique: deUID, ammo: 202}
+
+		s.clientUIDs[akUID] = lootItem{unique: akUID, data: 2, count: 1, runtime: akMag}
+		s.clientUIDs[mpUID] = lootItem{unique: mpUID, data: 6, count: 1, runtime: mpMag}
+		s.clientUIDs[deUID] = lootItem{unique: deUID, data: 8, count: 1, runtime: deMag}
+		s.clientUIDs[glooUID] = lootItem{unique: glooUID, data: glooDataID, count: 99}
+
+		s.itemOnHand = akUID
+
+		akAtt, akEq := s.buildWeaponAttachments(akUID, 2)
+		mpAtt, mpEq := s.buildWeaponAttachments(mpUID, 6)
+		deAtt, deEq := s.buildWeaponAttachments(deUID, 8)
+
+		uspAttach = append(uspAttach, akAtt...)
+		uspAttach = append(uspAttach, mpAtt...)
+		uspAttach = append(uspAttach, deAtt...)
+		uspEquips = append(uspEquips, akEq...)
+		uspEquips = append(uspEquips, mpEq...)
+		uspEquips = append(uspEquips, deEq...)
+
+		inv = append(inv,
+			message.InvItem{Unique: akUID, Data: 2, Count: 1, Runtime: akMag},
+			message.InvItem{Unique: mpUID, Data: 6, Count: 1, Runtime: mpMag},
+			message.InvItem{Unique: deUID, Data: 8, Count: 1, Runtime: deMag},
+			message.InvItem{Unique: glooUID, Data: glooDataID, Count: 99},
+		)
+		inv = append(inv, s.giveAmmoStacks(201)...)
+		inv = append(inv, s.giveAmmoStacks(205)...)
+		inv = append(inv, s.giveAmmoStacks(202)...)
+	} else if !noLoadout {
+		s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotSecondary, Data: uspData, Unique: uspUID}) // USP
+		s.weapons[message.SlotSecondary] = csWeapon{slot: message.SlotSecondary, data: uspData, unique: uspUID, ammo: pistolAmmo}
+		s.clientUIDs[uspUID] = lootItem{unique: uspUID, data: uspData, count: 1, runtime: uspMag}
+		s.itemOnHand = uspUID
 		uspAttach, uspEquips = s.buildWeaponAttachments(uspUID, uspData)
 		inv = append(inv, message.InvItem{Unique: uspUID, Data: uspData, Count: 1, Runtime: uspMag}) // USP weapon
 		inv = append(inv, s.giveAmmoStacks(pistolAmmo)...)                                            // pistol-ammo reserve as one combined stack (see giveAmmoStacks)
+	} else {
+		s.itemOnHand = 0 // no gun -> hold fists (melee slot)
 	}
-	if cfg.infiniteGloo { // testing: seed gloo walls so placing needs no shop trip
+
+	if cfg.infiniteGloo && !isTraining { // testing: seed gloo walls so placing needs no shop trip
 		glooUID := s.nextUID()
 		s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotBuilding, Data: glooDataID, Unique: glooUID})
 		s.clientUIDs[glooUID] = lootItem{unique: glooUID, data: glooDataID, count: 5}
 		inv = append(inv, message.InvItem{Unique: glooUID, Data: glooDataID, Count: 5})
 	}
+	s.attachments = nil // fresh loadout: forget the old weapons' mounts (the cmd 327 wipe below drops them client-side too)
+	s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
+	s.clearArmor() // the loadout wipe (cmd 327) drops the client's armor too — clear the durability bars
 	equip := append([]message.Equipment(nil), s.equipment...)
 	onHand := s.itemOnHand
 

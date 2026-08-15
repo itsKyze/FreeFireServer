@@ -77,16 +77,17 @@ func (s *session) route(p *packet.Packet) {
 		s.handleStartRescue(p)
 	case packet.CmdStopRescue: // 143 — teammate stopped reviving
 		s.handleStopRescue(p)
+	case 320: // RUDP_MANUAL_ZONE_ENTEROREXIT — portal / zone enter/exit trigger
+		s.handleManualZoneEnterOrExit(p)
 	// Benign client→server telemetry / notification packets that require no server
 	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
 	// unknown commands (which could indicate a protocol regression).
 	//
 	// 280  RUDP_MANUAL_CHALLENGE        — manual-challenge notification (C→S only)
 	// 306  RUDP_CLIENT_CLOTHES          — client reports its applied cosmetics (C→S telemetry)
-	// 320  RUDP_MANUAL_ZONE_ENTEROREXIT — manual zone enter/exit notification (C→S)
 	// 425  RUDP_SEND_MTPINFO            — MTP (matchmaking telemetry?) info packet (C→S)
 	// 445  RUDP_SEND_MTPINFOEXT         — MTP extended info (C→S)
-	case 280, 306, 320, 425, 445:
+	case 280, 306, 425, 445:
 		// no-op: known C→S notifications; no response required
 	default:
 		s.handleUnknown(p)
@@ -262,6 +263,52 @@ func (s *session) handleStopRescue(p *packet.Packet) {
 	}
 	target := binary.LittleEndian.Uint32(p.Payload[0:])
 	s.match.stopRescue(s.entityID, target)
+}
+
+// handleManualZoneEnterOrExit handles cmd 320: player entered or exited a manual trigger zone (e.g. portals on AlphaIsland).
+func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=320 ManualZoneEnterOrExit playerPos=(%.2f, %.2f, %.2f) payload=%x",
+		s.playerPos.X, s.playerPos.Y, s.playerPos.Z, p.Payload)
+
+	if s.match == nil {
+		return
+	}
+
+	// In Training Mode (AlphaIsland, MapID 7 or GameMode 23):
+	if s.player.MapID == 7 || s.player.GameMode == 23 {
+		// Check player's proximity to known portals:
+		// 1. Portal to Combat Zone (LevelPortal1001 @ 56.4, 11.1, 17.6 or LevelPortal1009 @ 57.5, 11.2, 13.1)
+		if dist2D(s.playerPos, message.Vec3{X: 56.4, Y: 11.1, Z: 17.6}) < 8.0 || dist2D(s.playerPos, message.Vec3{X: 57.5, Y: 11.2, Z: 13.1}) < 8.0 {
+			s.teleportTo(message.Vec3{X: 10.09, Y: 8.91, Z: 79.87}, message.Vec3{X: 0, Y: 0, Z: 1})
+			log.Printf("[mm-udp] Teleported player %d to Combat Zone", s.player.AccountID)
+			return
+		}
+
+		// 2. Portal to Social Island (LevelPortal1002 @ 68.6, 11.1, 12.3 or LevelPortal1012 @ 69.4, 11.2, 17.6)
+		if dist2D(s.playerPos, message.Vec3{X: 68.6, Y: 11.1, Z: 12.3}) < 8.0 || dist2D(s.playerPos, message.Vec3{X: 69.4, Y: 11.2, Z: 17.6}) < 8.0 {
+			s.teleportTo(message.Vec3{X: 58.62, Y: 11.22, Z: -15.03}, message.Vec3{X: 0, Y: 0, Z: -1})
+			log.Printf("[mm-udp] Teleported player %d to Social / Friendship Island", s.player.AccountID)
+			return
+		}
+
+		// 3. Exit Portals from Combat Zone or Social Island back to Armory (LevelPortal1007 @ 90.3, 10.2, 60.8 or LevelPortal1011 @ 79.2, 10.1, -12.7)
+		if dist2D(s.playerPos, message.Vec3{X: 90.35, Y: 10.21, Z: 60.88}) < 10.0 || dist2D(s.playerPos, message.Vec3{X: 79.2, Y: 10.12, Z: -12.79}) < 10.0 {
+			s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}, message.Vec3{X: 0, Y: 0, Z: 1})
+			log.Printf("[mm-udp] Teleported player %d back to Training Armory", s.player.AccountID)
+			return
+		}
+	}
+}
+
+// teleportTo forces an authoritative teleport (cmd 145) of this session's pawn.
+func (s *session) teleportTo(targetPos, targetFace message.Vec3) {
+	s.playerPos = targetPos
+	s.player.SpawnPos = targetPos
+	s.player.SpawnFace = targetFace
+	s.match.tpSeq++
+	body := message.ForceTeleport(s.player.EntityID, s.match.tpSeq, targetPos, targetFace, 0)
+	s.match.broadcastData(packet.CmdTeleport, body,
+		fmt.Sprintf("cmd=145 Teleport ent=%#x to (%.2f, %.2f, %.2f)", s.player.EntityID, targetPos.X, targetPos.Y, targetPos.Z))
 }
 
 // handleUnknown logs an unrecognised packet with its full payload for RE.
