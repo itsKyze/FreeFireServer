@@ -118,11 +118,11 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/br_ranked.png"
   },
-  // Training Grounds (AlphaIsland) — tag: 0 (standalone: unlocks & lights up the bottom-bar "التدريب" button without appearing as a card in BR/CS tabs)
+  // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING) tells the client UI that Training mode is open, lighting up the bottom-bar "التدريب" button!
   {
     map_id: 7,
     game_mode: 23,
-    match_mode: 1,
+    match_mode: 5,
     name: "PVP_AlphaIsland_Training",
     sort_id: 99,
     start_time: "00:00",
