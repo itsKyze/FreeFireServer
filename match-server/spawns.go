@@ -41,24 +41,19 @@ type csArena struct {
 func v(x, y, z float64) message.Vec3 { return message.Vec3{X: x, Y: y, Z: z} }
 
 // csArenas: 12 cities, each a pair of opposing gate fences (world meters).
-// X and Z are the REAL measured fence positions from contra_squad_fences_positions.txt
-// (dumped live from the QualityObject fence transforms in-game).
-// Y = real fence Y + 2.0 (player standing height offset) so the player spawns
-// on the ground surface instead of inside the fence collider.
-// Minimum floor is Y=2.0 for any gate that sits at or below ground (hangar/clock tower).
 var csArenas = []csArena{
-	{"factory", 0, v(366.6, 17.9, -261.5), v(477.7, 17.9, -250.6)},    // fence Y=15.9 +2
-	{"clock tower", 1, v(158.8, 2.4, -148.4), v(295.3, 4.5, -85.6)},   // fence Y=0.4/2.5 +2
-	{"observatory", 2, v(-146.4, 32.0, 320.5), v(-122.3, 29.4, 408.8)}, // fence Y=30.0/27.4 +2
-	{"katulistiwa", 3, v(131.0, 4.1, 415.6), v(197.8, 3.4, 278.6)},    // fence Y=2.1/1.4 +2
-	{"shipyard", 4, v(306.0, 11.7, 769.7), v(420.8, 11.6, 704.9)},      // fence Y=9.7/9.6 +2
-	{"mars electric", 5, v(565.5, 26.7, -560.1), v(467.1, 26.7, -508.5)}, // fence Y=24.7 +2
-	{"pochinok", 6, v(659.5, 27.1, -227.0), v(645.6, 27.1, -335.4)},    // fence Y=25.1 +2
-	{"sentosa", 7, v(1188.6, 7.6, -376.0), v(1162.8, 8.0, -482.0)},     // fence Y=5.6/6.0 +2
-	{"cape town", 8, v(1228.0, 2.2, 116.3), v(1336.4, 2.2, 128.0)},     // fence Y=0.2 +2
-	{"mill", 9, v(909.9, 51.1, 450.5), v(906.9, 49.3, 546.4)},          // fence Y=49.1/47.3 +2
-	{"hangar", 10, v(-33.8, 2.0, 39.7), v(43.8, 2.0, 121.0)},           // fence Y=-0.3/-0.4 → floor 2.0
-	{"riverside", 11, v(601.9, 16.2, 494.5), v(509.6, 16.2, 494.5)},    // fence Y=14.2 +2
+	{"factory", 0, v(366.6, 15.9, -261.5), v(477.7, 15.9, -250.6)},
+	{"clock tower", 1, v(158.8, 0.4, -148.4), v(295.3, 2.5, -85.6)},
+	{"observatory", 2, v(-146.4, 30.0, 320.5), v(-122.3, 27.4, 408.8)},
+	{"katulistiwa", 3, v(131.0, 2.1, 415.6), v(197.8, 1.4, 278.6)},
+	{"shipyard", 4, v(306.0, 9.7, 769.7), v(420.8, 9.6, 704.9)},
+	{"mars electric", 5, v(565.5, 24.7, -560.1), v(467.1, 24.7, -508.5)},
+	{"pochinok", 6, v(659.5, 25.1, -227.0), v(645.6, 25.1, -335.4)},
+	{"sentosa", 7, v(1188.6, 5.6, -376.0), v(1162.8, 6.0, -482.0)},
+	{"cape town", 8, v(1228.0, 0.2, 116.3), v(1336.4, 0.2, 128.0)},
+	{"mill", 9, v(909.9, 49.1, 450.5), v(906.9, 47.3, 546.4)},
+	{"hangar", 10, v(-33.8, -0.3, 39.7), v(43.8, -0.4, 121.0)},
+	{"riverside", 11, v(601.9, 14.2, 494.5), v(509.6, 14.2, 494.5)},
 }
 
 // trainingSpawns lists candidate Alpha Island Training Ground spawn positions.
@@ -67,20 +62,22 @@ var csArenas = []csArena{
 // the operator can cycle positions by incrementing it and redeploying until the
 // correct land-based coordinate is confirmed.
 //
-// CALIBRATION: Alpha Island (SCENE_PVP_ALPHAISLAND) spawn candidates.
-// The main target range & weapon selection building is floating elevated at (704, 50, 582).
+// CALIBRATION: set trainingSpawnIdx to 0..N-1 and test each. When the player
+// lands on the training platform, lock that index in permanently.
 //
-//	0 → (704, 50.0, 582)  – Target Range Armory building floor (inside room)
-//	1 → (704, 50.0, 615)  – Shooting practice range
-//	2 → (500, 35.0, 500)  – Central platform
-//	3 → (820, 48.0, 650)  – North-east platform
-const trainingSpawnIdx = 0 // ← change this (0-3) to calibrate
+//	0 → (704, 1.5, 582)  – estimated main range centre
+//	1 → (500, 1.5, 500)  – map geometric centre estimate
+//	2 → (350, 1.5, 420)  – southern platform estimate
+//	3 → (820, 2.0, 650)  – north-east range estimate
+//	4 → (450, 1.5, 680)  – weapon rack row estimate
+const trainingSpawnIdx = 0 // ← change this (0-4) to calibrate
 
 var trainingSpawns = []struct{ pos, face message.Vec3 }{
-	{v(704.0, 50.0, 582.0), v(0, 0, 1)},  // 0 — Target Range Armory building floor
-	{v(704.0, 50.0, 615.0), v(0, 0, 1)},  // 1 — Shooting practice range
-	{v(500.0, 35.0, 500.0), v(0, 0, 1)},  // 2 — Central platform
-	{v(820.0, 48.0, 650.0), v(-1, 0, 0)}, // 3 — North-east platform
+	{v(704.0, 1.5, 582.0), v(0, 0, 1)},  // 0
+	{v(500.0, 1.5, 500.0), v(0, 0, 1)},  // 1
+	{v(350.0, 1.5, 420.0), v(0, 0, 1)},  // 2
+	{v(820.0, 2.0, 650.0), v(-1, 0, 0)}, // 3
+	{v(450.0, 1.5, 680.0), v(0, 0, -1)}, // 4
 }
 
 var spawnRand = rand.New(rand.NewSource(time.Now().UnixNano()))

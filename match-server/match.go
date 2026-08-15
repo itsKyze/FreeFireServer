@@ -371,37 +371,24 @@ func (m *Match) setupMatch(s *session) {
 	m.addPlayer(s)
 	// choosePlayerSpawn placed the first player at the LEFT fence (localFaction=0); once addPlayer has
 	// assigned the real faction (a room can put a team-2 player in first), re-anchor to the correct
-	// fence — matching admitLater. Skipped under the fixed-spawn test override (empty arena) or non-CS modes.
-	if cfg.spawn == nil && m.isCS() {
+	// fence — matching admitLater. Skipped under the fixed-spawn test override (empty arena).
+	if cfg.spawn == nil {
 		s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
-		s.playerPos = s.player.SpawnPos
-	} else if cfg.spawn == nil {
 		s.playerPos = s.player.SpawnPos
 	}
 	m.round = 1
 	m.allocSlot(0) // reserve slot 2 for the filler bot (return discarded; only bumps nextSlot)
-	if m.isCS() {
-		m.botEntity = botEntityID
-		m.bot = joinPlayer{AccountID: botAccountID, EntityID: m.botEntity, Name: botName, SpawnPos: m.arena.Fence1, SpawnFace: faceToward(m.arena.Fence1, m.arena.Fence0)}
-		m.hp[m.botEntity] = m.settings.maxHP
-		m.life[m.botEntity] = lifeAlive
-	}
-	m.startCSShop() // precompute the fixed 23-item shop table for the match
-	m.enter(time.Now(), phSetupBind, 0)
+	m.botEntity = 0
 }
 
 // admitLater admits a 2nd+ human onto the ALREADY-RUNNING match loop (called via run()'s mailbox, so
 // it mutates the roster on the single owner). It allocates the player's slot, spawns them at the
-// match arena, gives the starting loadout + shop, and does the join handshake: the joiner gets a cmd 
+// match arena, gives the starting loadout + shop, and does the join handshake: the joiner gets a cmd
 // 101 for every existing entity (roster incl. self + bot) + cmd 130; each already-present human gets
 // a cmd 101 for the joiner; then everyone re-binds and the joiner sees the zone.
 func (m *Match) admitLater(s *session) {
-	if m.ended {
-		log.Printf("[mm-udp] join rejected: match already ended %v", s.remote)
-		s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(1, m.settings.roomSetting, m.settings.roomSetting2), "cmd=100 join res (ended)")
-		return
-	}
-
+	// Reconnection / BattleStart transition check: if this account already exists in the match,
+	// re-bind the network transport instead of creating a duplicate second player!
 	for _, p := range m.players {
 		if p.player.AccountID != 0 && p.player.AccountID == s.player.AccountID {
 			p.conn = s.conn
@@ -425,9 +412,7 @@ func (m *Match) admitLater(s *session) {
 	}
 
 	m.addPlayer(s)
-	if m.isCS() {
-		s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
-	}
+	s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
 	s.playerPos = s.player.SpawnPos
 	m.hp[s.entityID] = m.settings.maxHP
 	m.life[s.entityID] = lifeAlive
