@@ -48,13 +48,13 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
     const maintenanceAnnouncement = isMaintenance
-        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.\nالخادم في وضع صيانة حالياً، يرجى المحاولة لاحقاً.')
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Le serveur sera bientôt prêt.\nالخادم سيكون جاهزاً قريباً - صيانة السيرفر 🛠')
         : '';
     const maintenanceRegion = isMaintenance
-        ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
+        ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || '')
         : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
-    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Server Maintenance / صيانة السيرفر' : '');
+    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Le serveur sera bientôt prêt / الخادم سيكون جاهزاً قريباً' : '');
 
     // If client provided a version in query (e.g. ?version=1.70.0), return the same version
     // to avoid client entering infinite patching/hot-update download loop on the loading screen.
