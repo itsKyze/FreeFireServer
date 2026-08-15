@@ -64,21 +64,18 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
-        "billboard_msg": billboardMsg,
+        "billboard_msg": isMaintenance ? (maintenanceAnnouncement || "الخادم في وضع صيانة حالياً") : billboardMsg,
         "cdn_url": process.env.CDN_URL || "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
-        "code": isServerOpen ? 0 : 1, // code: 1 triggers the client's maintenance/alert dialog on startup
+        "code": 0, // Code MUST be 0 so Unity engine completes asset loading to login screen
         "country_code": process.env.COUNTRY_CODE || "BR",
         "force_to_restart_app": forceRestart,
         "gdpr_version": Number(process.env.GDPR_VERSION || 3),
         "is_firewall_open": false,
         "is_review_server": false,
-        "is_server_open": isServerOpen,
+        "is_server_open": true, // Must be true so client finishes loading screen to show billboard & login gate
         "maintenance_announcement": maintenanceAnnouncement,
         "maintenance_region": maintenanceRegion,
-        "msg": maintenanceAnnouncement,
-        "error_msg": maintenanceAnnouncement,
-        "prompt_info": maintenanceAnnouncement,
         "remote_option_version": remoteOptionVersion,
         "remote_version": clientReportedVersion,
         "server_url": loginServerUrl(req, localIp)
