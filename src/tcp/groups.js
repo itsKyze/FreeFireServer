@@ -397,9 +397,54 @@ function invite(account, inviteeId, gateway, reqObj = {}) {
   };
 
   const targetUid = Number(inviteeId);
-  logger.info(`[group] INVITE group=${group.group_id} from captain=${uid} to uid=${targetUid}`);
-  if (gateway && targetUid > 0) {
-    gateway.notify(targetUid, EProtocol.GROUP, EGroup.INVITE_NTF, 'tcp.GroupInviteNtf', inviteNtf);
+  const inviteChannelType = Number((reqObj && reqObj.channel_type) || 0);
+
+  logger.info(`[group] INVITE group=${group.group_id} from captain=${uid} to uid=${targetUid} channel_type=${inviteChannelType}`);
+
+  if (gateway) {
+    if (targetUid > 0) {
+      // Direct 1-on-1 player invitation
+      gateway.notify(targetUid, EProtocol.GROUP, EGroup.INVITE_NTF, 'tcp.GroupInviteNtf', inviteNtf);
+    } else if (inviteChannelType === 1 || inviteChannelType === 2 || targetUid === 0) {
+      // World / Guild Recruitment Broadcast (تجنيد / دعوة الفريق إلى العالمية والرابطة)
+      const sel = account.selected_items || {};
+      const briefProfile = {
+        nickname: String(account.nickname || 'Player'),
+        head_pic: Number(sel.head_pic || account.head_pic || 902000074),
+        banner_id: Number(sel.banner_id || account.banner_id || 901000029),
+        rank: Number(account.rank || 1),
+        pin_id: Number(sel.pin_id || account.pin_id || 0),
+        role: 0
+      };
+
+      const recruitMsg = {
+        sender_id: Number(uid),
+        channel_id: 0,
+        channel_type: inviteChannelType === 2 ? 1 : 5, // 5 = WORLD, 1 = CLAN
+        content: `[Team ${group.group_id}] Join my team!`,
+        send_at: Math.floor(Date.now() / 1000),
+        group_id: Number(group.group_id),
+        msg_type: 1, // FAST / RECRUITMENT card
+        extra_info: JSON.stringify({
+          group_id: Number(group.group_id),
+          game_mode: Number(group.game_mode),
+          group_mode: Number(group.group_mode),
+          map_ids: group.map_ids || [1]
+        }),
+        profile: briefProfile,
+        channel_lang: (reqObj && reqObj.language) || 'ar'
+      };
+
+      // Fan-out to all connected players
+      if (gateway.sessions) {
+        for (const sessionUid of gateway.sessions.keys()) {
+          // Send GroupInviteNtf so Recruitment tab populates
+          gateway.notify(sessionUid, EProtocol.GROUP, EGroup.INVITE_NTF, 'tcp.GroupInviteNtf', inviteNtf);
+          // Send TextMsgReq on CHANNEL protocol (18) so World Chat renders the Recruitment invite card
+          gateway.notify(sessionUid, 18, 2, 'tcp.TextMsgReq', recruitMsg, 0);
+        }
+      }
+    }
   }
   return groupInfo;
 }

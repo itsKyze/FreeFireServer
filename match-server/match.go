@@ -879,13 +879,14 @@ func (m *Match) advancePhase(now time.Time) {
 	case phSetupGap:
 		m.enter(now, phSetupWait, setupWaitDur) // brief Waiting intro before the shop opens
 	case phSetupWait:
-		s.sendCSShop()
-		s.sendStartingLoadout()
-		if m.arena.City == "training" {
+		if m.arena.City == "training" || m.s.player.MapID == 7 || m.s.player.GameMode == 23 {
+			s.sendStartingLoadout() // clears stale loadouts, spawns clean fists
 			m.started = true
 			m.enter(now, phFight, 24*time.Hour) // Training has no buy countdown, open indefinitely
 			return
 		}
+		s.sendCSShop()
+		s.sendStartingLoadout()
 		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 || m.s.player.GameMode == 49 {
 			m.started = false
 			m.enter(now, phPrepare, 10*time.Second) // 10s lobby countdown -> Airplane transition

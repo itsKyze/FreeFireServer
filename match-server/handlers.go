@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"log"
+	"time"
 
 	"libmadoka/match-server/message"
 	"libmadoka/match-server/packet"
@@ -232,11 +233,9 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	if len(p.Payload) >= 45 && s.moveBase == 0 {
 		s.moveBase = binary.LittleEndian.Uint32(p.Payload[41:45])
 	}
-	if s.posLogCount%60 == 0 { // log position every ~2 seconds (60 ticks at 30Hz)
-		log.Printf("[PLAYER-POS] uid=%d ent=%#x map=%d mode=%d -> pos=(%.2f, %.2f, %.2f)",
-			s.player.AccountID, s.entityID, s.player.MapID, s.player.GameMode, pos.X, pos.Y, pos.Z)
+	if (s.player.MapID == 7 || s.player.GameMode == 23) {
+		s.checkTrainingPortals(pos)
 	}
-	s.posLogCount++
 }
 
 // handlePlayerQuit handles cmd 191 (RUDP_PLAYER_QUIT_REQ): acknowledge with the quit
@@ -267,6 +266,55 @@ func (s *session) handleStopRescue(p *packet.Packet) {
 	}
 	target := binary.LittleEndian.Uint32(p.Payload[0:])
 	s.match.stopRescue(s.entityID, target)
+}
+
+func (s *session) checkTrainingPortals(pos message.Vec3) {
+	if s.match == nil || !(s.player.MapID == 7 || s.player.GameMode == 23) {
+		return
+	}
+	if time.Since(s.lastPortalTeleport) < 3*time.Second {
+		return
+	}
+
+	// 1. Portal to Combat Zone (Left door, X < 56.0 while in main hall Z=8..24)
+	if pos.X < 56.0 && pos.Z > 8.0 && pos.Z < 24.0 {
+		s.lastPortalTeleport = time.Now()
+		s.teleportTo(message.Vec3{X: 10.09, Y: 8.91, Z: 79.87}, message.Vec3{X: 0, Y: 0, Z: 1})
+		log.Printf("[mm-udp] Proximity teleport to Combat Zone uid=%d", s.player.AccountID)
+		return
+	}
+
+	// 2. Portal to Friendship / Social Island (Right door, X > 70.0 while in main hall Z=8..24)
+	if pos.X > 70.0 && pos.Z > 8.0 && pos.Z < 24.0 {
+		s.lastPortalTeleport = time.Now()
+		s.teleportTo(message.Vec3{X: 58.62, Y: 11.22, Z: -15.03}, message.Vec3{X: 0, Y: 0, Z: -1})
+		log.Printf("[mm-udp] Proximity teleport to Friendship / Social Island uid=%d", s.player.AccountID)
+		return
+	}
+
+	// 3. Portal to Gloo Wall Training School (Back door, Z < 6.0)
+	if pos.Z < 6.0 && pos.X > 57.0 && pos.X < 69.0 {
+		s.lastPortalTeleport = time.Now()
+		s.teleportTo(message.Vec3{X: 18.5, Y: 11.0, Z: -50.0}, message.Vec3{X: 0, Y: 0, Z: 1})
+		log.Printf("[mm-udp] Proximity teleport to Gloo School uid=%d", s.player.AccountID)
+		return
+	}
+
+	// 4. Portal to Target Shooting Range (Front door, Z > 26.0)
+	if pos.Z > 26.0 && pos.X > 57.0 && pos.X < 69.0 {
+		s.lastPortalTeleport = time.Now()
+		s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 40.0}, message.Vec3{X: 0, Y: 0, Z: 1})
+		log.Printf("[mm-udp] Proximity teleport to Target Range uid=%d", s.player.AccountID)
+		return
+	}
+
+	// 5. Exit Portals back to Training Armory room
+	if (pos.X > 80.0 && pos.Z > 50.0) || (pos.X > 70.0 && pos.Z < -5.0) || (pos.X < 25.0 && pos.Z < -40.0) {
+		s.lastPortalTeleport = time.Now()
+		s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}, message.Vec3{X: 0, Y: 0, Z: 1})
+		log.Printf("[mm-udp] Proximity teleport back to Training Armory uid=%d", s.player.AccountID)
+		return
+	}
 }
 
 // handleManualZoneEnterOrExit handles cmd 320: player entered or exited a manual trigger zone (e.g. portals on AlphaIsland).
@@ -393,9 +441,8 @@ func (s *session) handleTrainingUseRack(p *packet.Packet) {
 	}
 	weaponData, ok := trainingRackWeapon[rackID]
 	if !ok {
-		// Unknown rack: fall back to AK47 so the player always gets SOMETHING
-		weaponData = 2
-		log.Printf("[mm-udp] TrainingUseRack: unknown rackID=%d, defaulting to AK47", rackID)
+		log.Printf("[mm-udp] TrainingUseRack: rackID=%d (category dialog open or unmapped)", rackID)
+		return
 	}
 	s.giveTrainingWeapon(weaponData)
 }
