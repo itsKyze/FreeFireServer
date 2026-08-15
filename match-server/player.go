@@ -134,9 +134,9 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	// Target 1: Training Grounds (AlphaIsland, map_id: 7 or game_mode: 23)
-	// Extracted from PVP_AlphaIsland.unity: Armory Hall ground (Tra_Building_03_LOD0 / Tra_Ground_03)
+	// Exact PlayerSpawnRegion GameObject extracted from PVP_AlphaIsland.unity
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		pl.SpawnPos = message.Vec3{X: -11.66, Y: 9.50, Z: 39.95}
+		pl.SpawnPos = message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}
 		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
 		log.Printf("[mm-udp] Training Grounds spawn (AlphaIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
@@ -145,9 +145,9 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	// Target 2: Battle Royale Waiting Island (map_id: 1, game_mode: 1 or 2 in Waiting stage)
-	// Extracted from PVP_WaitingIsland.unity: Waiting Stage central ground (Hur_Ground_06_b)
+	// Exact PlayerSpawnRegion GameObject extracted from PVP_WaitingIsland.unity
 	if pl.GameMode == 1 || pl.GameMode == 2 {
-		pl.SpawnPos = message.Vec3{X: 16.29, Y: 14.70, Z: 0.03}
+		pl.SpawnPos = message.Vec3{X: 7.02, Y: 23.80, Z: 0.14}
 		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
 		log.Printf("[mm-udp] Battle Royale Waiting Room spawn (WaitingIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
