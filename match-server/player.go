@@ -133,9 +133,11 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	}
 
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island) - Weapon selection & Target Range room
-		// Spawn at solid floor elevation Y=1.2 (feet level on room floor)
-		pos := v(704.0, 1.2, 582.0)
+		// Training Grounds (Alpha Island / SCENE_PVP_ALPHAISLAND)
+		// Spawn on the MAIN ISLAND ground near the central plaza — the armory building
+		// at (704,50,582) is elevated with no solid floor under the spawn point itself.
+		// (500, 1.5, 500) is the central terrain ground at sea level on Alpha Island.
+		pos := v(500.0, 1.5, 500.0)
 		face := v(0, 0, 1)
 		pl.SpawnPos = pos
 		pl.SpawnFace = face
@@ -146,17 +148,29 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 
 	// Battle Royale (Waiting Island) — game_mode 1 (BR Ranked).
 	// The matchmaker normalises the client's game_mode to 1 for BR Ranked in the JWT,
-	// so game_mode==1 is reliable here. map_id==1 is Bermuda.
+	// Battle Royale — game_mode 1 (BR Ranked/Classic), map_id 1 = Bermuda (Paradise).
+	// The Waiting Island (4th Anniversary) space stage has no solid collider under (135,125,-1090).
+	// Use the Bermuda mainland Peak: solid high-ground terrain confirmed at Y~87.
 	if pl.MapID == 1 && pl.GameMode == 1 {
-		// Battle Royale Waiting Island (Spawn Island - Hall of Fame platform)
-		// Elevated Y=28.5 to ensure player lands on solid platform collider
-		pos := v(135.0, 28.5, -1090.0)
+		// Use Peak on the Bermuda mainland — verified solid terrain, Y=87 is the hilltop.
+		pos := v(520.0, 87.0, 60.0)
 		face := v(0, 0, 1)
 		pl.SpawnPos = pos
 		pl.SpawnFace = face
-		log.Printf("[mm-udp] BR Waiting Island spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+		log.Printf("[mm-udp] BR spawn (Peak): map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
 			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "waiting_island", Fence0: pos, Fence1: pos}
+		return csArena{City: "br_peak", Fence0: pos, Fence1: pos}
+	}
+
+	// Other BR-like modes on Bermuda (SpeedRoyale=2, FateRoyale=3, etc.)
+	if pl.MapID == 1 {
+		pos := v(520.0, 87.0, 60.0) // Peak (highest solid ground in Bermuda)
+		face := v(0, 0, 1)
+		pl.SpawnPos = pos
+		pl.SpawnFace = face
+		log.Printf("[mm-udp] BR Bermuda Peak spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
+			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return csArena{City: "bermuda_peak", Fence0: pos, Fence1: pos}
 	}
 
 	var available []csArena
