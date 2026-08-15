@@ -48,13 +48,17 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
     const maintenanceAnnouncement = isMaintenance
-        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server will be ready soon.\nالخادم سيكون جاهزاً قريباً - صيانة.')
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'The server is currently under maintenance. Please try again later.\nالخادم في وضع صيانة حالياً، يرجى المحاولة لاحقاً.')
         : '';
     const maintenanceRegion = isMaintenance
         ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
         : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
     const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Server Maintenance / صيانة السيرفر' : '');
+
+    // If client provided a version in query (e.g. ?version=1.70.0), return the same version
+    // to avoid client entering infinite patching/hot-update download loop on the loading screen.
+    const clientReportedVersion = (req.query && req.query.version) ? String(req.query.version) : version;
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
@@ -71,7 +75,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         "maintenance_announcement": maintenanceAnnouncement,
         "maintenance_region": maintenanceRegion,
         "remote_option_version": "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalpetres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48",
-        "remote_version": version,
+        "remote_version": clientReportedVersion,
         "server_url": loginServerUrl(req, localIp)
     };
     res.json(data);
