@@ -230,3 +230,152 @@ func (m *Match) broadcastAirDropLanding(pos message.Vec3, dropID uint32) {
 	m.broadcastData(packet.CmdAirDrop, buf, fmt.Sprintf("cmd=175 AirDrop id=%d pos=(%.0f,%.0f,%.0f)", dropID, pos.X, pos.Y, pos.Z))
 	log.Printf("[mm-br] AirDrop id=%d landing at (%.0f, %.0f, %.0f)", dropID, pos.X, pos.Y, pos.Z)
 }
+
+// allocContainerID returns the next runtime ContainerObjectID on the match.
+func (m *Match) allocContainerID() uint16 {
+	if m.containers == nil {
+		m.containers = map[uint16]*container{}
+	}
+	if m.nextContainerID < runtimeContainerBase || m.nextContainerID > runtimeContainerMax {
+		m.nextContainerID = runtimeContainerBase
+	}
+	id := m.nextContainerID
+	next := id + 1
+	if next > runtimeContainerMax || next < runtimeContainerBase {
+		next = runtimeContainerBase
+	}
+	m.nextContainerID = next
+	return id
+}
+
+// nextUID allocates a fresh unique item-instance ID on the match.
+func (m *Match) nextUID() uint32 {
+	if m.s != nil {
+		return m.s.nextUID()
+	}
+	m.airDropID++
+	return 950000 + m.airDropID
+}
+
+// spawnAirDrop handles the complete AirDrop event and physical crate creation:
+// 1. Determines the drop position (center of arena + small random offset if in CS, or Bermuda spawn).
+// 2. Broadcasts cmd 175 (CmdAirDrop) to notify clients and play the drop plane/parachute animation.
+// 3. Allocates a ground container (ContainerAirDrop = 3) and populates it with high-tier AirDrop loot:
+//    - High tier primary weapon (AWM = 4, M249 = 14, Famas/Groza = 24)
+//    - High tier spare ammo (60 count)
+//    - Level 3 Vest (303)
+//    - Level 3 Helmet (306)
+//    - Gloo walls (1201) x 3
+//    - Medkit (101) x 3
+// 4. Stores the container in m.containers and broadcasts cmd 225 (CmdAddPickupList)
+//    so the crate object appears physically on the ground and is interactable/lootable.
+func (m *Match) spawnAirDrop() {
+	if m == nil {
+		return
+	}
+	m.airDropID++
+	dropID := m.airDropID
+
+	// Position: near arena center if in CS arena, else random Bermuda spawn
+	var pos message.Vec3
+	if m.arena.gateSpan() > 0 {
+		c := m.arena.center()
+		// Small offset within 5-10m of center
+		pos = message.Vec3{
+			X: c.X + (spawnRand.Float64()*10 - 5),
+			Y: c.Y + 0.5,
+			Z: c.Z + (spawnRand.Float64()*10 - 5),
+		}
+	} else {
+		pos = randomAirDropSpawn()
+	}
+
+	// 1. Broadcast the aerial airdrop event (cmd 175)
+	m.broadcastAirDropLanding(pos, dropID)
+
+	// 2. Build high-tier loot list
+	boxID := m.allocContainerID()
+	box := &container{
+		id:    boxID,
+		pos:   pos,
+		ctype: message.ContainerAirDrop,
+	}
+
+	// Select a high-tier weapon (AWM, M249, Groza)
+	weapons := []uint32{4, 14, 24} // AWM (4), M249 (14), Groza/Famas (24)
+	wData := weapons[spawnRand.Intn(len(weapons))]
+	wUID := m.nextUID()
+	wMag := loadedMagFor(wData, 0)
+	ammoType := weaponAmmo[wData]
+	if ammoType == 0 {
+		ammoType = 201
+	}
+
+	box.items = append(box.items, lootItem{
+		unique:  wUID,
+		data:    wData,
+		count:   1,
+		runtime: wMag,
+	})
+
+	// Ammo stack
+	ammoUID := m.nextUID()
+	box.items = append(box.items, lootItem{
+		unique:  ammoUID,
+		data:    ammoType,
+		count:   60,
+		runtime: 0,
+	})
+
+	// Lvl 3 Vest
+	vestUID := m.nextUID()
+	box.items = append(box.items, lootItem{
+		unique:  vestUID,
+		data:    303,
+		count:   1,
+		runtime: 0,
+	})
+
+	// Lvl 3 Helmet
+	helmUID := m.nextUID()
+	box.items = append(box.items, lootItem{
+		unique:  helmUID,
+		data:    306,
+		count:   1,
+		runtime: 0,
+	})
+
+	// Gloo Walls x3
+	glooUID := m.nextUID()
+	box.items = append(box.items, lootItem{
+		unique:  glooUID,
+		data:    1201,
+		count:   3,
+		runtime: 0,
+	})
+
+	// Medkit x3
+	medUID := m.nextUID()
+	box.items = append(box.items, lootItem{
+		unique:  medUID,
+		data:    101,
+		count:   3,
+		runtime: 3,
+	})
+
+	m.containers[boxID] = box
+
+	// Convert loot items to wire pickup format
+	var pickups []message.PickupItem
+	for _, it := range box.items {
+		pickups = append(pickups, it.pickupItem(boxID))
+	}
+
+	// 3. Broadcast physical crate ground loot (cmd 225 AddPickupList)
+	pkt := message.AddPickupList(pickups, box.pos, message.ContainerAirDrop)
+	m.broadcastData(packet.CmdAddPickupList, pkt, fmt.Sprintf("cmd=225 AddPickupList AirDrop crate id=%d items=%d", boxID, len(pickups)))
+
+	log.Printf("[mm-br] AirDrop crate spawned successfully: boxID=%d, dropID=%d at (%.1f, %.1f, %.1f) with %d items",
+		boxID, dropID, pos.X, pos.Y, pos.Z, len(pickups))
+}
+

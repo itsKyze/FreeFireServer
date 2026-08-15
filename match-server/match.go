@@ -81,6 +81,7 @@ type Match struct {
 	tearingDown bool
 	revived     []*session       // players revived this round-transition — they get a fresh base loadout; survivors keep theirs
 	arenasUsed  map[csArena]bool // arena -> true for arenas already used this match (avoid repeats)
+	airDropID   uint32           // monotonic AirDrop counter (each drop gets a unique id for client dedup)
 }
 
 // csPhase is a state in the match loop. Each maps to a client GRI phase (griPhase) and has a
@@ -750,6 +751,7 @@ func (m *Match) enterPrepare(now time.Time) {
 func (m *Match) startFight(now time.Time) {
 	m.enter(now, phFight, holdDur)
 	m.startZone()
+	m.spawnAirDrop() // spawn the first AirDrop crate at fight start
 }
 
 // teamsReady reports whether the roster is balanced enough to start: both teams have at least one human AND

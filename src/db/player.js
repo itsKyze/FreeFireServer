@@ -40,7 +40,7 @@ const logger = require('../logger');
 const db = accounts.db;
 
 const config = require('../../config/default');
-const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'US';
+const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'ME';
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template
