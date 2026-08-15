@@ -51,7 +51,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Le serveur sera bientôt prêt.\nالخادم سيكون جاهزاً قريباً - صيانة السيرفر 🛠')
         : '';
     const maintenanceRegion = isMaintenance
-        ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || '')
+        ? (process.env.MAINTENANCE_REGION || (config.maintenance && config.maintenance.region) || 'ALL')
         : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
     const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Le serveur sera bientôt prêt / الخادم سيكون جاهزاً قريباً' : '');
