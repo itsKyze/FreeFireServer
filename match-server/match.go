@@ -281,12 +281,7 @@ func (m *Match) sweepDisconnects(now time.Time) {
 		if !p.disconnected {
 			p.disconnected = true
 			p.disconnectedAt = now
-			var pendingStr string
-			if p.out != nil {
-				pendingStr = p.out.dumpPending()
-			}
-			log.Printf("[CLIENT-SILENCE] client=%v entity=%#x went silent (last seen %v ago). Pending reliable: %s",
-				p.remote, p.entityID, now.Sub(time.Unix(0, last)), pendingStr)
+			log.Printf("[mm-udp] player ent=%#x went silent -> disconnected; %s reconnect grace %v", p.entityID, reconnectGrace, p.remote)
 		}
 		if now.Sub(p.disconnectedAt) >= reconnectGrace {
 			log.Printf("[mm-udp] player ent=%#x reconnect grace expired -> removing frozen pawn %v", p.entityID, p.remote)
@@ -294,24 +289,6 @@ func (m *Match) sweepDisconnects(now time.Time) {
 			return // removePlayer rebuilt m.players; stop iterating the stale slice, resume next tick
 		}
 	}
-}
-
-func (m *Match) isTraining() bool {
-	if m.s == nil {
-		return false
-	}
-	return m.s.player.MapID == 7 || m.s.player.GameMode == 23
-}
-
-func (m *Match) isBR() bool {
-	if m.s == nil {
-		return false
-	}
-	return m.s.player.MapID == 1 && m.s.player.GameMode == 1
-}
-
-func (m *Match) isCS() bool {
-	return !m.isBR() && !m.isTraining()
 }
 
 // admitFirst runs the join handshake for the FIRST player of a fresh match: pick the arena/spawn,
@@ -334,12 +311,9 @@ func (m *Match) admitFirst(s *session) {
 	s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished")
 	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
 		"cmd=176 SYNC_REGION_ACTIVITIES (DEFAULT) — trigger dynamic-prefab visibility (jump pads/boxes)")
-
-	if m.isCS() {
-		s.sendData(packet.CmdInGameChat, message.SendInGameMessages([]string{"Apenas testando umas coisas aqui"}, "System"))
-		s.broadcastZone()      // draw the safe zone at the NEW city now that the player joined
-		m.broadcastZoneIndex() // name that city in the round-intro UI (cmd 457 per-player zone index)
-	}
+	s.sendData(packet.CmdInGameChat, message.SendInGameMessages([]string{"Apenas testando umas coisas aqui"}, "System"))
+	s.broadcastZone()      // draw the safe zone at the NEW city now that the player joined
+	m.broadcastZoneIndex() // name that city in the round-intro UI (cmd 457 per-player zone index)
 	s.startCSMatch()
 }
 
@@ -387,30 +361,6 @@ func (m *Match) setupMatch(s *session) {
 // 101 for every existing entity (roster incl. self + bot) + cmd 130; each already-present human gets
 // a cmd 101 for the joiner; then everyone re-binds and the joiner sees the zone.
 func (m *Match) admitLater(s *session) {
-	// Reconnection / BattleStart transition check: if this account already exists in the match,
-	// re-bind the network transport instead of creating a duplicate second player!
-	for _, p := range m.players {
-		if p.player.AccountID != 0 && p.player.AccountID == s.player.AccountID {
-			p.conn = s.conn
-			p.remote = s.remote
-			p.out = s.out
-			p.key = s.key
-			s.entityID = p.entityID
-			s.slot = p.slot
-			s.team = p.team
-			s.faction = p.faction
-			log.Printf("[mm-udp] player uid=%d re-bound to existing entity %#x (BattleStart/reconnect from %v)",
-				s.player.AccountID, p.entityID, s.remote)
-			s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2), "cmd=100 join res (re-bind)")
-			s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(p.player, m.serverTick()),
-				fmt.Sprintf("cmd=101 self ent=%d %q", p.player.EntityID, p.player.Name))
-			s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished")
-			s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
-				"cmd=176 SYNC_REGION_ACTIVITIES (DEFAULT)")
-			return
-		}
-	}
-
 	m.addPlayer(s)
 	s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
 	s.playerPos = s.player.SpawnPos
@@ -453,12 +403,10 @@ func (m *Match) admitLater(s *session) {
 		}
 	}
 
-	m.bindAll() // everyone re-binds so the cmd 900 PRI routes the new RepID
-	if m.isCS() {
-		s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
-		s.sendCSShop()      // and the shop, so they can buy
-		s.broadcastZone()   // draw the current safe zone for the joiner
-	}
+	m.bindAll()         // everyone re-binds so the cmd 900 PRI routes the new RepID
+	s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
+	s.sendCSShop()      // and the shop, so they can buy
+	s.broadcastZone()   // draw the current safe zone for the joiner
 	log.Printf("[mm-udp] admitted player slot=%d ent=%#08x (roster=%d) %v", s.slot, s.entityID, len(m.players), s.remote)
 }
 
@@ -489,16 +437,7 @@ func (m *Match) run() {
 	m.matchStart = time.Now()
 	m.initHP()
 
-	if m.isTraining() {
-		// Training is free sandbox mode: enter Fight directly, hold indefinitely
-		m.enter(time.Now(), phFight, holdDur)
-	} else if m.isBR() {
-		// Battle Royale: 30 seconds Waiting Island countdown on phPrepare
-		m.enter(time.Now(), phPrepare, 30*time.Second)
-	} else {
-		// CS: standard setup bind delay
-		m.enter(time.Now(), phSetupBind, bindDelay)
-	}
+	m.enter(time.Now(), phSetupBind, bindDelay)
 	m.streamClock() // seed the client clock at t=0 (the old serverTimeLoop sent one immediately)
 
 	t := time.NewTicker(baseTick)
@@ -536,7 +475,6 @@ func (m *Match) run() {
 			for _, p := range m.players {
 				p.stepHeal(now)        // medkit heal-over-time, per player (run()-driven)
 				p.stepEP(now)          // mushroom EP -> HP regen, per player
-				p.stepSkill(now)       // active skill HoT + StopEffecting + RefreshCD
 				p.stepHealChannel(now) // stop a stuck medkit cure animation on interrupt/timeout
 			}
 			if now.Sub(lastClock) >= clockTick {
@@ -547,23 +485,10 @@ func (m *Match) run() {
 	}
 }
 
-// stream pushes the current CS match state to the primary client session (GRI fields 1..5)
-// and the per-player stats (PRI fields 10, 29, 31). A transition forces this so the first GRI
-// lands immediately. Replaces csSyncLoop + streamPhase.
+// stream broadcasts the current phase's GRI + PRI for one tick (nothing during the silent
+// setup/intro-wait windows). Mirrors the old streamPhase inner body; sendVar fans out (Step 2).
 func (m *Match) stream() {
 	s := m.s
-	if s == nil {
-		return
-	}
-
-	// Always sync Player Replication Info (PRI)
-	s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
-
-	// CS-only sync: CS GRI is strictly for Contra Squad (shop, rounds, safezone countdowns)
-	if !m.isCS() {
-		return
-	}
-
 	phase, ok := griPhase(m.phase)
 	if !ok {
 		return // silent window (clock only)
@@ -578,6 +503,7 @@ func (m *Match) stream() {
 	// timer once match mode 6 made the phase-countdown HUD exist. phaseParam stays constant across a held
 	// phase (fixed deadline), so it doesn't re-fire the client's phase-change handler each tick.
 	state, stateDeadline := m.matchState()
+	s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
 	s.sendVar(packet.CmdGRISync, message.CSGRIInit(m.settings.maxRound, uint8(m.round-1)), 1) // fields 1,2 (round config)
 	s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(state, stateDeadline), 1)            // field 5 (waiting/cancel overlay)
 	s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
@@ -677,9 +603,6 @@ const (
 // a live pawn). In the replay the first recorded pass spawns the pawn + seeds the observer + dismisses
 // loading; the rest no-op. Called on each cmd 1001 (handleClientPos).
 func (m *Match) reseedJoinBurst() {
-	// Replay reseed is strictly for observer/replay recording windows and must NEVER pollute
-	// normal live gameplay RUDP streams (re-sending cmd 101/230 over RUDP causes client disconnects).
-	return
 	if m.reseedCount >= reseedMax {
 		return
 	}
@@ -821,6 +744,14 @@ func (m *Match) enterPrepare(now time.Time) {
 	m.startBuyPhase(now) // enough players (custom room, later round, or balanced matchmade teams): buy phase + lock
 }
 
+// startFight begins the Fight phase (ends on the enemy/player-dead condition, not the deadline)
+// and starts the safe zone. holdDur only feeds phaseParam a stable countdown; advancePhase ends
+// Fight via the condition check, which runs before the deadline check.
+func (m *Match) startFight(now time.Time) {
+	m.enter(now, phFight, holdDur)
+	m.startZone()
+}
+
 // teamsReady reports whether the roster is balanced enough to start: both teams have at least one human AND
 // equal counts. allocSlot alternates joiners across the two teams, so 2 players => 1v1 => ready; a lone
 // player sits at 1v0 and keeps waiting.
@@ -895,43 +826,10 @@ func (m *Match) spawnFallbackBot() {
 	log.Printf("[mm-udp] MATCH_BOT: filled the opponent with a bot ent=%#x", m.botEntity)
 }
 
-// startFight begins the Fight phase (ends on the enemy/player-dead condition, not the deadline)
-// and starts the safe zone. holdDur only feeds phaseParam a stable countdown; advancePhase ends
-// Fight via the condition check, which runs before the deadline check.
-func (m *Match) startFight(now time.Time) {
-	m.enter(now, phFight, holdDur)
-	if m.isCS() {
-		m.startZone()
-	}
-}
-
 // advancePhase runs the state machine each tick: Fight ends on a condition, every other phase
 // on its deadline. Each edge fires the side effects + moves to the next phase.
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
-
-	if m.isTraining() {
-		// Training is sandbox — stay in phFight, no phase changes, no teleports
-		return
-	}
-
-	if m.isBR() {
-		switch m.phase {
-		case phPrepare:
-			if !m.deadline.IsZero() && (now.After(m.deadline) || now.Equal(m.deadline)) {
-				// Waiting Island countdown finished -> board plane (cmd 110)
-				mid := m.s.player.MatchID
-				key := fmt.Sprintf("battle_start_%03d", mid)
-				m.broadcastAll(packet.CmdBattleStart, message.BattleStart(key, mid, mid))
-				log.Printf("[mm-udp] BR Waiting Island timer finished -> BATTLE_START (cmd 110) mid=%d sent to board plane!", mid)
-				m.enter(now, phFight, holdDur)
-			}
-		case phFight:
-			// BR Battle: continuous combat, no CS round-end triggers or teleports
-		}
-		return
-	}
-
 	if m.phase == phFight { // condition-based, not a deadline
 		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
 			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
@@ -1082,7 +980,6 @@ func (m *Match) postBannerEdge(now time.Time) {
 	for _, p := range m.players {
 		p.playerPos = p.player.SpawnPos // reset so the shrinking zone can't damage a stale position
 		p.resetEP()                     // fresh round: clear the mushroom EP buffer + per-round count
-		p.resetSkill()                  // fresh round: clear active skill state + send RefreshCD
 		p.sendMushroomCount()           // cmd 533: reset the shop's mushroom "N/2" label for the new round (m_PurchaseCnt persists client-side otherwise)
 	}
 	s.clearWalls()    // gloo walls are per-round world state

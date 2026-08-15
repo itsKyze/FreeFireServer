@@ -56,30 +56,6 @@ var csArenas = []csArena{
 	{"riverside", 11, v(601.9, 14.2, 494.5), v(509.6, 14.2, 494.5)},
 }
 
-// trainingSpawns lists candidate Alpha Island Training Ground spawn positions.
-// These cover the main shooting-range platform area of the SCENE_PVP_ALPHAISLAND scene
-// (Unity world-space meters). The active index is controlled by trainingSpawnIdx so
-// the operator can cycle positions by incrementing it and redeploying until the
-// correct land-based coordinate is confirmed.
-//
-// CALIBRATION: set trainingSpawnIdx to 0..N-1 and test each. When the player
-// lands on the training platform, lock that index in permanently.
-//
-//	0 → (704, 1.5, 582)  – estimated main range centre
-//	1 → (500, 1.5, 500)  – map geometric centre estimate
-//	2 → (350, 1.5, 420)  – southern platform estimate
-//	3 → (820, 2.0, 650)  – north-east range estimate
-//	4 → (450, 1.5, 680)  – weapon rack row estimate
-const trainingSpawnIdx = 0 // ← change this (0-4) to calibrate
-
-var trainingSpawns = []struct{ pos, face message.Vec3 }{
-	{v(704.0, 1.5, 582.0), v(0, 0, 1)},  // 0
-	{v(500.0, 1.5, 500.0), v(0, 0, 1)},  // 1
-	{v(350.0, 1.5, 420.0), v(0, 0, 1)},  // 2
-	{v(820.0, 2.0, 650.0), v(-1, 0, 0)}, // 3
-	{v(450.0, 1.5, 680.0), v(0, 0, -1)}, // 4
-}
-
 var spawnRand = rand.New(rand.NewSource(time.Now().UnixNano()))
 
 func allArenas() []csArena { return csArenas } // returns the full list of spawn arenas (for testing / debug)

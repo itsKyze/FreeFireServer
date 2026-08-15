@@ -12,7 +12,7 @@ import (
 // (e.g. a direct/manual test). Normally the player comes from the JWT prepare_token.
 const (
 	fallbackAccountID = 10000001
-	fallbackName      = "sofaygo"
+	fallbackName      = "foices"
 	// playerEntityID follows the reference PlayerIDGenerator: a u32 whose HIBYTE
 	// (bits 24-31) is the TEAM and whose low 24 bits are the slot. Team membership
 	// (enemy vs teammate, nametags, damage) is keyed by the hibyte — two entities are
@@ -95,10 +95,8 @@ func resolvePlayer(tok string) joinPlayer {
 	if claims.AccountID != 0 {
 		p.AccountID = claims.AccountID
 	}
-	p.MatchID = claims.MatchID // shared match id (settlement idempotency key)
-	p.MapID = claims.MapID
-	p.GameMode = claims.GameMode
-	p.PreferTeam = claims.Team // custom-room team (1/2); 0 => allocSlot balance-fills
+	p.MatchID = claims.MatchID   // shared match id (settlement idempotency key)
+	p.PreferTeam = claims.Team   // custom-room team (1/2); 0 => allocSlot balance-fills
 	if claims.Role != 0 {
 		p.Role = claims.Role
 	}
@@ -109,13 +107,13 @@ func resolvePlayer(tok string) joinPlayer {
 		p.Avatar, p.Color, p.Head, p.Banner = s.Avatar, s.Color, s.Head, s.Banner
 		p.Clothes, p.Slots = s.Clothes, s.Slots
 		p.Emotes = s.Emotes
-		p.Shows = s.Shows      // showcase items -> cmd-101 -> BaseProfileInfo.Shows[7] = result-screen display weapon
+		p.Shows = s.Shows // showcase items -> cmd-101 -> BaseProfileInfo.Shows[7] = result-screen display weapon
 		if s.BattleFlag != 0 { // the player's real equipped flag, if the token carries one
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.MapID, p.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
@@ -132,47 +130,6 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{}
 	}
 
-	if pl.MapID == 7 || pl.GameMode == 23 {
-		// Training Grounds (Alpha Island / SCENE_PVP_ALPHAISLAND)
-		// Spawn on the MAIN ISLAND ground near the central plaza — the armory building
-		// at (704,50,582) is elevated with no solid floor under the spawn point itself.
-		// (500, 1.5, 500) is the central terrain ground at sea level on Alpha Island.
-		pos := v(500.0, 1.5, 500.0)
-		face := v(0, 0, 1)
-		pl.SpawnPos = pos
-		pl.SpawnFace = face
-		log.Printf("[mm-udp] Training Ground spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
-			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "training", Fence0: pos, Fence1: pos}
-	}
-
-	// Battle Royale (Waiting Island) — game_mode 1 (BR Ranked).
-	// The matchmaker normalises the client's game_mode to 1 for BR Ranked in the JWT,
-	// Battle Royale — game_mode 1 (BR Ranked/Classic), map_id 1 = Bermuda (Paradise).
-	// The Waiting Island (4th Anniversary) space stage has no solid collider under (135,125,-1090).
-	// Use the Bermuda mainland Peak: solid high-ground terrain confirmed at Y~87.
-	if pl.MapID == 1 && pl.GameMode == 1 {
-		// Use Peak on the Bermuda mainland — verified solid terrain, Y=87 is the hilltop.
-		pos := v(520.0, 87.0, 60.0)
-		face := v(0, 0, 1)
-		pl.SpawnPos = pos
-		pl.SpawnFace = face
-		log.Printf("[mm-udp] BR spawn (Peak): map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
-			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "br_peak", Fence0: pos, Fence1: pos}
-	}
-
-	// Other BR-like modes on Bermuda (SpeedRoyale=2, FateRoyale=3, etc.)
-	if pl.MapID == 1 {
-		pos := v(520.0, 87.0, 60.0) // Peak (highest solid ground in Bermuda)
-		face := v(0, 0, 1)
-		pl.SpawnPos = pos
-		pl.SpawnFace = face
-		log.Printf("[mm-udp] BR Bermuda Peak spawn: map=%d mode=%d pos=(%.1f,%.1f,%.1f)",
-			pl.MapID, pl.GameMode, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return csArena{City: "bermuda_peak", Fence0: pos, Fence1: pos}
-	}
-
 	var available []csArena
 	for _, arena := range allArenas() {
 		if !used[arena] {
@@ -180,9 +137,9 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		}
 	}
 
-	// All arenas already used.
+	// Já utilizou todas as arenas.
 	if len(available) == 0 {
-		clear(used) // or delete() in a loop if Go < 1.21
+		clear(used) // ou delete() em loop se Go < 1.21
 		available = append(available, allArenas()...)
 	}
 
