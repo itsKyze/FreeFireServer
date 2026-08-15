@@ -129,20 +129,27 @@ class AdminCore {
     return { ok: true, uid, ...res };
   }
 
-  async ban(id, reason) {
+  async ban(id, reason = 'banned by admin', durationSec = 2592000) {
     const uid = Number(id);
     if (!uid) return { ok: false, error: 'invalid id' };
     const acc = await this.repo.getById(uid);
     let gameFlag = false;
+    const now = Math.floor(Date.now() / 1000);
+    const duration = Number(durationSec) || 2592000;
+
     if (acc) {
       acc.banned = true;
-      acc.ban_reason = String(reason || 'banned by admin');
+      acc.ban_reason = 3; // BanReason_OTHERS (3)
+      acc.ban_reason_detail = String(reason || 'banned by admin');
+      acc.ban_time = now;
+      acc.ban_duration = duration;
+      acc.unban_time = duration > 0 ? (now + duration) : 0;
       await this.repo.save(acc);
       gameFlag = true;
     }
     const authFlag = await this._setAuthBan(acc && acc.open_id, uid, true, reason || 'banned by admin');
     const revoke = await this._revoke(uid, reason || 'banned by admin');
-    await this.audit('ban', uid, { reason: reason || null, gameFlag, authFlag });
+    await this.audit('ban', uid, { reason: reason || null, duration, gameFlag, authFlag });
     return { ok: gameFlag || authFlag.ok, uid, gameFlag, authFlag, ...revoke };
   }
 
@@ -151,9 +158,13 @@ class AdminCore {
     if (!uid) return { ok: false, error: 'invalid id' };
     const acc = await this.repo.getById(uid);
     let gameFlag = false;
-    if (acc && acc.banned) {
+    if (acc) {
       acc.banned = false;
-      acc.ban_reason = null;
+      acc.ban_reason = 0;
+      acc.ban_reason_detail = '';
+      acc.ban_time = 0;
+      acc.ban_duration = 0;
+      acc.unban_time = 0;
       await this.repo.save(acc);
       this._publishUpdated(uid);
       gameFlag = true;

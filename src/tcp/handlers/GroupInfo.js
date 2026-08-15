@@ -15,8 +15,9 @@ async function handler(reqObj, ctx) {
   if (group) {
     return groups.toGroupInfo(group);
   }
-  // If not in a group, create or return a solo group representation
-  return groups.create(ctx.account, {}, ctx.gateway);
+  // If not in a group return an empty response — do NOT auto-create a solo group
+  // because that would silently put the player in a group and cause invite / start bugs.
+  return {};
 }
 
 module.exports = {

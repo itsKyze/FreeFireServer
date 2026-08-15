@@ -375,15 +375,9 @@ function invite(account, inviteeId, gateway, reqObj = {}) {
 
   const groupInfo = toGroupInfo(group);
 
-  // If a new group was created, push CREATE + GROUPINFO to inviter so client switches to Squad as Captain
-  if (isNewGroup && gateway) {
-    try {
-      gateway.notify(uid, EProtocol.GROUP, EGroup.CREATE, 'tcp.GroupInfo', groupInfo);
-      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', groupInfo);
-    } catch (e) {
-      logger.warn(`[group] inviter notify error uid=${uid}: ${e.message}`);
-    }
-  }
+  // NOTE: If this is a new group, the GroupInvite.js handler replies with
+  // resCmd=CREATE which will deliver the GroupInfo to the inviter's client
+  // and switch them from Solo to Team lobby. We do NOT duplicate-notify here.
 
   const inviterInfo = buildGroupMemberInfo(account, ROLE_CAPTAIN, false);
   const inviteNtf = {

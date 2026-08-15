@@ -114,9 +114,11 @@ async function handleGetLoginData(reqObj, ctx) {
     is_optional_item_ab_test: false,
     ...(account.banned ? {
       blacklist: {
-        ban_reason: account.ban_reason || 3,
-        expire_duration: account.ban_duration || (86400 * 30),
-        ban_time: account.ban_time || now
+        ban_reason: Number(account.ban_reason) || 3,
+        expire_duration: (account.unban_time && Number(account.unban_time) > now)
+          ? (Number(account.unban_time) - now)
+          : (Number(account.ban_duration) || 2592000),
+        ban_time: Number(account.ban_time) || now
       }
     } : {})
   };

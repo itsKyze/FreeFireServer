@@ -438,9 +438,31 @@ function startBusSubscriptions() {
   bus.subscribePS('session.revoke', (env) => {
     const m = Bus.payload(env, 'SessionRevoke');
     const uid = Number(m.account_id);
-    if (!sessions.has(uid)) return;
-    logger.info(`[tcp] session.revoke uid=${uid} reason="${m.reason || ''}" -> kick`);
-    kick(uid);
+    const entry = sessions.get(uid);
+    if (!entry) return;
+
+    const reason = String(m.reason || 'account banned');
+    logger.info(`[tcp] session.revoke uid=${uid} reason="${reason}" -> sending ban hint and kick`);
+
+    // 1. Send Protobuf AntiAddictionHint notification (Protocol 24, Cmd 1)
+    const now = Math.floor(Date.now() / 1000);
+    const unbanTime = (entry.account && entry.account.unban_time) ? entry.account.unban_time : (now + 86400 * 30);
+    try {
+      notify(uid, 24, 1, 'tcp.AntiAddictionHint', {
+        account_id: uid,
+        title_string: 'Account Banned',
+        hint_string: reason,
+        play_time: 0,
+        ban_mode: 2, // TotalTimeBanMode_ALL
+        unban_time: unbanTime,
+        age_state: 2  // AgeState_ADULT
+      });
+    } catch (e) {
+      logger.warn(`[tcp] failed to send AntiAddictionHint to uid=${uid}: ${e.message}`);
+    }
+
+    // 2. Perform TCP kick
+    kick(uid, Buffer.from(reason));
   });
 
   bus.subscribePS('player.updated', async (env) => {

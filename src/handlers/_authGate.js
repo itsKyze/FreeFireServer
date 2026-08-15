@@ -82,9 +82,20 @@ async function checkRegistration(openId, loginToken) {
 // (auth.accounts.banned / authorized=false). Fails open on a DB error.
 async function checkBan(openId, account) {
   if (!A.enforceBans) return null;
+  const now = Math.floor(Date.now() / 1000);
+
   if (account && account.banned === true) {
-    return { status: 403, reason: 'account banned (local)', kick: true };
+    if (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now) {
+      // Ban period has expired -> auto unban
+      account.banned = false;
+      account.ban_reason = 0;
+      account.ban_reason_detail = '';
+      return null;
+    }
+    const reasonText = account.ban_reason_detail ? `banned: ${account.ban_reason_detail}` : 'account banned';
+    return { status: 403, reason: reasonText, kick: true };
   }
+
   if (!authStore.isEnabled() || !openId) return null;
   try {
     const a = await authStore.accountByOpenId(openId);

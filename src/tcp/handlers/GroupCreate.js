@@ -4,13 +4,26 @@
  * GROUP / CREATE (GroupCreateReq -> GroupInfo).
  * Called when a player selects Duo or Squad in the lobby to form a team.
  * Responds with GroupInfo (cmd = 1 CREATE) marking the player as Captain.
+ * A follow-up GROUPINFO (14) notify is sent after a short delay so the lobby
+ * team panel fully populates and the captain sees the crown + START button.
  */
 
 const { EProtocol, EGroup } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
-  return groups.create(ctx.account, reqObj, ctx.gateway);
+  const groupInfo = groups.create(ctx.account, reqObj, ctx.gateway);
+
+  // Follow-up GROUPINFO after the CREATE reply to fully populate the team panel.
+  const uid = Number(ctx.account.uid || ctx.account.account_id);
+  const group = groups.getGroupForAccount(uid);
+  if (group && ctx.gateway) {
+    setTimeout(() => {
+      groups.broadcastGroupInfo(group, ctx.gateway);
+    }, 100);
+  }
+
+  return groupInfo;
 }
 
 module.exports = {
@@ -21,3 +34,4 @@ module.exports = {
   resCmd: EGroup.CREATE,            // 1
   handler
 };
+

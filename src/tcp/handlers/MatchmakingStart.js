@@ -8,10 +8,14 @@
  * the START_NTF sub-command, cmd 11 — the client routes the reply by cmd, which
  * differs from the request sub-command). The actual match is delivered later by
  * the matchmaker via MatchmakingSussNtf.
+ *
+ * If the player is currently the captain of a group, ALL members are enqueued
+ * so the whole team enters the match together (same as GroupStart behavior).
  */
 
 const { EProtocol, EMatchmaking } = require('../protocol');
 const matchmaker = require('../matchmaker');
+const groups = require('../groups');
 
 function handler(reqObj, ctx) {
   const mode = {
@@ -20,11 +24,28 @@ function handler(reqObj, ctx) {
     match_mode: reqObj.match_mode != null ? reqObj.match_mode : 1,
     difficulty: reqObj.difficulty || 0
   };
-  matchmaker.enqueue(ctx.account, ctx.gateway, mode);
-  ctx.logger.info(
-    `[tcp] MatchmakingStart uid=${ctx.account.uid} game_mode=${mode.game_mode} map=${mode.map_id} ` +
-    `match_mode=${mode.match_mode} -> START_NTF`
-  );
+
+  const captainUid = Number(ctx.account.uid || ctx.account.account_id);
+  const group = groups.getGroupForAccount(captainUid);
+
+  if (group && Array.isArray(group.members) && group.members.length > 1) {
+    // Player is in a multi-member group — enqueue ALL members together so the
+    // whole team enters the same match (captain clicked START from the mode panel).
+    for (const m of group.members) {
+      matchmaker.enqueue(m.account, ctx.gateway, mode);
+    }
+    ctx.logger.info(
+      `[tcp] MatchmakingStart (group) captain=${captainUid} members=${group.members.length} game_mode=${mode.game_mode} map=${mode.map_id} match_mode=${mode.match_mode} -> START_NTF`
+    );
+  } else {
+    // Solo or single-member group — enqueue only the requesting player.
+    matchmaker.enqueue(ctx.account, ctx.gateway, mode);
+    ctx.logger.info(
+      `[tcp] MatchmakingStart uid=${ctx.account.uid} game_mode=${mode.game_mode} map=${mode.map_id} ` +
+      `match_mode=${mode.match_mode} -> START_NTF`
+    );
+  }
+
   return {
     map_ids: (Array.isArray(reqObj.map_ids) && reqObj.map_ids.length) ? reqObj.map_ids : [mode.map_id],
     game_mode: mode.game_mode,
@@ -42,3 +63,4 @@ module.exports = {
   resCmd: EMatchmaking.START_NTF,      // reply routed as cmd 11
   handler
 };
+
