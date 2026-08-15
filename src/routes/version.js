@@ -60,10 +60,12 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     // to avoid client entering infinite patching/hot-update download loop on the loading screen.
     const clientReportedVersion = (req.query && req.query.version) ? String(req.query.version) : version;
 
+    const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "";
+
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
         "billboard_msg": billboardMsg,
-        "cdn_url": "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
+        "cdn_url": process.env.CDN_URL || "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
         "code": 0, // In Free Fire JSON protocol: code MUST ALWAYS be 0 so client parses JSON payload correctly
         "country_code": process.env.COUNTRY_CODE || "BR",
@@ -74,7 +76,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         "is_server_open": isServerOpen,
         "maintenance_announcement": maintenanceAnnouncement,
         "maintenance_region": maintenanceRegion,
-        "remote_option_version": "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalpetres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48",
+        "remote_option_version": remoteOptionVersion,
         "remote_version": clientReportedVersion,
         "server_url": loginServerUrl(req, localIp)
     };
