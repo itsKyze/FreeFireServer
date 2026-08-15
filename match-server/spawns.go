@@ -68,23 +68,19 @@ var csArenas = []csArena{
 // correct land-based coordinate is confirmed.
 //
 // CALIBRATION: Alpha Island (SCENE_PVP_ALPHAISLAND) spawn candidates.
-// The training island is ~1km square; the shooting-range floor is the tall building
-// in the north-east quadrant. Y values below are the measured PLATFORM HEIGHTS
-// (not sea level). Use MATCH_SPAWN="x,y,z" env var to test without recompiling.
+// The main target range & weapon selection building is floating elevated at (704, 50, 582).
 //
-//	0 → (250, 22.0, 250)  – island centre / open area (safe fallback)
-//	1 → (200, 22.0, 180)  – south entrance
-//	2 → (300, 22.0, 320)  – north range building entrance
-//	3 → (150, 22.0, 250)  – west side
-//	4 → (350, 22.0, 200)  – east range row
-const trainingSpawnIdx = 0 // ← change this (0-4) to calibrate
+//	0 → (704, 50.0, 582)  – Target Range Armory building floor (inside room)
+//	1 → (704, 50.0, 615)  – Shooting practice range
+//	2 → (500, 35.0, 500)  – Central platform
+//	3 → (820, 48.0, 650)  – North-east platform
+const trainingSpawnIdx = 0 // ← change this (0-3) to calibrate
 
 var trainingSpawns = []struct{ pos, face message.Vec3 }{
-	{v(250.0, 22.0, 250.0), v(0, 0, 1)},  // 0 — island centre
-	{v(200.0, 22.0, 180.0), v(0, 0, 1)},  // 1 — south entrance
-	{v(300.0, 22.0, 320.0), v(0, 0, -1)}, // 2 — north range building
-	{v(150.0, 22.0, 250.0), v(1, 0, 0)},  // 3 — west side
-	{v(350.0, 22.0, 200.0), v(-1, 0, 0)}, // 4 — east range row
+	{v(704.0, 50.0, 582.0), v(0, 0, 1)},  // 0 — Target Range Armory building floor
+	{v(704.0, 50.0, 615.0), v(0, 0, 1)},  // 1 — Shooting practice range
+	{v(500.0, 35.0, 500.0), v(0, 0, 1)},  // 2 — Central platform
+	{v(820.0, 48.0, 650.0), v(-1, 0, 0)}, // 3 — North-east platform
 }
 
 var spawnRand = rand.New(rand.NewSource(time.Now().UnixNano()))
