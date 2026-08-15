@@ -108,6 +108,10 @@ const (
 	CmdSyncActiveSkillState = 246  // server -> client: RUDP_SYNC_ACTIVE_SKILL_STATE — active skill state sync
 	CmdSyncActSkill         = 253  // bidirectional: RUDP_SYNC_ACTSKILL — active skill action sync
 	CmdInGameChat           = 1030 // server -> client: apparently sends a chat message? unsure
+
+	// Training-mode (AlphaIsland) specific commands (C→S)
+	CmdTrainingRackSelect = 330 // client -> server: RUDP_TRAINING_RACK_SELECT — player clicked / hovered a weapon rack slot ([u32 entity][u32 rackID][u8 action])
+	CmdTrainingUseRack    = 334 // client -> server: RUDP_TRAINING_USE_RACK — player confirmed pick-up from weapon rack ([u32 entity][u32 rackID][u8 action:1=pick,0=cancel])
 )
 
 var (

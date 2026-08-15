@@ -79,6 +79,10 @@ func (s *session) route(p *packet.Packet) {
 		s.handleStopRescue(p)
 	case 320: // RUDP_MANUAL_ZONE_ENTEROREXIT — portal / zone enter/exit trigger
 		s.handleManualZoneEnterOrExit(p)
+	case packet.CmdTrainingRackSelect: // 330 — Training weapon rack: player hovered/selected a slot
+		s.handleTrainingRackSelect(p)
+	case packet.CmdTrainingUseRack: // 334 — Training weapon rack: player confirmed pick-up
+		s.handleTrainingUseRack(p)
 	// Benign client→server telemetry / notification packets that require no server
 	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
 	// unknown commands (which could indicate a protocol regression).
@@ -298,6 +302,124 @@ func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
 			return
 		}
 	}
+}
+
+// trainingRackWeapon maps a Training weapon rack slot ID (the rackID field in cmd 330/334)
+// to the CS weapon DataID the client placed on that rack. The client sends the object's
+// numeric rack ID; we map it to the Free Fire weapon data id. IDs below are recovered from
+// AlphaIsland asset data — expand as more racks are reverse-engineered.
+var trainingRackWeapon = map[uint32]byte{
+	// Assault Rifles
+	1001: 2,  // AK47
+	1002: 3,  // M4A1
+	1003: 4,  // FAMAS
+	1004: 5,  // AN94
+	1005: 22, // SCAR
+	1006: 23, // M14 EBR (DMR)
+	// SMGs
+	1010: 6,  // MP40
+	1011: 7,  // UMP
+	1012: 20, // VSS
+	1013: 21, // Vector
+	// Shotguns
+	1020: 9,  // M1887
+	1021: 10, // SPAS12
+	// Sniper
+	1030: 11, // AWM
+	1031: 12, // Kar98k
+	// Pistols
+	1040: 8, // Desert Eagle
+	// LMG
+	1050: 13, // M60
+}
+
+// handleTrainingRackSelect handles cmd 330 (RUDP_TRAINING_RACK_SELECT).
+// The client sends this when the player hovers over or clicks a weapon rack slot.
+// Payload: [entity u32][rackID u32][action u8]. No server response is required;
+// we just log it for diagnostics.
+func (s *session) handleTrainingRackSelect(p *packet.Packet) {
+	if len(p.Payload) < 8 {
+		return
+	}
+	rackID := binary.LittleEndian.Uint32(p.Payload[4:])
+	log.Printf("[mm-udp] cmd=330 TrainingRackSelect rackID=%d (Training hover)", rackID)
+}
+
+// handleTrainingUseRack handles cmd 334 (RUDP_TRAINING_USE_RACK).
+// The client sends this when the player confirms picking a weapon from a weapon rack.
+// Payload: [entity u32][rackID u32][action u8] where action=1=pick up, action=0=cancel.
+// The server equips the mapped weapon directly into the player's Primary1 slot (replacing
+// whatever was there), so the rack behaves like an instant weapon grant.
+func (s *session) handleTrainingUseRack(p *packet.Packet) {
+	if len(p.Payload) < 8 {
+		return
+	}
+	rackID := binary.LittleEndian.Uint32(p.Payload[4:])
+	action := byte(0)
+	if len(p.Payload) >= 9 {
+		action = p.Payload[8]
+	}
+	log.Printf("[mm-udp] cmd=334 TrainingUseRack rackID=%d action=%d player=%d", rackID, action, s.player.AccountID)
+
+	if action == 0 {
+		return // cancel: player moved away without confirming
+	}
+	if s.match == nil || !(s.player.MapID == 7 || s.player.GameMode == 23) {
+		return // only valid in Training mode
+	}
+	weaponData, ok := trainingRackWeapon[rackID]
+	if !ok {
+		// Unknown rack: fall back to AK47 so the player always gets SOMETHING
+		weaponData = 2
+		log.Printf("[mm-udp] TrainingUseRack: unknown rackID=%d, defaulting to AK47", rackID)
+	}
+	s.giveTrainingWeapon(weaponData)
+}
+
+// giveTrainingWeapon grants a single weapon (by DataID) to the player in Training mode,
+// replacing any existing Primary1 weapon. It adds the item to the server's inventory
+// tracking (clientUIDs + equipment) and sends cmd 174 + cmd 124 (attachments) to the client.
+func (s *session) giveTrainingWeapon(data byte) {
+	if s.match == nil {
+		return
+	}
+	wUID := s.nextUID()
+	wData := uint32(data)
+	mag := loadedMagFor(wData, SkinForWeapon(wData, s.player.Slots))
+	ammoData := weaponAmmo[wData] // rifle=201, smg=205, pistol=202, sniper=203, shotgun=204
+
+	// Remove any existing Primary1 weapon from client tracking
+	if old, ok := s.weapons[message.SlotPrimary1]; ok && old.unique != 0 {
+		delete(s.clientUIDs, old.unique)
+	}
+
+	// Update server state
+	s.clientUIDs[wUID] = lootItem{unique: wUID, data: wData, count: 1, runtime: mag}
+	s.weapons[message.SlotPrimary1] = csWeapon{slot: message.SlotPrimary1, data: wData, unique: wUID, ammo: ammoData}
+	s.itemOnHand = wUID
+
+	// Rebuild equipment list with new Primary1 slot
+	newEquip := make([]message.Equipment, 0, len(s.equipment))
+	for _, e := range s.equipment {
+		if e.Slot != message.SlotPrimary1 {
+			newEquip = append(newEquip, e)
+		}
+	}
+	newEquip = append(newEquip, message.Equipment{Slot: message.SlotPrimary1, Data: wData, Unique: wUID})
+	s.equipment = newEquip
+
+	// Build the inventory sync: weapon + full ammo reserve
+	inv := []message.InvItem{{Unique: wUID, Data: wData, Count: 1, Runtime: mag}}
+	if ammoData != 0 {
+		inv = append(inv, s.giveAmmoStacks(ammoData)...)
+	}
+
+	attach, equips := s.buildWeaponAttachments(wUID, wData)
+	body := message.SyncInventory(s.player.EntityID, inv, attach, s.equipment, s.itemOnHand)
+	s.match.broadcastData(packet.CmdSyncInventory, body,
+		fmt.Sprintf("cmd=174 TrainingRack weapon data=%d uid=%d", data, wUID))
+	s.sendAttachEquips(equips)
+	log.Printf("[mm-udp] TrainingUseRack: gave weapon data=%d ammo=%d uid=%d to player %d", data, ammoData, wUID, s.player.AccountID)
 }
 
 // teleportTo forces an authoritative teleport (cmd 145) of this session's pawn.
