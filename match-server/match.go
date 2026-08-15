@@ -911,9 +911,6 @@ func (m *Match) advancePhase(now time.Time) {
 			m.started = true
 			m.enter(now, phFight, 30*time.Minute)
 			m.broadcastData(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", m.s.player.MatchID), uint64(m.s.player.MatchID), uint64(m.s.player.MatchID)), "cmd=110 BattleStart -> Airplane flight")
-			for _, p := range m.players {
-				p.teleportTo(message.Vec3{X: 450.0, Y: 350.0, Z: -200.0}, message.Vec3{X: 0, Y: 0, Z: 1})
-			}
 			return
 		}
 		if m.started {

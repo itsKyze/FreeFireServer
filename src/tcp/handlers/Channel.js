@@ -115,31 +115,28 @@ async function handleTextMsg(reqObj, ctx) {
 
   const sendAt = reqObj.send_at || Math.floor(Date.now() / 1000);
 
-  // Build sender BriefProfile for the NTF
+  // Build sender BriefProfile matching tcp.proto BriefProfile exactly
   const sel = ctx.account.selected_items || {};
   const profile = {
-    account_id: ctx.account.uid,
-    nickname: ctx.account.nickname || 'Player',
-    head_pic: sel.head_pic || ctx.account.head_pic || 902000074,
-    avatar_id: sel.avatar_id || ctx.account.avatar_id || 102000015,
-    banner_id: sel.banner_id || ctx.account.banner_id || 901000029,
-    rank: ctx.account.rank || 1,
-    cs_rank: ctx.account.cs_rank || 1,
-    region: ctx.account.region || 'US',
-    badge_cnt: 999
+    nickname: String(ctx.account.nickname || 'Player'),
+    head_pic: Number(sel.head_pic || ctx.account.head_pic || 902000074),
+    banner_id: Number(sel.banner_id || ctx.account.banner_id || 901000029),
+    rank: Number(ctx.account.rank || 1),
+    pin_id: Number(sel.pin_id || ctx.account.pin_id || 0),
+    role: 0
   };
 
   const ntfObj = {
-    sender_id: ctx.account.uid,
-    channel_id: channel_id || 0,
-    channel_type: channel_type || 0,
-    content: content || '',
-    send_at: sendAt,
-    group_id: reqObj.group_id || 0,
-    msg_type: reqObj.msg_type || 0,
-    extra_info: reqObj.extra_info || '',
+    sender_id: Number(ctx.account.uid),
+    channel_id: Number(channel_id || 0),
+    channel_type: Number(channel_type || 0),
+    content: String(content || ''),
+    send_at: Number(sendAt),
+    group_id: Number(reqObj.group_id || 0),
+    msg_type: Number(reqObj.msg_type || 0),
+    extra_info: String(reqObj.extra_info || ''),
     profile,
-    channel_lang: reqObj.channel_lang || ''
+    channel_lang: String(reqObj.channel_lang || '')
   };
 
   // Collect delivery targets
