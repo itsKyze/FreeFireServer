@@ -154,29 +154,6 @@ func newMatch(s *session) *Match {
 	return m
 }
 
-// isClashSquad reports whether this match is running the Clash Squad round-based
-// mode. Training (city=="training", MapID==7, GameMode==23) and Battle Royale
-// (city=="waiting_island", GameMode==1/2) must NEVER trigger CS round transitions,
-// arena switches, or endFight scoring — this guard is the single choke-point.
-// FIX (Bug 3 + 4): added GameMode==49 (Lone Wolf) which is also non-CS but
-// was previously missing, causing it to hit CS round-end paths.
-func (m *Match) isClashSquad() bool {
-	gm := m.s.player.GameMode
-	if m.arena.City == "training" {
-		return false
-	}
-	if m.arena.City == "waiting_island" {
-		return false
-	}
-	if gm == 23 || gm == 1 || gm == 2 || gm == 49 {
-		return false
-	}
-	if m.s.player.MapID == 7 {
-		return false
-	}
-	return true
-}
-
 // allocSlot hands out the next participant's ids. The slot is a monotonic counter (unique entity-id
 // low bits); the TEAM is BALANCED — the joiner fills the team with fewer HUMANS (tie -> team 1). The
 // bot isn't in m.players, so it doesn't skew the count: the 1st human -> team 1, the bot slot -> team
@@ -749,14 +726,14 @@ func (m *Match) enterPrepare(now time.Time) {
 		return
 	}
 	if !m.started && !m.teamsReady() {
-		// If testing with bot fill (MATCH_BOT is enabled), spawn the enemy bot immediately
-		// so the buy phase (laser fence, timer, shop) starts right away!
-		if cfg.matchBot && m.botEntity == 0 {
-			m.spawnFallbackBot()
-			m.startBuyPhase(now)
-			return
-		}
 		if m.settings.isCustom {
+			// Custom room: the "enough players" wait/cancel is matchmaking-only. Start NOW instead of the
+			// 30s hold — filling the bot opponent immediately when MATCH_BOT is on (the match server is
+			// solo-vs-bot, so a lone host still needs an enemy). A balanced multi-human room already has
+			// teamsReady()==true and never reaches here.
+			if cfg.matchBot && m.botEntity == 0 {
+				m.spawnFallbackBot()
+			}
 			m.startBuyPhase(now)
 			return
 		}
@@ -854,14 +831,8 @@ func (m *Match) spawnFallbackBot() {
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
 	if m.phase == phFight { // condition-based, not a deadline
-		// Only evaluate CS round-end in actual Clash Squad matches.
-		// In Training and Battle Royale there is no enemy team (teamAlive(2)==0
-		// always), which would fire endFight every tick and teleport the player
-		// to CS arena spawns. Guard with isClashSquad() to prevent that.
-		if m.isClashSquad() {
-			if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
-				m.endFight(now) // a whole team is down -> round over
-			}
+		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
+			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
 		}
 		return
 	}
@@ -879,19 +850,8 @@ func (m *Match) advancePhase(now time.Time) {
 	case phSetupGap:
 		m.enter(now, phSetupWait, setupWaitDur) // brief Waiting intro before the shop opens
 	case phSetupWait:
-		if m.arena.City == "training" || m.s.player.MapID == 7 || m.s.player.GameMode == 23 {
-			s.sendStartingLoadout() // clears stale loadouts, spawns clean fists
-			m.started = true
-			m.enter(now, phFight, 24*time.Hour) // Training has no buy countdown, open indefinitely
-			return
-		}
 		s.sendCSShop()
 		s.sendStartingLoadout()
-		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 || m.s.player.GameMode == 49 {
-			m.started = false
-			m.enter(now, phPrepare, 10*time.Second) // 10s lobby countdown -> Airplane transition
-			return
-		}
 		m.enterPrepare(now) // -> hold Prepare + waiting overlay (too few players), or the normal buy phase
 	case phCancelled: // the "Match cancelled" hold ended -> return everyone to the lobby + reap the match
 		s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(message.CSDrawMatchEnd, 0), 1)
@@ -900,20 +860,6 @@ func (m *Match) advancePhase(now time.Time) {
 			close(m.done)
 		}
 	case phPrepare:
-		if m.arena.City == "waiting_island" || m.s.player.GameMode == 1 || m.s.player.GameMode == 2 || m.s.player.GameMode == 49 {
-			// Waiting lobby countdown finished — start Battle Royale: stop zone damage so the
-			// plane flight doesn't kill the player, send BattleStart, then teleport to plane.
-			// FIX (Bug 3): m.stopZone() MUST be called before BattleStart. Without it the
-			// safe zone (radius=300m centred on the waiting island) fires zone damage every 2s
-			// against the plane position (450,350,-200), which is thousands of metres away,
-			// instantly killing the player, triggering endFight, round transitions, and repeated
-			// cmd-145 teleports to CS arena spawns (the "teleport loop" bug).
-			m.stopZone()
-			m.started = true
-			m.enter(now, phFight, 30*time.Minute)
-			m.broadcastData(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", m.s.player.MatchID), uint64(m.s.player.MatchID), uint64(m.s.player.MatchID)), "cmd=110 BattleStart -> Airplane flight")
-			return
-		}
 		if m.started {
 			m.startFight(now) // normal buy phase ended -> Fight
 		} else if cfg.matchBot { // the waiting hold expired with too few players -> bot fill (MATCH_BOT dev) ...
@@ -948,12 +894,6 @@ func (m *Match) advancePhase(now time.Time) {
 		m.round++
 		s.broadcastZone()      // draw the NEW city's safe zone now the player teleported
 		m.broadcastZoneIndex() // name the NEW city in the round-intro UI (cmd 457)
-		// FIX (Bug 4 – CS Barrier): re-send SYNC_REGION_ACTIVITIES so the client instantiates
-		// the spawn fence colliders (OJFMJOHPCNI_EDynamicColliderType_SpawnFence) for the new city.
-		// Without cmd 176 here, the client doesn't rebuild the dynamic collision objects after the
-		// first round, causing the pre-round fence barrier to be missing in subsequent rounds.
-		m.broadcastData(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
-			"cmd=176 SYNC_REGION_ACTIVITIES (round transition — respawn fences for new city)")
 		m.enter(now, phIntroWait, bindDelay)
 	case phIntroWait:
 		m.enter(now, phIntro, introReveal+introSettle)
@@ -1016,13 +956,9 @@ func (m *Match) endFight(now time.Time) {
 	}
 	s.roundResult(winnerTeam) // cmd 409 round result (non-deciding rounds only)
 	m.revive = !localWon
-	// Transition setup: pick the next arena + spawns + a fresh bot — CS ONLY.
-	// Training and BR must NOT switch arenas or teleport players to CS arenas.
-	if !m.isClashSquad() {
-		// Non-CS mode: just hold the match, no round transition.
-		log.Printf("[mm-udp] non-CS mode (%q) — skipping round transition", m.arena.City)
-		return
-	}
+	// Transition setup (was roundTransition step 1): pick the next arena + spawns + a fresh bot. nextArena
+	// avoids any city already played this match (the old pickArena() picked purely at random, so rounds
+	// could repeat a city).
 	m.arena = m.nextArena()
 	for _, p := range m.players {
 		p.player.SpawnPos, p.player.SpawnFace = m.arena.spawnFor(p.faction)
