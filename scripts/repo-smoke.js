@@ -20,7 +20,7 @@ async function main() {
   const repo = new PostgresRepo(url);
   const pool = new Pool({ connectionString: url });
   try {
-    const a = await repo.createFromLogin({ open_id: OPEN_ID, nickname: 'SmokeTester', region: 'US', open_id_type: 4 });
+    const a = await repo.createFromLogin({ open_id: OPEN_ID, nickname: 'SmokeTester', region: 'ME', open_id_type: 4 });
     console.log('createFromLogin -> uid=%d nickname=%s coins=%d profiles=%d', a.uid, a.nickname, a.coins, a.profile.profiles.length);
 
     a.token = 'smoke-tok-' + a.uid;

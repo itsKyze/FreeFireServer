@@ -24,14 +24,14 @@ async function main() {
   const pool = new Pool({ connectionString: url });
   const ids = [];
   try {
-    const w = await repo.createFromLogin({ open_id: TAG + '-w', nickname: 'SettleW', region: 'US', open_id_type: 4 });
-    const l = await repo.createFromLogin({ open_id: TAG + '-l', nickname: 'SettleL', region: 'US', open_id_type: 4 });
+    const w = await repo.createFromLogin({ open_id: TAG + '-w', nickname: 'SettleW', region: 'ME', open_id_type: 4 });
+    const l = await repo.createFromLogin({ open_id: TAG + '-l', nickname: 'SettleL', region: 'ME', open_id_type: 4 });
     ids.push(w.uid, l.uid);
     const w0 = w.coins || 0;
     const l0 = l.coins || 0;
 
-    const winner = { account_id: w.uid, coins: 250, kills: 3, deaths: 1, win: true,  rank_points: 0, xp: 130 };
-    const loser  = { account_id: l.uid, coins: 100, kills: 2, deaths: 3, win: false, rank_points: 0, xp: 60 };
+    const winner = { account_id: w.uid, coins: 250, kills: 3, deaths: 1, win: true, rank_points: 0, xp: 130 };
+    const loser = { account_id: l.uid, coins: 100, kills: 2, deaths: 3, win: false, rank_points: 0, xp: 60 };
 
     const r1 = await repo.settleMatchResult(MATCH, winner);
     const r2 = await repo.settleMatchResult(MATCH, loser);
