@@ -64,7 +64,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
-        "billboard_msg": billboardMsg,
+        "billboard_msg": isMaintenance ? (maintenanceAnnouncement || "الخادم في وضع صيانة حالياً") : billboardMsg,
         "cdn_url": process.env.CDN_URL || "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
         "code": 0,
@@ -73,7 +73,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         "gdpr_version": Number(process.env.GDPR_VERSION || 3),
         "is_firewall_open": false,
         "is_review_server": false,
-        "is_server_open": isServerOpen, // When false, Free Fire shows the banner directly on loading screen and blocks entry
+        "is_server_open": true, // Must be true so client instantiates UI and displays the maintenance dialog
         "maintenance_announcement": maintenanceAnnouncement,
         "maintenance_region": maintenanceRegion,
         "remote_option_version": remoteOptionVersion,
