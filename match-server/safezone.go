@@ -13,12 +13,12 @@ import (
 // renders the circle + shows the timer; it never deducts HP itself, so we apply the
 // out-of-zone damage here (CS is a fixed 50 HP every 3s).
 const (
-	zoneMargin      = 20.0             // metres of buffer beyond the gates for the outer circle
-	zoneInnerRatio  = 0.01             // fully-shrunk radius as a fraction of the outer
-	zoneDefaultR    = 30.0             // outer radius when there is no arena (fixed MATCH_SPAWN)
+	zoneMargin      = 55.0             // metres of buffer beyond the gates for the outer circle
+	zoneInnerRatio  = 0.05             // fully-shrunk radius as a fraction of the outer
+	zoneDefaultR    = 80.0             // outer radius when there is no arena (fixed MATCH_SPAWN)
 	zoneWaitDur     = 90 * time.Second // Fight time before the zone starts shrinking
-	zoneShrinkDur   = 30 * time.Second // time to shrink outer -> inner
-	zoneDamage      = 50               // HP lost per tick outside the zone (CS fixed)
+	zoneShrinkDur   = 45 * time.Second // time to shrink outer -> inner
+	zoneDamage      = 25               // HP lost per tick outside the zone (CS fixed)
 	zoneDamageEvery = 2 * time.Second  // damage interval (CS fixed)
 
 	// zoneClientLag compensates for the client rendering the shrinking circle a little
@@ -41,8 +41,19 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 		c.X += 100
 		return c, 40
 	}
-	if s.match.arena.City != "" {
-		return s.match.arena.center(), s.match.arena.gateSpan()/2 + zoneMargin
+	if s.match != nil && s.match.arena.City == "training" {
+		return s.player.SpawnPos, 600.0 // Training ground has huge coverage so player never takes zone damage
+	}
+	if s.match != nil && s.match.arena.City == "waiting_island" {
+		return s.player.SpawnPos, 300.0 // Waiting room has full island coverage
+	}
+	if s.match != nil && s.match.arena.City != "" {
+		span := s.match.arena.gateSpan()
+		radius := span/2 + zoneMargin
+		if radius < 75.0 {
+			radius = 75.0 // Minimum 75m radius so towns are never suffocatingly small
+		}
+		return s.match.arena.center(), radius
 	}
 	return s.player.SpawnPos, zoneDefaultR
 }

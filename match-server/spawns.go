@@ -40,6 +40,20 @@ type csArena struct {
 
 func v(x, y, z float64) message.Vec3 { return message.Vec3{X: x, Y: y, Z: z} }
 
+var trainingArena = csArena{
+	City:   "training",
+	ZoneID: 0,
+	Fence0: v(63.25, 11.51, 16.43),
+	Fence1: v(63.25, 11.51, 16.43),
+}
+
+var waitingIslandArena = csArena{
+	City:   "waiting_island",
+	ZoneID: 0,
+	Fence0: v(7.02, 23.80, 0.14),
+	Fence1: v(7.02, 23.80, 0.14),
+}
+
 // csArenas: 12 cities, each a pair of opposing gate fences (world meters).
 var csArenas = []csArena{
 	{"factory", 0, v(366.6, 15.9, -261.5), v(477.7, 15.9, -250.6)},
@@ -88,6 +102,9 @@ func (m *Match) nextArena() csArena {
 // spawnFor returns the (position, facing) for a faction in this arena: faction 0
 // spawns at Fence0, faction 1 at Fence1, each facing the opposing fence.
 func (a csArena) spawnFor(faction byte) (pos, face message.Vec3) {
+	if a.City == "training" || a.City == "waiting_island" {
+		return a.Fence0, message.Vec3{X: 0, Y: 0, Z: 1}
+	}
 	if faction == 1 {
 		return a.Fence1, faceToward(a.Fence1, a.Fence0)
 	}

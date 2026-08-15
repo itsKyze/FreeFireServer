@@ -136,23 +136,21 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	// Target 1: Training Grounds (AlphaIsland, map_id: 7 or game_mode: 23)
 	// Exact PlayerSpawnRegion GameObject extracted from PVP_AlphaIsland.unity
 	if pl.MapID == 7 || pl.GameMode == 23 {
-		pl.SpawnPos = message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}
-		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
 		log.Printf("[mm-udp] Training Grounds spawn (AlphaIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return csArena{City: "training", ZoneID: 0}
+		return trainingArena
 	}
 
 	// Target 2: Battle Royale Waiting Island (map_id: 1, game_mode: 1 or 2 in Waiting stage)
 	// Exact PlayerSpawnRegion GameObject extracted from PVP_WaitingIsland.unity
 	if pl.GameMode == 1 || pl.GameMode == 2 {
-		pl.SpawnPos = message.Vec3{X: 7.02, Y: 23.80, Z: 0.14}
-		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		pl.SpawnPos, pl.SpawnFace = waitingIslandArena.spawnFor(localFaction)
 		log.Printf("[mm-udp] Battle Royale Waiting Room spawn (WaitingIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return csArena{City: "waiting_island", ZoneID: 0}
+		return waitingIslandArena
 	}
 
 	var available []csArena
