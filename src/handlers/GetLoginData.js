@@ -15,6 +15,9 @@ async function handleGetLoginData(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
 
+  const maintenanceDecision = gate.checkMaintenance ? gate.checkMaintenance() : null;
+  if (maintenanceDecision) return gate.reject(ctx, maintenanceDecision, account.uid);
+
   const sig = gate.checkSignature(reqObj);
   if (sig) return gate.reject(ctx, sig, account.uid);
 

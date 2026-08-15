@@ -205,6 +205,7 @@ function reject(ctx, decision, uid) {
 }
 
 module.exports = {
+  checkMaintenance,
   checkVersion,
   checkSignature,
   checkRegistration,
