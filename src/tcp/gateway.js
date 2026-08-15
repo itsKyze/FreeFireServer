@@ -401,6 +401,84 @@ function kick(accountId, reasonPayload) {
 function isOnline(accountId) { return sessions.has(accountId); }
 function onlineCount() { return sessions.size; }
 
+// Active Ban Watcher: Periodically checks if any currently connected online session
+// was marked banned in the database (e.g. directly edited via Mongo/Postgres/Adminer).
+function startBanWatcher() {
+  const BAN_CHECK_INTERVAL_MS = 2000; // Check every 2 seconds
+  const t = setInterval(async () => {
+    if (!sessions.size) return;
+    const now = Math.floor(Date.now() / 1000);
+    const repo = getRepo();
+    if (!repo) return;
+
+    for (const [uid, entry] of sessions.entries()) {
+      try {
+        const fresh = await repo.getById(uid);
+        if (!fresh) continue;
+
+        // Check if banned in game DB or auth store
+        let isBanned = fresh.banned === true;
+        let banReason = fresh.ban_reason_detail || (fresh.ban_reason ? `Banned (Reason code: ${fresh.ban_reason})` : '');
+
+        if (!isBanned && authStore.isEnabled() && fresh.open_id) {
+          try {
+            const authAcc = await authStore.accountByOpenId(fresh.open_id);
+            if (authAcc && (authAcc.banned === true || authAcc.authorized === false)) {
+              isBanned = true;
+              if (authAcc.ban_reason) banReason = authAcc.ban_reason;
+            }
+          } catch (_) {}
+        }
+
+        if (isBanned) {
+          // If unban_time is set and expired, auto-unban
+          if (fresh.unban_time && Number(fresh.unban_time) > 0 && Number(fresh.unban_time) <= now) {
+            fresh.banned = false;
+            fresh.ban_reason = 0;
+            fresh.ban_reason_detail = '';
+            await repo.save(fresh);
+            continue;
+          }
+
+          const reason = banReason || 'Your account has been suspended by the administrator';
+          logger.warn(`[tcp][BAN_WATCHER] detected online banned player uid=${uid} -> immediately kicking with in-game notice`);
+
+          // 1. Send Protobuf AntiAddictionHint notification (Protocol 24, Cmd 1)
+          const unbanTime = fresh.unban_time ? Number(fresh.unban_time) : (now + 86400 * 30);
+          try {
+            notify(uid, 24, 1, 'tcp.AntiAddictionHint', {
+              account_id: uid,
+              title_string: 'Account Banned',
+              hint_string: reason,
+              play_time: 0,
+              ban_mode: 2, // TotalTimeBanMode_ALL
+              unban_time: unbanTime,
+              age_state: 2  // AgeState_ADULT
+            });
+          } catch (e) {
+            logger.warn(`[tcp] failed to notify AntiAddictionHint uid=${uid}: ${e.message}`);
+          }
+
+          // 2. Publish session.revoke so Go match server kicks player from live UDP matches
+          const bus = getBus();
+          if (bus) {
+            bus.publishPS('session.revoke', 'SessionRevoke', { account_id: Number(uid), reason })
+              .catch(() => {});
+          }
+
+          // 3. Eject TCP socket with CMD.KICK (11) frame
+          kick(uid, Buffer.from(reason));
+        }
+      } catch (e) {
+        // fail-safe
+      }
+    }
+  }, BAN_CHECK_INTERVAL_MS);
+
+  if (t.unref) t.unref();
+  return t;
+}
+
 // Refresh presence TTL for every locally-connected account in one pipeline, so a
 // live gateway keeps its uids marked online while a crashed one lets them expire.
 function startPresenceHeartbeat() {
@@ -485,6 +563,7 @@ function startBusSubscriptions() {
 
 function createGateway() {
   startPresenceHeartbeat();
+  startBanWatcher();
   startBusSubscriptions();
   return net.createServer(handleConnection);
 }
