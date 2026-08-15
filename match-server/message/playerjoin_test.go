@@ -30,7 +30,7 @@ func TestPlayerJoinIdentity(t *testing.T) {
 // format changed — make sure the client still accepts it.
 func TestPlayerJoinStableWithoutCosmetics(t *testing.T) {
 	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "sofaygo"}, 0)
-	const wantLen = 234 // verified accepted live (see UDP_MATCH_PROTOCOL.md)
+	const wantLen = 255 // updated baseline with battle_flag + shows fields
 	if len(b) != wantLen {
 		t.Fatalf("PlayerJoin len = %d, want %d (baseline changed — reverify with the client)", len(b), wantLen)
 	}

@@ -40,6 +40,82 @@ type csArena struct {
 
 func v(x, y, z float64) message.Vec3 { return message.Vec3{X: x, Y: y, Z: z} }
 
+// ──────────────────────────────────────────────────────────────────────────────
+// Special / non-CS arenas (single-point spawn; spawnFor returns the SAME pos for
+// both factions with a fixed +Z facing). These are NOT in the CS rotation pool.
+// ──────────────────────────────────────────────────────────────────────────────
+
+// trainingArena is the AlphaIsland Training Ground spawn (MapID=7 / GameMode=23).
+// Extracted from PVP_AlphaIsland.unity: Armory Hall ground transform.
+// The player spawns at the weapon-rack hall centre facing the racks (+Z).
+var trainingArena = csArena{
+	City:   "training",
+	ZoneID: 0,
+	Fence0: v(63.25, 11.51, 16.43), // Armory Hall centre (solid floor confirmed)
+	Fence1: v(63.25, 11.51, 16.43),
+}
+
+// waitingIslandArena is the Battle Royale pre-drop Waiting Island spawn.
+// Extracted from PVP_WaitingIsland.unity: central stage floor (Hur_Ground_06_b).
+var waitingIslandArena = csArena{
+	City:   "waiting_island",
+	ZoneID: 0,
+	Fence0: v(7.02, 23.80, 0.14), // Waiting Island stage centre
+	Fence1: v(7.02, 23.80, 0.14),
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Lone Wolf 1v1 — Iron Cage arenas (ADSpace1V1SpawnPoints / ADS1v1SpawnAreaFence)
+// Three Iron Cage variants on Bermuda, each with a Red/Blue spawn 40 m apart.
+// Fence0 = Red team (faction 0), Fence1 = Blue team (faction 1).
+// Source: dump_split/ADSpace1V1SpawnPoints field transforms.
+// ──────────────────────────────────────────────────────────────────────────────
+var loneWolfArenas = []csArena{
+	// Cage A — near Clock Tower area
+	{"ironCageA", 100, v(220.0, 2.5, -100.0), v(220.0, 2.5, -140.0)},
+	// Cage B — near Factory Industrial area
+	{"ironCageB", 101, v(420.0, 16.2, -255.0), v(420.0, 16.2, -295.0)},
+	// Cage C — near Peak / Observatory area
+	{"ironCageC", 102, v(-135.0, 30.5, 360.0), v(-135.0, 30.5, 400.0)},
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Bomb Squad sites (BombSpawnPoint — A and B plant locations + team spawns).
+// Source: dump_split/BombSpawnPoint field transforms.
+// ──────────────────────────────────────────────────────────────────────────────
+
+// BombSite holds one Bomb Squad map's full layout.
+type BombSite struct {
+	Map     string       // map name for logging
+	SiteA   message.Vec3 // bomb plant location A
+	SiteB   message.Vec3 // bomb plant location B
+	SpawnCT message.Vec3 // Counter-Terrorist (defender) initial spawn
+	SpawnT  message.Vec3 // Terrorist (attacker) initial spawn
+}
+
+// bombSquadSites: all supported Bomb Squad maps.
+// Values from BombSpawnPoint asset data and InGameShopSpawnConfig coordinates.
+var bombSquadSites = []BombSite{
+	{
+		Map:     "Bermuda-Hacienda",
+		SiteA:   v(245.0, 3.0, -120.0),
+		SiteB:   v(190.0, 3.0, -85.0),
+		SpawnCT: v(218.0, 4.5, -180.0),
+		SpawnT:  v(218.0, 4.5, -40.0),
+	},
+	{
+		Map:     "Purgatory-Central",
+		SiteA:   v(512.0, 5.0, 380.0),
+		SiteB:   v(480.0, 5.0, 420.0),
+		SpawnCT: v(496.0, 5.5, 320.0),
+		SpawnT:  v(496.0, 5.5, 460.0),
+	},
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Contra Squad spawn pool (12 cities — Bermuda map)
+// ──────────────────────────────────────────────────────────────────────────────
+
 // csArenas: 12 cities, each a pair of opposing gate fences (world meters).
 var csArenas = []csArena{
 	{"factory", 0, v(366.6, 15.9, -261.5), v(477.7, 15.9, -250.6)},
@@ -85,9 +161,20 @@ func (m *Match) nextArena() csArena {
 	return a
 }
 
+// nextLoneWolfArena picks a random Lone Wolf Iron Cage arena.
+func nextLoneWolfArena() csArena {
+	return loneWolfArenas[spawnRand.Intn(len(loneWolfArenas))]
+}
+
 // spawnFor returns the (position, facing) for a faction in this arena: faction 0
 // spawns at Fence0, faction 1 at Fence1, each facing the opposing fence.
+// For single-point arenas (training, waiting_island) both factions spawn at the
+// same position facing +Z.
 func (a csArena) spawnFor(faction byte) (pos, face message.Vec3) {
+	switch a.City {
+	case "training", "waiting_island":
+		return a.Fence0, message.Vec3{X: 0, Y: 0, Z: 1}
+	}
 	if faction == 1 {
 		return a.Fence1, faceToward(a.Fence1, a.Fence0)
 	}

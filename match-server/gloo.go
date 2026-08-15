@@ -33,9 +33,9 @@ import (
 const (
 	glooDataID   uint32 = 1201             // gloo-wall item DataID (equips SlotBuilding=13)
 	glooMaxHP    uint16 = 750              // fresh-wall HP (matches the client's spawn default)
-	glooCrackHP  uint16 = 330              // <=44% of 750 -> cracked (tune here)
-	glooLifetime        = 90 * time.Second // hard force-break regardless of HP/state
-	glooWallCap         = 3                // max active walls per player (FIFO trim)
+	glooCrackHP  uint16 = 250             // <=33% of 750 -> cracked state (from dump: LevelIceWall crackThreshold=0.33)
+	glooLifetime        = 60 * time.Second // hard force-break regardless of HP/state (official FF = 60 s)
+	glooWallCap         = 3               // max active walls per player (FIFO trim)
 
 	// Wall entity/game id band, DISJOINT from player (0x01xxxxxx) + bot (0x02xxxxxx) + the
 	// container id band. The wall's PRI RepID is the SAME value as its game id (see

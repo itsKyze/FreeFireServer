@@ -112,6 +112,9 @@ const (
 	// Training-mode (AlphaIsland) specific commands (C→S)
 	CmdTrainingRackSelect = 330 // client -> server: RUDP_TRAINING_RACK_SELECT — player clicked / hovered a weapon rack slot ([u32 entity][u32 rackID][u8 action])
 	CmdTrainingUseRack    = 334 // client -> server: RUDP_TRAINING_USE_RACK — player confirmed pick-up from weapon rack ([u32 entity][u32 rackID][u8 action:1=pick,0=cancel])
+
+	// Battle Royale specific commands (S→C)
+	CmdAirDrop = 175 // server -> client: RUDP_AIR_DROP — announces an AirDrop landing ([i32 X mm][i32 Y mm][i32 Z mm][u32 dropID])
 )
 
 var (

@@ -60,7 +60,7 @@ func TestWriterRetransmit(t *testing.T) {
 	}
 
 	// ACK it -> no further retransmits.
-	w.onAck(seq)
+	w.onAck(seq, 0)
 	if p, ok := readOne(rudpRTO + 300*time.Millisecond); ok {
 		t.Fatalf("got a retransmit (seq=%d) after ACK", p.SeqID)
 	}
