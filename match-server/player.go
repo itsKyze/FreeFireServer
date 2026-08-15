@@ -96,6 +96,8 @@ func resolvePlayer(tok string) joinPlayer {
 		p.AccountID = claims.AccountID
 	}
 	p.MatchID = claims.MatchID   // shared match id (settlement idempotency key)
+	p.MapID = claims.MapID       // map id (e.g. 7 = AlphaIsland, 1 = Bermuda)
+	p.GameMode = claims.GameMode // game mode (e.g. 23 = Training, 1 = BR, 15 = CS)
 	p.PreferTeam = claims.Team   // custom-room team (1/2); 0 => allocSlot balance-fills
 	if claims.Role != 0 {
 		p.Role = claims.Role
@@ -112,15 +114,16 @@ func resolvePlayer(tok string) joinPlayer {
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.MapID, p.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
 // choosePlayerSpawn sets pl's authoritative spawn transform (cmd 101
-// OGJKHJAFNHB.CCIKDFGDBAM/CCDDHEBKMGD): a fixed MATCH_SPAWN position for testing, or
-// a random CS city's fence for the local faction, facing the opposing fence. Returns
-// the chosen arena (empty for the fixed override) so the session can remember it.
+// OGJKHJAFNHB.CCIKDFGDBAM/CCDDHEBKMGD):
+// - Target 1: Training Grounds (PVP_AlphaIsland.unity): exactly at Armory Hall solid floor (-11.66, 9.50, 39.95)
+// - Target 2: Battle Royale Waiting Island (PVP_WaitingIsland.unity): exactly on Waiting Stage floor (16.29, 14.70, 0.03)
+// - Clash Squad (CS): random CS city fence on Bermuda
 func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	if cfg.spawn != nil {
 		pl.SpawnPos, pl.SpawnFace = *cfg.spawn, cfg.spawnFace
@@ -130,6 +133,28 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{}
 	}
 
+	// Target 1: Training Grounds (AlphaIsland, map_id: 7 or game_mode: 23)
+	// Extracted from PVP_AlphaIsland.unity: Armory Hall ground (Tra_Building_03_LOD0 / Tra_Ground_03)
+	if pl.MapID == 7 || pl.GameMode == 23 {
+		pl.SpawnPos = message.Vec3{X: -11.66, Y: 9.50, Z: 39.95}
+		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		log.Printf("[mm-udp] Training Grounds spawn (AlphaIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+		return csArena{City: "training", ZoneID: 0}
+	}
+
+	// Target 2: Battle Royale Waiting Island (map_id: 1, game_mode: 1 or 2 in Waiting stage)
+	// Extracted from PVP_WaitingIsland.unity: Waiting Stage central ground (Hur_Ground_06_b)
+	if pl.GameMode == 1 || pl.GameMode == 2 {
+		pl.SpawnPos = message.Vec3{X: 16.29, Y: 14.70, Z: 0.03}
+		pl.SpawnFace = message.Vec3{X: 0.0, Y: 0.0, Z: 1.0}
+		log.Printf("[mm-udp] Battle Royale Waiting Room spawn (WaitingIsland): pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+		return csArena{City: "waiting_island", ZoneID: 0}
+	}
+
 	var available []csArena
 	for _, arena := range allArenas() {
 		if !used[arena] {
@@ -137,9 +162,8 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		}
 	}
 
-	// Já utilizou todas as arenas.
 	if len(available) == 0 {
-		clear(used) // ou delete() em loop se Go < 1.21
+		clear(used)
 		available = append(available, allArenas()...)
 	}
 
