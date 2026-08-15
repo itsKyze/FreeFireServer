@@ -154,6 +154,27 @@ func newMatch(s *session) *Match {
 	return m
 }
 
+// isClashSquad reports whether this match is running the Clash Squad round-based
+// mode. Training (city=="training", MapID==7, GameMode==23) and Battle Royale
+// (city=="waiting_island", GameMode==1/2) must NEVER trigger CS round transitions,
+// arena switches, or endFight scoring — this guard is the single choke-point.
+func (m *Match) isClashSquad() bool {
+	gm := m.s.player.GameMode
+	if m.arena.City == "training" {
+		return false
+	}
+	if m.arena.City == "waiting_island" {
+		return false
+	}
+	if gm == 23 || gm == 1 || gm == 2 {
+		return false
+	}
+	if m.s.player.MapID == 7 {
+		return false
+	}
+	return true
+}
+
 // allocSlot hands out the next participant's ids. The slot is a monotonic counter (unique entity-id
 // low bits); the TEAM is BALANCED — the joiner fills the team with fewer HUMANS (tie -> team 1). The
 // bot isn't in m.players, so it doesn't skew the count: the 1st human -> team 1, the bot slot -> team
@@ -831,8 +852,14 @@ func (m *Match) spawnFallbackBot() {
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
 	if m.phase == phFight { // condition-based, not a deadline
-		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
-			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
+		// Only evaluate CS round-end in actual Clash Squad matches.
+		// In Training and Battle Royale there is no enemy team (teamAlive(2)==0
+		// always), which would fire endFight every tick and teleport the player
+		// to CS arena spawns. Guard with isClashSquad() to prevent that.
+		if m.isClashSquad() {
+			if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
+				m.endFight(now) // a whole team is down -> round over
+			}
 		}
 		return
 	}
@@ -976,9 +1003,13 @@ func (m *Match) endFight(now time.Time) {
 	}
 	s.roundResult(winnerTeam) // cmd 409 round result (non-deciding rounds only)
 	m.revive = !localWon
-	// Transition setup (was roundTransition step 1): pick the next arena + spawns + a fresh bot. nextArena
-	// avoids any city already played this match (the old pickArena() picked purely at random, so rounds
-	// could repeat a city).
+	// Transition setup: pick the next arena + spawns + a fresh bot — CS ONLY.
+	// Training and BR must NOT switch arenas or teleport players to CS arenas.
+	if !m.isClashSquad() {
+		// Non-CS mode: just hold the match, no round transition.
+		log.Printf("[mm-udp] non-CS mode (%q) — skipping round transition", m.arena.City)
+		return
+	}
 	m.arena = m.nextArena()
 	for _, p := range m.players {
 		p.player.SpawnPos, p.player.SpawnFace = m.arena.spawnFor(p.faction)
