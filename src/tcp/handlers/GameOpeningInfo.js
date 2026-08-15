@@ -150,6 +150,16 @@ const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
 ];
 
+// Game mode names translation list
+const GAME_MODE_NAMES = [
+  { mode_id: 1, language: 'en', translation: 'BR Ranked' },
+  { mode_id: 2, language: 'en', translation: 'Classic' },
+  { mode_id: 7, language: 'en', translation: 'Clash Squad' },
+  { mode_id: 15, language: 'en', translation: 'CS Ranked' },
+  { mode_id: 49, language: 'en', translation: 'Lone Wolf' },
+  { mode_id: 23, language: 'en', translation: 'Training Grounds' }
+];
+
 function handler(reqObj, ctx) {
   ctx.logger.info(
     `[tcp] GameOpeningInfo region="${reqObj.region || ''}" lang="${reqObj.language || ''}" ` +
@@ -159,6 +169,7 @@ function handler(reqObj, ctx) {
   return {
     opening_info_list: { gameOpeningInfos: OPEN_MODES },
     timezone_offset_secs: -new Date().getTimezoneOffset() * 60,
+    game_mode_name_list: { game_mode_names: GAME_MODE_NAMES },
     mode_level_limit_list: { mode_level_limits: ALL_MODE_LEVEL_LIMITS }
   };
 }
