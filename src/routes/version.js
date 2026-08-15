@@ -60,7 +60,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     // to avoid client entering infinite patching/hot-update download loop on the loading screen.
     const clientReportedVersion = (req.query && req.query.version) ? String(req.query.version) : version;
 
-    const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "";
+    const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalpetres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48";
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
