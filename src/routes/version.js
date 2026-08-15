@@ -67,7 +67,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         "billboard_msg": billboardMsg,
         "cdn_url": process.env.CDN_URL || "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
-        "code": 0, // In Free Fire JSON protocol: code MUST ALWAYS be 0 so client parses JSON payload correctly
+        "code": isServerOpen ? 0 : 1, // code: 1 triggers the client's maintenance/alert dialog on startup
         "country_code": process.env.COUNTRY_CODE || "BR",
         "force_to_restart_app": forceRestart,
         "gdpr_version": Number(process.env.GDPR_VERSION || 3),
@@ -76,6 +76,9 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         "is_server_open": isServerOpen,
         "maintenance_announcement": maintenanceAnnouncement,
         "maintenance_region": maintenanceRegion,
+        "msg": maintenanceAnnouncement,
+        "error_msg": maintenanceAnnouncement,
+        "prompt_info": maintenanceAnnouncement,
         "remote_option_version": remoteOptionVersion,
         "remote_version": clientReportedVersion,
         "server_url": loginServerUrl(req, localIp)
