@@ -1,3 +1,5 @@
+//go:build anticheat
+
 package main
 
 import (
