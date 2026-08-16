@@ -15,16 +15,14 @@
 const { EProtocol, EMatchmaking } = require('../protocol');
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
-// 3 cards → client renders a horizontal row (left / center-biggest / right) like the
-// real FreeFire mode-select screen. Training + BR Classic stay as bottom-bar buttons
-// via ALL_MODE_LEVEL_LIMITS below.
-// Lone Wolf uses map_id=19 (PVP_LabMap) because its config row is 19049 (map 19 + mode 49).
+// NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
+// confirmed spawn coordinates. Visual banners are set via visual_map independently.
 const OPEN_MODES = [
-  // BR Ranked - Bermuda (1001) — LEFT card
+  // CS Ranked - Bermuda (1015) — side card (shown first)
   {
     map_id: 1,
-    game_mode: 1,
-    match_mode: 2, // MatchMode.RANKING
+    game_mode: 15,
+    match_mode: 6, // MatchMode.CSRANKING
     sort_id: 1,
     start_time: "00:00",
     end_time: "23:59",
@@ -33,59 +31,19 @@ const OPEN_MODES = [
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2030-12-31 23:59:59",
     weekday: "1;2;3;4;5;6;7",
-    tips: "BR Ranked",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
-  },
-  // CS Ranked - Bermuda (1015) — CENTER card (biggest / featured)
-  {
-    map_id: 1,
-    game_mode: 15,
-    match_mode: 6, // MatchMode.CSRANKING
-    sort_id: 2,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: true,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
     tips: "CS Ranked",
     language: "en",
     limited_count: 0,
-    tag: 2,
+    tag: 1,
     difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
   },
-  // Lone Wolf 1v1 - PVP_LabMap (19049) — RIGHT card
-  {
-    map_id: 19,
-    game_mode: 49,
-    match_mode: 1,
-    sort_id: 3,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: true,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Lone Wolf",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
-  },
-  // Training Grounds - AlphaIsland (7023) — Bottom Bar Training Button
+  // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
     map_id: 7,
     game_mode: 23,
-    match_mode: 1,
-    sort_id: 4,
+    match_mode: 5,
+    sort_id: 2,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -96,9 +54,49 @@ const OPEN_MODES = [
     tips: "Training Grounds",
     language: "en",
     limited_count: 0,
-    tag: 1,
+    tag: 3,
     difficulty: "1",
-    visual_map: ""
+    visual_map: "https://euxiss.github.io/resources/training.png"
+  },
+  // Lone Wolf 1v1 - Bermuda (1049)
+  {
+    map_id: 1,
+    game_mode: 49,
+    match_mode: 1,
+    sort_id: 3,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Lone Wolf",
+    language: "en",
+    limited_count: 0,
+    tag: 4,
+    difficulty: "1",
+    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
+  },
+  // BR Ranked - Bermuda (1001) — main/center card (LAST = featured)
+  {
+    map_id: 1,
+    game_mode: 1,
+    match_mode: 2, // MatchMode.RANKING
+    sort_id: 4,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: true,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "BR Ranked",
+    language: "en",
+    limited_count: 0,
+    tag: 2,
+    difficulty: "1",
+    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   }
 ];
 
@@ -108,7 +106,7 @@ const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 1, game_mode: 2, level: 1 },   // BR Classic
   { map_id: 1, game_mode: 7, level: 1 },   // CS Classic
   { map_id: 1, game_mode: 15, level: 1 },  // CS Ranked
-  { map_id: 19, game_mode: 49, level: 1 },  // Lone Wolf (PVP_LabMap)
+  { map_id: 1, game_mode: 49, level: 1 },  // Lone Wolf
   { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
 ];
 
@@ -119,13 +117,7 @@ const GAME_MODE_NAMES = [
   { mode_id: 7, language: 'en', translation: 'Clash Squad' },
   { mode_id: 15, language: 'en', translation: 'CS Ranked' },
   { mode_id: 49, language: 'en', translation: 'Lone Wolf' },
-  { mode_id: 23, language: 'en', translation: 'Training Grounds' },
-  { mode_id: 1, language: 'ar', translation: 'باتل رويال - مصنف' },
-  { mode_id: 2, language: 'ar', translation: 'كلاسيكي' },
-  { mode_id: 7, language: 'ar', translation: 'كلاش سكواد' },
-  { mode_id: 15, language: 'ar', translation: 'كلاش سكواد - مصنف' },
-  { mode_id: 49, language: 'ar', translation: 'الذئب الوحيد' },
-  { mode_id: 23, language: 'ar', translation: 'التدريب' }
+  { mode_id: 23, language: 'en', translation: 'Training Grounds' }
 ];
 
 function handler(reqObj, ctx) {

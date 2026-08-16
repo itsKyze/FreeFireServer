@@ -96,8 +96,6 @@ func resolvePlayer(tok string) joinPlayer {
 		p.AccountID = claims.AccountID
 	}
 	p.MatchID = claims.MatchID   // shared match id (settlement idempotency key)
-	p.MapID = claims.MapID       // map id (1=Bermuda, 7=AlphaIsland/Training)
-	p.GameMode = claims.GameMode // game mode (1=BR, 7=CS, 15=CSR, 23=Training, 49=LoneWolf)
 	p.PreferTeam = claims.Team   // custom-room team (1/2); 0 => allocSlot balance-fills
 	if claims.Role != 0 {
 		p.Role = claims.Role
@@ -114,8 +112,8 @@ func resolvePlayer(tok string) joinPlayer {
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d game_mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, claims.MapID, claims.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
@@ -132,36 +130,6 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{}
 	}
 
-	// Game-mode-aware spawn selection: use the correct arena for the game mode
-	// instead of always picking a CS city.
-	switch pl.GameMode {
-	case 23: // Training Grounds (AlphaIsland, MapID=7)
-		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
-		log.Printf("[mm-udp] TRAINING spawn: pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
-			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
-			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return trainingArena
-	case 49: // Lone Wolf 1v1
-		lwArena := nextLoneWolfArena()
-		pl.SpawnPos, pl.SpawnFace = lwArena.spawnFor(localFaction)
-		log.Printf("[mm-udp] LONE WOLF spawn: cage=%q pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
-			lwArena.City, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
-			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return lwArena
-	case 1, 2: // BR Ranked / BR Classic
-		// BR starts on the Waiting Island (PVP_WaitingIsland.unity), the pre-plane
-		// lobby whose stage floor is the ONLY confirmed-solid player spawn in the BR
-		// flow. The BattleRoyale scene itself has no ground (only SafeZone spheres at
-		// plane altitude Y=350 + AirtransportLines), and spawning straight at Bermuda
-		// coords (map centre / airdrops) drops the client under the island terrain.
-		pl.SpawnPos, pl.SpawnFace = waitingIslandArena.spawnFor(localFaction)
-		log.Printf("[mm-udp] BR spawn (Waiting Island): pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
-			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
-			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return waitingIslandArena // non-CS arena: zoneGeometry covers the whole island
-	}
-
-	// Default: CS (game_mode 7, 15, etc.) — random city spawn
 	var available []csArena
 	for _, arena := range allArenas() {
 		if !used[arena] {
