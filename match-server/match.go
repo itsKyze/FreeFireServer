@@ -942,6 +942,16 @@ func (m *Match) advancePhase(now time.Time) {
 		}
 	case phPrepare:
 		if m.started {
+			if m.isBR() {
+				// Battle Royale (Mode 1/2): the Waiting Island countdown finished. Broadcast
+				// cmd 110 (BattleStart) FIRST so the client switches scenes from PVP_WaitingIsland
+				// to the actual BR map scene, then teleport onto the plane. Without cmd 110 the
+				// client stays inside the Waiting Island scene and the plane-jump teleport (cmd 145)
+				// just floats it above the island and drops it back into the arena.
+				mid := m.s.player.MatchID
+				m.broadcastAll(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", mid), mid, mid))
+				log.Printf("[mm-br] BR Waiting Island timer finished -> cmd 110 BATTLE_START mid=%d (client loads BR map scene)", mid)
+			}
 			m.startFight(now) // normal buy phase ended -> Fight
 		} else if cfg.matchBot || m.isBR() || m.isTraining() { // bot fill / start instead of cancelling
 			if m.botEntity == 0 {
