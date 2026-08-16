@@ -727,6 +727,18 @@ func (m *Match) enterPrepare(now time.Time) {
 		return
 	}
 	if !m.started && !m.teamsReady() {
+		// Solo modes never wait for opponents: Training (AlphaIsland, 23/7) is solo by
+		// design, and Battle Royale (1/2) is a drop-in — a lone player should land and
+		// start instead of sitting through a 30s wait that ends in a cancel. Start the
+		// buy/landing phase immediately like a custom room.
+		switch m.s.player.GameMode {
+		case 1, 2, 23:
+			if cfg.matchBot && m.botEntity == 0 {
+				m.spawnFallbackBot()
+			}
+			m.startBuyPhase(now)
+			return
+		}
 		if m.settings.isCustom {
 			// Custom room: the "enough players" wait/cancel is matchmaking-only. Start NOW instead of the
 			// 30s hold — filling the bot opponent immediately when MATCH_BOT is on (the match server is
