@@ -51,7 +51,7 @@ module.exports = {
   "switchs_res": {
     "switchs": (() => {
       const arr = [];
-      for (let i = 0; i <= 500; i++) {
+      for (let i = 0; i <= 200; i++) {
         if (i === 25) {
           arr.push({ id: 25, is_open: true, content: "5" });
         } else {
