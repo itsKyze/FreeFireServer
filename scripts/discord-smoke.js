@@ -16,7 +16,7 @@ async function runDiscordSmokeTest() {
     severity: 'CRITICAL',
     account_id: 10000002,
     nickname: 'TestCheater',
-    region: 'BR',
+    region: 'ME',
     details: {
       detection: 'Speed hack detected',
       access_token: 'secret_token_12345',
@@ -30,7 +30,7 @@ async function runDiscordSmokeTest() {
   discordLogger.logEvent(testPayload);
 
   // Test 2: Helper methods
-  discordLogger.logPlayerJoin(10000002, 'TestPlayer', 'BR');
+  discordLogger.logPlayerJoin(10000002, 'TestPlayer', 'ME');
   discordLogger.logPlayerReconnect(10000002, 'TestPlayer', 5);
   discordLogger.logKick(10000002, 'TestPlayer', 'Invalid signature');
   discordLogger.logCheatDetection(10000002, 'TestPlayer', 'Aimbot pattern', { score: 0.98, access_token: 'should_be_redacted' });

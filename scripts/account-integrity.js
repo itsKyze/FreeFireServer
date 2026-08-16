@@ -44,7 +44,7 @@ async function runIntegrityCheck() {
   logger.info(`[integrity] Step 3 PASS: Search indexing verified (uid=${account.uid} found in search hits)`);
 
   // 4. Leaderboard Visibility
-  const leaderboard = await repo.getLeaderboard(fetched.region || 'BR', 100, 0);
+  const leaderboard = await repo.getLeaderboard(fetched.region || 'ME', 100, 0);
   const onLeaderboard = leaderboard.some((a) => Number(a.uid) === Number(account.uid));
   if (!onLeaderboard) {
     throw new Error(`[integrity] Failed: Account uid=${account.uid} missing from leaderboard`);
