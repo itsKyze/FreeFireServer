@@ -656,3 +656,21 @@ func (m *Match) spawnAirDrop() {
 	log.Printf("[mm-br] AirDrop crate spawned successfully: boxID=%d, dropID=%d at (%.1f, %.1f, %.1f) on map=%d with %d items",
 		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
+
+// GetBRPlaneSpawn calculates the sky plane flight path start position (Y=320m) for a map and slot.
+func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
+	center := GetBRMapCenter(mapID)
+	// Base flight altitude in Unity units
+	altitude := 320.0
+	// Distribute players along the flight path across the map
+	offset := float64(slot%10)*30.0 - 120.0
+	pos := message.Vec3{
+		X: center.X - 300.0 + offset,
+		Y: altitude,
+		Z: center.Z - 300.0 + offset,
+	}
+	// Direction facing across the map towards center
+	facing := message.Vec3{X: 0.707, Y: 0, Z: 0.707}
+	return pos, facing
+}
+
