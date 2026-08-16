@@ -728,11 +728,11 @@ func (m *Match) enterPrepare(now time.Time) {
 	}
 	if !m.started && !m.teamsReady() {
 		// Solo modes never wait for opponents: Training (AlphaIsland, 23/7) is solo by
-		// design, and Battle Royale (1/2) is a drop-in — a lone player should land and
-		// start instead of sitting through a 30s wait that ends in a cancel. Start the
-		// buy/landing phase immediately like a custom room.
+		// design, Battle Royale (1/2) is a drop-in, and Lone Wolf (49) is a 1v1 cage —
+		// a lone player should land and start instead of sitting through a 30s wait
+		// that ends in a cancel. Start the buy/landing phase immediately like a custom room.
 		switch m.s.player.GameMode {
-		case 1, 2, 23:
+		case 1, 2, 23, 49:
 			if cfg.matchBot && m.botEntity == 0 {
 				m.spawnFallbackBot()
 			}
@@ -769,14 +769,15 @@ func (m *Match) startFight(now time.Time) {
 }
 
 // soloRoam reports whether this is a free-roam single-player mode that must NOT run the
-// CS round loop: Training (AlphaIsland, 23/7) and Battle Royale (1/2). In these modes there
-// is no round-based opponent, so the fight-end condition must never fire endFight() — that
-// would score a round, call nextArena(), and teleport the player to a random CS city (which
-// is exactly what the 16:01 logs showed: training city flipping to "factory" then "riverside",
-// dumping the player under the map). Free-roam: the player stays in Fight forever.
+// CS round loop: Training (AlphaIsland, 23/7), Battle Royale (1/2), and Lone Wolf
+// (49). In these modes there is no round-based opponent, so the fight-end condition
+// must never fire endFight() — that would score a round, call nextArena(), and
+// teleport the player to a random CS city (which is exactly what the 16:01 logs
+// showed: training city flipping to "factory" then "riverside", dumping the player
+// under the map). Free-roam: the player stays in Fight forever.
 func (m *Match) soloRoam() bool {
 	switch m.s.player.GameMode {
-	case 1, 2, 23: // BR Ranked, BR Classic, Training
+	case 1, 2, 23, 49: // BR Ranked, BR Classic, Training, Lone Wolf
 		return true
 	}
 	return false

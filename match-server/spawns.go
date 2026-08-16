@@ -67,18 +67,24 @@ var waitingIslandArena = csArena{
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Lone Wolf 1v1 — Iron Cage arenas (ADSpace1V1SpawnPoints / ADS1v1SpawnAreaFence)
-// Three Iron Cage variants on Bermuda, each with a Red/Blue spawn 40 m apart.
-// Fence0 = Red team (faction 0), Fence1 = Blue team (faction 1).
-// Source: dump_split/ADSpace1V1SpawnPoints field transforms.
+// Lone Wolf 1v1 — FightClub arenas on PVP_LabMap (MapID=19 / GameMode=49).
+// Extracted from PVP_LabMap_Mode_FightClub.unity SpawnPoints_Holder (transform
+// &145): 8 spawn fences forming 4 parallel 1v1 lanes. Each lane has two opposing
+// fences ~47m apart (Fence0 = Red team, Fence1 = Blue team). Fence Y ~ -0.44 is
+// ground level in the LabMap scene, so players spawn slightly above it (Y=0.5).
+// These are the ONLY coords that exist in the LabMap scene — the old Bermuda
+// iron-cage coords (220,-100 etc.) do not exist here and dumped the player
+// through the map. Source: PVP_LabMap_Mode_FightClub.unity transform dumps.
 // ──────────────────────────────────────────────────────────────────────────────
 var loneWolfArenas = []csArena{
-	// Cage A — near Clock Tower area
-	{"ironCageA", 100, v(220.0, 2.5, -100.0), v(220.0, 2.5, -140.0)},
-	// Cage B — near Factory Industrial area
-	{"ironCageB", 101, v(420.0, 16.2, -255.0), v(420.0, 16.2, -295.0)},
-	// Cage C — near Peak / Observatory area
-	{"ironCageC", 102, v(-135.0, 30.5, 360.0), v(-135.0, 30.5, 400.0)},
+	// Lane A — X≈54 (Z 15 vs -32)
+	{"labmapA", 100, v(54.04, 0.5, 15.36), v(53.03, 0.5, -32.31)},
+	// Lane B — X≈15 (Z 16 vs -31)
+	{"labmapB", 101, v(14.39, 0.5, 16.46), v(15.49, 0.5, -30.93)},
+	// Lane C — X≈-12 (Z 17 vs -28)
+	{"labmapC", 102, v(-10.81, 0.5, 16.78), v(-13.38, 0.5, -27.81)},
+	// Lane D — X≈-48 (Z 16 vs -29)
+	{"labmapD", 103, v(-49.63, 0.5, 16.40), v(-47.18, 0.5, -29.00)},
 }
 
 // ──────────────────────────────────────────────────────────────────────────────

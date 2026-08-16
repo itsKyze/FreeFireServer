@@ -15,8 +15,8 @@
 const { EProtocol, EMatchmaking } = require('../protocol');
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
-// NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
-// confirmed spawn coordinates. Visual banners are set via visual_map independently.
+// NOTE: Visual banners are set via visual_map independently of the actual map scene.
+// Lone Wolf uses map_id=19 (PVP_LabMap) because its config row is 19049 (map 19 + mode 49).
 const OPEN_MODES = [
   // CS Ranked - Bermuda (1015) — side card (shown first)
   {
@@ -58,9 +58,9 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/training.png"
   },
-  // Lone Wolf 1v1 - Bermuda (1049)
+  // Lone Wolf 1v1 - PVP_LabMap (19049) — map_id 19 + game_mode 49 (PVP_LabMap_Mode_FightClub)
   {
-    map_id: 1,
+    map_id: 19,
     game_mode: 49,
     match_mode: 1,
     sort_id: 3,
@@ -77,6 +77,26 @@ const OPEN_MODES = [
     tag: 4,
     difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/lonewolf.png"
+  },
+  // BR Classic - Bermuda (1002) — casual Battle Royale (map 1 + game_mode 2)
+  {
+    map_id: 1,
+    game_mode: 2,
+    match_mode: 2, // MatchMode.RANKING (shares BR Ranked flow server-side)
+    sort_id: 5,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Classic",
+    language: "en",
+    limited_count: 0,
+    tag: 2,
+    difficulty: "1",
+    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   },
   // BR Ranked - Bermuda (1001) — main/center card (LAST = featured)
   {
@@ -106,7 +126,7 @@ const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 1, game_mode: 2, level: 1 },   // BR Classic
   { map_id: 1, game_mode: 7, level: 1 },   // CS Classic
   { map_id: 1, game_mode: 15, level: 1 },  // CS Ranked
-  { map_id: 1, game_mode: 49, level: 1 },  // Lone Wolf
+  { map_id: 19, game_mode: 49, level: 1 },  // Lone Wolf (PVP_LabMap)
   { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
 ];
 
