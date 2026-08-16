@@ -18,26 +18,6 @@ const { EProtocol, EMatchmaking } = require('../protocol');
 // NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
 // confirmed spawn coordinates. Visual banners are set via visual_map independently.
 const OPEN_MODES = [
-  // BR Ranked - Bermuda (1001) — main/center card (shown first & featured)
-  {
-    map_id: 1,
-    game_mode: 1,
-    match_mode: 2, // MatchMode.RANKING
-    sort_id: 0,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: true,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "BR Ranked",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
-  },
   // CS Ranked - Bermuda (1015) — side card
   {
     map_id: 1,
@@ -54,9 +34,29 @@ const OPEN_MODES = [
     tips: "CS Ranked",
     language: "en",
     limited_count: 0,
-    tag: 2,
+    tag: 1,
     difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+  },
+  // BR Ranked - Bermuda (1001) — main/center card
+  {
+    map_id: 1,
+    game_mode: 1,
+    match_mode: 2, // MatchMode.RANKING
+    sort_id: 2,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: true,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "BR Ranked",
+    language: "en",
+    limited_count: 0,
+    tag: 2,
+    difficulty: "1",
+    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
