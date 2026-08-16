@@ -64,7 +64,7 @@ async function handleGetLoginData(reqObj, ctx) {
     queue_position: 0,
     need_waiting_secs: 0,
     has_elite_pass: account.elite_pass != null ? !!account.elite_pass : true,
-    badge_id: account.ep_badge_id || 1001000021,
+    badge_id: account.ep_badge_id || 1001000045,
     badge_cnt: account.ep_badge_count || 999,
     chat_addr: chatAddr,
     game_server_node_manager: [
@@ -76,7 +76,7 @@ async function handleGetLoginData(reqObj, ctx) {
       ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 45,
       start_time: account.ep_start_time || (now - 30 * 86400),
       end_time: account.ep_end_time || (now + 365 * 86400),
-      ep_badge: account.ep_badge_id || 1001000021,
+      ep_badge: account.ep_badge_id || 1001000045,
       gold_limit_improved: 1000,
       owned_fp_challenge: true,
       badge_cnt: account.ep_badge_count || 999

@@ -32,7 +32,7 @@ function handleGetBackpack(reqObj, ctx) {
 
     let items = GLOBAL_ITEMS;
 
-    const epBadgeId = account.ep_badge_id || 1001000021;
+    const epBadgeId = account.ep_badge_id || 1001000045;
     const epBadgeCount = account.ep_badge_count || 999;
 
     ctx.logger.info(`[backpack] GetBackpack uid=${account.uid} epBadgeId=${epBadgeId} epBadgeCount=${epBadgeCount} size=${items.length}`);
