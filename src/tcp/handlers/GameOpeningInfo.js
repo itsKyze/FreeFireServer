@@ -83,7 +83,7 @@ const OPEN_MODES = [
     map_id: 1,
     game_mode: 2,
     match_mode: 2, // MatchMode.RANKING (shares BR Ranked flow server-side)
-    sort_id: 5,
+    sort_id: 4,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -103,7 +103,7 @@ const OPEN_MODES = [
     map_id: 1,
     game_mode: 1,
     match_mode: 2, // MatchMode.RANKING
-    sort_id: 4,
+    sort_id: 5,
     start_time: "00:00",
     end_time: "23:59",
     is_new: true,
