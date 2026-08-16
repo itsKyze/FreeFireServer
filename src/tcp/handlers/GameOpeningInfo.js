@@ -15,14 +15,16 @@
 const { EProtocol, EMatchmaking } = require('../protocol');
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
-// NOTE: Visual banners are set via visual_map independently of the actual map scene.
+// 3 cards → client renders a horizontal row (left / center-biggest / right) like the
+// real FreeFire mode-select screen. Training + BR Classic stay as bottom-bar buttons
+// via ALL_MODE_LEVEL_LIMITS below.
 // Lone Wolf uses map_id=19 (PVP_LabMap) because its config row is 19049 (map 19 + mode 49).
 const OPEN_MODES = [
-  // CS Ranked - Bermuda (1015) — side card (shown first)
+  // BR Ranked - Bermuda (1001) — LEFT card
   {
     map_id: 1,
-    game_mode: 15,
-    match_mode: 6, // MatchMode.CSRANKING
+    game_mode: 1,
+    match_mode: 2, // MatchMode.RANKING
     sort_id: 1,
     start_time: "00:00",
     end_time: "23:59",
@@ -31,79 +33,19 @@ const OPEN_MODES = [
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2030-12-31 23:59:59",
     weekday: "1;2;3;4;5;6;7",
-    tips: "CS Ranked",
+    tips: "BR Ranked",
     language: "en",
     limited_count: 0,
     tag: 1,
     difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
-  },
-  // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
-  {
-    map_id: 7,
-    game_mode: 23,
-    match_mode: 5,
-    sort_id: 2,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Training Grounds",
-    language: "en",
-    limited_count: 0,
-    tag: 3,
-    difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/training.png"
-  },
-  // Lone Wolf 1v1 - PVP_LabMap (19049) — map_id 19 + game_mode 49 (PVP_LabMap_Mode_FightClub)
-  {
-    map_id: 19,
-    game_mode: 49,
-    match_mode: 1,
-    sort_id: 3,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Lone Wolf",
-    language: "en",
-    limited_count: 0,
-    tag: 4,
-    difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
-  },
-  // BR Classic - Bermuda (1002) — casual Battle Royale (map 1 + game_mode 2)
-  {
-    map_id: 1,
-    game_mode: 2,
-    match_mode: 2, // MatchMode.RANKING (shares BR Ranked flow server-side)
-    sort_id: 4,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Classic",
-    language: "en",
-    limited_count: 0,
-    tag: 2,
-    difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   },
-  // BR Ranked - Bermuda (1001) — main/center card (LAST = featured)
+  // CS Ranked - Bermuda (1015) — CENTER card (biggest / featured)
   {
     map_id: 1,
-    game_mode: 1,
-    match_mode: 2, // MatchMode.RANKING
-    sort_id: 5,
+    game_mode: 15,
+    match_mode: 6, // MatchMode.CSRANKING
+    sort_id: 2,
     start_time: "00:00",
     end_time: "23:59",
     is_new: true,
@@ -111,12 +53,32 @@ const OPEN_MODES = [
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2030-12-31 23:59:59",
     weekday: "1;2;3;4;5;6;7",
-    tips: "BR Ranked",
+    tips: "CS Ranked",
     language: "en",
     limited_count: 0,
     tag: 2,
     difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
+    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+  },
+  // Lone Wolf 1v1 - PVP_LabMap (19049) — RIGHT card
+  {
+    map_id: 19,
+    game_mode: 49,
+    match_mode: 1,
+    sort_id: 3,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: true,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Lone Wolf",
+    language: "en",
+    limited_count: 0,
+    tag: 1,
+    difficulty: "1",
+    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
   }
 ];
 
