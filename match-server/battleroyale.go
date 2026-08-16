@@ -674,3 +674,18 @@ func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
 	return pos, facing
 }
 
+// GetBRGroundLanding returns a valid ground-level position on the BR map for a given slot.
+// Uses AirDrop spawn coordinates which are verified non-ocean, solid-ground positions.
+func GetBRGroundLanding(mapID uint32, slot int) (message.Vec3, message.Vec3) {
+	info := GetBRMapInfo(mapID)
+	var pos message.Vec3
+	if len(info.AirDropSpawns) > 0 {
+		pos = info.AirDropSpawns[slot%len(info.AirDropSpawns)]
+	} else {
+		c := GetBRMapCenter(mapID)
+		pos = message.Vec3{X: c.X, Y: 10.0, Z: c.Z}
+	}
+	facing := message.Vec3{X: 0, Y: 0, Z: 1}
+	return pos, facing
+}
+

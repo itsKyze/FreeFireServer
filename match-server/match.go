@@ -82,6 +82,11 @@ type Match struct {
 	revived     []*session       // players revived this round-transition — they get a fresh base loadout; survivors keep theirs
 	arenasUsed  map[csArena]bool // arena -> true for arenas already used this match (avoid repeats)
 	airDropID   uint32           // monotonic AirDrop counter (each drop gets a unique id for client dedup)
+
+	// Battle Royale plane phase: after the plane-jump teleport (Y=320), players skydive for
+	// brLandDur then get force-landed to valid ground positions on the actual map.
+	brLandDeadline time.Time // when to force-land everyone (zero = not in plane phase)
+	brLanded       bool      // true after the forced landing has fired
 }
 
 // csPhase is a state in the match loop. Each maps to a client GRI phase (griPhase) and has a
@@ -119,6 +124,7 @@ const (
 	holdDur          = 6 * time.Hour           // Fight/MatchEnd/held-Prepare: a fixed far-future deadline so phaseParam stays CONSTANT across the phase (a drifting param makes the client re-fire the round-start each tick)
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
+	brPlaneDur     = 15 * time.Second // time players spend skydiving in the plane before being force-landed on the BR map
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -795,7 +801,9 @@ func (m *Match) startFight(now time.Time) {
 			m.broadcastData(packet.CmdTeleport, message.ForceTeleport(m.botEntity, m.tpSeq, botPos, facing, 0),
 				fmt.Sprintf("cmd=145 BR bot plane jump ent=%#x pos=(%.1f,%.1f,%.1f)", m.botEntity, botPos.X, botPos.Y, botPos.Z))
 		}
-		log.Printf("[mm-br] BR match transitioned from Waiting Island to Plane Jump at Y=320m across map=%d", m.currentMapID())
+		m.brLandDeadline = now.Add(brPlaneDur)
+		m.brLanded = false
+		log.Printf("[mm-br] BR match transitioned from Waiting Island to Plane Jump at Y=320m across map=%d (land in %v)", m.currentMapID(), brPlaneDur)
 	}
 }
 
@@ -882,6 +890,26 @@ func (m *Match) advancePhase(now time.Time) {
 	if m.phase == phFight { // condition-based, not a deadline
 		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
 			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
+		}
+		// BR plane landing: after the skydive timer, force-land everyone to valid ground positions
+		if m.isBR() && !m.brLanded && !m.brLandDeadline.IsZero() && now.After(m.brLandDeadline) {
+			m.brLanded = true
+			for i, p := range m.players {
+				m.tpSeq++
+				groundPos, groundFace := GetBRGroundLanding(p.player.MapID, i)
+				m.broadcastData(packet.CmdTeleport, message.ForceTeleport(p.entityID, m.tpSeq, groundPos, groundFace, 0),
+					fmt.Sprintf("cmd=145 BR force-land ent=%#x pos=(%.1f,%.1f,%.1f)", p.entityID, groundPos.X, groundPos.Y, groundPos.Z))
+				p.player.SpawnPos = groundPos
+				p.player.SpawnFace = groundFace
+				p.playerPos = groundPos
+			}
+			if m.botEntity != 0 {
+				m.tpSeq++
+				botPos, botFace := GetBRGroundLanding(m.s.player.MapID, len(m.players)+1)
+				m.broadcastData(packet.CmdTeleport, message.ForceTeleport(m.botEntity, m.tpSeq, botPos, botFace, 0),
+					fmt.Sprintf("cmd=145 BR bot force-land ent=%#x pos=(%.1f,%.1f,%.1f)", m.botEntity, botPos.X, botPos.Y, botPos.Z))
+			}
+			log.Printf("[mm-br] BR plane landing: force-landed all players on map=%d", m.currentMapID())
 		}
 		return
 	}
