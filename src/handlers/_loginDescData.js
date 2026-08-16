@@ -468,6 +468,16 @@ module.exports = {
           "id": 710036001,
           "go_pos": "103",
           "sub_pos": "710036001"
+        },
+        {
+          "id": 800000303,
+          "go_pos": "22",
+          "sub_pos": "V2_matchMode_5"
+        },
+        {
+          "id": 800000304,
+          "go_pos": "8",
+          "sub_pos": "V2_matchMode_0"
         }
       ]
     },
@@ -575,6 +585,14 @@ module.exports = {
           "end_time": "2033-02-01 00:00:00",
           "go_pos": 22,
           "sub_go_pos": "V2_matchMode_5"
+        },
+        {
+          "id": 800000304,
+          "origin": "T_29_AG_CS_RANKED",
+          "start_time": "2023-02-01 00:00:00",
+          "end_time": "2033-02-01 00:00:00",
+          "go_pos": 8,
+          "sub_go_pos": "V2_matchMode_0"
         }
       ]
     },
@@ -629,6 +647,10 @@ module.exports = {
     },
     "quit_control_desc": {
       "quit_control_settings": [
+        {
+          "match_mode": 1,
+          "game_mode": 1
+        },
         {
           "match_mode": 3,
           "game_mode": 45
