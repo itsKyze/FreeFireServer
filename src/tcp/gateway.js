@@ -284,7 +284,7 @@ async function handleApp(socket, entry, protocol, payload) {
   if (!result) {
     logger.info(`[tcp] uid=${entry.account.uid} unrouted protocol=${protocol} subcmd=${subcmd} (${reqBytes.length}B)`);
     // Send success MessageNotify so client operations (such as chat message send) succeed immediately
-    sendNotify(socket, entry.account.uid, protocol, 0, subcmd, Buffer.alloc(0));
+    notifyRaw(entry.account.uid, protocol, subcmd, Buffer.alloc(0), 0);
     return;
   }
   if (result.noReply) return; // handler consumed it without a response
@@ -295,7 +295,7 @@ async function handleApp(socket, entry, protocol, payload) {
     if (T) content = Buffer.from(T.encode(T.fromObject(result.resObj)).finish());
   }
   const resCmd = result.resCmd != null ? result.resCmd : subcmd;
-  sendNotify(socket, entry.account.uid, protocol, result.ret || 0, resCmd, content);
+  notifyRaw(entry.account.uid, protocol, resCmd, content, result.ret || 0);
 
   // DEBUG: log GROUP protocol details to diagnose captain/ownership
   if (protocol === 5 && result.resObj && result.resObj.members) {
