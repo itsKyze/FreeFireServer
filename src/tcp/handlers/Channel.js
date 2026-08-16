@@ -20,6 +20,7 @@
  *      server registers the player into the world channel (key=5:0).
  */
 
+const crypto = require('crypto');
 const { EProtocol, EChannel } = require('../protocol');
 
 // channelKey -> Set<uid>
@@ -27,6 +28,23 @@ const channelMembers = new Map();
 
 // Reverse lookup: uid -> Set<channelKey> so leaveAll() on disconnect is O(channels), not O(all)
 const memberChannels = new Map();
+
+// channelKey -> uid -> channel_secret. The client keeps the send button LOCKED until
+// JOIN_CHANNEL returns a non-empty channel_secret it can echo back on every TEXT_MSG.
+const channelSecrets = new Map();
+
+function newSecret() {
+  return crypto.randomBytes(8).toString('hex');
+}
+
+function getSecret(key, uid) {
+  return (channelSecrets.get(key) || new Map()).get(uid) || '';
+}
+
+function setSecret(key, uid, secret) {
+  if (!channelSecrets.has(key)) channelSecrets.set(key, new Map());
+  channelSecrets.get(key).set(uid, secret);
+}
 
 // WORLD channel key — always channel_id=0, channel_type=5
 const WORLD_CHANNEL_KEY = '5:0';
@@ -54,6 +72,11 @@ function leaveChannel(key, uid) {
     r.delete(key);
     if (r.size === 0) memberChannels.delete(uid);
   }
+  const sec = channelSecrets.get(key);
+  if (sec) {
+    sec.delete(uid);
+    if (sec.size === 0) channelSecrets.delete(key);
+  }
 }
 
 /** Remove a player from ALL channels on disconnect */
@@ -63,6 +86,11 @@ function leaveAll(uid) {
   for (const key of keys) {
     const s = channelMembers.get(key);
     if (s) { s.delete(uid); if (s.size === 0) channelMembers.delete(key); }
+    const sec = channelSecrets.get(key);
+    if (sec) {
+      sec.delete(uid);
+      if (sec.size === 0) channelSecrets.delete(key);
+    }
   }
   memberChannels.delete(uid);
 }
@@ -75,19 +103,30 @@ function getMembers(key) {
 async function handleJoin(reqObj, ctx) {
   const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
   const key = channelKey(channel_id, channel_type);
-  joinChannel(key, ctx.account.uid);
+  const uid = ctx.account.uid;
+  joinChannel(key, uid);
+
+  // Issue a channel_secret if the client didn't bring a valid one — the send
+  // button stays disabled until this is returned non-empty.
+  const secret = (channel_secret && channel_secret.length >= 8)
+    ? channel_secret
+    : newSecret();
+  setSecret(key, uid, secret);
 
   // Auto-join the World channel too so WORLD senders reach this player immediately
   if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
-    joinChannel(WORLD_CHANNEL_KEY, ctx.account.uid);
+    joinChannel(WORLD_CHANNEL_KEY, uid);
+    if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(uid)) {
+      setSecret(WORLD_CHANNEL_KEY, uid, newSecret());
+    }
   }
 
-  ctx.logger.info(`[channel] uid=${ctx.account.uid} joined channel key=${key}`);
+  ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
   return {
     channel_id: channel_id || 0,
     channel_type: channel_type || 0,
     channel_lang: channel_lang || '',
-    channel_secret: channel_secret || ''
+    channel_secret: secret
   };
 }
 
@@ -95,13 +134,17 @@ async function handleJoin(reqObj, ctx) {
 async function handleJoinWorld(reqObj, ctx) {
   const uid = ctx.account.uid;
   joinChannel(WORLD_CHANNEL_KEY, uid);
+  const secret = (reqObj.channel_secret && reqObj.channel_secret.length >= 8)
+    ? reqObj.channel_secret
+    : newSecret();
+  setSecret(WORLD_CHANNEL_KEY, uid, secret);
   ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
   // Reply with the world channel info (channel_id=0, type=5)
   return {
     channel_id: reqObj.channel_id || 0,
     channel_type: 5,
     channel_lang: reqObj.channel_lang || '',
-    channel_secret: reqObj.channel_secret || ''
+    channel_secret: secret
   };
 }
 
@@ -109,9 +152,14 @@ async function handleJoinWorld(reqObj, ctx) {
 async function handleTextMsg(reqObj, ctx) {
   const { channel_id, channel_type, content } = reqObj;
   const key = channelKey(channel_id, channel_type);
+  const uid = ctx.account.uid;
 
-  // Ensure sender is registered in this channel
-  joinChannel(key, ctx.account.uid);
+  // Ensure sender is registered in this channel (and holds a secret)
+  joinChannel(key, uid);
+  if (!channelSecrets.has(key) || !channelSecrets.get(key).has(uid)) {
+    setSecret(key, uid, newSecret());
+  }
+  const secret = getSecret(key, uid);
 
   const sendAt = reqObj.send_at || Math.floor(Date.now() / 1000);
 
@@ -127,7 +175,7 @@ async function handleTextMsg(reqObj, ctx) {
   };
 
   const ntfObj = {
-    sender_id: Number(ctx.account.uid),
+    sender_id: Number(uid),
     channel_id: Number(channel_id || 0),
     channel_type: Number(channel_type || 0),
     content: String(content || ''),
@@ -141,23 +189,28 @@ async function handleTextMsg(reqObj, ctx) {
 
   // Collect delivery targets
   const targets = new Set(getMembers(key));
-  targets.add(ctx.account.uid); // always include sender
+  targets.add(uid); // always include sender
 
   // For World Chat (type=5) and Clan Chat (type=1): fan out to ALL online gateway sessions
   if (channel_type === 5 || channel_type === 1) {
     if (ctx.gateway && ctx.gateway.sessions) {
-      for (const uid of ctx.gateway.sessions.keys()) {
-        targets.add(uid);
+      for (const memberUid of ctx.gateway.sessions.keys()) {
+        targets.add(memberUid);
         // Register them so future world messages reach them
-        if (channel_type === 5) joinChannel(WORLD_CHANNEL_KEY, uid);
+        if (channel_type === 5) {
+          joinChannel(WORLD_CHANNEL_KEY, memberUid);
+          if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(memberUid)) {
+            setSecret(WORLD_CHANNEL_KEY, memberUid, newSecret());
+          }
+        }
       }
     }
   }
 
   let delivered = 0;
-  for (const uid of targets) {
+  for (const memberUid of targets) {
     const sent = ctx.gateway.notify(
-      uid,
+      memberUid,
       EProtocol.CHANNEL,        // 18
       EChannel.TEXT_MSG_NTF,    // 2
       'tcp.TextMsgReq',
@@ -168,7 +221,7 @@ async function handleTextMsg(reqObj, ctx) {
   }
 
   ctx.logger.info(
-    `[channel] uid=${ctx.account.uid} -> channel key=${key} msg="${content}" delivered=${delivered}/${targets.size}`
+    `[channel] uid=${uid} -> channel key=${key} msg="${content}" delivered=${delivered}/${targets.size}`
   );
 
   // Return the TextMsgReq so the client gets a complete ACK response on subcmd=1

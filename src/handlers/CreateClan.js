@@ -9,6 +9,8 @@
 
 'use strict';
 
+const crypto = require('crypto');
+
 const { requireAccount, nowSecs } = require('./_shared');
 
 function handler(reqObj, ctx) {
@@ -16,18 +18,20 @@ function handler(reqObj, ctx) {
   if (!account) return {};
 
   const clanId = nowSecs(); // simple monotonic-ish id
+  const channelSecret = crypto.randomBytes(8).toString('hex');
   account.clan = {
     id: clanId,
     name: reqObj.clan_name || 'Clan',
     role: 'captain',
     rank: 1,
     points: 0,
-    members: [account.uid]
+    members: [account.uid],
+    channel_secret: channelSecret
   };
   ctx.savePlayer();
   ctx.logger.info(`[ported_0] CreateClan uid=${account.uid} clan_id=${clanId} name="${account.clan.name}"`);
 
-  return { clan_id: clanId, clan_channel_secret: '' };
+  return { clan_id: clanId, clan_channel_secret: channelSecret };
 }
 
 module.exports = {
