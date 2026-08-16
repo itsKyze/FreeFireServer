@@ -46,13 +46,13 @@ func v(x, y, z float64) message.Vec3 { return message.Vec3{X: x, Y: y, Z: z} }
 // ──────────────────────────────────────────────────────────────────────────────
 
 // trainingArena is the AlphaIsland Training Ground spawn (MapID=7 / GameMode=23).
-// Extracted from PVP_AlphaIsland.unity: Armory Hall ground transform.
-// The player spawns at the weapon-rack hall centre facing the racks (+Z).
+// Extracted from PVP_AlphaIsland.unity SpawnPoint transforms.
+// SpawnPoint at (147.07, 68.95, -31.91) — main spawn on solid ground.
 var trainingArena = csArena{
 	City:   "training",
 	ZoneID: 0,
-	Fence0: v(63.25, 11.51, 16.43), // Armory Hall centre (solid floor confirmed)
-	Fence1: v(63.25, 11.51, 16.43),
+	Fence0: v(147.07, 68.95, -31.91), // AlphaIsland SpawnPoint (solid ground)
+	Fence1: v(147.07, 68.95, -31.91),
 }
 
 // waitingIslandArena is the Battle Royale pre-drop Waiting Island spawn.

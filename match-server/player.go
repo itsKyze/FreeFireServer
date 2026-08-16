@@ -96,6 +96,8 @@ func resolvePlayer(tok string) joinPlayer {
 		p.AccountID = claims.AccountID
 	}
 	p.MatchID = claims.MatchID   // shared match id (settlement idempotency key)
+	p.MapID = claims.MapID       // map id (1=Bermuda, 7=AlphaIsland/Training)
+	p.GameMode = claims.GameMode // game mode (1=BR, 7=CS, 15=CSR, 23=Training, 49=LoneWolf)
 	p.PreferTeam = claims.Team   // custom-room team (1/2); 0 => allocSlot balance-fills
 	if claims.Role != 0 {
 		p.Role = claims.Role
@@ -112,8 +114,8 @@ func resolvePlayer(tok string) joinPlayer {
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d game_mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, claims.MapID, claims.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
@@ -130,6 +132,35 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{}
 	}
 
+	// Game-mode-aware spawn selection: use the correct arena for the game mode
+	// instead of always picking a CS city.
+	switch pl.GameMode {
+	case 23: // Training Grounds (AlphaIsland, MapID=7)
+		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
+		log.Printf("[mm-udp] TRAINING spawn: pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+		return trainingArena
+	case 49: // Lone Wolf 1v1
+		lwArena := nextLoneWolfArena()
+		pl.SpawnPos, pl.SpawnFace = lwArena.spawnFor(localFaction)
+		log.Printf("[mm-udp] LONE WOLF spawn: cage=%q pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
+			lwArena.City, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+		return lwArena
+	case 1, 2: // BR Ranked / BR Classic
+		// Spawn at Bermuda map centre on the ground (Y=350 is the SafeZone air sphere;
+		// ground is ~0-50). Use the centre offset so the player lands on terrain.
+		brSpawn := message.Vec3{X: 531.0, Y: 20.0, Z: 54.0}
+		pl.SpawnPos = brSpawn
+		pl.SpawnFace = message.Vec3{X: 0, Y: 0, Z: 1} // face +Z
+		log.Printf("[mm-udp] BR spawn: pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+		return csArena{City: "br_centre"} // non-CS arena: zoneGeometry uses default
+	}
+
+	// Default: CS (game_mode 7, 15, etc.) — random city spawn
 	var available []csArena
 	for _, arena := range allArenas() {
 		if !used[arena] {

@@ -47,6 +47,9 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 	if s.match != nil && s.match.arena.City == "waiting_island" {
 		return s.player.SpawnPos, 300.0 // Waiting room has full island coverage
 	}
+	if s.match != nil && s.match.arena.City == "br_centre" {
+		return brMapCenter, 1200.0 // BR full-map zone covering Bermuda
+	}
 	if s.match != nil && s.match.arena.City != "" {
 		span := s.match.arena.gateSpan()
 		radius := span/2 + zoneMargin
