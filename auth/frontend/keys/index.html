@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SOFAYGO SERVER — مفاتيح الوصول</title>
+  <title>EUXISS SERVER — مفاتيح الوصول</title>
   <meta name="description" content="احصل على مفتاح وصولك الخاص لسيرفر فري فاير">
   <link
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
@@ -669,8 +669,8 @@
 
   <header class="topbar" role="banner">
     <a href="/" class="topbar-brand">
-      <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="SOFAYGO" class="topbar-logo">
-      <span class="topbar-name">SOFAYGO <em>SERVER</em></span>
+      <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="topbar-logo">
+      <span class="topbar-name">euxiss <em>SERVER</em></span>
     </a>
     <nav class="lang-toggle">
       <button class="lang-btn active" id="langAR" onclick="setLang('ar')">العربية</button>
@@ -682,8 +682,8 @@
     <div class="wrap">
       <!-- HERO -->
       <div class="hero">
-        <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="" class="hero-logo">
-        <h1 class="hero-title">SOFAYGO SERVER</h1>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="" class="hero-logo">
+        <h1 class="hero-title">EUXISS SERVER</h1>
         <p class="hero-sub" id="keysSubtitle">استرداد مفاتيح الوصول</p>
         <div class="status-row">
           <span class="status-dot" aria-hidden="true"></span>
@@ -752,7 +752,7 @@
   <script>
     var LANG_DATA = {
       ar: {
-        subtitle: 'استرداد مفاتيح الوصول إلى خادم SOFAYGO',
+        subtitle: 'استرداد مفاتيح الوصول إلى خادم euxiss',
         info: '<strong>🎁 مفاتيح حصرية</strong><br>سجّل الدخول عبر Discord لاسترداد مفاتيحك الخاصة.',
         discord: 'تسجيل الدخول عبر Discord', status: 'السيرفر متصل',
         f1: 'مفتاح فوري', f2: 'اتصال آمن', f3: 'عملية سريعة',
@@ -774,7 +774,7 @@
         terms: '📜 شروط الاستخدام\n\n• يمنع محاولة استغلال النظام أو التحايل عليه\n• يمنع استخدام البوتات أو السكربتات التلقائية\n• الالتزام بحدود استرداد المفاتيح\n• أي إساءة استخدام ستؤدي لحظر الحساب فوراً'
       },
       en: {
-        subtitle: 'Redeem SOFAYGO Server access keys',
+        subtitle: 'Redeem EUXISS SERVER access keys',
         info: '<strong>🎁 Exclusive Keys</strong><br>Log in with Discord to redeem your access keys.',
         discord: 'Sign in with Discord', status: 'Server Online',
         f1: 'Instant Key', f2: 'Secure Connection', f3: 'Fast Process',
@@ -797,8 +797,8 @@
       }
     };
 
-    function getLang() { return localStorage.getItem('sofaygo_lang') || 'ar' }
-    function setLang(v) { localStorage.setItem('sofaygo_lang', v); applyLang() }
+    function getLang() { return localStorage.getItem('euxiss_lang') || 'ar' }
+    function setLang(v) { localStorage.setItem('euxiss_lang', v); applyLang() }
 
     function applyLang() {
       var lang = getLang(); var d = LANG_DATA[lang] || LANG_DATA.ar;

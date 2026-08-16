@@ -10,7 +10,7 @@ import (
 // of OGJKHJAFNHB (u64 account id | u64 | u32 entity | i32 name-len + name), so
 // wiring cosmetics later can't silently corrupt the fields the client keys on.
 func TestPlayerJoinIdentity(t *testing.T) {
-	pi := PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "sofaygo"}
+	pi := PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "euxiss"}
 	b := PlayerJoin(pi, 0)
 
 	if got := binary.LittleEndian.Uint64(b[0:8]); got != pi.AccountID {
@@ -29,7 +29,7 @@ func TestPlayerJoinIdentity(t *testing.T) {
 // (cosmetics unset ⇒ all-zero PKPAMKEDCDC). If this changes, the join wire
 // format changed — make sure the client still accepts it.
 func TestPlayerJoinStableWithoutCosmetics(t *testing.T) {
-	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "sofaygo"}, 0)
+	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "euxiss"}, 0)
 	const wantLen = 255 // updated baseline with battle_flag + shows fields
 	if len(b) != wantLen {
 		t.Fatalf("PlayerJoin len = %d, want %d (baseline changed — reverify with the client)", len(b), wantLen)

@@ -36,7 +36,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 1,
     difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/br_ranked.png"
+    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   },
   // CS Ranked - Bermuda (1015)
   {
@@ -56,7 +56,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 2,
     difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/cs_ranked.png"
+    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
@@ -76,7 +76,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 3,
     difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/training.png"
+    visual_map: "https://euxiss.github.io/resources/training.png"
   },
   // Lone Wolf 1v1 - Bermuda (1049)
   {
@@ -96,7 +96,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 4,
     difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/lonewolf.png"
+    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
   }
 ];
 

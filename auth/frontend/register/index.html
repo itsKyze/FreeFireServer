@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SOFAYGO SERVER — إنشاء حساب</title>
+  <title>EUXISS SERVER — إنشاء حساب</title>
   <meta name="description" content="أنشئ حسابك في سيرفر فري فاير الخاص">
   <link
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
@@ -815,8 +815,8 @@
 
   <header class="topbar" role="banner">
     <a href="/" class="topbar-brand">
-      <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="SOFAYGO" class="topbar-logo">
-      <span class="topbar-name">SOFAYGO <em>SERVER</em></span>
+      <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="topbar-logo">
+      <span class="topbar-name">euxiss <em>SERVER</em></span>
     </a>
     <nav class="lang-toggle">
       <button class="lang-btn active" id="langAR" onclick="setLang('ar')">العربية</button>
@@ -827,8 +827,8 @@
   <main class="page" role="main">
     <div class="wrap">
       <div class="hero">
-        <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="" class="hero-logo">
-        <h1 class="hero-title">SOFAYGO SERVER</h1>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="" class="hero-logo">
+        <h1 class="hero-title">EUXISS SERVER</h1>
         <p class="hero-sub" data-ar="إنشاء حساب جديد" data-en="Create a New Account">إنشاء حساب جديد</p>
       </div>
 
@@ -962,11 +962,11 @@
   </main>
 
   <script>
-    let lang = localStorage.getItem('sofaygo_lang') || 'ar';
+    let lang = localStorage.getItem('euxiss_lang') || 'ar';
     let capToken = null, sessionData = null;
     let pwStates = {};
 
-    function setLang(v) { lang = v; localStorage.setItem('sofaygo_lang', v); applyLang() }
+    function setLang(v) { lang = v; localStorage.setItem('euxiss_lang', v); applyLang() }
     function applyLang() {
       const d = lang;
       document.documentElement.dir = d === 'ar' ? 'rtl' : 'ltr';

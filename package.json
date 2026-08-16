@@ -9,7 +9,7 @@
     "garena"
   ],
   "license": "ISC",
-  "author": "sofaygo",
+  "author": "euxiss",
   "type": "commonjs",
   "main": "src/server.js",
   "scripts": {

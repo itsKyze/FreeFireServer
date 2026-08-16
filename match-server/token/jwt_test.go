@@ -24,14 +24,14 @@ func signForTest(claims map[string]any, secret []byte) string {
 func TestVerifyRoundTrip(t *testing.T) {
 	secret := []byte("dev-match-secret-change-me")
 	tok := signForTest(map[string]any{
-		"aid": 10000001, "name": "sofaygo", "region": "BR", "mid": 2,
+		"aid": 10000001, "name": "euxiss", "region": "BR", "mid": 2,
 		"show": map[string]any{"avatar": 102000004, "color": 5, "clothes": []int{203000001, 211000000}},
 	}, secret)
 	c, err := Verify(tok, secret)
 	if err != nil {
 		t.Fatalf("verify: %v", err)
 	}
-	if c.AccountID != 10000001 || c.Name != "sofaygo" || c.Region != "BR" || c.MatchID != 2 {
+	if c.AccountID != 10000001 || c.Name != "euxiss" || c.Region != "BR" || c.MatchID != 2 {
 		t.Fatalf("bad claims: %+v", c)
 	}
 	if c.Show == nil || c.Show.Avatar != 102000004 || len(c.Show.Clothes) != 2 {
@@ -72,7 +72,7 @@ func TestVerifyNodeToken(t *testing.T) {
 	if err != nil {
 		t.Fatalf("verify node token: %v", err)
 	}
-	if c.AccountID != 10000001 || c.Name != "sofaygo" {
+	if c.AccountID != 10000001 || c.Name != "euxiss" {
 		t.Fatalf("unexpected node claims: %+v", c)
 	}
 	t.Logf("node token OK: acc=%d name=%q region=%q mid=%d show=%+v", c.AccountID, c.Name, c.Region, c.MatchID, c.Show)

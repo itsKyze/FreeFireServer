@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SOFAYGO SERVER — تسجيل الدخول</title>
+  <title>EUXISS SERVER — تسجيل الدخول</title>
   <meta name="description" content="سيرفر فري فاير الخاص — سجّل دخولك للعب">
   <link
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
@@ -476,9 +476,9 @@
   <div class="bg-glow" aria-hidden="true"></div>
 
   <header class="topbar" role="banner">
-    <a href="/" class="topbar-brand" aria-label="SOFAYGO SERVER">
-      <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="SOFAYGO" class="topbar-logo">
-      <span class="topbar-name">SOFAYGO <em>SERVER</em></span>
+    <a href="/" class="topbar-brand" aria-label="EUXISS SERVER">
+      <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="topbar-logo">
+      <span class="topbar-name">euxiss <em>SERVER</em></span>
     </a>
     <nav class="lang-toggle" aria-label="Language">
       <button class="lang-btn active" id="langAR" onclick="setLang('ar')" aria-pressed="true">العربية</button>
@@ -489,8 +489,8 @@
   <main class="page" role="main">
     <div class="wrap">
       <div class="hero" aria-hidden="true">
-        <img src="https://sofaygotech.github.io/resources/sofaygo.png" alt="" class="hero-logo">
-        <h1 class="hero-title">SOFAYGO SERVER</h1>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="" class="hero-logo">
+        <h1 class="hero-title">EUXISS SERVER</h1>
         <p class="hero-sub" id="heroSub">سيرفر فري فاير الخاص</p>
       </div>
 
@@ -575,10 +575,10 @@
       }
     };
 
-    let lang = localStorage.getItem('sofaygo_lang') || 'ar';
+    let lang = localStorage.getItem('euxiss_lang') || 'ar';
     let capOk = false, pwVis = false;
 
-    function setLang(v) { lang = v; localStorage.setItem('sofaygo_lang', v); applyLang() }
+    function setLang(v) { lang = v; localStorage.setItem('euxiss_lang', v); applyLang() }
     function applyLang() {
       const s = S[lang] || S.ar;
       document.documentElement.dir = s.dir; document.documentElement.lang = lang;
