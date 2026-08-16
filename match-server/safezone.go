@@ -41,12 +41,24 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 		c.X += 100
 		return c, 40
 	}
-	if s.match != nil && s.match.arena.City == "training" {
+	// 1. Training Ground (AlphaIsland)
+	if s.match != nil && (s.match.arena.City == "training" || s.player.MapID == 7 || s.player.GameMode == 23) {
 		return s.player.SpawnPos, 600.0 // Training ground has huge coverage so player never takes zone damage
 	}
+	// 2. Battle Royale (GameMode 1 = Ranked BR, 2 = Classic BR)
+	if s.player.GameMode == 1 || s.player.GameMode == 2 {
+		mapCenter := GetBRMapCenter(s.player.MapID)
+		outerRadius, _ := GetBRMapRadii(s.player.MapID)
+		if outerRadius <= 0 {
+			outerRadius = 1500.0
+		}
+		return mapCenter, outerRadius
+	}
+	// 3. Waiting Island
 	if s.match != nil && s.match.arena.City == "waiting_island" {
 		return s.player.SpawnPos, 300.0 // Waiting room has full island coverage
 	}
+	// 4. Contra Squad (CS) Arena
 	if s.match != nil && s.match.arena.City != "" {
 		span := s.match.arena.gateSpan()
 		radius := span/2 + zoneMargin

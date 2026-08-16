@@ -1,0 +1,9234 @@
+{
+  "PVP_Paradise_Mode_BattleRoyale.unity": {
+    "MissionSupply": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineRanked": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNormal": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "OuterSphere": {
+      "scale": [
+        1590.0,
+        1.0,
+        1600.0
+      ],
+      "pos": [
+        531.0,
+        350.0,
+        54.0
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNewbie": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        700.0,
+        1.0,
+        700.0
+      ],
+      "pos": [
+        531.0,
+        350.0,
+        54.0
+      ]
+    }
+  },
+  "PVP_Shangrila_Mode_BattleRoyale.unity": {
+    "newcontainerPickupInstant1308": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        344.6241,
+        73.172,
+        -60.35046
+      ]
+    },
+    "spawnpoint1086": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -50.78229,
+        26.23041,
+        308.6755
+      ]
+    },
+    "newcontainerPickupInstant1333": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        234.7357,
+        -0.5989047,
+        -745.4904
+      ]
+    },
+    "newcontainerPickupInstant1240": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -118.7775,
+        30.83113,
+        -123.851
+      ]
+    },
+    "newcontainerPickupInstant1282": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -245.6662,
+        43.86481,
+        414.2834
+      ]
+    },
+    "newcontainerPickupInstant1083": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -157.8129,
+        18.57168,
+        -634.5052
+      ]
+    },
+    "spawnpoint1088": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -138.5352,
+        43.6091,
+        331.2487
+      ]
+    },
+    "newcontainerPickupInstant1291": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -264.4502,
+        25.90871,
+        697.902
+      ]
+    },
+    "newcontainerPickupInstant1039": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        556.4985,
+        17.91969,
+        -180.4698
+      ]
+    },
+    "newcontainerPickupInstant1037": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -217.259,
+        20.94378,
+        517.9836
+      ]
+    },
+    "newcontainerPickupInstant1523": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        260.4725,
+        30.10248,
+        654.5957
+      ]
+    },
+    "newcontainerPickupInstant1598": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        79.10724,
+        37.1591,
+        -328.1263
+      ]
+    },
+    "newcontainerPickupInstant1508": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -505.4157,
+        11.84771,
+        93.28949
+      ]
+    },
+    "newcontainerPickupInstant1414": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        218.5096,
+        36.47268,
+        -379.5812
+      ]
+    },
+    "spawnpoint1143": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -55.52911,
+        26.38263,
+        -486.6154
+      ]
+    },
+    "newcontainerPickupInstant1410": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        308.922,
+        88.83421,
+        41.08081
+      ]
+    },
+    "newcontainerPickupInstant1140": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -231.7942,
+        37.34236,
+        269.9197
+      ]
+    },
+    "newcontainerPickupInstant1482": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -128.4247,
+        31.08493,
+        48.3114
+      ]
+    },
+    "newcontainerPickupInstant1006": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -230.4349,
+        42.99077,
+        135.9257
+      ]
+    },
+    "newcontainerPickupInstant1040": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -704.7,
+        34.25514,
+        415.8887
+      ]
+    },
+    "newcontainerPickupInstant1182": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        803.4628,
+        6.84936,
+        -484.9524
+      ]
+    },
+    "newcontainerPickupInstant1214": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -689.8307,
+        9.751761,
+        459.5838
+      ]
+    },
+    "newcontainerPickupInstant1323": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        295.4771,
+        77.72568,
+        -59.08423
+      ]
+    },
+    "newcontainerPickupInstant1233": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        582.2638,
+        29.91566,
+        -6.574097
+      ]
+    },
+    "newcontainerPickupInstant1179": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        373.0393,
+        72.78529,
+        83.85175
+      ]
+    },
+    "newcontainerPickupInstant1537": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        284.8025,
+        45.43959,
+        -228.817
+      ]
+    },
+    "newcontainerPickupInstant1321": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -202.097,
+        45.61487,
+        255.3293
+      ]
+    },
+    "newcontainerPickupInstant1106": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -185.4195,
+        45.51725,
+        126.3397
+      ]
+    },
+    "newcontainerPickupInstant1100": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        612.5129,
+        18.77671,
+        367.236
+      ]
+    },
+    "newcontainerPickupInstant1208": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -383.2758,
+        13.15274,
+        126.4555
+      ]
+    },
+    "newcontainerPickupInstant1304": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -18.85754,
+        28.88433,
+        -776.3752
+      ]
+    },
+    "newcontainerPickupInstant1070": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        308.8828,
+        -0.5554273,
+        716.6167
+      ]
+    },
+    "newcontainerPickupInstant1017": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        53.66766,
+        32.17128,
+        -413.3521
+      ]
+    },
+    "newcontainerPickupInstant1218": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        580.0129,
+        29.85992,
+        102.6785
+      ]
+    },
+    "spawnpoint1115": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -682.5327,
+        40.33695,
+        419.5438
+      ]
+    },
+    "newcontainerPickupInstant1393": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        280.025,
+        16.22721,
+        -655.9449
+      ]
+    },
+    "newcontainerPickupInstant1220": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        59.38165,
+        24.16715,
+        315.5854
+      ]
+    },
+    "newcontainerPickupInstant1150": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -269.5722,
+        25.42431,
+        174.9922
+      ]
+    },
+    "newcontainerPickupInstant1004": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        372.9937,
+        32.29262,
+        -260.9464
+      ]
+    },
+    "newcontainerPickupInstant1494": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -116.4857,
+        31.56675,
+        -534.4271
+      ]
+    },
+    "newcontainerPickupInstant1468": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -618.6829,
+        7.503194,
+        521.26
+      ]
+    },
+    "newcontainerPickupInstant1160": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        721.4382,
+        -1.265424,
+        -140.0462
+      ]
+    },
+    "newcontainerPickupInstant1357": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        305.7027,
+        34.22404,
+        618.9808
+      ]
+    },
+    "newcontainerPickupInstant1137": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        584.1929,
+        16.55045,
+        -372.0442
+      ]
+    },
+    "newcontainerPickupInstant1516": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        460.1544,
+        44.02066,
+        253.0707
+      ]
+    },
+    "spawnpoint1113": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        556.8536,
+        36.76211,
+        52.03046
+      ]
+    },
+    "newcontainerPickupInstant1127": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -267.8318,
+        21.56089,
+        544.2543
+      ]
+    },
+    "AirtransportLineNewbie": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1562": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -78.2262,
+        25.76835,
+        -425.7491
+      ]
+    },
+    "newcontainerPickupInstant1197": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -240.4681,
+        21.17822,
+        561.6616
+      ]
+    },
+    "newcontainerPickupInstant1445": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        832.8879,
+        -1.825821,
+        -265.0934
+      ]
+    },
+    "newcontainerPickupInstant1479": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        841.5873,
+        4.648244,
+        -341.3026
+      ]
+    },
+    "spawnpoint1119": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        334.6218,
+        20.98346,
+        624.0223
+      ]
+    },
+    "newcontainerPickupInstant1324": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        420.0777,
+        30.51616,
+        -203.8002
+      ]
+    },
+    "newcontainerPickupInstant1438": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        75.54547,
+        43.20707,
+        -721.093
+      ]
+    },
+    "spawnpoint1162": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        204.5018,
+        24.24088,
+        663.5073
+      ]
+    },
+    "newcontainerPickupInstant1217": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        351.2359,
+        70.50784,
+        111.4128
+      ]
+    },
+    "newcontainerPickupInstant1530": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -7.007568,
+        21.10107,
+        525.7026
+      ]
+    },
+    "newcontainerPickupInstant1455": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        460.4469,
+        27.62265,
+        450.7156
+      ]
+    },
+    "newcontainerPickupInstant1421": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        503.7465,
+        12.23645,
+        -462.8969
+      ]
+    },
+    "spawnpoint1156": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        291.3662,
+        88.83429,
+        -34.7746
+      ]
+    },
+    "newcontainerPickupInstant1060": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        269.3399,
+        24.2782,
+        -623.7493
+      ]
+    },
+    "newcontainerPickupInstant1147": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        836.1318,
+        16.29543,
+        -10.30579
+      ]
+    },
+    "newcontainerPickupInstant1441": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        19.96539,
+        34.01504,
+        -384.9074
+      ]
+    },
+    "newcontainerPickupInstant1027": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -127.5561,
+        40.50048,
+        181.3739
+      ]
+    },
+    "spawnpoint1001": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        498.9887,
+        29.85091,
+        -199.3383
+      ]
+    },
+    "newcontainerPickupInstant1486": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -34.90356,
+        43.89287,
+        -745.1016
+      ]
+    },
+    "spawnpoint1171": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        702.5216,
+        21.3706,
+        141.6757
+      ]
+    },
+    "newcontainerPickupInstant1440": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        38.38831,
+        9.605063,
+        -799.9508
+      ]
+    },
+    "newcontainerPickupInstant1353": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        301.8394,
+        40.9431,
+        608.146
+      ]
+    },
+    "newcontainerPickupInstant1168": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        206.6323,
+        79.36794,
+        -157.1033
+      ]
+    },
+    "newcontainerPickupInstant1294": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -109.0782,
+        33.11305,
+        334.2251
+      ]
+    },
+    "newcontainerPickupInstant1373": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        772.9196,
+        21.71662,
+        -356.1254
+      ]
+    },
+    "newcontainerPickupInstant1422": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -628.9969,
+        36.42988,
+        402.6555
+      ]
+    },
+    "newcontainerPickupInstant1019": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        128.9584,
+        24.31975,
+        329.0731
+      ]
+    },
+    "newcontainerPickupInstant1572": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -78.39142,
+        1.525285,
+        844.824
+      ]
+    },
+    "newcontainerPickupInstant1176": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        839.2018,
+        4.408962,
+        -353.8281
+      ]
+    },
+    "newcontainerPickupInstant1258": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -113.4899,
+        40.95704,
+        30.22498
+      ]
+    },
+    "newcontainerPickupInstant1281": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        590.9027,
+        26.82707,
+        147.89
+      ]
+    },
+    "newcontainerPickupInstant1546": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -173.6908,
+        29.05606,
+        24.82471
+      ]
+    },
+    "newcontainerPickupInstant1430": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        494.1247,
+        0.9138014,
+        -602.2963
+      ]
+    },
+    "newcontainerPickupInstant1124": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        508.3271,
+        35.48478,
+        -103.4973
+      ]
+    },
+    "newcontainerPickupInstant1423": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -607.2729,
+        11.06622,
+        -149.659
+      ]
+    },
+    "newcontainerPickupInstant1113": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        387.4625,
+        30.21227,
+        -216.425
+      ]
+    },
+    "newcontainerPickupInstant1312": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -190.0033,
+        37.52314,
+        89.78265
+      ]
+    },
+    "newcontainerPickupInstant1498": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        214.8255,
+        88.83421,
+        48.11591
+      ]
+    },
+    "newcontainerPickupInstant1471": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        450.2,
+        31.91444,
+        -125.5564
+      ]
+    },
+    "newcontainerPickupInstant1259": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        279.5179,
+        88.83421,
+        62.03638
+      ]
+    },
+    "newcontainerPickupInstant1097": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -10.565,
+        25.95452,
+        -435.4351
+      ]
+    },
+    "newcontainerPickupInstant1051": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -25.22662,
+        36.56918,
+        -213.5608
+      ]
+    },
+    "newcontainerPickupInstant1417": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -237.0535,
+        35.12774,
+        103.8031
+      ]
+    },
+    "newcontainerPickupInstant1011": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        413.5936,
+        32.06164,
+        -109.5063
+      ]
+    },
+    "newcontainerPickupInstant1403": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        347.304,
+        40.65512,
+        280.1084
+      ]
+    },
+    "newcontainerPickupInstant1408": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        492.6514,
+        1.895564,
+        510.1812
+      ]
+    },
+    "newcontainerPickupInstant1330": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        440.6386,
+        34.0607,
+        -171.2207
+      ]
+    },
+    "scene_not_in_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "spawnpoint1153": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        825.8361,
+        8.967647,
+        -356.6991
+      ]
+    },
+    "newcontainerPickupInstant1370": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        31.91711,
+        26.00546,
+        -443.2909
+      ]
+    },
+    "newcontainerPickupInstant1216": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -185.0487,
+        28.87635,
+        31.04529
+      ]
+    },
+    "newcontainerPickupInstant1561": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        376.6108,
+        31.11003,
+        -174.2087
+      ]
+    },
+    "newcontainerPickupInstant1303": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -576.4912,
+        -1.719383,
+        -442.6801
+      ]
+    },
+    "newcontainerPickupInstant1411": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        277.924,
+        53.11857,
+        -185.3995
+      ]
+    },
+    "newcontainerPickupInstant1110": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        864.0648,
+        -0.2378203,
+        -331.7612
+      ]
+    },
+    "newcontainerPickupInstant1580": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        536.335,
+        35.98056,
+        141.3497
+      ]
+    },
+    "spawnpoint1166": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -295.4832,
+        8.455258,
+        -462.645
+      ]
+    },
+    "newcontainerPickupInstant1472": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        48.19745,
+        36.88758,
+        -297.5635
+      ]
+    },
+    "newcontainerPickupInstant1458": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -171.1165,
+        29.56588,
+        -63.45581
+      ]
+    },
+    "newcontainerPickupInstant1503": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -543.62,
+        16.25141,
+        167.9639
+      ]
+    },
+    "newcontainerPickupInstant1286": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -52.56494,
+        25.2734,
+        350.4248
+      ]
+    },
+    "newcontainerPickupInstant1276": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        868.9076,
+        5.931404,
+        51.45563
+      ]
+    },
+    "newcontainerPickupInstant1437": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        343.362,
+        66.11695,
+        141.2697
+      ]
+    },
+    "newcontainerPickupInstant1420": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -187.3715,
+        34.61234,
+        76.22546
+      ]
+    },
+    "newcontainerPickupInstant1236": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        419.7045,
+        45.11132,
+        -61.51324
+      ]
+    },
+    "newcontainerPickupInstant1556": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        175.6704,
+        39.17515,
+        -601.6747
+      ]
+    },
+    "newcontainerPickupInstant1336": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -274.1685,
+        30.82086,
+        437.4468
+      ]
+    },
+    "newcontainerPickupInstant1404": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        640.2085,
+        15.71079,
+        363.3434
+      ]
+    },
+    "newcontainerPickupInstant1299": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        287.2536,
+        40.52683,
+        -245.619
+      ]
+    },
+    "spawnpoint1149": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -684.5468,
+        7.794984,
+        100.0924
+      ]
+    },
+    "newcontainerPickupInstant1243": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        681.1281,
+        20.80424,
+        -531.4979
+      ]
+    },
+    "newcontainerPickupInstant1307": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        103.7587,
+        15.21229,
+        523.4694
+      ]
+    },
+    "newcontainerPickupInstant1463": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -171.2345,
+        28.62881,
+        -262.907
+      ]
+    },
+    "newcontainerPickupInstant1369": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -534.9093,
+        14.48317,
+        -237.3148
+      ]
+    },
+    "newcontainerPickupInstant1396": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        411.9755,
+        31.01936,
+        -173.168
+      ]
+    },
+    "spawnpoint1139": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        817.5261,
+        11.9819,
+        -363.4345
+      ]
+    },
+    "spawnpoint1116": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -705.6422,
+        47.94334,
+        281.5025
+      ]
+    },
+    "newcontainerPickupInstant1177": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -736.1412,
+        -1.232924,
+        456.2444
+      ]
+    },
+    "newcontainerPickupInstant1419": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -143.5084,
+        29.15716,
+        -30.07666
+      ]
+    },
+    "newcontainerPickupInstant1143": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -652.7417,
+        12.53309,
+        124.3098
+      ]
+    },
+    "newcontainerPickupInstant1461": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -117.1094,
+        41.24842,
+        -11.15808
+      ]
+    },
+    "newcontainerPickupInstant1118": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -146.9729,
+        45.47564,
+        217.5416
+      ]
+    },
+    "newcontainerPickupInstant1246": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        24.29492,
+        35.42026,
+        -320.8445
+      ]
+    },
+    "newcontainerPickupInstant1573": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -211.6404,
+        27.50942,
+        473.506
+      ]
+    },
+    "newcontainerPickupInstant1552": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        5.397156,
+        63.07535,
+        -88.7085
+      ]
+    },
+    "newcontainerPickupInstant1128": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        815.1422,
+        12.82598,
+        -360.2781
+      ]
+    },
+    "newcontainerPickupInstant1057": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -349.1042,
+        30.31893,
+        651.1696
+      ]
+    },
+    "newcontainerPickupInstant1082": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        830.1566,
+        7.614793,
+        -350.0773
+      ]
+    },
+    "newcontainerPickupInstant1277": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        179.0549,
+        26.14547,
+        539.5697
+      ]
+    },
+    "spawnpoint1144": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -642.1365,
+        -0.5961053,
+        -357.3296
+      ]
+    },
+    "newcontainerPickupInstant1023": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -274.5944,
+        12.16361,
+        -342.3714
+      ]
+    },
+    "newcontainerPickupInstant1048": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        553.0858,
+        31.74026,
+        200.0236
+      ]
+    },
+    "newcontainerPickupInstant1522": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        72.08911,
+        36.53748,
+        -554.7555
+      ]
+    },
+    "newcontainerPickupInstant1073": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        584.9351,
+        19.87386,
+        -564.4664
+      ]
+    },
+    "newcontainerPickupInstant1269": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -75.55963,
+        25.89616,
+        -461.2054
+      ]
+    },
+    "newcontainerPickupInstant1581": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        411.9032,
+        2.184798,
+        589.0479
+      ]
+    },
+    "newcontainerPickupInstant1447": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -46.78082,
+        23.11552,
+        461.9987
+      ]
+    },
+    "newcontainerPickupInstant1174": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        260.3485,
+        88.83421,
+        63.46912
+      ]
+    },
+    "newcontainerPickupInstant1399": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -7.503235,
+        28.8708,
+        -347.965
+      ]
+    },
+    "newcontainerPickupInstant1181": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -98.71057,
+        21.20454,
+        622.5176
+      ]
+    },
+    "newcontainerPickupInstant1012": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -634.0977,
+        19.41779,
+        184.959
+      ]
+    },
+    "newcontainerPickupInstant1184": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -639.0503,
+        11.47332,
+        -109.5435
+      ]
+    },
+    "newcontainerPickupInstant1029": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        546.219,
+        13.5293,
+        426.6781
+      ]
+    },
+    "newcontainerPickupInstant1261": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -667.2959,
+        16.00731,
+        139.1471
+      ]
+    },
+    "spawnpoint1105": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        487.4996,
+        53.11071,
+        296.6744
+      ]
+    },
+    "newcontainerPickupInstant1539": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        337.6307,
+        51.86023,
+        552.4161
+      ]
+    },
+    "spawnpoint1082": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -61.3407,
+        48.02987,
+        69.86353
+      ]
+    },
+    "newcontainerPickupInstant1366": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        314.2877,
+        53.0721,
+        435.9042
+      ]
+    },
+    "newcontainerPickupInstant1138": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        442.5731,
+        70.19604,
+        332.854
+      ]
+    },
+    "newcontainerPickupInstant1493": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        202.9457,
+        37.21807,
+        -563.1079
+      ]
+    },
+    "newcontainerPickupInstant1464": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -766.0548,
+        17.11464,
+        209.453
+      ]
+    },
+    "newcontainerPickupInstant1026": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        448.457,
+        35.37814,
+        -147.0253
+      ]
+    },
+    "newcontainerPickupInstant1350": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        26.9458,
+        56.94526,
+        147.219
+      ]
+    },
+    "newcontainerPickupInstant1476": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        544.4193,
+        39.4544,
+        289.2447
+      ]
+    },
+    "newcontainerPickupInstant1099": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        583.9847,
+        19.00242,
+        -576.514
+      ]
+    },
+    "newcontainerPickupInstant1079": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        228.4774,
+        26.70175,
+        632.9547
+      ]
+    },
+    "newcontainerPickupInstant1390": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -138.4865,
+        31.38652,
+        -520.1449
+      ]
+    },
+    "newcontainerPickupInstant1187": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        630.3771,
+        19.88242,
+        -409.7876
+      ]
+    },
+    "newcontainerPickupInstant1268": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        213.4923,
+        27.14819,
+        -427.0234
+      ]
+    },
+    "newcontainerPickupInstant1594": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -513.2747,
+        19.13386,
+        200.2146
+      ]
+    },
+    "newcontainerPickupInstant1163": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        331.5491,
+        32.42773,
+        228.3787
+      ]
+    },
+    "spawnpoint1141": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        542.674,
+        19.89728,
+        -548.8772
+      ]
+    },
+    "newcontainerPickupInstant1524": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -554.1884,
+        12.03973,
+        92.94446
+      ]
+    },
+    "newcontainerPickupInstant1329": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        157.528,
+        23.97485,
+        577.3275
+      ]
+    },
+    "newcontainerPickupInstant1547": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        82.37994,
+        38.40374,
+        -237.6979
+      ]
+    },
+    "newcontainerPickupInstant1161": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        342.1726,
+        -1.248693,
+        -525.2997
+      ]
+    },
+    "newcontainerPickupInstant1510": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        571.5165,
+        17.09063,
+        -392.8257
+      ]
+    },
+    "newcontainerPickupInstant1409": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -759.4222,
+        39.38224,
+        243.5113
+      ]
+    },
+    "newcontainerPickupInstant1210": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        163.6573,
+        88.83433,
+        -76.10101
+      ]
+    },
+    "newcontainerPickupInstant1202": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -10.29059,
+        59.09395,
+        105.5571
+      ]
+    },
+    "spawnpoint1155": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        6.613342,
+        32.25973,
+        -346.7962
+      ]
+    },
+    "newcontainerPickupInstant1228": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        274.4681,
+        84.62682,
+        109.8527
+      ]
+    },
+    "spawnpoint1094": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -31.27637,
+        62.84862,
+        11.6499
+      ]
+    },
+    "newcontainerPickupInstant1278": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -93.94611,
+        8.935267,
+        824.8074
+      ]
+    },
+    "newcontainerPickupInstant1020": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -217.6856,
+        45.66323,
+        383.4664
+      ]
+    },
+    "newcontainerPickupInstant1224": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -729.8452,
+        7.192719,
+        433.834
+      ]
+    },
+    "spawnpoint1102": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        784.5433,
+        21.99307,
+        -360.1094
+      ]
+    },
+    "newcontainerPickupInstant1095": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -75.6358,
+        13.30907,
+        811.5757
+      ]
+    },
+    "spawnpoint1135": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        256.0848,
+        60.25571,
+        195.9754
+      ]
+    },
+    "newcontainerPickupInstant1271": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -354.3547,
+        14.84869,
+        382.6883
+      ]
+    },
+    "newcontainerPickupInstant1046": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        548.7368,
+        1.746697,
+        -345.6765
+      ]
+    },
+    "newcontainerPickupInstant1450": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -444.4087,
+        19.34565,
+        145.3432
+      ]
+    },
+    "newcontainerPickupInstant1056": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        168.328,
+        42.00269,
+        -670.1692
+      ]
+    },
+    "newcontainerPickupInstant1043": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -283.3656,
+        31.13589,
+        662.3142
+      ]
+    },
+    "DriftBottle": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "LevelDriftBottle (3)": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -656.85,
+        -0.117,
+        -322.95
+      ]
+    },
+    "newcontainerPickupInstant1515": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -430.1391,
+        12.05769,
+        -288.2573
+      ]
+    },
+    "spawnpoint1168": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -532.5339,
+        20.72388,
+        457.8123
+      ]
+    },
+    "newcontainerPickupInstant1434": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -414.9374,
+        19.7175,
+        364.2592
+      ]
+    },
+    "newcontainerPickupInstant1309": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        6.033997,
+        32.5614,
+        -307.3669
+      ]
+    },
+    "newcontainerPickupInstant1585": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -765.0276,
+        34.31369,
+        248.8345
+      ]
+    },
+    "newcontainerPickupInstant1525": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -98.44702,
+        45.67068,
+        -631.3081
+      ]
+    },
+    "newcontainerPickupInstant1158": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -100.3862,
+        54.75692,
+        -703.3151
+      ]
+    },
+    "newcontainerPickupInstant1442": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -76.00385,
+        21.20452,
+        690.7615
+      ]
+    },
+    "newcontainerPickupInstant1030": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        199.5075,
+        54.01314,
+        210.1519
+      ]
+    },
+    "newcontainerPickupInstant1249": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        151.5382,
+        36.2874,
+        -404.1232
+      ]
+    },
+    "newcontainerPickupInstant1499": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -428.9812,
+        9.59514,
+        -393.9718
+      ]
+    },
+    "newcontainerPickupInstant1565": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        242.7176,
+        25.33453,
+        695.3011
+      ]
+    },
+    "newcontainerPickupInstant1342": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        476.8111,
+        22.76137,
+        -242.2647
+      ]
+    },
+    "newcontainerPickupInstant1513": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        434.9294,
+        25.8418,
+        542.7303
+      ]
+    },
+    "newcontainerPickupInstant1318": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -93.09961,
+        45.80157,
+        -743.1979
+      ]
+    },
+    "spawnpoint1159": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        326.8578,
+        43.63558,
+        -138.9641
+      ]
+    },
+    "spawnpoint1093": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        266.9113,
+        3.40479,
+        751.7543
+      ]
+    },
+    "newcontainerPickupInstant1064": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -631.2231,
+        11.57253,
+        47.93463
+      ]
+    },
+    "newcontainerPickupInstant1560": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -70.75848,
+        22.30527,
+        569.7688
+      ]
+    },
+    "newcontainerPickupInstant1141": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -95.50885,
+        30.23377,
+        326.3416
+      ]
+    },
+    "newcontainerPickupInstant1521": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        135.6293,
+        37.80466,
+        -676.115
+      ]
+    },
+    "newcontainerPickupInstant1424": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        403.124,
+        1.918104,
+        594.9802
+      ]
+    },
+    "spawnpoint1073": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        375.3406,
+        80.35355,
+        14.698
+      ]
+    },
+    "newcontainerPickupInstant1059": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -198.6012,
+        21.20462,
+        623.8093
+      ]
+    },
+    "newcontainerPickupInstant1151": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        181.3565,
+        28.91394,
+        489.0145
+      ]
+    },
+    "newcontainerPickupInstant1194": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        619.8525,
+        9.461849,
+        -138.4298
+      ]
+    },
+    "newcontainerPickupInstant1058": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -194.7055,
+        23.05983,
+        -456.7508
+      ]
+    },
+    "newcontainerPickupInstant1098": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -408.1989,
+        25.29826,
+        243.1515
+      ]
+    },
+    "newcontainerPickupInstant1254": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -717.512,
+        23.77966,
+        417.1721
+      ]
+    },
+    "newcontainerPickupInstant1192": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        114.0433,
+        63.46618,
+        -181.3499
+      ]
+    },
+    "newcontainerPickupInstant1260": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -129.3058,
+        39.4067,
+        345.0741
+      ]
+    },
+    "newcontainerPickupInstant1193": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        53.63397,
+        4.316543,
+        747.1094
+      ]
+    },
+    "newcontainerPickupInstant1153": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        219.0035,
+        30.81715,
+        447.2686
+      ]
+    },
+    "newcontainerPickupInstant1293": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -180.3594,
+        32.80586,
+        64.34845
+      ]
+    },
+    "newcontainerPickupInstant1013": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        141.8143,
+        35.93575,
+        306.6638
+      ]
+    },
+    "newcontainerPickupInstant1032": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        831.5071,
+        9.414875,
+        141.8173
+      ]
+    },
+    "newcontainerPickupInstant1529": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -375.1497,
+        18.76776,
+        480.4746
+      ]
+    },
+    "newcontainerPickupInstant1388": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        427.2733,
+        35.11377,
+        177.3113
+      ]
+    },
+    "newcontainerPickupInstant1164": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -217.4303,
+        21.20364,
+        588.6002
+      ]
+    },
+    "newcontainerPickupInstant1183": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        335.534,
+        58.99316,
+        407.2159
+      ]
+    },
+    "newcontainerPickupInstant1491": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        92.46466,
+        70.75527,
+        -156.1261
+      ]
+    },
+    "newcontainerPickupInstant1453": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -681.0328,
+        4.210769,
+        -307.8585
+      ]
+    },
+    "newcontainerPickupInstant1156": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -146.2687,
+        11.60648,
+        -771.9271
+      ]
+    },
+    "newcontainerPickupInstant1157": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        462.804,
+        2.604197,
+        558.0967
+      ]
+    },
+    "newcontainerPickupInstant1034": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        569.4735,
+        32.83184,
+        111.7903
+      ]
+    },
+    "newcontainerPickupInstant1225": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        557.2654,
+        -0.09707926,
+        -324.9697
+      ]
+    },
+    "newcontainerPickupInstant1558": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        814.7384,
+        7.859698,
+        -97.30121
+      ]
+    },
+    "newcontainerPickupInstant1555": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        11.72821,
+        22.49645,
+        -776.1702
+      ]
+    },
+    "newcontainerPickupInstant1045": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -448.0942,
+        11.90837,
+        -260.2606
+      ]
+    },
+    "newcontainerPickupInstant1047": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        570.5209,
+        28.2538,
+        -99.6828
+      ]
+    },
+    "newcontainerPickupInstant1295": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -42.59961,
+        20.64472,
+        771.5568
+      ]
+    },
+    "newcontainerPickupInstant1506": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        644.4788,
+        18.83162,
+        -332.7198
+      ]
+    },
+    "newcontainerPickupInstant1394": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        804.0415,
+        10.6146,
+        -435.596
+      ]
+    },
+    "spawnpoint1101": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        654.8474,
+        0.7179206,
+        -261.9706
+      ]
+    },
+    "spawnpoint1170": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -319.6671,
+        27.61966,
+        699.7
+      ]
+    },
+    "spawnpoint1152": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        222.4331,
+        88.83426,
+        -21.71143
+      ]
+    },
+    "newcontainerPickupInstant1075": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        340.6313,
+        22.02244,
+        -360.907
+      ]
+    },
+    "newcontainerPickupInstant1359": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        579.274,
+        27.67798,
+        -38.77222
+      ]
+    },
+    "newcontainerPickupInstant1579": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        599.8645,
+        28.36357,
+        9.340393
+      ]
+    },
+    "newcontainerPickupInstant1465": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        535.3058,
+        20.02006,
+        -517.528
+      ]
+    },
+    "newcontainerPickupInstant1130": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -260.3665,
+        23.08215,
+        502.1226
+      ]
+    },
+    "newcontainerPickupInstant1587": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -504.9357,
+        22.3337,
+        193.8092
+      ]
+    },
+    "newcontainerPickupInstant1195": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -276.4753,
+        19.98872,
+        72.08392
+      ]
+    },
+    "spawnpoint1138": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -47.96124,
+        41.94159,
+        -156.9563
+      ]
+    },
+    "newcontainerPickupInstant1349": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        284.7641,
+        32.00096,
+        265.5412
+      ]
+    },
+    "newcontainerPickupInstant1457": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -190.0713,
+        21.20455,
+        605.4649
+      ]
+    },
+    "newcontainerPickupInstant1538": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        634.654,
+        21.46388,
+        -36.99915
+      ]
+    },
+    "newcontainerPickupInstant1306": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        187.1818,
+        32.7267,
+        371.634
+      ]
+    },
+    "newcontainerPickupInstant1368": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -187.7796,
+        21.20444,
+        590.8496
+      ]
+    },
+    "newcontainerPickupInstant1002": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -401.6172,
+        20.63465,
+        302.9752
+      ]
+    },
+    "newcontainerPickupInstant1049": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -301.0347,
+        21.62193,
+        467.6819
+      ]
+    },
+    "spawnpoint1074": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        29.95435,
+        6.433248,
+        723.2611
+      ]
+    },
+    "newcontainerPickupInstant1443": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        405.5609,
+        34.61049,
+        190.4032
+      ]
+    },
+    "newcontainerPickupInstant1470": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        343.5356,
+        24.59194,
+        607.4199
+      ]
+    },
+    "newcontainerPickupInstant1107": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -504.6722,
+        14.57765,
+        254.9382
+      ]
+    },
+    "newcontainerPickupInstant1374": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -500.2517,
+        11.54653,
+        55.90613
+      ]
+    },
+    "newcontainerPickupInstant1415": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -185.5199,
+        45.51661,
+        253.6473
+      ]
+    },
+    "newcontainerPickupInstant1188": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -613.937,
+        11.56389,
+        22.15558
+      ]
+    },
+    "newcontainerPickupInstant1067": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -218.8128,
+        21.20452,
+        601.6957
+      ]
+    },
+    "newcontainerPickupInstant1526": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        622.274,
+        3.225696,
+        -296.6376
+      ]
+    },
+    "newcontainerPickupInstant1599": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        307.7558,
+        55.04818,
+        -132.6997
+      ]
+    },
+    "newcontainerPickupInstant1559": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        30.04901,
+        56.04257,
+        158.7875
+      ]
+    },
+    "newcontainerPickupInstant1428": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -665.2533,
+        24.67385,
+        172.3994
+      ]
+    },
+    "newcontainerPickupInstant1514": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -720.0295,
+        51.01136,
+        373.6079
+      ]
+    },
+    "newcontainerPickupInstant1570": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        524.403,
+        34.42543,
+        -94.75159
+      ]
+    },
+    "newcontainerPickupInstant1326": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -460.1885,
+        19.07459,
+        359.3314
+      ]
+    },
+    "newcontainerPickupInstant1267": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -606.035,
+        11.47338,
+        -98.69104
+      ]
+    },
+    "newcontainerPickupInstant1319": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -145.3411,
+        30.19285,
+        -195.6726
+      ]
+    },
+    "newcontainerPickupInstant1548": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        362.0098,
+        41.93979,
+        276.2975
+      ]
+    },
+    "newcontainerPickupInstant1302": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        31.95703,
+        66.42005,
+        -108.8602
+      ]
+    },
+    "newcontainerPickupInstant1520": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        138.7308,
+        24.37919,
+        510.0562
+      ]
+    },
+    "newcontainerPickupInstant1154": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        310.5071,
+        1.735834,
+        698.9116
+      ]
+    },
+    "newcontainerPickupInstant1235": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -7.225952,
+        26.98064,
+        -487.4239
+      ]
+    },
+    "newcontainerPickupInstant1584": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        248.1681,
+        88.83428,
+        -33.09558
+      ]
+    },
+    "PlantCandySpawnPoints": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1252": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -514.7284,
+        19.51208,
+        196.4606
+      ]
+    },
+    "newcontainerPickupInstant1483": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        373.0422,
+        32.25137,
+        -255.4438
+      ]
+    },
+    "newcontainerPickupInstant1328": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -86.85242,
+        21.20438,
+        739.6801
+      ]
+    },
+    "newcontainerPickupInstant1231": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -530.1042,
+        -0.4970299,
+        660.8641
+      ]
+    },
+    "newcontainerPickupInstant1169": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        759.2745,
+        21.37064,
+        99.53174
+      ]
+    },
+    "newcontainerPickupInstant1487": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -411.5778,
+        13.31741,
+        -352.8348
+      ]
+    },
+    "newcontainerPickupInstant1400": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        16.15942,
+        50.37806,
+        -165.7992
+      ]
+    },
+    "newcontainerPickupInstant1093": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -235.2457,
+        14.07507,
+        -500.2457
+      ]
+    },
+    "newcontainerPickupInstant1126": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -545.1748,
+        12.4278,
+        112.7692
+      ]
+    },
+    "newcontainerPickupInstant1080": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -73.54395,
+        22.39201,
+        568.0852
+      ]
+    },
+    "newcontainerPickupInstant1376": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -157.4117,
+        29.1836,
+        -86.01147
+      ]
+    },
+    "newcontainerPickupInstant1255": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -119.1381,
+        15.98985,
+        811.9896
+      ]
+    },
+    "newcontainerPickupInstant1036": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        155.0715,
+        37.93267,
+        -251.7027
+      ]
+    },
+    "newcontainerPickupInstant1365": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        269.5148,
+        27.81723,
+        657.1696
+      ]
+    },
+    "spawnpoint1112": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -112.5889,
+        29.10019,
+        -475.6711
+      ]
+    },
+    "newcontainerPickupInstant1087": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        482.3191,
+        46.5283,
+        89.08868
+      ]
+    },
+    "newcontainerPickupInstant1152": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -427.1593,
+        11.83719,
+        66.20709
+      ]
+    },
+    "newcontainerPickupInstant1134": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        255.0914,
+        32.20195,
+        396.4388
+      ]
+    },
+    "spawnpoint1120": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        632.1785,
+        16.79305,
+        -336.4073
+      ]
+    },
+    "newcontainerPickupInstant1088": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        655.1049,
+        9.524539,
+        -606.4556
+      ]
+    },
+    "newcontainerPickupInstant1005": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -627.6429,
+        5.682663,
+        530.1137
+      ]
+    },
+    "spawnpoint1137": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        586.5541,
+        25.57585,
+        -86.64081
+      ]
+    },
+    "newcontainerPickupInstant1038": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -522.9351,
+        12.40815,
+        613.4242
+      ]
+    },
+    "newcontainerPickupInstant1339": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        751.5682,
+        19.33586,
+        -303.3655
+      ]
+    },
+    "spawnpoint1125": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -371.4717,
+        22.67709,
+        667.5261
+      ]
+    },
+    "LevelDriftBottle (2)": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -602.28,
+        1.674,
+        -358.8
+      ]
+    },
+    "spawnpoint1169": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -8.68512,
+        61.74629,
+        -68.62451
+      ]
+    },
+    "newcontainerPickupInstant1230": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        117.0483,
+        34.24385,
+        -417.9982
+      ]
+    },
+    "newcontainerPickupInstant1250": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        63.3009,
+        87.12389,
+        -59.53461
+      ]
+    },
+    "spawnpoint1096": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -609.2366,
+        34.36924,
+        403.5458
+      ]
+    },
+    "spawnpoint1164": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -572.9198,
+        11.47332,
+        11.98401
+      ]
+    },
+    "newcontainerPickupInstant1031": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -196.7468,
+        45.65888,
+        390.8903
+      ]
+    },
+    "newcontainerPickupInstant1387": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -208.8918,
+        21.20304,
+        580.5605
+      ]
+    },
+    "newcontainerPickupInstant1492": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -314.2612,
+        12.42661,
+        -315.7903
+      ]
+    },
+    "newcontainerPickupInstant1003": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        302.2916,
+        55.51247,
+        177.0452
+      ]
+    },
+    "newcontainerPickupInstant1541": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        51.78326,
+        8.652932,
+        515.2873
+      ]
+    },
+    "newcontainerPickupInstant1340": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        399.0408,
+        9.318326,
+        580.6605
+      ]
+    },
+    "newcontainerPickupInstant1301": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -107.4743,
+        12.41702,
+        -811.6699
+      ]
+    },
+    "newcontainerPickupInstant1162": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -591.0151,
+        39.07418,
+        313.4487
+      ]
+    },
+    "newcontainerPickupInstant1495": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        803.9445,
+        5.926078,
+        -498.9563
+      ]
+    },
+    "newcontainerPickupInstant1363": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        452.7974,
+        47.00179,
+        266.8233
+      ]
+    },
+    "newcontainerPickupInstant1063": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        260.4216,
+        48.81483,
+        572.1257
+      ]
+    },
+    "spawnpoint1075": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        702.623,
+        7.20349,
+        -120.4223
+      ]
+    },
+    "newcontainerPickupInstant1416": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -196.3181,
+        -1.171717,
+        -624.3732
+      ]
+    },
+    "newcontainerPickupInstant1426": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -324.1496,
+        13.83615,
+        209.6252
+      ]
+    },
+    "newcontainerPickupInstant1401": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        262.4861,
+        88.83429,
+        -31.33948
+      ]
+    },
+    "newcontainerPickupInstant1367": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -566.7238,
+        25.76499,
+        279.5218
+      ]
+    },
+    "newcontainerPickupInstant1320": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        810.4099,
+        3.225853,
+        201.985
+      ]
+    },
+    "newcontainerPickupInstant1338": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -33.50604,
+        28.83229,
+        253.6966
+      ]
+    },
+    "newcontainerPickupInstant1436": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -0.02435303,
+        12.63485,
+        721.2256
+      ]
+    },
+    "newcontainerPickupInstant1144": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -215.654,
+        17.87751,
+        -389.2895
+      ]
+    },
+    "newcontainerPickupInstant1378": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        445.1143,
+        37.83192,
+        519.1819
+      ]
+    },
+    "newcontainerPickupInstant1435": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        423.8135,
+        22.20284,
+        -260.3632
+      ]
+    },
+    "newcontainerPickupInstant1001": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        294.6494,
+        7.435582,
+        -487.5784
+      ]
+    },
+    "newcontainerPickupInstant1544": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        42.93774,
+        8.652767,
+        594.2454
+      ]
+    },
+    "newcontainerPickupInstant1439": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -478.9908,
+        20.60622,
+        415.7396
+      ]
+    },
+    "newcontainerPickupInstant1021": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        613.0734,
+        22.75981,
+        -81.98645
+      ]
+    },
+    "spawnpoint1142": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        319.8185,
+        49.60426,
+        381.8571
+      ]
+    },
+    "newcontainerPickupInstant1545": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -385.0947,
+        1.451781,
+        -422.4894
+      ]
+    },
+    "newcontainerPickupInstant1077": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        448.0675,
+        58.68916,
+        296.2566
+      ]
+    },
+    "newcontainerPickupInstant1405": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -407.9307,
+        12.09763,
+        -243.011
+      ]
+    },
+    "newcontainerPickupInstant1549": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -76.8761,
+        22.51205,
+        565.0687
+      ]
+    },
+    "newcontainerPickupInstant1382": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        279.8861,
+        47.3609,
+        207.6454
+      ]
+    },
+    "spawnpoint1157": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -748.2482,
+        34.9962,
+        215.9941
+      ]
+    },
+    "newcontainerPickupInstant1084": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -63.22559,
+        40.20372,
+        -137.9622
+      ]
+    },
+    "newcontainerPickupInstant1543": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -53.27991,
+        52.97863,
+        69.14209
+      ]
+    },
+    "newcontainerPickupInstant1568": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        113.055,
+        27.85801,
+        -438.5155
+      ]
+    },
+    "spawnpoint1109": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        208.4391,
+        0.5530319,
+        785.1062
+      ]
+    },
+    "spawnpoint1077": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -135.4783,
+        21.21081,
+        559.7776
+      ]
+    },
+    "newcontainerPickupInstant1571": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -175.9668,
+        0.9133972,
+        -782.9175
+      ]
+    },
+    "newcontainerPickupInstant1256": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        643.4033,
+        0.438038,
+        -271.913
+      ]
+    },
+    "newcontainerPickupInstant1042": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -88.4317,
+        43.14708,
+        18.03998
+      ]
+    },
+    "newcontainerPickupInstant1227": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -50.34583,
+        62.91434,
+        11.22675
+      ]
+    },
+    "spawnpoint1160": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -49.6991,
+        23.98171,
+        418.6451
+      ]
+    },
+    "newcontainerPickupInstant1511": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        335.3823,
+        16.34172,
+        -392.3987
+      ]
+    },
+    "spawnpoint1140": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -228.4696,
+        39.1694,
+        244.6217
+      ]
+    },
+    "spawnpoint1103": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -528.6565,
+        11.31664,
+        -171.0772
+      ]
+    },
+    "newcontainerPickupInstant1593": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        243.6499,
+        36.14029,
+        257.8613
+      ]
+    },
+    "newcontainerPickupInstant1170": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        323.5954,
+        82.32213,
+        104.5453
+      ]
+    },
+    "newcontainerPickupInstant1335": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -554.822,
+        11.4734,
+        -65.92773
+      ]
+    },
+    "newcontainerPickupInstant1352": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        719.1539,
+        19.88649,
+        -339.2599
+      ]
+    },
+    "spawnpoint1110": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -277.696,
+        11.81417,
+        780.11
+      ]
+    },
+    "spawnpoint1083": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        80.37732,
+        36.97091,
+        -300.2987
+      ]
+    },
+    "newcontainerPickupInstant1120": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -165.0547,
+        45.6517,
+        358.4285
+      ]
+    },
+    "newcontainerPickupInstant1351": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -90.99847,
+        21.20447,
+        678.177
+      ]
+    },
+    "newcontainerPickupInstant1272": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -381.9803,
+        12.02761,
+        690.7465
+      ]
+    },
+    "newcontainerPickupInstant1072": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -367.935,
+        11.5502,
+        23.24115
+      ]
+    },
+    "newcontainerPickupInstant1588": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -22.94843,
+        23.11543,
+        509.7182
+      ]
+    },
+    "newcontainerPickupInstant1129": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -31.0946,
+        28.92768,
+        259.0228
+      ]
+    },
+    "newcontainerPickupInstant1149": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -153.6802,
+        30.37552,
+        47.38037
+      ]
+    },
+    "newcontainerPickupInstant1180": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        830.6511,
+        -0.0922697,
+        196.7324
+      ]
+    },
+    "spawnpoint1151": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        401.714,
+        71.07316,
+        51.99121
+      ]
+    },
+    "newcontainerPickupInstant1273": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -552.0482,
+        -0.9340672,
+        -452.5549
+      ]
+    },
+    "newcontainerPickupInstant1248": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -370.1769,
+        13.78336,
+        157.7784
+      ]
+    },
+    "newcontainerPickupInstant1145": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -612.5507,
+        9.041635,
+        -293.9417
+      ]
+    },
+    "newcontainerPickupInstant1481": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        168.2375,
+        36.93609,
+        -354.0178
+      ]
+    },
+    "newcontainerPickupInstant1274": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        545.4778,
+        31.68083,
+        367.2068
+      ]
+    },
+    "newcontainerPickupInstant1553": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -78.67828,
+        22.69901,
+        468.6274
+      ]
+    },
+    "newcontainerPickupInstant1557": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -5.850098,
+        25.44559,
+        473.9382
+      ]
+    },
+    "newcontainerPickupInstant1460": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -195.9702,
+        45.54332,
+        261.2645
+      ]
+    },
+    "spawnpoint1132": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -49.94067,
+        37.18402,
+        -186.6604
+      ]
+    },
+    "newcontainerPickupInstant1054": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        241.2531,
+        51.02788,
+        222.3044
+      ]
+    },
+    "newcontainerPickupInstant1201": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        441.3077,
+        54.23663,
+        92.74896
+      ]
+    },
+    "newcontainerPickupInstant1454": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        425.5041,
+        9.749525,
+        -314.814
+      ]
+    },
+    "spawnpoint1167": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        492.7321,
+        1.443713,
+        515.1369
+      ]
+    },
+    "spawnpoint1097": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        223.0215,
+        30.13376,
+        555.9837
+      ]
+    },
+    "spawnpoint1129": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        205.9315,
+        54.18858,
+        -212.7349
+      ]
+    },
+    "newcontainerPickupInstant1222": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        781.2092,
+        18.36351,
+        -309.4063
+      ]
+    },
+    "newcontainerPickupInstant1313": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        75.44379,
+        8.652736,
+        583.4629
+      ]
+    },
+    "newcontainerPickupInstant1076": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        620.6718,
+        21.75446,
+        -89.02325
+      ]
+    },
+    "newcontainerPickupInstant1062": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -160.2434,
+        14.68759,
+        -732.2126
+      ]
+    },
+    "newcontainerPickupInstant1061": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        159.0302,
+        2.034158,
+        728.1223
+      ]
+    },
+    "newcontainerPickupInstant1300": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        428.8553,
+        58.27041,
+        -37.25641
+      ]
+    },
+    "spawnpoint1131": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        222.0027,
+        28.5736,
+        491.285
+      ]
+    },
+    "newcontainerPickupInstant1582": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        288.5468,
+        29.08767,
+        -361.6587
+      ]
+    },
+    "newcontainerPickupInstant1025": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        554.8318,
+        6.946269,
+        -217.7039
+      ]
+    },
+    "newcontainerPickupInstant1280": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        81.1449,
+        6.100038,
+        686.3904
+      ]
+    },
+    "spawnpoint1091": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        228.9714,
+        32.17089,
+        309.3771
+      ]
+    },
+    "newcontainerPickupInstant1198": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -45.00995,
+        25.447,
+        -466.74
+      ]
+    },
+    "newcontainerPickupInstant1253": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -392.3573,
+        11.87676,
+        69.43927
+      ]
+    },
+    "newcontainerPickupInstant1310": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -111.73,
+        22.78734,
+        517.8815
+      ]
+    },
+    "newcontainerPickupInstant1372": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -539.2869,
+        6.726534,
+        -399.7898
+      ]
+    },
+    "newcontainerPickupInstant1055": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        321.1071,
+        51.24826,
+        393.6157
+      ]
+    },
+    "newcontainerPickupInstant1119": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -72.07452,
+        30.80029,
+        -210.8018
+      ]
+    },
+    "newcontainerPickupInstant1569": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        614.1033,
+        19.88261,
+        -562.1735
+      ]
+    },
+    "newcontainerPickupInstant1069": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -161.6753,
+        29.80766,
+        33.71161
+      ]
+    },
+    "newcontainerPickupInstant1488": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -503.6442,
+        5.775416,
+        662.2063
+      ]
+    },
+    "newcontainerPickupInstant1496": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        572.6911,
+        27.77626,
+        -53.50586
+      ]
+    },
+    "newcontainerPickupInstant1146": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        643.2739,
+        19.88233,
+        -555.614
+      ]
+    },
+    "newcontainerPickupInstant1427": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        291.3554,
+        73.18077,
+        -95.65326
+      ]
+    },
+    "newcontainerPickupInstant1251": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        740.5167,
+        7.943885,
+        261.1577
+      ]
+    },
+    "newcontainerPickupInstant1348": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -404.0773,
+        11.90949,
+        87.992
+      ]
+    },
+    "spawnpoint1099": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        220.4597,
+        44.71061,
+        -674.5442
+      ]
+    },
+    "newcontainerPickupInstant1474": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        581.0817,
+        26.18376,
+        -65.8595
+      ]
+    },
+    "newcontainerPickupInstant1418": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -617.7262,
+        12.24037,
+        130.1737
+      ]
+    },
+    "spawnpoint1124": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        58.86475,
+        4.900646,
+        731.3536
+      ]
+    },
+    "newcontainerPickupInstant1566": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -433.3479,
+        21.05699,
+        445.9831
+      ]
+    },
+    "newcontainerPickupInstant1381": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -255.549,
+        26.65409,
+        338.4098
+      ]
+    },
+    "newcontainerPickupInstant1429": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        304.3176,
+        48.41581,
+        437.5558
+      ]
+    },
+    "newcontainerPickupInstant1356": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -284.1814,
+        12.23318,
+        -346.6662
+      ]
+    },
+    "newcontainerPickupInstant1237": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -614.8494,
+        17.47396,
+        491.3146
+      ]
+    },
+    "newcontainerPickupInstant1185": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        514.4846,
+        17.71945,
+        -559.6309
+      ]
+    },
+    "newcontainerPickupInstant1257": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        191.5392,
+        26.70261,
+        532.2127
+      ]
+    },
+    "newcontainerPickupInstant1266": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -32.45569,
+        23.15178,
+        540.2651
+      ]
+    },
+    "spawnpoint1150": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        231.0495,
+        28.74257,
+        491.0096
+      ]
+    },
+    "newcontainerPickupInstant1296": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -265.7856,
+        25.68709,
+        678.0944
+      ]
+    },
+    "newcontainerPickupInstant1311": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        822.8401,
+        4.913715,
+        177.567
+      ]
+    },
+    "newcontainerPickupInstant1090": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        439.9803,
+        31.85206,
+        -122.7058
+      ]
+    },
+    "spawnpoint1134": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -368.5635,
+        20.77512,
+        582.5106
+      ]
+    },
+    "newcontainerPickupInstant1589": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        217.0522,
+        40.92521,
+        250.4726
+      ]
+    },
+    "newcontainerPickupInstant1597": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        189.2606,
+        28.63923,
+        -494.0331
+      ]
+    },
+    "newcontainerPickupInstant1567": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        519.0029,
+        10.99845,
+        447.2815
+      ]
+    },
+    "newcontainerPickupInstant1371": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -455.1692,
+        20.75503,
+        565.5717
+      ]
+    },
+    "newcontainerPickupInstant1015": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        160.7163,
+        36.53762,
+        -579.6412
+      ]
+    },
+    "newcontainerPickupInstant1542": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        334.5251,
+        2.330159,
+        -558.2917
+      ]
+    },
+    "spawnpoint1080": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -98.57922,
+        45.51089,
+        -610.6736
+      ]
+    },
+    "newcontainerPickupInstant1091": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        560.307,
+        17.31916,
+        -581.3444
+      ]
+    },
+    "spawnpoint1122": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        333.1996,
+        53.40778,
+        348.3874
+      ]
+    },
+    "newcontainerPickupInstant1007": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        343.636,
+        56.90007,
+        -99.86774
+      ]
+    },
+    "newcontainerPickupInstant1432": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        756.3149,
+        20.08149,
+        -372.4366
+      ]
+    },
+    "newcontainerPickupInstant1315": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        747.4478,
+        19.47437,
+        219.9835
+      ]
+    },
+    "newcontainerPickupInstant1074": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -449.6025,
+        30.85922,
+        297.0171
+      ]
+    },
+    "spawnpoint1147": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        167.0811,
+        64.68377,
+        151.0977
+      ]
+    },
+    "Model": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1065": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        309.9286,
+        3.551785,
+        -591.5099
+      ]
+    },
+    "newcontainerPickupInstant1086": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -230.8383,
+        25.68814,
+        3.505859
+      ]
+    },
+    "newcontainerPickupInstant1331": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        714.4718,
+        21.26722,
+        -85.74518
+      ]
+    },
+    "spawnpoint1130": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        191.214,
+        12.82072,
+        709.4999
+      ]
+    },
+    "newcontainerPickupInstant1314": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        484.7466,
+        56.43933,
+        331.2526
+      ]
+    },
+    "spawnpoint1104": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -410.9117,
+        18.79963,
+        413.2207
+      ]
+    },
+    "ZombieCandySpawnPoints": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1337": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        139.123,
+        11.32008,
+        758.8282
+      ]
+    },
+    "newcontainerPickupInstant1375": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        47.8728,
+        37.19688,
+        -286.2279
+      ]
+    },
+    "newcontainerPickupInstant1071": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -189.2823,
+        26.2075,
+        -393.1133
+      ]
+    },
+    "newcontainerPickupInstant1199": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        533.5652,
+        6.166203,
+        -392.7118
+      ]
+    },
+    "newcontainerPickupInstant1551": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        265.111,
+        67.08035,
+        -155.2727
+      ]
+    },
+    "newcontainerPickupInstant1133": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        704.7781,
+        19.92346,
+        -501.1886
+      ]
+    },
+    "newcontainerPickupInstant1136": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        30.0578,
+        32.30391,
+        -747.317
+      ]
+    },
+    "newcontainerPickupInstant1425": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -732.6967,
+        -0.2662287,
+        -7.045288
+      ]
+    },
+    "newcontainerPickupInstant1189": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        701.4312,
+        28.53698,
+        192.0306
+      ]
+    },
+    "newcontainerPickupInstant1502": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -186.5782,
+        21.15135,
+        515.191
+      ]
+    },
+    "newcontainerPickupInstant1485": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        186.3755,
+        36.94378,
+        -328.4933
+      ]
+    },
+    "spawnpoint1128": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -20.34625,
+        62.31565,
+        30.18182
+      ]
+    },
+    "newcontainerPickupInstant1132": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        184.1942,
+        38.19866,
+        -258.1482
+      ]
+    },
+    "newcontainerPickupInstant1507": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        23.14545,
+        58.52288,
+        130.2318
+      ]
+    },
+    "newcontainerPickupInstant1456": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -526.217,
+        20.7351,
+        434.4874
+      ]
+    },
+    "spawnpoint1107": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        46.6272,
+        13.69838,
+        -780.705
+      ]
+    },
+    "spawnpoint1076": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -49.94946,
+        19.01318,
+        -807.7225
+      ]
+    },
+    "newcontainerPickupInstant1509": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -342.2336,
+        12.09765,
+        -263.1881
+      ]
+    },
+    "newcontainerPickupInstant1290": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        166.4147,
+        76.96192,
+        -165.7531
+      ]
+    },
+    "newcontainerPickupInstant1596": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -412.3298,
+        22.54044,
+        333.3867
+      ]
+    },
+    "spawnpoint1114": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -582.7305,
+        7.542408,
+        -341.6537
+      ]
+    },
+    "newcontainerPickupInstant1406": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        230.3974,
+        29.73793,
+        476.7476
+      ]
+    },
+    "newcontainerPickupInstant1358": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        460.1419,
+        4.123059,
+        -519.3711
+      ]
+    },
+    "newcontainerPickupInstant1475": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        466.5984,
+        3.87049,
+        -544.6636
+      ]
+    },
+    "newcontainerPickupInstant1270": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -454.0866,
+        13.63119,
+        -195.6057
+      ]
+    },
+    "newcontainerPickupInstant1322": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        141.7952,
+        24.64559,
+        -475.1564
+      ]
+    },
+    "newcontainerPickupInstant1247": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -217.882,
+        12.0977,
+        -312.788
+      ]
+    },
+    "newcontainerPickupInstant1576": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        214.4071,
+        2.305964,
+        -748.475
+      ]
+    },
+    "newcontainerPickupInstant1175": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        228.0789,
+        26.69366,
+        -416.6021
+      ]
+    },
+    "newcontainerPickupInstant1586": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        362.2351,
+        59.94004,
+        -75.62701
+      ]
+    },
+    "spawnpoint1163": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        433.3729,
+        46.2981,
+        262.358
+      ]
+    },
+    "newcontainerPickupInstant1009": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -199.662,
+        20.45838,
+        -68.95844
+      ]
+    },
+    "newcontainerPickupInstant1287": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        315.6245,
+        18.10895,
+        -403.6885
+      ]
+    },
+    "newcontainerPickupInstant1344": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -273.4477,
+        12.19113,
+        -370.228
+      ]
+    },
+    "newcontainerPickupInstant1105": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -679.4913,
+        10.69656,
+        3.562073
+      ]
+    },
+    "newcontainerPickupInstant1238": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        27.85968,
+        58.55666,
+        125.894
+      ]
+    },
+    "newcontainerPickupInstant1103": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -458.4659,
+        18.83209,
+        -312.2365
+      ]
+    },
+    "newcontainerPickupInstant1109": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -553.7021,
+        20.49528,
+        476.1968
+      ]
+    },
+    "newcontainerPickupInstant1112": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -214.6873,
+        18.42365,
+        -509.0144
+      ]
+    },
+    "newcontainerPickupInstant1480": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        69.8974,
+        47.91579,
+        226.4896
+      ]
+    },
+    "newcontainerPickupInstant1263": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -276.2777,
+        17.16591,
+        266.4676
+      ]
+    },
+    "newcontainerPickupInstant1519": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -322.1281,
+        12.09763,
+        -241.3403
+      ]
+    },
+    "newcontainerPickupInstant1347": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        272.6613,
+        39.46587,
+        445.2136
+      ]
+    },
+    "OuterSphere": {
+      "scale": [
+        1350.0,
+        1.0,
+        1350.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    },
+    "spawnpoint1154": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        471.8119,
+        59.50904,
+        336.3028
+      ]
+    },
+    "newcontainerPickupInstant1341": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        750.0426,
+        13.7088,
+        236.9738
+      ]
+    },
+    "newcontainerPickupInstant1477": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        800.9711,
+        14.45049,
+        171.8304
+      ]
+    },
+    "newcontainerPickupInstant1190": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -680.3032,
+        1.754657,
+        -271.2551
+      ]
+    },
+    "newcontainerPickupInstant1050": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -487.9603,
+        19.25991,
+        600.7526
+      ]
+    },
+    "newcontainerPickupInstant1213": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        104.1938,
+        48.75593,
+        -213.9252
+      ]
+    },
+    "newcontainerPickupInstant1078": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        84.60254,
+        74.90173,
+        -136.1357
+      ]
+    },
+    "newcontainerPickupInstant1446": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -578.0922,
+        23.82596,
+        395.2503
+      ]
+    },
+    "newcontainerPickupInstant1380": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -468.1212,
+        29.09435,
+        288.7063
+      ]
+    },
+    "newcontainerPickupInstant1242": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -59.8623,
+        21.20458,
+        661.2266
+      ]
+    },
+    "newcontainerPickupInstant1528": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -252.2219,
+        27.99147,
+        237.672
+      ]
+    },
+    "newcontainerPickupInstant1016": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -546.7578,
+        14.61782,
+        -231.5666
+      ]
+    },
+    "newcontainerPickupInstant1221": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        155.9596,
+        68.15125,
+        145.6458
+      ]
+    },
+    "spawnpoint1090": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -318.1365,
+        12.09755,
+        -148.1466
+      ]
+    },
+    "newcontainerPickupInstant1364": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -84.34509,
+        31.60248,
+        211.9807
+      ]
+    },
+    "newcontainerPickupInstant1459": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -243.82,
+        5.222248,
+        -519.4491
+      ]
+    },
+    "newcontainerPickupInstant1275": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        113.9236,
+        38.05218,
+        -675.7104
+      ]
+    },
+    "newcontainerPickupInstant1052": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        608.8844,
+        5.326222,
+        -164.5686
+      ]
+    },
+    "newcontainerPickupInstant1402": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -216.4473,
+        -1.217784,
+        823.6532
+      ]
+    },
+    "newcontainerPickupInstant1517": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -110.8157,
+        42.75741,
+        -741.5969
+      ]
+    },
+    "newcontainerPickupInstant1115": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        297.0627,
+        79.41425,
+        120.5909
+      ]
+    },
+    "spawnpoint1079": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        519.6329,
+        36.52816,
+        -103.3345
+      ]
+    },
+    "spawnpoint1087": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -156.7051,
+        39.34635,
+        114.8602
+      ]
+    },
+    "newcontainerPickupInstant1171": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -675.5729,
+        10.22491,
+        -103.6741
+      ]
+    },
+    "spawnpoint1133": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        260.7358,
+        31.10305,
+        -352.8071
+      ]
+    },
+    "newcontainerPickupInstant1200": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        653.2007,
+        24.22212,
+        265.4024
+      ]
+    },
+    "newcontainerPickupInstant1053": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        821.9835,
+        5.682138,
+        175.0789
+      ]
+    },
+    "newcontainerPickupInstant1219": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        39.94934,
+        36.53772,
+        -638.4106
+      ]
+    },
+    "newcontainerPickupInstant1500": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -348.8506,
+        3.80243,
+        733.9198
+      ]
+    },
+    "newcontainerPickupInstant1172": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        755.2502,
+        3.364816,
+        -248.5964
+      ]
+    },
+    "newcontainerPickupInstant1044": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        640.0304,
+        19.88266,
+        -455.4625
+      ]
+    },
+    "spawnpoint1136": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -164.6453,
+        28.835,
+        -382.4181
+      ]
+    },
+    "newcontainerPickupInstant1345": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -675.4285,
+        2.16053,
+        -270.679
+      ]
+    },
+    "spawnpoint1148": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -155.3287,
+        44.35716,
+        370.5506
+      ]
+    },
+    "newcontainerPickupInstant1265": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -520.1475,
+        11.47345,
+        -105.426
+      ]
+    },
+    "newcontainerPickupInstant1578": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        88.71405,
+        39.29517,
+        271.447
+      ]
+    },
+    "newcontainerPickupInstant1033": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        324.7228,
+        6.204174,
+        665.7311
+      ]
+    },
+    "newcontainerPickupInstant1215": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        141.8868,
+        40.51765,
+        -681.5491
+      ]
+    },
+    "newcontainerPickupInstant1066": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -234.1672,
+        13.84307,
+        -408.1077
+      ]
+    },
+    "newcontainerPickupInstant1527": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        347.7762,
+        69.05419,
+        -68.03528
+      ]
+    },
+    "newcontainerPickupInstant1413": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -201.9329,
+        45.67428,
+        263.9032
+      ]
+    },
+    "newcontainerPickupInstant1022": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        84.77014,
+        5.876908,
+        688.764
+      ]
+    },
+    "spawnpoint1118": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -485.1382,
+        15.0996,
+        -269.9789
+      ]
+    },
+    "newcontainerPickupInstant1166": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -438.5737,
+        27.65269,
+        318.3189
+      ]
+    },
+    "spawnpoint1126": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -1.641846,
+        2.293954,
+        816.8774
+      ]
+    },
+    "newcontainerPickupInstant1101": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        37.50745,
+        -0.4028783,
+        860.1679
+      ]
+    },
+    "newcontainerPickupInstant1533": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -525.0044,
+        17.52113,
+        598.2195
+      ]
+    },
+    "newcontainerPickupInstant1536": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        400.887,
+        69.43857,
+        64.13794
+      ]
+    },
+    "newcontainerPickupInstant1196": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        266.0987,
+        32.76445,
+        300.8988
+      ]
+    },
+    "newcontainerPickupInstant1245": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -831.4957,
+        -0.6495936,
+        278.536
+      ]
+    },
+    "newcontainerPickupInstant1028": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        247.1784,
+        40.66755,
+        590.1414
+      ]
+    },
+    "newcontainerPickupInstant1563": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -0.2565308,
+        36.6615,
+        -675.897
+      ]
+    },
+    "newcontainerPickupInstant1279": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        132.6463,
+        82.44223,
+        -121.299
+      ]
+    },
+    "newcontainerPickupInstant1186": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        232.852,
+        33.89517,
+        -564.9835
+      ]
+    },
+    "spawnpoint1100": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -315.6689,
+        37.7959,
+        677.5979
+      ]
+    },
+    "newcontainerPickupInstant1392": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        818.4454,
+        17.18837,
+        60.48175
+      ]
+    },
+    "newcontainerPickupInstant1212": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        347.9454,
+        33.47856,
+        210.84
+      ]
+    },
+    "newcontainerPickupInstant1018": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -391.6917,
+        15.1053,
+        673.1638
+      ]
+    },
+    "spawnpoint1117": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -128.5359,
+        49.2537,
+        -676.5797
+      ]
+    },
+    "spawnpoint1145": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -82.56366,
+        40.93523,
+        58.62354
+      ]
+    },
+    "newcontainerPickupInstant1102": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        247.4985,
+        88.83427,
+        -17.58295
+      ]
+    },
+    "newcontainerPickupInstant1444": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -769.2046,
+        -1.587607,
+        428.935
+      ]
+    },
+    "newcontainerPickupInstant1386": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -750.4449,
+        0.002211592,
+        -28.66565
+      ]
+    },
+    "newcontainerPickupInstant1178": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -9.653076,
+        42.0886,
+        -201.1145
+      ]
+    },
+    "newcontainerPickupInstant1478": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -10.29956,
+        62.82335,
+        38.55139
+      ]
+    },
+    "newcontainerPickupInstant1285": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        185.859,
+        88.70698,
+        86.48914
+      ]
+    },
+    "newcontainerPickupInstant1288": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        517.9227,
+        7.059943,
+        456.6031
+      ]
+    },
+    "newcontainerPickupInstant1204": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        169.1563,
+        3.886826,
+        810.541
+      ]
+    },
+    "newcontainerPickupInstant1467": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -526.7788,
+        12.05956,
+        81.95575
+      ]
+    },
+    "newcontainerPickupInstant1397": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        540.5703,
+        -0.3781068,
+        -624.0266
+      ]
+    },
+    "spawnpoint1146": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -412.9493,
+        -1.697258,
+        -453.1512
+      ]
+    },
+    "newcontainerPickupInstant1096": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -635.1938,
+        -1.213435,
+        -367.6728
+      ]
+    },
+    "newcontainerPickupInstant1504": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        474.4911,
+        5.651874,
+        -477.5386
+      ]
+    },
+    "spawnpoint1161": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        687.6804,
+        5.787171,
+        -127.3675
+      ]
+    },
+    "newcontainerPickupInstant1360": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        211.6326,
+        38.04056,
+        260.3333
+      ]
+    },
+    "newcontainerPickupInstant1121": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        65.70868,
+        34.72697,
+        -520.2288
+      ]
+    },
+    "newcontainerPickupInstant1244": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -184.2464,
+        27.073,
+        -292.6564
+      ]
+    },
+    "newcontainerPickupInstant1550": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        75.19318,
+        45.05228,
+        -713.0178
+      ]
+    },
+    "newcontainerPickupInstant1298": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        292.5725,
+        51.38776,
+        504.9351
+      ]
+    },
+    "newcontainerPickupInstant1535": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        379.6909,
+        71.70139,
+        -12.41785
+      ]
+    },
+    "newcontainerPickupInstant1297": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        5.253357,
+        6.032497,
+        788.1495
+      ]
+    },
+    "newcontainerPickupInstant1343": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -117.8967,
+        21.18733,
+        762.2645
+      ]
+    },
+    "newcontainerPickupInstant1131": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -204.1572,
+        -1.833536,
+        -589.5886
+      ]
+    },
+    "newcontainerPickupInstant1155": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -501.2487,
+        11.47341,
+        -73.56879
+      ]
+    },
+    "newcontainerPickupInstant1159": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        98.47601,
+        39.48219,
+        -681.6285
+      ]
+    },
+    "newcontainerPickupInstant1448": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -66.76672,
+        47.72744,
+        -705.2529
+      ]
+    },
+    "newcontainerPickupInstant1116": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -278.3561,
+        28.67604,
+        445.2263
+      ]
+    },
+    "spawnpoint1158": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -29.02869,
+        9.186951,
+        807.3156
+      ]
+    },
+    "spawnpoint1092": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -733.5447,
+        -0.7356997,
+        112.1525
+      ]
+    },
+    "newcontainerPickupInstant1452": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        492.4183,
+        8.090252,
+        -456.2328
+      ]
+    },
+    "newcontainerPickupInstant1081": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        99.71393,
+        64.02596,
+        -178.2412
+      ]
+    },
+    "spawnpoint1123": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        529.4187,
+        0.8459078,
+        -612.355
+      ]
+    },
+    "newcontainerPickupInstant1451": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        500.2732,
+        30.81735,
+        199.1567
+      ]
+    },
+    "newcontainerPickupInstant1325": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        311.5388,
+        51.5265,
+        451.4209
+      ]
+    },
+    "newcontainerPickupInstant1497": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        525.8159,
+        18.32021,
+        -472.7299
+      ]
+    },
+    "newcontainerPickupInstant1135": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        745.4292,
+        -1.705,
+        -140.5979
+      ]
+    },
+    "newcontainerPickupInstant1165": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        812.7275,
+        5.594716,
+        -291.7564
+      ]
+    },
+    "newcontainerPickupInstant1377": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        220.6584,
+        27.18597,
+        518.3381
+      ]
+    },
+    "newcontainerPickupInstant1490": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        4.943726,
+        34.22855,
+        -260.6741
+      ]
+    },
+    "newcontainerPickupInstant1035": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        69.2262,
+        8.65278,
+        567.9476
+      ]
+    },
+    "newcontainerPickupInstant1398": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -634.8153,
+        11.32621,
+        516.1467
+      ]
+    },
+    "newcontainerPickupInstant1122": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -115.5099,
+        30.05994,
+        -112.8643
+      ]
+    },
+    "spawnpoint1108": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -352.7913,
+        5.975345,
+        -432.5466
+      ]
+    },
+    "newcontainerPickupInstant1123": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -120.4105,
+        37.67636,
+        179.427
+      ]
+    },
+    "AirtransportLineNormal": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1283": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -746.8263,
+        31.02509,
+        378.2284
+      ]
+    },
+    "newcontainerPickupInstant1505": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        476.8613,
+        44.8665,
+        -157.9091
+      ]
+    },
+    "newcontainerPickupInstant1577": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -719.3204,
+        14.07134,
+        162.8409
+      ]
+    },
+    "newcontainerPickupInstant1575": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        527.0626,
+        46.15048,
+        99.62036
+      ]
+    },
+    "newcontainerPickupInstant1142": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        115.0471,
+        26.15865,
+        -493.1149
+      ]
+    },
+    "newcontainerPickupInstant1469": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -58.2384,
+        28.27593,
+        274.1297
+      ]
+    },
+    "newcontainerPickupInstant1355": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        289.1818,
+        14.18208,
+        -626.449
+      ]
+    },
+    "newcontainerPickupInstant1207": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        298.6699,
+        14.21332,
+        -542.6346
+      ]
+    },
+    "spawnpoint1081": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -95.32922,
+        49.68822,
+        -730.1421
+      ]
+    },
+    "newcontainerPickupInstant1024": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -449.3115,
+        18.61259,
+        613.6701
+      ]
+    },
+    "newcontainerPickupInstant1205": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -394.1647,
+        20.77126,
+        573.1466
+      ]
+    },
+    "newcontainerPickupInstant1203": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -373.0662,
+        14.18093,
+        160.6434
+      ]
+    },
+    "newcontainerPickupInstant1284": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        213.3538,
+        34.8718,
+        -396.1611
+      ]
+    },
+    "spawnpoint1127": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        380.4707,
+        71.98225,
+        80.43933
+      ]
+    },
+    "newcontainerPickupInstant1501": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        869.1722,
+        7.45499,
+        80.96979
+      ]
+    },
+    "newcontainerPickupInstant1534": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        439.7437,
+        0.4323675,
+        -338.9695
+      ]
+    },
+    "newcontainerPickupInstant1292": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        448.8694,
+        32.30717,
+        -214.7453
+      ]
+    },
+    "newcontainerPickupInstant1241": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        303.5185,
+        6.861222,
+        -600.7874
+      ]
+    },
+    "newcontainerPickupInstant1591": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -131.6541,
+        34.82911,
+        -2.807861
+      ]
+    },
+    "newcontainerPickupInstant1574": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -335.2013,
+        21.26311,
+        524.0987
+      ]
+    },
+    "newcontainerPickupInstant1092": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        140.3058,
+        13.87683,
+        666.35
+      ]
+    },
+    "newcontainerPickupInstant1089": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        425.5912,
+        62.71677,
+        364.5826
+      ]
+    },
+    "newcontainerPickupInstant1391": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -55.4259,
+        27.48673,
+        286.9155
+      ]
+    },
+    "newcontainerPickupInstant1234": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        576.1782,
+        27.05476,
+        -75.41956
+      ]
+    },
+    "newcontainerPickupInstant1532": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        595.361,
+        30.41678,
+        260.4391
+      ]
+    },
+    "newcontainerPickupInstant1564": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        586.197,
+        5.770563,
+        -187.2561
+      ]
+    },
+    "newcontainerPickupInstant1223": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        209.1013,
+        37.1437,
+        -270.5438
+      ]
+    },
+    "newcontainerPickupInstant1473": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        686.6492,
+        4.980202,
+        298.3654
+      ]
+    },
+    "newcontainerPickupInstant1512": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        1.657471,
+        58.08298,
+        122.0089
+      ]
+    },
+    "newcontainerPickupInstant1554": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -366.2669,
+        20.60505,
+        556.4435
+      ]
+    },
+    "spawnpoint1084": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -194.0163,
+        -1.483541,
+        -719.3805
+      ]
+    },
+    "newcontainerPickupInstant1139": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        798.7565,
+        -1.622487,
+        -137.4333
+      ]
+    },
+    "newcontainerPickupInstant1264": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        9.167236,
+        56.21614,
+        137.2571
+      ]
+    },
+    "LevelDriftBottle (4)": {
+      "scale": null,
+      "pos": null
+    },
+    "newcontainerPickupInstant1412": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -20.58099,
+        15.70921,
+        -812.2974
+      ]
+    },
+    "spawnpoint1165": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -730.6163,
+        31.11526,
+        396.1558
+      ]
+    },
+    "newcontainerPickupInstant1590": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -500.0524,
+        12.00838,
+        81.2998
+      ]
+    },
+    "newcontainerPickupInstant1518": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        834.6271,
+        5.87332,
+        -305.245
+      ]
+    },
+    "newcontainerPickupInstant1384": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -365.126,
+        13.83951,
+        308.9271
+      ]
+    },
+    "newcontainerPickupInstant1600": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        316.6302,
+        6.174344,
+        674.7268
+      ]
+    },
+    "newcontainerPickupInstant1449": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -32.19025,
+        21.20447,
+        679.6076
+      ]
+    },
+    "newcontainerPickupInstant1289": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -412.3003,
+        23.22627,
+        171.6186
+      ]
+    },
+    "newcontainerPickupInstant1262": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -729.9305,
+        43.7494,
+        212.2894
+      ]
+    },
+    "LevelDriftBottle": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -567.1,
+        6.101,
+        -373.1
+      ]
+    },
+    "newcontainerPickupInstant1125": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        674.8126,
+        21.37083,
+        -76.31818
+      ]
+    },
+    "newcontainerPickupInstant1362": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -6.518494,
+        46.22307,
+        -727.0313
+      ]
+    },
+    "newcontainerPickupInstant1148": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -374.0767,
+        24.42778,
+        657.1665
+      ]
+    },
+    "newcontainerPickupInstant1489": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        49.20447,
+        56.7683,
+        109.3887
+      ]
+    },
+    "spawnpoint1121": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        324.5516,
+        88.83424,
+        21.17944
+      ]
+    },
+    "spawnpoint1095": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -478.7445,
+        18.41262,
+        337.2178
+      ]
+    },
+    "newcontainerPickupInstant1173": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -472.469,
+        11.47348,
+        -131.3944
+      ]
+    },
+    "newcontainerPickupInstant1354": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        237.0875,
+        26.59039,
+        -433.5977
+      ]
+    },
+    "newcontainerPickupInstant1379": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        517.7133,
+        1.878209,
+        -607.1903
+      ]
+    },
+    "newcontainerPickupInstant1592": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        193.9768,
+        81.20969,
+        -143.9901
+      ]
+    },
+    "AirtransportLineRanked": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "spawnpoint1106": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -97.34393,
+        50.7599,
+        -726.6335
+      ]
+    },
+    "newcontainerPickupInstant1117": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -225.7262,
+        44.56931,
+        185.3341
+      ]
+    },
+    "newcontainerPickupInstant1462": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        513.2059,
+        40.90501,
+        -128.2013
+      ]
+    },
+    "newcontainerPickupInstant1094": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        735.2126,
+        21.85648,
+        179.4813
+      ]
+    },
+    "newcontainerPickupInstant1068": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -195.708,
+        21.02132,
+        534.6784
+      ]
+    },
+    "newcontainerPickupInstant1334": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -591.5698,
+        11.57259,
+        28.71777
+      ]
+    },
+    "newcontainerPickupInstant1316": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -469.4958,
+        19.44124,
+        341.5709
+      ]
+    },
+    "spawnpoint1098": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -412.1915,
+        26.4305,
+        202.5341
+      ]
+    },
+    "newcontainerPickupInstant1595": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -215.0804,
+        45.67662,
+        390.3365
+      ]
+    },
+    "spawnpoint1111": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -38.04523,
+        23.11545,
+        500.7534
+      ]
+    },
+    "newcontainerPickupInstant1111": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        455.4614,
+        54.88004,
+        291.7799
+      ]
+    },
+    "newcontainerPickupInstant1191": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -68.83997,
+        21.20458,
+        643.5591
+      ]
+    },
+    "newcontainerPickupInstant1389": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        585.8462,
+        21.61929,
+        378.9142
+      ]
+    },
+    "newcontainerPickupInstant1167": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        580.2823,
+        19.9523,
+        -431.9958
+      ]
+    },
+    "newcontainerPickupInstant1209": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -425.3542,
+        0.2481467,
+        -440.7606
+      ]
+    },
+    "newcontainerPickupInstant1305": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -3.564026,
+        31.50758,
+        255.989
+      ]
+    },
+    "spawnpoint1078": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        184.3221,
+        33.36958,
+        393.9094
+      ]
+    },
+    "MissionSupply": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1014": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        478.329,
+        55.21079,
+        314.7216
+      ]
+    },
+    "newcontainerPickupInstant1466": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -54.27814,
+        21.20457,
+        666.6541
+      ]
+    },
+    "newcontainerPickupInstant1433": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        862.978,
+        8.838821,
+        0.7940674
+      ]
+    },
+    "newcontainerPickupInstant1226": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -356.497,
+        27.1505,
+        643.6937
+      ]
+    },
+    "newcontainerPickupInstant1540": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        153.4001,
+        81.03839,
+        -149.7592
+      ]
+    },
+    "newcontainerPickupInstant1327": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        292.0642,
+        88.8342,
+        71.85327
+      ]
+    },
+    "newcontainerPickupInstant1583": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        705.8072,
+        19.91296,
+        -331.0263
+      ]
+    },
+    "newcontainerPickupInstant1531": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -356.8069,
+        13.7064,
+        194.1768
+      ]
+    },
+    "newcontainerPickupInstant1431": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -184.3024,
+        24.75262,
+        -531.2603
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1385": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        472.7196,
+        46.9528,
+        97.6261
+      ]
+    },
+    "newcontainerPickupInstant1229": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -448.3123,
+        13.87358,
+        111.0011
+      ]
+    },
+    "newcontainerPickupInstant1104": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        55.86493,
+        74.65037,
+        61.92285
+      ]
+    },
+    "spawnpoint1089": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -365.8789,
+        11.54128,
+        8.874756
+      ]
+    },
+    "newcontainerPickupInstant1383": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -70.41644,
+        21.20439,
+        749.7051
+      ]
+    },
+    "spawnpoint1085": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        546.5091,
+        33.52702,
+        208.5661
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        900.0,
+        1.0,
+        900.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    },
+    "newcontainerPickupInstant1041": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -278.3473,
+        12.22357,
+        -360.1416
+      ]
+    },
+    "newcontainerPickupInstant1395": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -694.5143,
+        2.37994,
+        38.50464
+      ]
+    },
+    "newcontainerPickupInstant1008": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -197.8658,
+        39.32346,
+        97.67651
+      ]
+    },
+    "newcontainerPickupInstant1346": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        425.5378,
+        32.07717,
+        -146.3771
+      ]
+    },
+    "newcontainerPickupInstant1317": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        346.3364,
+        39.98357,
+        571.6688
+      ]
+    },
+    "newcontainerPickupInstant1211": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -63.07452,
+        23.59844,
+        408.5371
+      ]
+    },
+    "newcontainerPickupInstant1114": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        5.584045,
+        4.829682,
+        -822.7968
+      ]
+    },
+    "newcontainerPickupInstant1239": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -69.93494,
+        30.08273,
+        221.9951
+      ]
+    },
+    "newcontainerPickupInstant1407": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -463.3563,
+        18.35956,
+        -341.0685
+      ]
+    },
+    "newcontainerPickupInstant1232": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -407.5144,
+        12.38748,
+        -367.8009
+      ]
+    },
+    "newcontainerPickupInstant1010": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        195.6076,
+        34.79506,
+        -546.2012
+      ]
+    },
+    "newcontainerPickupInstant1108": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -715.4402,
+        0.02416972,
+        26.50763
+      ]
+    },
+    "newcontainerPickupInstant1361": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -343.537,
+        1.193212,
+        743.6012
+      ]
+    },
+    "newcontainerPickupInstant1332": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -330.4251,
+        18.88308,
+        485.6371
+      ]
+    },
+    "newcontainerPickupInstant1484": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        112.5224,
+        0.6753515,
+        845.8827
+      ]
+    },
+    "newcontainerPickupInstant1206": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        -674.5503,
+        2.450508,
+        -298.3259
+      ]
+    },
+    "newcontainerPickupInstant1085": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        86.5769,
+        5.21298,
+        755.33
+      ]
+    }
+  },
+  "PVP_NeoParadise_Mode_BattleRoyale.unity": {
+    "MissionSupply": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineRanked": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNormal": {
+      "scale": null,
+      "pos": null
+    },
+    "scene_not_in_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "OuterSphere": {
+      "scale": [
+        1590.0,
+        1.0,
+        1600.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNewbie": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        1200.0,
+        1.0,
+        1200.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    }
+  },
+  "PVP_Azores_Mode_BattleRoyale.unity": {
+    "MissionSupply": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "scene_not_in_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "scene_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        -20.085,
+        0.0
+      ]
+    },
+    "AirtransportLineNew": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLine": {
+      "scale": null,
+      "pos": null
+    },
+    "AirtransportLineRank": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "OuterSphere": {
+      "scale": [
+        1600.0,
+        1.0,
+        1600.0
+      ],
+      "pos": [
+        -87.0,
+        350.0,
+        -167.0
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        1400.0,
+        1.0,
+        1400.0
+      ],
+      "pos": [
+        -87.0,
+        350.0,
+        -167.0
+      ]
+    }
+  },
+  "PVP_Sonoran_Mode_BattleRoyale.unity": {
+    "MissionSupply": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineRanked": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Cylinder1ndnew": {
+      "scale": [
+        2000.0,
+        1.0,
+        2000.0
+      ],
+      "pos": [
+        544.0,
+        0.0,
+        4.0
+      ]
+    },
+    "Cylinder (8)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        451.0,
+        0.0,
+        194.0
+      ]
+    },
+    "AirtransportLineNormal": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Cylinder (1)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        490.0,
+        0.0,
+        -76.0
+      ]
+    },
+    "Cylinder (5)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        249.0,
+        0.0,
+        363.0
+      ]
+    },
+    "Cylinder1st": {
+      "scale": [
+        2900.0,
+        1.0,
+        2900.0
+      ],
+      "pos": [
+        600.0,
+        0.0,
+        123.0
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        810.6934,
+        0.0,
+        810.6934
+      ],
+      "pos": [
+        -16.0,
+        360.0,
+        8.0
+      ]
+    },
+    "SafeZoneReference": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNewbie": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "OuterSphere": {
+      "scale": [
+        996.8517,
+        0.0,
+        996.8514
+      ],
+      "pos": [
+        -10.0,
+        360.0,
+        4.0
+      ]
+    },
+    "Cylinder (7)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        600.0,
+        0.0,
+        41.0
+      ]
+    },
+    "Cylinder (6)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        620.0,
+        0.0,
+        363.0
+      ]
+    },
+    "Cylinder (10)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        918.0,
+        0.0,
+        -140.0
+      ]
+    },
+    "Cylinder": {
+      "scale": [
+        2400.0,
+        1.0,
+        2400.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "scene_not_in_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Cylinder (9)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        918.0,
+        0.0,
+        172.0
+      ]
+    },
+    "Cylinder (2)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        474.0,
+        0.0,
+        412.0
+      ]
+    },
+    "Cylinder2ndCenternew": {
+      "scale": [
+        900.0,
+        1.0,
+        900.0
+      ],
+      "pos": [
+        544.0,
+        0.0,
+        4.0
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "Cylinder (11)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        719.0,
+        0.0,
+        -197.0
+      ]
+    },
+    "Cylinder2ndCenter": {
+      "scale": [
+        1800.0,
+        1.0,
+        1800.0
+      ],
+      "pos": [
+        600.0,
+        0.0,
+        123.0
+      ]
+    },
+    "Cylinder (4)": {
+      "scale": [
+        1100.0,
+        1.0,
+        1100.0
+      ],
+      "pos": [
+        368.0,
+        0.0,
+        -2.0
+      ]
+    }
+  },
+  "PVP_NeoParadise_MAX_Mode_BattleRoyale.unity": {
+    "AirtransportLineRanked": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNormal": {
+      "scale": null,
+      "pos": null
+    },
+    "OuterSphere": {
+      "scale": [
+        1590.0,
+        1.0,
+        1600.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    },
+    "AirtransportLines": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "AirtransportLineNewbie": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "scene_not_in_streamer": {
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "pos": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "InnerSphere": {
+      "scale": [
+        1200.0,
+        1.0,
+        1200.0
+      ],
+      "pos": [
+        0.0,
+        360.0,
+        0.0
+      ]
+    }
+  }
+}

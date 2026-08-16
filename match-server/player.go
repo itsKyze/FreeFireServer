@@ -103,6 +103,12 @@ func resolvePlayer(tok string) joinPlayer {
 	if claims.Name != "" {
 		p.Name = claims.Name
 	}
+	if claims.MapID != 0 {
+		p.MapID = claims.MapID
+	}
+	if claims.GameMode != 0 {
+		p.GameMode = claims.GameMode
+	}
 	if s := claims.Show; s != nil {
 		p.Avatar, p.Color, p.Head, p.Banner = s.Avatar, s.Color, s.Head, s.Banner
 		p.Clothes, p.Slots = s.Clothes, s.Slots
@@ -112,15 +118,14 @@ func resolvePlayer(tok string) joinPlayer {
 			p.BattleFlag = s.BattleFlag
 		}
 	}
-	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d avatar=%d clothes=%d slots=%d emotes=%d",
-		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
+	log.Printf("[mm-udp] prepare_token OK: acc=%d name=%q region=%q role=%d match=%d map=%d mode=%d avatar=%d clothes=%d slots=%d emotes=%d",
+		p.AccountID, p.Name, claims.Region, p.Role, claims.MatchID, p.MapID, p.GameMode, p.Avatar, len(p.Clothes), len(p.Slots), len(p.Emotes))
 	return p
 }
 
 // choosePlayerSpawn sets pl's authoritative spawn transform (cmd 101
 // OGJKHJAFNHB.CCIKDFGDBAM/CCDDHEBKMGD): a fixed MATCH_SPAWN position for testing, or
-// a random CS city's fence for the local faction, facing the opposing fence. Returns
-// the chosen arena (empty for the fixed override) so the session can remember it.
+// a mode-specific arena / random CS city's fence for the local faction.
 func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	if cfg.spawn != nil {
 		pl.SpawnPos, pl.SpawnFace = *cfg.spawn, cfg.spawnFace
@@ -130,6 +135,32 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		return csArena{}
 	}
 
+	// 1. Training Grounds (AlphaIsland - MapID 7 / GameMode 23)
+	if pl.MapID == 7 || pl.GameMode == 23 {
+		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
+		log.Printf("[mm-udp] Training Grounds spawn: pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return trainingArena
+	}
+
+	// 2. Lone Wolf 1v1 (GameMode 49)
+	if pl.GameMode == 49 {
+		arena := nextLoneWolfArena()
+		pl.SpawnPos, pl.SpawnFace = arena.spawnFor(localFaction)
+		log.Printf("[mm-udp] Lone Wolf spawn: cage=%q faction=%d pos=(%.1f,%.1f,%.1f)",
+			arena.City, localFaction, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return arena
+	}
+
+	// 3. Battle Royale (GameMode 1 = Ranked BR, 2 = Classic BR)
+	if pl.GameMode == 1 || pl.GameMode == 2 {
+		// Waiting Island pre-drop or map spawn
+		pl.SpawnPos, pl.SpawnFace = waitingIslandArena.spawnFor(localFaction)
+		log.Printf("[mm-udp] BR spawn (Waiting Island / Map=%d): pos=(%.1f,%.1f,%.1f)",
+			pl.MapID, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+		return waitingIslandArena
+	}
+
+	// 4. Contra Squad (CS) rotation
 	var available []csArena
 	for _, arena := range allArenas() {
 		if !used[arena] {
@@ -137,9 +168,8 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 		}
 	}
 
-	// Já utilizou todas as arenas.
 	if len(available) == 0 {
-		clear(used) // ou delete() em loop se Go < 1.21
+		clear(used)
 		available = append(available, allArenas()...)
 	}
 

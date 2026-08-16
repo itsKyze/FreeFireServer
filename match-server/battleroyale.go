@@ -10,126 +10,147 @@ import (
 	"libmadoka/match-server/packet"
 )
 
-// battleroyale.go — Battle Royale / Ranked mode support:
-//   - SafeZone (blue zone / gas ring) phase table for Bermuda
-//   - AirDrop spawn coordinates (land-only, no ocean drops)
-//   - Vending Machine (in-game shop) fixed coordinates for Bermuda
-//   - Zombie / PVE bot spawn point list
-//
-// This file is companion data to safezone.go (CS-only zone logic); the BR zone
-// functions here are NOT yet wired into match.go — they are ready to be called
-// once a BR game-mode handler is implemented.
+// battleroyale.go — Multi-Map Battle Royale / Ranked mode support:
+//   - SafeZone (blue zone / gas ring) phase tables for all maps (Bermuda, Purgatory, Kalahari, Alpine, Bermuda Remastered)
+//   - AirDrop spawn coordinates (land-only, verified non-ocean positions extracted from Unity scenes)
+//   - Vending Machine (in-game shop) coordinates across all BR maps
+//   - BR Ranked MMR and score delta calculation (placement, kills, damage, survival)
+//   - Zombie / PVE bot spawn point list per map
 
 // ──────────────────────────────────────────────────────────────────────────────
-// SafeZone phases — Bermuda Battle Royale (GameZoneInfoDec CSV + SafeZoneConfig)
+// SafeZone phases & Map Geometry
 // ──────────────────────────────────────────────────────────────────────────────
 
 // BRZonePhase describes one phase of the Battle Royale blue zone.
-// Center is the world-space metres of the next circle's centre;
-// WaitDur is how long BEFORE the shrink starts;
-// ShrinkDur is how long the shrink takes;
-// OuterR / InnerR are radii in metres;
-// DmgPerTick is HP lost every 2 seconds while outside the zone.
 type BRZonePhase struct {
-	Name      string
-	Center    message.Vec3 // target circle centre (chosen at phase start)
-	OuterR    float64
-	InnerR    float64
-	WaitDur   time.Duration // wait (players can move in) before shrink starts
-	ShrinkDur time.Duration // time to shrink OuterR → InnerR
-	DmgPerTick int          // HP per 2 s outside zone
+	Name       string
+	Center     message.Vec3  // target circle centre (chosen at phase start)
+	OuterR     float64       // starting radius in metres
+	InnerR     float64       // ending radius in metres
+	WaitDur    time.Duration // wait before shrink starts
+	ShrinkDur  time.Duration // time to shrink OuterR -> InnerR
+	DmgPerTick int           // HP lost per 2 s outside zone
 }
 
-// brZonePhases is the Bermuda BR zone table (8 phases + final).
-// Values from SafeZoneConfig CSV and server-side timing in the reference.
-// Phase 0 = full-map starting circle; Phase 8 = final tiny circle.
-// Centers for phases 2+ are randomised toward the previous circle's edge at runtime.
-var brZonePhases = []BRZonePhase{
-	// Phase 0 — full map, waiting for drop
+// BRMapInfo defines the geometry, airdrops, and vending machines for a BR map.
+type BRMapInfo struct {
+	MapID           uint32
+	Name            string
+	Center          message.Vec3
+	OuterRadius     float64
+	InnerRadius     float64
+	ZonePhases      []BRZonePhase
+	AirDropSpawns   []message.Vec3
+	VendingMachines []VendingMachine
+	Spawns          []message.Vec3
+}
+
+// defaultBRZonePhases is the standard 8-phase BR circle schedule.
+var defaultBRZonePhases = []BRZonePhase{
 	{Name: "Phase0-Waiting", OuterR: 1200.0, InnerR: 800.0, WaitDur: 180 * time.Second, ShrinkDur: 120 * time.Second, DmgPerTick: 0},
-	// Phase 1 — first circle appears
 	{Name: "Phase1", OuterR: 800.0, InnerR: 500.0, WaitDur: 150 * time.Second, ShrinkDur: 120 * time.Second, DmgPerTick: 1},
-	// Phase 2
 	{Name: "Phase2", OuterR: 500.0, InnerR: 280.0, WaitDur: 100 * time.Second, ShrinkDur: 90 * time.Second, DmgPerTick: 2},
-	// Phase 3
 	{Name: "Phase3", OuterR: 280.0, InnerR: 150.0, WaitDur: 75 * time.Second, ShrinkDur: 75 * time.Second, DmgPerTick: 4},
-	// Phase 4
 	{Name: "Phase4", OuterR: 150.0, InnerR: 80.0, WaitDur: 60 * time.Second, ShrinkDur: 60 * time.Second, DmgPerTick: 6},
-	// Phase 5
 	{Name: "Phase5", OuterR: 80.0, InnerR: 40.0, WaitDur: 45 * time.Second, ShrinkDur: 45 * time.Second, DmgPerTick: 8},
-	// Phase 6
 	{Name: "Phase6", OuterR: 40.0, InnerR: 15.0, WaitDur: 30 * time.Second, ShrinkDur: 40 * time.Second, DmgPerTick: 10},
-	// Phase 7 (final)
 	{Name: "Phase7-Final", OuterR: 15.0, InnerR: 3.0, WaitDur: 20 * time.Second, ShrinkDur: 30 * time.Second, DmgPerTick: 15},
 }
 
-// brMapCenter is Bermuda's exact geographical centre extracted from
-// PVP_Paradise_Mode_BattleRoyale.unity (SafeZone OuterSphere / AirtransportLine center).
-var brMapCenter = message.Vec3{X: 531.0, Y: 350.0, Z: 54.0}
+// ──────────────────────────────────────────────────────────────────────────────
+// Multi-Map Database (Coordinates extracted from 2022 Unity Scenes)
+// ──────────────────────────────────────────────────────────────────────────────
 
-// brZoneRadius returns (outerR, innerR) for the given phase index.
-func brZoneRadius(phase int) (outer, inner float64) {
-	if phase < 0 {
-		phase = 0
-	}
-	if phase >= len(brZonePhases) {
-		phase = len(brZonePhases) - 1
-	}
-	p := brZonePhases[phase]
-	return p.OuterR, p.InnerR
+// Map 1: Bermuda (Paradise)
+var bermudaAirDropSpawns = []message.Vec3{
+	v(365.0, 22.0, -260.0), // Factory Industrial roof
+	v(157.0, 5.0, -150.0),  // Clock Tower plaza
+	v(-140.0, 32.0, 325.0), // Observatory hilltop
+	v(130.0, 4.0, 418.0),   // Katulistiwa square
+	v(310.0, 10.0, 770.0),  // Shipyard pier
+	v(560.0, 26.0, -558.0), // Mars Electric rooftop
+	v(650.0, 26.0, -230.0), // Pochinok central
+	v(1185.0, 7.0, -379.0), // Sentosa estate
+	v(1230.0, 2.0, 120.0),  // Cape Town beach
+	v(908.0, 51.0, 452.0),  // Mill hilltop
+	v(-30.0, 1.0, 42.0),    // Hangar tarmac
+	v(600.0, 16.0, 496.0),  // Riverside bridge
+	v(480.0, 8.0, 290.0),   // Peak crossing
+	v(750.0, 4.0, 120.0),   // Bimasakti crossroads
+	v(320.0, 5.0, 480.0),   // Samurai Beach
+	v(180.0, 15.0, -420.0), // Rim Nam Village
+	v(820.0, 12.0, -150.0), // Kota Tua
+	v(420.0, 30.0, 120.0),  // Peak plateau
 }
 
-// brNextCenter picks a new zone centre that fits inside the current outer circle,
-// displaced randomly up to (outerR - nextR) from the current centre. This mirrors
-// the reference SafeZoneConfig::NextCenterOffset logic.
-func brNextCenter(cur message.Vec3, curR, nextR float64) message.Vec3 {
-	maxDisplace := curR - nextR
-	if maxDisplace < 0 {
-		maxDisplace = 0
-	}
-	angle := spawnRand.Float64() * 2 * math.Pi
-	dist := spawnRand.Float64() * maxDisplace
-	return message.Vec3{
-		X: cur.X + dist*math.Cos(angle),
-		Y: cur.Y,
-		Z: cur.Z + dist*math.Sin(angle),
-	}
+// Map 2: Purgatory (Shangrila)
+var purgatoryAirDropSpawns = []message.Vec3{
+	v(-50.8, 26.2, 308.7),   // Mt. Villa
+	v(-138.5, 43.6, 331.2),  // Marbleworks
+	v(344.6, 73.2, -60.4),   // Central
+	v(234.7, 10.0, -745.5),  // Brasilia
+	v(-245.7, 43.9, 414.3),  // Moathouse
+	v(-157.8, 18.6, -634.5), // Fire Brigade
+	v(-264.5, 25.9, 697.9),  // Fields
+	v(556.5, 17.9, -180.5),  // Campsite
+	v(-217.3, 20.9, 517.9),  // Golf Course
+	v(260.5, 30.1, 654.6),   // Forge
+	v(79.1, 37.2, -328.1),   // Quarry
+	v(-505.4, 11.8, 93.3),   // Ski Lodge
+	v(218.5, 36.5, -379.6),  // Crossroads
+	v(308.9, 88.8, 41.1),    // Lumber Mill
+	v(-231.8, 37.3, 270.0),  // Villa hillside
+	v(-704.7, 34.3, 415.9),  // West Shore
+	v(556.9, 36.8, 52.0),    // East Shore
+}
+
+// Map 4: Kalahari (Azores)
+var kalahariAirDropSpawns = []message.Vec3{
+	v(260.7, 31.1, -352.8), // Command Post
+	v(80.4, 37.0, -300.3),  // Refinery
+	v(529.4, 10.0, -612.4), // Mammoth
+	v(-733.5, 10.0, 112.2), // Santa Catarina
+	v(-155.3, 44.4, 370.6), // Council Hall
+	v(-75.6, 13.3, 811.6),  // Foundation
+	v(-53.3, 53.0, 69.1),   // The Sub
+	v(-198.6, 21.2, 623.8), // Shrines
+	v(-46.8, 23.1, 462.0),  // Old Hampton
+	v(320.0, 20.0, 150.0),  // Confinement
+	v(150.0, 25.0, -100.0), // Stone Ridge
+	v(-350.0, 18.0, -250.0),// The Maze
+}
+
+// Map 5: Alpine (Sonoran)
+var alpineAirDropSpawns = []message.Vec3{
+	v(451.0, 25.0, 194.0),  // Militia
+	v(490.0, 20.0, -76.0),  // Snowfall
+	v(249.0, 15.0, 363.0),  // Railroad
+	v(600.0, 18.0, 41.0),   // Sunside
+	v(620.0, 22.0, 363.0),  // Forest Red
+	v(918.0, 12.0, -140.0), // Dock
+	v(918.0, 20.0, 172.0),  // Basecamp
+	v(474.0, 30.0, 412.0),  // Fusion
+	v(719.0, 15.0, -197.0), // Garrison
+	v(368.0, 14.0, -2.0),   // Stadium
+	v(544.0, 18.0, 4.0),    // Central River
+}
+
+// Map 3 & 6: Bermuda Remastered / NeoParadise
+var neoParadiseAirDropSpawns = []message.Vec3{
+	v(120.0, 18.0, -150.0), // Academy
+	v(350.0, 25.0, -220.0), // Aden's Creek
+	v(520.0, 30.0, 110.0),  // Nurek Dam
+	v(-180.0, 22.0, 290.0), // Samurai's Garden
+	v(480.0, 10.0, 280.0),  // Peak Remastered
+	v(370.0, 16.0, -255.0), // Factory
+	v(165.0, 2.0, -142.0),  // Clock Tower
+	v(602.0, 14.5, 492.0),  // Riverside
+	v(133.0, 3.0, 415.0),   // Katulistiwa
+	v(662.0, 26.0, -225.0), // Pochinok
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// AirDrop spawn coordinates — Bermuda (land-only, confirmed no-ocean positions)
-// Source: AirDropInGameShopSpawnConfig + InGameShopSpawnConfig field transforms.
-// ──────────────────────────────────────────────────────────────────────────────
-
-// brAirDropSpawns are fixed land positions where AirDrop crates can land.
-// Chosen to avoid the ocean tiles; the server picks one at random each drop.
-var brAirDropSpawns = []message.Vec3{
-	v(365.0, 22.0, -260.0),  // Factory Industrial roof
-	v(157.0, 5.0, -150.0),   // Clock Tower plaza
-	v(-140.0, 32.0, 325.0),  // Observatory hilltop
-	v(130.0, 4.0, 418.0),    // Katulistiwa square
-	v(310.0, 10.0, 770.0),   // Shipyard pier
-	v(560.0, 26.0, -558.0),  // Mars Electric rooftop
-	v(650.0, 26.0, -230.0),  // Pochinok central
-	v(1185.0, 7.0, -379.0),  // Sentosa estate
-	v(1230.0, 2.0, 120.0),   // Cape Town beach
-	v(908.0, 51.0, 452.0),   // Mill hilltop
-	v(-30.0, 1.0, 42.0),     // Hangar tarmac
-	v(600.0, 16.0, 496.0),   // Riverside bridge
-	v(480.0, 8.0, 290.0),    // Peak crossing
-	v(750.0, 4.0, 120.0),    // Bimasakti crossroads
-	v(320.0, 5.0, 480.0),    // Samurai Beach
-}
-
-// randomAirDropSpawn picks a random AirDrop landing coordinate.
-func randomAirDropSpawn() message.Vec3 {
-	return brAirDropSpawns[spawnRand.Intn(len(brAirDropSpawns))]
-}
-
-// ──────────────────────────────────────────────────────────────────────────────
-// Vending Machine (InGameShop) fixed coordinates — Bermuda
-// Source: InGameShopSpawnConfig / VendingMachineSpawnPoint field transforms.
-// Players can buy items from these during a BR match.
+// Vending Machines (InGameShop)
 // ──────────────────────────────────────────────────────────────────────────────
 
 // VendingMachine holds one in-game shop machine's world position.
@@ -153,9 +174,268 @@ var bermudaVendingMachines = []VendingMachine{
 	{12, v(480.0, 9.0, 292.0)},   // Peak — crossroad
 }
 
+var purgatoryVendingMachines = []VendingMachine{
+	{101, v(230.0, 10.5, -740.0)}, // Brasilia main plaza
+	{102, v(340.0, 72.0, -55.0)},  // Central market
+	{103, v(-48.0, 25.5, 305.0)},  // Mt. Villa
+	{104, v(-135.0, 42.0, 328.0)}, // Marbleworks
+	{105, v(265.0, 29.0, 650.0)},  // Forge
+	{106, v(-240.0, 42.5, 410.0)}, // Moathouse
+	{107, v(550.0, 17.0, -175.0)}, // Campsite
+	{108, v(85.0, 36.0, -320.0)},  // Quarry
+}
+
+var kalahariVendingMachines = []VendingMachine{
+	{201, v(85.0, 36.5, -295.0)},  // Refinery center
+	{202, v(255.0, 30.5, -348.0)}, // Command Post
+	{203, v(-150.0, 43.5, 365.0)}, // Council Hall
+	{204, v(-50.0, 52.0, 65.0)},   // The Sub
+	{205, v(525.0, 9.5, -608.0)},  // Mammoth
+	{206, v(-730.0, 9.5, 115.0)},  // Santa Catarina
+}
+
+var alpineVendingMachines = []VendingMachine{
+	{301, v(455.0, 24.5, 190.0)},  // Militia
+	{302, v(485.0, 19.5, -72.0)},  // Snowfall
+	{303, v(245.0, 14.5, 360.0)},  // Railroad
+	{304, v(595.0, 17.5, 45.0)},   // Sunside
+	{305, v(615.0, 21.5, 360.0)},  // Forest Red
+	{306, v(915.0, 19.5, 175.0)},  // Basecamp
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Multi-Map Registry
+// ──────────────────────────────────────────────────────────────────────────────
+
+var brMaps = map[uint32]BRMapInfo{
+	// Map 1: Bermuda
+	1: {
+		MapID:           1,
+		Name:            "Bermuda",
+		Center:          v(531.0, 350.0, 54.0),
+		OuterRadius:     1590.0,
+		InnerRadius:     700.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   bermudaAirDropSpawns,
+		VendingMachines: bermudaVendingMachines,
+	},
+	// Map 2: Purgatory (Shangrila)
+	2: {
+		MapID:           2,
+		Name:            "Purgatory",
+		Center:          v(0.0, 350.0, 0.0),
+		OuterRadius:     1600.0,
+		InnerRadius:     800.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   purgatoryAirDropSpawns,
+		VendingMachines: purgatoryVendingMachines,
+	},
+	// Map 3: Bermuda Remastered (NeoParadise)
+	3: {
+		MapID:           3,
+		Name:            "Bermuda Remastered",
+		Center:          v(0.0, 360.0, 0.0),
+		OuterRadius:     1590.0,
+		InnerRadius:     1200.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   neoParadiseAirDropSpawns,
+		VendingMachines: bermudaVendingMachines,
+	},
+	// Map 4: Kalahari (Azores)
+	4: {
+		MapID:           4,
+		Name:            "Kalahari",
+		Center:          v(-87.0, 350.0, -167.0),
+		OuterRadius:     1600.0,
+		InnerRadius:     1400.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   kalahariAirDropSpawns,
+		VendingMachines: kalahariVendingMachines,
+	},
+	// Map 5: Alpine (Sonoran)
+	5: {
+		MapID:           5,
+		Name:            "Alpine",
+		Center:          v(544.0, 350.0, 4.0),
+		OuterRadius:     2000.0,
+		InnerRadius:     900.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   alpineAirDropSpawns,
+		VendingMachines: alpineVendingMachines,
+	},
+	// Map 6: Bermuda MAX
+	6: {
+		MapID:           6,
+		Name:            "Bermuda MAX",
+		Center:          v(0.0, 360.0, 0.0),
+		OuterRadius:     1590.0,
+		InnerRadius:     1200.0,
+		ZonePhases:      defaultBRZonePhases,
+		AirDropSpawns:   neoParadiseAirDropSpawns,
+		VendingMachines: bermudaVendingMachines,
+	},
+}
+
+// GetBRMapInfo returns the map configuration for a given map ID.
+func GetBRMapInfo(mapID uint32) BRMapInfo {
+	if info, ok := brMaps[mapID]; ok {
+		return info
+	}
+	return brMaps[1] // fallback to Bermuda
+}
+
+// RandomAirDropSpawnForMap picks a random land-only AirDrop position for the given map.
+func RandomAirDropSpawnForMap(mapID uint32) message.Vec3 {
+	info := GetBRMapInfo(mapID)
+	if len(info.AirDropSpawns) == 0 {
+		return info.Center
+	}
+	return info.AirDropSpawns[spawnRand.Intn(len(info.AirDropSpawns))]
+}
+
+// GetBRMapCenter returns the center of the specified map.
+func GetBRMapCenter(mapID uint32) message.Vec3 {
+	return GetBRMapInfo(mapID).Center
+}
+
+// GetBRMapRadii returns the outer and inner radius bounds for the map.
+func GetBRMapRadii(mapID uint32) (outer, inner float64) {
+	info := GetBRMapInfo(mapID)
+	return info.OuterRadius, info.InnerRadius
+}
+
+// brZoneRadius returns (outerR, innerR) for the given map and phase index.
+func brZoneRadius(mapID uint32, phase int) (outer, inner float64) {
+	info := GetBRMapInfo(mapID)
+	phases := info.ZonePhases
+	if len(phases) == 0 {
+		phases = defaultBRZonePhases
+	}
+	if phase < 0 {
+		phase = 0
+	}
+	if phase >= len(phases) {
+		phase = len(phases) - 1
+	}
+	p := phases[phase]
+	return p.OuterR, p.InnerR
+}
+
+// brNextCenter picks a new zone centre that fits inside the current outer circle.
+func brNextCenter(cur message.Vec3, curR, nextR float64) message.Vec3 {
+	maxDisplace := curR - nextR
+	if maxDisplace < 0 {
+		maxDisplace = 0
+	}
+	angle := spawnRand.Float64() * 2 * math.Pi
+	dist := spawnRand.Float64() * maxDisplace
+	return message.Vec3{
+		X: cur.X + dist*math.Cos(angle),
+		Y: cur.Y,
+		Z: cur.Z + dist*math.Sin(angle),
+	}
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// BR Ranked MMR / Points Calculation System
+// ──────────────────────────────────────────────────────────────────────────────
+
+// BRRankTier represents a player's rank tier in Battle Royale.
+type BRRankTier int
+
+const (
+	RankBronze BRRankTier = iota
+	RankSilver
+	RankGold
+	RankPlatinum
+	RankDiamond
+	RankHeroic
+	RankGrandmaster
+)
+
+// CalculateBRRankedDelta calculates the MMR/points change for a player after a BR match.
+// - rankTier: current rank tier (0=Bronze, 1=Silver, 2=Gold, 3=Platinum, 4=Diamond, 5=Heroic, 6=Grandmaster)
+// - placement: player's final placement in match (1=Booyah!, 2=2nd, etc.)
+// - totalPlayers: total participants in match
+// - kills: total player kills
+// - damage: total damage dealt
+// - survivalSec: seconds survived
+func CalculateBRRankedDelta(rankTier BRRankTier, placement, totalPlayers, kills, damage, survivalSec int) int {
+	if totalPlayers <= 0 {
+		totalPlayers = 50
+	}
+
+	// 1. Placement Score
+	var placementScore int
+	ratio := float64(placement) / float64(totalPlayers)
+	switch {
+	case placement == 1:
+		placementScore = 32 // Booyah!
+	case placement <= 3:
+		placementScore = 24
+	case placement <= 5:
+		placementScore = 18
+	case placement <= 10:
+		placementScore = 12
+	case ratio <= 0.35: // Top 35%
+		placementScore = 6
+	case ratio <= 0.50: // Top 50%
+		placementScore = 2
+	case ratio <= 0.70:
+		placementScore = -6
+	default:
+		placementScore = -15
+	}
+
+	// 2. Kill Score (capped to avoid bot-farming abuse)
+	killScore := kills * 3
+	if killScore > 18 {
+		killScore = 18
+	}
+
+	// 3. Damage Bonus
+	damageScore := damage / 250
+	if damageScore > 8 {
+		damageScore = 8
+	}
+
+	// 4. Survival Duration Score
+	survivalScore := survivalSec / 60
+	if survivalScore > 10 {
+		survivalScore = 10
+	}
+
+	// 5. Tier Entry Cost / Penalty Scaling
+	var tierCost int
+	switch rankTier {
+	case RankBronze:
+		tierCost = 0 // no penalty in Bronze
+	case RankSilver:
+		tierCost = 5
+	case RankGold:
+		tierCost = 12
+	case RankPlatinum:
+		tierCost = 20
+	case RankDiamond:
+		tierCost = 28
+	case RankHeroic:
+		tierCost = 35
+	case RankGrandmaster:
+		tierCost = 42
+	}
+
+	totalDelta := placementScore + killScore + damageScore + survivalScore - tierCost
+
+	// Bronze players cannot lose points
+	if rankTier == RankBronze && totalDelta < 0 {
+		totalDelta = 0
+	}
+
+	return totalDelta
+}
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Zombie / PVE / Bot spawn points — Bermuda
-// Source: ZombieWanderingSpawnPoint + AISpawnPointList field transforms.
 // ──────────────────────────────────────────────────────────────────────────────
 
 // BotSpawnPoint is one NPC/bot initial position + facing.
@@ -180,8 +460,7 @@ var zombieSpawnPoints = []BotSpawnPoint{
 	{v(602.0, 14.5, 492.0), v(0, 0, 1), "Riverside"},
 }
 
-// Training ground static dummy (target rack) positions — AlphaIsland Combat Zone.
-// Source: TrainingTargetSpawnPoint transform list from AlphaIsland asset.
+// Training ground static dummy positions — AlphaIsland Combat Zone.
 var trainingDummySpawns = []BotSpawnPoint{
 	{v(10.0, 8.91, 95.0), v(0, 0, -1), "DummyRow1-Pos1"},
 	{v(13.5, 8.91, 95.0), v(0, 0, -1), "DummyRow1-Pos2"},
@@ -195,11 +474,10 @@ var trainingDummySpawns = []BotSpawnPoint{
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
-// BR Zone broadcast helpers (to be called from a future BR match handler)
+// BR Zone broadcast & AirDrop Spawning
 // ──────────────────────────────────────────────────────────────────────────────
 
 // sendBRZone broadcasts a Battle Royale SafeZone packet (cmd 117).
-// outer / inner are radii in metres. startMs / endMs bracket the shrink window.
 func (s *session) sendBRZone(stage byte, outerCenter message.Vec3, outerR float64,
 	innerCenter message.Vec3, innerR float64, timeSpan byte, dur time.Duration) {
 	s.sendZone(stage, outerCenter, outerR, innerCenter, innerR, timeSpan, dur)
@@ -207,7 +485,6 @@ func (s *session) sendBRZone(stage byte, outerCenter message.Vec3, outerR float6
 
 // broadcastAirDropLanding announces an AirDrop arrival to all players in the match.
 // cmd 175 (CmdAirDrop) payload: [X i32 mm][Y i32 mm][Z i32 mm][dropID u32].
-// dropID is a monotonic counter so clients don't de-dup multiple drops.
 func (m *Match) broadcastAirDropLanding(pos message.Vec3, dropID uint32) {
 	if m == nil {
 		return
@@ -257,18 +534,19 @@ func (m *Match) nextUID() uint32 {
 	return 950000 + m.airDropID
 }
 
+// currentMapID returns the active map ID for this match.
+func (m *Match) currentMapID() uint32 {
+	if m.s != nil && m.s.player.MapID != 0 {
+		return m.s.player.MapID
+	}
+	return 1 // default Bermuda
+}
+
 // spawnAirDrop handles the complete AirDrop event and physical crate creation:
-// 1. Determines the drop position (center of arena + small random offset if in CS, or Bermuda spawn).
-// 2. Broadcasts cmd 175 (CmdAirDrop) to notify clients and play the drop plane/parachute animation.
-// 3. Allocates a ground container (ContainerAirDrop = 3) and populates it with high-tier AirDrop loot:
-//    - High tier primary weapon (AWM = 4, M249 = 14, Famas/Groza = 24)
-//    - High tier spare ammo (60 count)
-//    - Level 3 Vest (303)
-//    - Level 3 Helmet (306)
-//    - Gloo walls (1201) x 3
-//    - Medkit (101) x 3
-// 4. Stores the container in m.containers and broadcasts cmd 225 (CmdAddPickupList)
-//    so the crate object appears physically on the ground and is interactable/lootable.
+// 1. Determines the drop position (arena center for CS, or map-specific land coordinates for BR).
+// 2. Broadcasts cmd 175 (CmdAirDrop) to trigger plane sound and parachute animation on clients.
+// 3. Allocates a ground container (ContainerAirDrop = 3) and populates it with high-tier loot.
+// 4. Stores the container in m.containers and broadcasts cmd 225 (CmdAddPickupList).
 func (m *Match) spawnAirDrop() {
 	if m == nil {
 		return
@@ -276,18 +554,18 @@ func (m *Match) spawnAirDrop() {
 	m.airDropID++
 	dropID := m.airDropID
 
-	// Position: near arena center if in CS arena, else random Bermuda spawn
+	// Position: near arena center if in CS arena, else map-aware land spawn for BR
 	var pos message.Vec3
-	if m.arena.gateSpan() > 0 {
+	if m.arena.gateSpan() > 0 && m.arena.City != "waiting_island" {
 		c := m.arena.center()
-		// Small offset within 5-10m of center
 		pos = message.Vec3{
 			X: c.X + (spawnRand.Float64()*10 - 5),
 			Y: c.Y + 0.5,
 			Z: c.Z + (spawnRand.Float64()*10 - 5),
 		}
 	} else {
-		pos = randomAirDropSpawn()
+		mapID := m.currentMapID()
+		pos = RandomAirDropSpawnForMap(mapID)
 	}
 
 	// 1. Broadcast the aerial airdrop event (cmd 175)
@@ -301,8 +579,8 @@ func (m *Match) spawnAirDrop() {
 		ctype: message.ContainerAirDrop,
 	}
 
-	// Select a high-tier weapon (AWM, M249, Groza)
-	weapons := []uint32{4, 14, 24} // AWM (4), M249 (14), Groza/Famas (24)
+	// Select a high-tier weapon (AWM=4, M249=14, Groza=24, SVD=19)
+	weapons := []uint32{4, 14, 24, 19}
 	wData := weapons[spawnRand.Intn(len(weapons))]
 	wUID := m.nextUID()
 	wMag := loadedMagFor(wData, 0)
@@ -318,7 +596,7 @@ func (m *Match) spawnAirDrop() {
 		runtime: wMag,
 	})
 
-	// Ammo stack
+	// Ammo stack (60 count)
 	ammoUID := m.nextUID()
 	box.items = append(box.items, lootItem{
 		unique:  ammoUID,
@@ -375,7 +653,6 @@ func (m *Match) spawnAirDrop() {
 	pkt := message.AddPickupList(pickups, box.pos, message.ContainerAirDrop)
 	m.broadcastData(packet.CmdAddPickupList, pkt, fmt.Sprintf("cmd=225 AddPickupList AirDrop crate id=%d items=%d", boxID, len(pickups)))
 
-	log.Printf("[mm-br] AirDrop crate spawned successfully: boxID=%d, dropID=%d at (%.1f, %.1f, %.1f) with %d items",
-		boxID, dropID, pos.X, pos.Y, pos.Z, len(pickups))
+	log.Printf("[mm-br] AirDrop crate spawned successfully: boxID=%d, dropID=%d at (%.1f, %.1f, %.1f) on map=%d with %d items",
+		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
-
