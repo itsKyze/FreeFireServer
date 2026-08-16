@@ -4,7 +4,7 @@ import "libmadoka/match-server/message"
 
 // csShopTitle is the localization key / title string sent with the shop (cmd 407).
 // The client displays whatever string we send; adjust to the real loc key if wanted.
-const csShopTitle = "os originais sempre representando."
+const csShopTitle = "Store 3amek wissem bg"
 
 // csShopItems is the Contra Squad buy-phase catalogue, from protocol/shop.csv. The
 // CSV itemid is a compound "<weapon>;<ammo>;<attachments...>"; the shop packet only
