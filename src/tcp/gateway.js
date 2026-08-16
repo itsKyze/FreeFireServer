@@ -270,6 +270,20 @@ async function handleApp(socket, entry, protocol, payload) {
   }
 
   const subcmd = preq.cmd;
+
+  // DEBUG: capture every CHANNEL (18) request so we can see exactly what the
+  // chat client sends (join fields, mute checks, subcmd=5, etc).
+  if (protocol === 18) {
+    let inner = null;
+    try {
+      const Inner = (subcmd === 1) ? lookup('tcp.TextMsgReq') : lookup('tcp.ChannelIDReq');
+      if (Inner && preq.data && preq.data.length) {
+        inner = Inner.toObject(Inner.decode(preq.data), { longs: Number, enums: Number, bytes: Buffer, defaults: true });
+      }
+    } catch (e) { inner = 'decode-fail'; }
+    logger.info(`[tcp][CH_DEBUG] uid=${entry.account.uid} peer=${socket.remoteAddress}:${socket.remotePort} subcmd=${subcmd} req=${JSON.stringify(inner)} raw=${reqBytes.toString('hex')}`);
+  }
+
   const ctx = {
     account: entry.account,
     protocol,
