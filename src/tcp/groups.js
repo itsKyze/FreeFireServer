@@ -114,8 +114,8 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     skin_color: Number(sel.skin_color || 0),
     clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
     ready: isCaptain ? false : !!ready, // Captain NEVER readies up (captain only starts)
-    rank: Number((account && account.rank) || 0),
-    ranking_points: Number((account && account.ranking_points) || 0),
+    rank: Number((account && account.rank) || 21),
+    ranking_points: Number((account && account.ranking_points) || 3200),
     banner_id: Number(sel.banner_id || 0),
     head_pic: Number(sel.head_pic || 0),
     role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER, // 2 = CAPTAIN (Crown owner), 1 = NORMAL MEMBER
@@ -123,16 +123,16 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     pet_info: petInfo,
     pve_weapon_id: 0,
     available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Full maps so UI draws normal white name
-    cs_rank: Number((account && account.cs_rank) || 0),
-    cs_ranking_points: Number((account && account.cs_ranking_points) || 0),
+    cs_rank: Number((account && account.cs_rank) || 21),
+    cs_ranking_points: Number((account && account.cs_ranking_points) || 25),
     pin_id: Number(sel.pin_id || 0),
     is_cs_ranking_ban: false,
     intimacy_relations: [],
     using_version: 0,
     is_emulator: false,
     game_bag_show: 0,
-    peak_rank_pos: 0,
-    cs_peak_rank_pos: 0,
+    peak_rank_pos: 1,
+    cs_peak_rank_pos: 1,
     periodic_rank: 0,
     periodic_ranking_points: 0
   };

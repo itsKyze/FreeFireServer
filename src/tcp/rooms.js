@@ -80,8 +80,8 @@ function memberFromAccount(account, groupId, seat, role = ROLE_MEMBER) {
     group_id: groupId,
     seat,               // 0-based seat index within the team (SWITCHSEAT targets this)
     ready: false,
-    rank: account.rank || 0,
-    cs_rank: account.cs_rank || 0
+    rank: account.rank || 21,
+    cs_rank: account.cs_rank || 21
   };
 }
 
@@ -98,8 +98,8 @@ function playerInfo(m, mapId, isOwner) {
     // Members: preserve their stored ready state
     ready: isCap ? false : !!m.ready,
     role: isCap ? ROLE_CAPTAIN : ROLE_MEMBER,
-    rank: m.rank || 0, ranking_points: 0,
-    cs_rank: m.cs_rank || 0, cs_ranking_points: 0,
+    rank: m.rank || 21, ranking_points: m.ranking_points || 3200,
+    cs_rank: m.cs_rank || 21, cs_ranking_points: m.cs_ranking_points || 25,
     // A FILLED seat's name is drawn GRAY (NAME_WARNING — reads as "offline") unless its
     // available_maps CONTAINS RoomInfo.map_id (UIRoomPlayerItemController::SetUIData @0x2bc0ce0).
     // Advertise the room's map so connected members render white/normal.

@@ -83,14 +83,25 @@ async function handleGetLoginData(reqObj, ctx) {
     },
     rank_info: {
       account_id: account.uid,
-      season_id: 7,
-      rank: account.rank || 1,
-      max_rank: account.rank || 1,
-      ranking_points: account.ranking_points || 0,
+      season_id: 24,
+      rank: account.rank || 21,
+      max_rank: account.rank || 21,
+      ranking_points: account.ranking_points || 3200,
       show_rank: true,
-      match_token_num: 0,
+      match_token_num: 100,
       ranking_bot_points: 0,
-      peak_rank_pos: 0
+      peak_rank_pos: 1
+    },
+    cs_rank_info: {
+      account_id: account.uid,
+      season_id: 15,
+      rank: account.cs_rank || 21,
+      max_rank: account.cs_rank || 21,
+      ranking_points: account.cs_ranking_points || 25,
+      show_rank: true,
+      match_token_num: 100,
+      ranking_bot_points: 0,
+      peak_rank_pos: 1
     },
     return_at: 0,
     network_log_url: serverUrl(ctx) + '/',

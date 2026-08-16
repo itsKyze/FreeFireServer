@@ -22,7 +22,7 @@ const OPEN_MODES = [
   {
     map_id: 1,
     game_mode: 1,
-    match_mode: 1,
+    match_mode: 2, // MatchMode.RANKING
     sort_id: 1,
     start_time: "00:00",
     end_time: "23:59",
@@ -42,7 +42,7 @@ const OPEN_MODES = [
   {
     map_id: 1,
     game_mode: 15,
-    match_mode: 1,
+    match_mode: 6, // MatchMode.CSRANKING
     sort_id: 2,
     start_time: "00:00",
     end_time: "23:59",
@@ -58,73 +58,12 @@ const OPEN_MODES = [
     difficulty: "1",
     visual_map: "https://sofaygotech.github.io/resources/cs_ranked.png"
   },
-  // Classic BR - Bermuda (1002 = classic variant)
-  {
-    map_id: 1,
-    game_mode: 2,
-    match_mode: 1,
-    sort_id: 3,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Classic Mode",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/bermuda.png"
-  },
-  // CS Classic - Bermuda (1007 = cs classic variant)
-  {
-    map_id: 1,
-    game_mode: 7,
-    match_mode: 1,
-    sort_id: 4,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Clash Squad Classic",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/bermuda.png"
-  },
-  // Lone Wolf - Bermuda (1049)
-  {
-    map_id: 1,
-    game_mode: 49,
-    match_mode: 1,
-    sort_id: 5,
-    start_time: "00:00",
-    end_time: "23:59",
-    is_new: false,
-    is_live_open: true,
-    config_start_time: "2020-01-01 00:00:00",
-    config_end_time: "2030-12-31 23:59:59",
-    weekday: "1;2;3;4;5;6;7",
-    tips: "Lone Wolf",
-    language: "en",
-    limited_count: 0,
-    tag: 1,
-    difficulty: "1",
-    visual_map: "https://sofaygotech.github.io/resources/br_ranked.png"
-  },
-  // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING) tells the client UI that Training mode is open, lighting up the bottom-bar "التدريب" button!
+  // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
     map_id: 7,
     game_mode: 23,
     match_mode: 5,
-    name: "PVP_AlphaIsland_Training",
-    sort_id: 99,
+    sort_id: 3,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -135,8 +74,29 @@ const OPEN_MODES = [
     tips: "Training Grounds",
     language: "en",
     limited_count: 0,
-    tag: 0,
-    difficulty: "1"
+    tag: 3,
+    difficulty: "1",
+    visual_map: "https://sofaygotech.github.io/resources/training.png"
+  },
+  // Lone Wolf 1v1 - Bermuda (1049)
+  {
+    map_id: 1,
+    game_mode: 49,
+    match_mode: 1,
+    sort_id: 4,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Lone Wolf",
+    language: "en",
+    limited_count: 0,
+    tag: 4,
+    difficulty: "1",
+    visual_map: "https://sofaygotech.github.io/resources/lonewolf.png"
   }
 ];
 

@@ -200,10 +200,10 @@ module.exports = {
     },
     "ranking_res": {
       "season_info": {
-        "id": 7,
-        "open_time": 1730451600,
-        "end_time": 1735720199,
-        "season_name": "S7",
+        "id": 24,
+        "open_time": 1600000000,
+        "end_time": 1924991999,
+        "season_name": "Season 24",
         "starting_ranking_points": 1000,
         "map_id": "1",
         "season_award_id": 907104625,
@@ -445,10 +445,10 @@ module.exports = {
     },
     "cs_ranking_res": {
       "season_info": {
-        "id": 1,
-        "open_time": 1727773200,
-        "end_time": 1733041799,
-        "season_name": "Season 1",
+        "id": 15,
+        "open_time": 1600000000,
+        "end_time": 1924991999,
+        "season_name": "Season 15",
         "map_id": "1",
         "season_award_id": 907104624,
         "season_award_rank": 209,

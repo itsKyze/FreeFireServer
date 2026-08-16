@@ -75,16 +75,21 @@ function createDefaultPlayer(uid) {
 
     level: 100,
     exp: 250000,
-    rank: 1,
-    ranking_points: 1000,
+    rank: 21,
+    ranking_points: 3200,
+    cs_rank: 21,
+    cs_ranking_points: 25,
+    show_rank: true,
+    peak_rank_pos: 1,
+    cs_peak_rank_pos: 1,
     coins: 999999,
     gems: 999999,
     role: 1,
 
     skateboard_id: 0,
-    elite_pass: false,
-    ep_badge_count: 0,
-    ep_badge_id: 0,
+    elite_pass: true,
+    ep_badge_count: 999,
+    ep_badge_id: 1001000021,
     game_server_id: '',
 
     // Keep wallet in sync with the headline coins/gems above so the lobby
