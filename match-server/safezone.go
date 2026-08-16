@@ -48,7 +48,12 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 		return s.player.SpawnPos, 300.0 // Waiting room has full island coverage
 	}
 	if s.match != nil && s.match.arena.City == "br_centre" {
-		return brMapCenter, 1200.0 // BR full-map zone covering Bermuda
+		// BR full-map zone covering Bermuda. brMapCenter.Y (350) is the AIR drop
+		// plane altitude — the zone circle renders at ground height, so use the
+		// map centre X/Z at a ground Y instead.
+		brCenter := brMapCenter
+		brCenter.Y = 0.0
+		return brCenter, 1200.0
 	}
 	if s.match != nil && s.match.arena.City != "" {
 		span := s.match.arena.gateSpan()

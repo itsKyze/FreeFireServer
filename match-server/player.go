@@ -149,9 +149,14 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
 		return lwArena
 	case 1, 2: // BR Ranked / BR Classic
-		// Spawn at Bermuda map centre on the ground (Y=350 is the SafeZone air sphere;
-		// ground is ~0-50). Use the centre offset so the player lands on terrain.
-		brSpawn := message.Vec3{X: 531.0, Y: 20.0, Z: 54.0}
+		// Spawn at a confirmed land position on Bermuda. The AirDrop spawn list in
+		// battleroyale.go is verified land-only (no-ocean) and matches the BR map.
+		// The map centre (531, 54) and arbitrary Y guesses risk underground spawns,
+		// so use the known-good drop positions instead.
+		brSpawn := randomAirDropSpawn()
+		// +3m above the surface so the client's spawn settle drops them onto it
+		// rather than spawning clipped into the terrain.
+		brSpawn.Y += 3.0
 		pl.SpawnPos = brSpawn
 		pl.SpawnFace = message.Vec3{X: 0, Y: 0, Z: 1} // face +Z
 		log.Printf("[mm-udp] BR spawn: pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
