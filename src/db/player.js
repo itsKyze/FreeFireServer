@@ -78,7 +78,7 @@ function createDefaultPlayer(uid) {
     rank: 21,
     ranking_points: 3200,
     cs_rank: 21,
-    cs_ranking_points: 25,
+    cs_ranking_points: 3200,
     show_rank: true,
     peak_rank_pos: 1,
     cs_peak_rank_pos: 1,

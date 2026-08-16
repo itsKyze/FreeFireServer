@@ -17,16 +17,16 @@ function handleGetPlayerRankingInfo(reqObj, ctx) {
   ctx.logger.info(`[ported_1] GetPlayerRankingInfo uid=${account.uid} rank=${rank} points=${points}`);
   return {
     account_id: account.uid,
-    season_id: 7,
+    season_id: 24,
     rank,
     max_rank: rank,
     ranking_points: points,
     show_rank: true,
-    match_token_num: account.match_token_num || 0,
+    match_token_num: account.match_token_num || 100,
     ranking_bot_points: 0,
-    peak_rank_pos: 0
+    peak_rank_pos: account.peak_rank_pos || 1
     // NOTE: last_season_info intentionally OMITTED. Advertising a prior season
-    // (season 6 here) makes the 1.70 client pop the "past season ranking" dialog,
+    // makes the 1.70 client pop the "past season ranking" dialog,
     // whose tier/particle animation then spawns particles unbounded and crashes
     // the game. Fresh accounts have no completed prior season, so we report none.
   };

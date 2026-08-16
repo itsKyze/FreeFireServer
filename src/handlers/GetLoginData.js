@@ -97,11 +97,11 @@ async function handleGetLoginData(reqObj, ctx) {
       season_id: 15,
       rank: account.cs_rank || 21,
       max_rank: account.cs_rank || 21,
-      ranking_points: account.cs_ranking_points || 25,
+      ranking_points: account.cs_ranking_points || 3200,
       show_rank: true,
       match_token_num: 100,
       ranking_bot_points: 0,
-      peak_rank_pos: 1
+      peak_rank_pos: account.cs_peak_rank_pos || 1
     },
     return_at: 0,
     network_log_url: serverUrl(ctx) + '/',
