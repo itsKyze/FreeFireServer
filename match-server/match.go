@@ -717,6 +717,22 @@ func (m *Match) sendPull() {
 // enterPrepare opens the buy phase. On round 1 with too few players it HOLDS Prepare (the player is
 // unfrozen — mask off, shop open, can move at the gate) and shows the "Waiting for players" overlay (GRI
 // field 5) counting down, so the client isn't stuck in the frozen Waiting phase; advancePhase then starts
+// isBR reports whether this match is Battle Royale (Ranked BR = 1, Classic BR = 2).
+func (m *Match) isBR() bool {
+	return m.s != nil && (m.s.player.GameMode == 1 || m.s.player.GameMode == 2)
+}
+
+// isTraining reports whether this match is Training Grounds (AlphaIsland).
+func (m *Match) isTraining() bool {
+	return m.s != nil && (m.s.player.MapID == 7 || m.s.player.GameMode == 23)
+}
+
+// isLoneWolf reports whether this match is Lone Wolf 1v1.
+func (m *Match) isLoneWolf() bool {
+	return m.s != nil && m.s.player.GameMode == 49
+}
+
+// enterPrepare enters the Prepare phase (CS buy phase / BR Waiting Island countdown): opens
 // the buy phase when players arrive (startBuyPhase) or cancels at the deadline. With enough players, or on
 // any later round, it goes straight to the normal buy phase (+ lock). holdPrepare is the dev shop-hold mode.
 func (m *Match) enterPrepare(now time.Time) {
@@ -724,6 +740,18 @@ func (m *Match) enterPrepare(now time.Time) {
 	if cfg.holdPrepare { // dev shop-testing: never leave Prepare
 		m.started = true
 		m.enter(now, phPrepare, holdDur)
+		return
+	}
+	if m.isBR() {
+		// Battle Royale mode: spawn opponent bot so solo player has enemies to fight
+		if m.botEntity == 0 {
+			m.spawnFallbackBot()
+		}
+		m.startBuyPhase(now)
+		return
+	}
+	if m.isTraining() {
+		m.startBuyPhase(now)
 		return
 	}
 	if !m.started && !m.teamsReady() {
@@ -755,9 +783,11 @@ func (m *Match) startFight(now time.Time) {
 }
 
 // teamsReady reports whether the roster is balanced enough to start: both teams have at least one human AND
-// equal counts. allocSlot alternates joiners across the two teams, so 2 players => 1v1 => ready; a lone
-// player sits at 1v0 and keeps waiting.
+// equal counts. In BR / Training modes, any human presence is ready.
 func (m *Match) teamsReady() bool {
+	if m.isBR() || m.isTraining() {
+		return len(m.players) > 0
+	}
 	var t1, t2 int
 	for _, p := range m.players {
 		switch p.team {
@@ -864,8 +894,10 @@ func (m *Match) advancePhase(now time.Time) {
 	case phPrepare:
 		if m.started {
 			m.startFight(now) // normal buy phase ended -> Fight
-		} else if cfg.matchBot { // the waiting hold expired with too few players -> bot fill (MATCH_BOT dev) ...
-			m.spawnFallbackBot()
+		} else if cfg.matchBot || m.isBR() || m.isTraining() { // bot fill / start instead of cancelling
+			if m.botEntity == 0 {
+				m.spawnFallbackBot()
+			}
 			m.startBuyPhase(now)
 		} else {
 			m.enterCancel(now) // ... or cancel the match (Match cancelled -> lobby)
