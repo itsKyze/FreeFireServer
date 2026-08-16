@@ -271,17 +271,19 @@ async function handleApp(socket, entry, protocol, payload) {
 
   const subcmd = preq.cmd;
 
-  // DEBUG: capture every CHANNEL (18) request so we can see exactly what the
-  // chat client sends (join fields, mute checks, subcmd=5, etc).
-  if (protocol === 18) {
+  // DEBUG: capture ALL app requests so we can see what the client sends
+  // for emotes, quick-chat, voice, etc. (previously only protocol 18).
+  {
     let inner = null;
     try {
-      const Inner = (subcmd === 1) ? lookup('tcp.TextMsgReq') : lookup('tcp.ChannelIDReq');
+      const Inner = (protocol === 18 && subcmd === 1) ? lookup('tcp.TextMsgReq') : null;
       if (Inner && preq.data && preq.data.length) {
         inner = Inner.toObject(Inner.decode(preq.data), { longs: Number, enums: Number, bytes: Buffer, defaults: true });
+      } else if (preq.data && preq.data.length) {
+        inner = `<${preq.data.length}B>`;
       }
     } catch (e) { inner = 'decode-fail'; }
-    logger.info(`[tcp][CH_DEBUG] uid=${entry.account.uid} peer=${socket.remoteAddress}:${socket.remotePort} subcmd=${subcmd} req=${JSON.stringify(inner)} raw=${reqBytes.toString('hex')}`);
+    logger.info(`[tcp][APP_DEBUG] uid=${entry.account.uid} proto=${protocol} subcmd=${subcmd} req=${JSON.stringify(inner)}`);
   }
 
   const ctx = {

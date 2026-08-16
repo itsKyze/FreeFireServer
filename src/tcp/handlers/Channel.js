@@ -100,6 +100,19 @@ function getMembers(key) {
   return channelMembers.get(key) || new Set();
 }
 
+// Push ChatMutedTTLNtf(ttl=0) to tell the client the player is NOT muted.
+  // Without this signal the client keeps the chat send button locked even after
+  // a successful JOIN_CHANNEL, so text messages, quick-chat ("حجز") and emojis
+  // never get dispatched.
+  function pushUnmuted(gateway, uid) {
+    if (!gateway || !gateway.notifyRaw) return;
+    const T = lookup('tcp.ChatMutedTTLNtf');
+    if (!T) return;
+    const payload = Buffer.from(T.encode(T.fromObject({ ttl: 0 })).finish());
+    // Subcmd 6 on CHANNEL protocol = ChatMutedTTLNtf in the 1.70.4 client
+    gateway.notifyRaw(uid, EProtocol.CHANNEL, 6, payload, 0);
+  }
+
 // ── JOIN_CHANNEL (subcmd = 3) ─────────────────────────────────────────────────
 async function handleJoin(reqObj, ctx) {
   const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
@@ -139,6 +152,7 @@ async function handleJoin(reqObj, ctx) {
   }
 
   ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
+  pushUnmuted(ctx.gateway, uid);
   return {
     channel_id: channel_id || 0,
     channel_type: channel_type || 0,
@@ -156,6 +170,7 @@ async function handleJoinWorld(reqObj, ctx) {
     : newSecret();
   setSecret(WORLD_CHANNEL_KEY, uid, secret);
   ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
+  pushUnmuted(ctx.gateway, uid);
   // Reply with the world channel info (channel_id=0, type=5)
   return {
     channel_id: reqObj.channel_id || 0,
