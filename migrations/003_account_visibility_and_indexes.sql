@@ -2,12 +2,12 @@
 -- Ensures all accounts are visible to search, social systems, and leaderboards.
 
 -- 1. Ensure region default is never empty or null
-UPDATE accounts SET region = 'BR' WHERE region IS NULL OR region = '';
+UPDATE accounts SET region = 'ME' WHERE region IS NULL OR region = '';
 
 -- 2. Leaderboard view/table for fast rank lookups
 CREATE TABLE IF NOT EXISTS leaderboards (
   season_id      INTEGER NOT NULL DEFAULT 1,
-  region         TEXT NOT NULL DEFAULT 'BR',
+  region         TEXT NOT NULL DEFAULT 'ME',
   account_id     BIGINT NOT NULL REFERENCES accounts(account_id) ON DELETE CASCADE,
   ranking_points INTEGER NOT NULL DEFAULT 1000,
   updated_at     BIGINT,
