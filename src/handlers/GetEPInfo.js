@@ -14,7 +14,9 @@ function handleGetEPInfo(reqObj, ctx) {
   if (!account) return {};
 
   const now = Math.floor(Date.now() / 1000);
-  const epEventId = account.ep_event_id || 21;
+  // EP season id must be one the 1.70.4 client knows, otherwise the reward track
+  // renders empty (only the challenge list shows). Override via EP_EVENT_ID env.
+  const epEventId = account.ep_event_id || Number(process.env.EP_EVENT_ID) || 45;
   const count = account.ep_badge_count || 999;
 
   const rewards = [];
@@ -24,8 +26,12 @@ function handleGetEPInfo(reqObj, ctx) {
   }
 
   const challenges = [
-    { challenge_id: 1, update_time: now, count_type: 3 },
-    { challenge_id: 2, update_time: now, count_type: 16 }
+    { challenge_id: 1, update_time: now, count_type: 3, is_daily_quest: true, max_daily_count: 1, daily_count: 0, status: 0 },
+    { challenge_id: 2, update_time: now, count_type: 16, is_daily_quest: true, max_daily_count: 1, daily_count: 0, status: 0 },
+    { challenge_id: 3, update_time: now, count_type: 14, week_id: 1, status: 0 },
+    { challenge_id: 4, update_time: now, count_type: 24, week_id: 1, status: 0 },
+    { challenge_id: 5, update_time: now, count_type: 70, status: 0 },
+    { challenge_id: 6, update_time: now, count_type: 20, status: 0 }
   ];
 
   return {

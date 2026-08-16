@@ -86,8 +86,9 @@ function createDefaultPlayer(uid) {
     gems: 999999,
     role: 1,
 
-    skateboard_id: 0,
+skateboard_id: 0,
     elite_pass: true,
+    ep_event_id: 45,
     ep_badge_count: 999,
     ep_badge_id: 1001000021,
     game_server_id: '',
