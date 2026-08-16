@@ -24,7 +24,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           fb_page_id: '',
           image_url_for_lobby: 'https://euxiss.github.io/resources/euxiss_baner.png',
           link_url: 'https://example.com',
-          desc: 'Welcome to the Middle East Africa server',
+          desc: 'Welcome to Euxiss Server',
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
           region: DEFAULT_REGION,
