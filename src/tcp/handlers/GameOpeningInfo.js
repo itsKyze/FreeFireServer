@@ -79,6 +79,26 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     visual_map: "https://euxiss.github.io/resources/lonewolf.png"
+  },
+  // Training Grounds - AlphaIsland (7023) — Bottom Bar Training Button
+  {
+    map_id: 7,
+    game_mode: 23,
+    match_mode: 1,
+    sort_id: 4,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Training Grounds",
+    language: "en",
+    limited_count: 0,
+    tag: 1,
+    difficulty: "1",
+    visual_map: ""
   }
 ];
 
@@ -99,7 +119,13 @@ const GAME_MODE_NAMES = [
   { mode_id: 7, language: 'en', translation: 'Clash Squad' },
   { mode_id: 15, language: 'en', translation: 'CS Ranked' },
   { mode_id: 49, language: 'en', translation: 'Lone Wolf' },
-  { mode_id: 23, language: 'en', translation: 'Training Grounds' }
+  { mode_id: 23, language: 'en', translation: 'Training Grounds' },
+  { mode_id: 1, language: 'ar', translation: 'باتل رويال - مصنف' },
+  { mode_id: 2, language: 'ar', translation: 'كلاسيكي' },
+  { mode_id: 7, language: 'ar', translation: 'كلاش سكواد' },
+  { mode_id: 15, language: 'ar', translation: 'كلاش سكواد - مصنف' },
+  { mode_id: 49, language: 'ar', translation: 'الذئب الوحيد' },
+  { mode_id: 23, language: 'ar', translation: 'التدريب' }
 ];
 
 function handler(reqObj, ctx) {
