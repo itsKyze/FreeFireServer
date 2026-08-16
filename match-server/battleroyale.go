@@ -675,15 +675,31 @@ func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
 }
 
 // GetBRGroundLanding returns a valid ground-level position on the BR map for a given slot.
-// Uses AirDrop spawn coordinates which are verified non-ocean, solid-ground positions.
+// Uses CS arena fence positions which are extracted from Unity scene transforms and are
+// confirmed to be on solid, walkable ground (not roofs or ocean).
 func GetBRGroundLanding(mapID uint32, slot int) (message.Vec3, message.Vec3) {
-	info := GetBRMapInfo(mapID)
+	// Bermuda (map 1) ground-verified positions from CS arena fences
+	// These are extracted from PVP_Bermuda.unity QualityObject fence transforms
+	bermudaGround := []message.Vec3{
+		v(366.6, 15.9, -261.5), // Factory Industrial ground
+		v(158.8, 0.4, -148.4),  // Clock Tower ground
+		v(131.0, 2.1, 415.6),   // Katulistiwa ground
+		v(306.0, 9.7, 769.7),   // Shipyard ground
+		v(659.5, 25.1, -227.0), // Pochinok ground
+		v(1188.6, 5.6, -376.0), // Sentosa ground
+		v(1228.0, 0.2, 116.3),  // Cape Town ground
+		v(909.9, 49.1, 450.5),  // Mill ground
+		v(-33.8, -0.3, 39.7),   // Hangar ground
+		v(601.9, 14.2, 494.5),  // Riverside ground
+	}
+
 	var pos message.Vec3
-	if len(info.AirDropSpawns) > 0 {
-		pos = info.AirDropSpawns[slot%len(info.AirDropSpawns)]
+	if mapID == 1 || mapID == 0 {
+		pos = bermudaGround[slot%len(bermudaGround)]
 	} else {
+		// For other maps, use the map center at a safe ground Y
 		c := GetBRMapCenter(mapID)
-		pos = message.Vec3{X: c.X, Y: 10.0, Z: c.Z}
+		pos = message.Vec3{X: c.X, Y: 5.0, Z: c.Z}
 	}
 	facing := message.Vec3{X: 0, Y: 0, Z: 1}
 	return pos, facing
