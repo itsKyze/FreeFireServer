@@ -124,7 +124,8 @@ const (
 	holdDur          = 6 * time.Hour           // Fight/MatchEnd/held-Prepare: a fixed far-future deadline so phaseParam stays CONSTANT across the phase (a drifting param makes the client re-fire the round-start each tick)
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
-	brPlaneDur     = 15 * time.Second // time players spend skydiving in the plane before being force-landed on the BR map
+	brPlaneDur     = 10 * time.Second // time players spend skydiving in the plane before being force-landed on the BR map
+	brWaitDur      = 45 * time.Second // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -753,7 +754,10 @@ func (m *Match) enterPrepare(now time.Time) {
 		if m.botEntity == 0 {
 			m.spawnFallbackBot()
 		}
-		m.startBuyPhase(now)
+		// BR gets a longer Waiting Island phase (brWaitDur) before the plane jump
+		m.started = true
+		m.enter(now, phPrepare, brWaitDur)
+		log.Printf("[mm-br] BR Waiting Island phase: %v before plane jump", brWaitDur)
 		return
 	}
 	if m.isTraining() {
