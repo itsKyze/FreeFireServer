@@ -78,7 +78,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 1,
     difficulty: "1",
-    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
   }
 ];
 
