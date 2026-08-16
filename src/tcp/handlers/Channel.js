@@ -21,6 +21,7 @@
  */
 
 const crypto = require('crypto');
+const { lookup } = require('../../protocol/protos');
 const { EProtocol, EChannel } = require('../protocol');
 
 // channelKey -> Set<uid>
@@ -118,6 +119,22 @@ async function handleJoin(reqObj, ctx) {
     joinChannel(WORLD_CHANNEL_KEY, uid);
     if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(uid)) {
       setSecret(WORLD_CHANNEL_KEY, uid, newSecret());
+    }
+    // Push a JOIN_WORLD_CHAN_NTF (cmd=5) so the world-chat controller on the
+    // chat socket unlocks its text input (it listens for cmd=5, not cmd=3).
+    if (ctx.gateway && ctx.gateway.notifyRaw) {
+      const T = lookup('tcp.ChannelIDReq');
+      if (T) {
+        const worldNtf = {
+          channel_id: 0,
+          channel_type: 5,
+          channel_lang: channel_lang || '',
+          channel_secret: getSecret(WORLD_CHANNEL_KEY, uid)
+        };
+        const content = Buffer.from(T.encode(T.fromObject(worldNtf)).finish());
+        ctx.gateway.notifyRaw(uid, EProtocol.CHANNEL, EChannel.JOIN_WORLD_CHAN_NTF, content, 0);
+        ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF for world channel`);
+      }
     }
   }
 
