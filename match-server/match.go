@@ -763,7 +763,23 @@ func (m *Match) enterPrepare(now time.Time) {
 func (m *Match) startFight(now time.Time) {
 	m.enter(now, phFight, holdDur)
 	m.startZone()
-	m.spawnAirDrop() // spawn the first AirDrop crate at fight start
+	if !m.soloRoam() {
+		m.spawnAirDrop() // spawn the first AirDrop crate at fight start (CS rounds only — solo modes have no Bermuda crate drop)
+	}
+}
+
+// soloRoam reports whether this is a free-roam single-player mode that must NOT run the
+// CS round loop: Training (AlphaIsland, 23/7) and Battle Royale (1/2). In these modes there
+// is no round-based opponent, so the fight-end condition must never fire endFight() — that
+// would score a round, call nextArena(), and teleport the player to a random CS city (which
+// is exactly what the 16:01 logs showed: training city flipping to "factory" then "riverside",
+// dumping the player under the map). Free-roam: the player stays in Fight forever.
+func (m *Match) soloRoam() bool {
+	switch m.s.player.GameMode {
+	case 1, 2, 23: // BR Ranked, BR Classic, Training
+		return true
+	}
+	return false
 }
 
 // teamsReady reports whether the roster is balanced enough to start: both teams have at least one human AND
@@ -845,6 +861,12 @@ func (m *Match) spawnFallbackBot() {
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
 	if m.phase == phFight { // condition-based, not a deadline
+		if m.soloRoam() {
+			// Training / BR free-roam: never end the fight — no CS rounds, so no
+			// nextArena() teleport to a random CS city (which dumped players under
+			// the map). The player stays in the Fight phase until they quit.
+			return
+		}
 		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
 			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
 		}

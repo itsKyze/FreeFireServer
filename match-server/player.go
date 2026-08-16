@@ -149,20 +149,16 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
 		return lwArena
 	case 1, 2: // BR Ranked / BR Classic
-		// Spawn at a confirmed land position on Bermuda. The AirDrop spawn list in
-		// battleroyale.go is verified land-only (no-ocean) and matches the BR map.
-		// The map centre (531, 54) and arbitrary Y guesses risk underground spawns,
-		// so use the known-good drop positions instead.
-		brSpawn := randomAirDropSpawn()
-		// +3m above the surface so the client's spawn settle drops them onto it
-		// rather than spawning clipped into the terrain.
-		brSpawn.Y += 3.0
-		pl.SpawnPos = brSpawn
-		pl.SpawnFace = message.Vec3{X: 0, Y: 0, Z: 1} // face +Z
-		log.Printf("[mm-udp] BR spawn: pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
+		// BR starts on the Waiting Island (PVP_WaitingIsland.unity), the pre-plane
+		// lobby whose stage floor is the ONLY confirmed-solid player spawn in the BR
+		// flow. The BattleRoyale scene itself has no ground (only SafeZone spheres at
+		// plane altitude Y=350 + AirtransportLines), and spawning straight at Bermuda
+		// coords (map centre / airdrops) drops the client under the island terrain.
+		pl.SpawnPos, pl.SpawnFace = waitingIslandArena.spawnFor(localFaction)
+		log.Printf("[mm-udp] BR spawn (Waiting Island): pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
-		return csArena{City: "br_centre"} // non-CS arena: zoneGeometry uses default
+		return waitingIslandArena // non-CS arena: zoneGeometry covers the whole island
 	}
 
 	// Default: CS (game_mode 7, 15, etc.) — random city spawn
