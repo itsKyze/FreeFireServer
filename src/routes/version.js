@@ -56,9 +56,11 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
     const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Le serveur sera bientôt prêt / الخادم سيكون جاهزاً قريباً' : '');
 
-    // If client provided a version in query (e.g. ?version=1.70.0), return the same version
-    // to avoid client entering infinite patching/hot-update download loop on the loading screen.
-    const clientReportedVersion = (req.query && req.query.version) ? String(req.query.version) : version;
+    // Report the server's REAL version (GAME_VERSION) so a base 1.70.0 client
+    // downloads the 1.70.4 hot-update packages from cdn_url and runs the full
+    // build. Do NOT echo the client's ?version= — that hides the update and the
+    // client stays on its base version forever.
+    const clientReportedVersion = version;
 
     const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalpetres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48";
 
