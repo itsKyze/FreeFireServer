@@ -16,7 +16,20 @@ const { EProtocol, EGroup } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
-  const inviteeId = reqObj ? reqObj.invitee_id : 0;
+  const { isSoloMode, canInvite } = await db.getPlayerStatus(ctx.account.uid);
+
+if (isSoloMode && !reqObj.exemptFromSolo) {
+  ctx.gateway.send(ctx.account.uid, 'tcp.Notification', 1, {
+    type: 'CLAN_INVITE_BLOCKED',
+    message: 'Cannot send invitations in solo mode'
+  });
+  return {
+    success: false,
+    error: 'Solo mode blocks invitations'
+  };
+}
+
+const inviteeId = reqObj ? reqObj.invitee_id : 0;
   const groupInfo = groups.invite(ctx.account, inviteeId, ctx.gateway, reqObj);
 
   // After invite, re-broadcast GROUPINFO so any already-open team lobby UI

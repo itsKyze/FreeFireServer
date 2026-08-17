@@ -130,9 +130,8 @@ async function handleJoin(reqObj, ctx) {
   // Auto-join the World channel too so WORLD senders reach this player immediately
   if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
     joinChannel(WORLD_CHANNEL_KEY, uid);
-    if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(uid)) {
-      setSecret(WORLD_CHANNEL_KEY, uid, newSecret());
-    }
+    // Always ensure WORLD channel has a secret for this player
+    setSecret(WORLD_CHANNEL_KEY, uid, newSecret());
     // Push a JOIN_WORLD_CHAN_NTF (cmd=5) so the world-chat controller on the
     // chat socket unlocks its text input (it listens for cmd=5, not cmd=3).
     if (ctx.gateway && ctx.gateway.notifyRaw) {
@@ -149,6 +148,8 @@ async function handleJoin(reqObj, ctx) {
         ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF for world channel`);
       }
     }
+    // Push unmuted signal so the send button is unlocked
+    pushUnmuted(ctx.gateway, uid);
   }
 
   ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
