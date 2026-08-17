@@ -121,17 +121,27 @@ async function handleJoin(reqObj, ctx) {
   joinChannel(key, uid);
 
   // Issue a channel_secret if the client didn't bring a valid one — the send
-  // button stays disabled until this is returned non-empty.
+  // button stays disabled until this is returned non-empty. Prefer the secret we
+  // ALREADY hold for this player+channel over minting a new one: rotating it
+  // invalidates the copy cached by the client's other socket (the chat-socket
+  // world controller), which then re-locks the send button.
   const secret = (channel_secret && channel_secret.length >= 8)
     ? channel_secret
-    : newSecret();
+    : (getSecret(key, uid) || newSecret());
   setSecret(key, uid, secret);
 
   // Auto-join the World channel too so WORLD senders reach this player immediately
   if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
     joinChannel(WORLD_CHANNEL_KEY, uid);
-    // Always ensure WORLD channel has a secret for this player
-    setSecret(WORLD_CHANNEL_KEY, uid, newSecret());
+    // Keep the world-channel secret STABLE across joins: only mint one when the
+    // player holds none. Rotating it on every join desyncs the client (the join
+    // reply carries secret S1 while the stored/NTF secret is a different S2, and
+    // a client caching either never converges), so the world-chat controller
+    // keeps the send button LOCKED — which also locks the recruitment composer
+    // riding this channel. Reuse the secret issued above so reply == stored == NTF.
+    if (!getSecret(WORLD_CHANNEL_KEY, uid)) {
+      setSecret(WORLD_CHANNEL_KEY, uid, secret);
+    }
     // Push a JOIN_WORLD_CHAN_NTF (cmd=5) so the world-chat controller on the
     // chat socket unlocks its text input (it listens for cmd=5, not cmd=3).
     if (ctx.gateway && ctx.gateway.notifyRaw) {
@@ -166,9 +176,11 @@ async function handleJoin(reqObj, ctx) {
 async function handleJoinWorld(reqObj, ctx) {
   const uid = ctx.account.uid;
   joinChannel(WORLD_CHANNEL_KEY, uid);
+  // Same stability rule as handleJoin: client-echoed secret wins, then the
+  // stored one, mint only as a last resort.
   const secret = (reqObj.channel_secret && reqObj.channel_secret.length >= 8)
     ? reqObj.channel_secret
-    : newSecret();
+    : (getSecret(WORLD_CHANNEL_KEY, uid) || newSecret());
   setSecret(WORLD_CHANNEL_KEY, uid, secret);
   ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
   pushUnmuted(ctx.gateway, uid);

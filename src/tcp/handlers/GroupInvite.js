@@ -16,20 +16,12 @@ const { EProtocol, EGroup } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
-  const { isSoloMode, canInvite } = await db.getPlayerStatus(ctx.account.uid);
-
-if (isSoloMode && !reqObj.exemptFromSolo) {
-  ctx.gateway.send(ctx.account.uid, 'tcp.Notification', 1, {
-    type: 'CLAN_INVITE_BLOCKED',
-    message: 'Cannot send invitations in solo mode'
-  });
-  return {
-    success: false,
-    error: 'Solo mode blocks invitations'
-  };
-}
-
-const inviteeId = reqObj ? reqObj.invitee_id : 0;
+  // Solo mode must NOT block invites: groups.invite() below auto-creates a Squad
+  // group with the inviter as Captain when they have no group (the documented
+  // design — see the header comment). A previous gate here called an undefined
+  // `db` import and threw a ReferenceError on EVERY invite, silently killing all
+  // team invitations and the world recruitment broadcast.
+  const inviteeId = reqObj ? reqObj.invitee_id : 0;
   const groupInfo = groups.invite(ctx.account, inviteeId, ctx.gateway, reqObj);
 
   // After invite, re-broadcast GROUPINFO so any already-open team lobby UI

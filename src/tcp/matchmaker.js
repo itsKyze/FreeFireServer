@@ -86,6 +86,28 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
   const acc = account || {};
   const sel = acc.selected_items || {};
 
+  // Skill slots: the match server derives the equipped-skills list from
+  // show.slots (ids < 100000), falling back to defaults when empty. The
+  // selected_items.slots cache is NOT authoritative — the client's ChooseSlots
+  // endpoint lets it overwrite slots with arbitrary/empty entries, wiping the
+  // skills. When the cache carries no skill-range id, rebuild the 16-slot
+  // layout from the selected profile's equiped_skills (the authoritative source
+  // written by EquipSkill) so the player's skills reach EVERY match.
+  let slots = Array.isArray(sel.slots) ? sel.slots : [];
+  if (!slots.some((s) => Number(s) > 0 && Number(s) < 100000)) {
+    const profiles = (acc.profile && acc.profile.profiles) || [];
+    const prof = profiles.find((p) => p && p.is_selected) || profiles[0];
+    if (prof && Array.isArray(prof.equiped_skills) && prof.equiped_skills.length) {
+      const healed = new Array(16).fill(0);
+      for (const sk of prof.equiped_skills) {
+        const slotId = Number(sk && sk.slot_id) || 0;
+        const skillId = Number(sk && sk.skill_id) || 0;
+        if (slotId >= 0 && slotId < healed.length && skillId > 0) healed[slotId] = skillId;
+      }
+      slots = healed;
+    }
+  }
+
   // FIX (Bug 5 – Mode Switching): pass the client's game_mode verbatim to the match-server.
   // The old heuristic forced game_mode=1 (BR) whenever map_id=1 && match_mode=1 && game_mode=15,
   // which overwrote CS Ranked (15) with BR (1) and made the Go server run the wrong mode.
@@ -111,7 +133,7 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
       head: sel.head_pic || 0,
       banner: sel.banner_id || 0,
       clothes: Array.isArray(sel.clothes) ? sel.clothes : [],
-      slots: Array.isArray(sel.slots) ? sel.slots : [],
+      slots, // self-healed above when the selected_items cache holds no skills
       emotes: sel.emotes && Array.isArray(sel.emotes.emotes)
         ? sel.emotes.emotes.map((e) => e.emote_id)
         : [],

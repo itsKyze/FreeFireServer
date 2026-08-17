@@ -13,7 +13,7 @@
  * so the whole team enters the match together (same as GroupStart behavior).
  */
 
-const { EProtocol, EMatchmaking } = require('../protocol');
+const { EProtocol, EMatchmaking, EGroupErr } = require('../protocol');
 const matchmaker = require('../matchmaker');
 const groups = require('../groups');
 
@@ -29,8 +29,18 @@ function handler(reqObj, ctx) {
   const group = groups.getGroupForAccount(captainUid);
 
   if (group && Array.isArray(group.members) && group.members.length > 1) {
-    // Player is in a multi-member group — enqueue ALL members together so the
-    // whole team enters the same match (captain clicked START from the mode panel).
+    // Owner/leader verification: only the team CAPTAIN (host_id) may launch
+    // matchmaking for the whole team — a member pressing START must not drag
+    // everyone into the queue (members use READY). Same gate as GroupStart.
+    // Return an (empty) payload so the reply carries ret=NOTGROUPCAPTAIN and the
+    // client shows its error toast instead of retrying forever.
+    if (Number(group.host_id) !== captainUid) {
+      ctx.logger.warn(`[tcp] MatchmakingStart rejected: uid=${captainUid} is not captain of group=${group.group_id}`);
+      ctx.ret = EGroupErr.NOTGROUPCAPTAIN || 37;
+      return {};
+    }
+    // Player is the captain of a multi-member group — enqueue ALL members
+    // together so the whole team enters the same match.
     for (const m of group.members) {
       matchmaker.enqueue(m.account, ctx.gateway, mode);
     }
