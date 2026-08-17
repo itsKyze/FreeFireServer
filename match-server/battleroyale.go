@@ -657,20 +657,26 @@ func (m *Match) spawnAirDrop() {
 		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
 
-// GetBRPlaneSpawn calculates the sky plane flight path start position (Y=320m) for a map and slot.
+// GetBRPlaneSpawn returns the shared sky plane flight-path start position (Y=320m) for a map.
+// Every player boards the SAME plane, so the server teleports all of them to this single spawn
+// point at the map's western edge; the client then renders the plane, flies it east across the
+// whole map, and lets each player eject/parachute anywhere over the island. `slot` is retained
+// for call-site compatibility but deliberately ignored - scattering players per-slot meant nobody
+// was at the plane's actual spawn, so the client never entered the plane-riding state.
 func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
-	center := GetBRMapCenter(mapID)
+	info := GetBRMapInfo(mapID)
+	c := info.Center
 	// Base flight altitude in Unity units
 	altitude := 320.0
-	// Distribute players along the flight path across the map
-	offset := float64(slot%10)*30.0 - 120.0
+	// Start just outside the play area's western edge so the plane crosses the whole map
+	startX := c.X - info.OuterRadius
 	pos := message.Vec3{
-		X: center.X - 300.0 + offset,
+		X: startX,
 		Y: altitude,
-		Z: center.Z - 300.0 + offset,
+		Z: c.Z,
 	}
-	// Direction facing across the map towards center
-	facing := message.Vec3{X: 0.707, Y: 0, Z: 0.707}
+	// Fly east towards the map centre
+	facing := message.Vec3{X: 1, Y: 0, Z: 0}
 	return pos, facing
 }
 
