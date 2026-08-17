@@ -291,6 +291,45 @@ function syncSelectedItemsFromProfile(account, profile) {
   selected.slots = slots;
 }
 
+/**
+ * Ensure a slots array carries at least one skill-range id (< 100000).
+ *
+ * ChooseSlots and cosmetic overwrites often wipe skills while leaving weapon
+ * skins (>= 100000). The selected profile's equiped_skills is authoritative —
+ * merge those skill ids into the EXISTING slots array so skins survive, then
+ * return the healed copy. No-op when skills are already present.
+ *
+ * Placement: prefer the profile's slot_id when that index is empty; otherwise
+ * the first empty index (or append). Never overwrite skins or already-placed
+ * skills.
+ */
+function ensureSkillSlots(account, slots) {
+  const arr = Array.isArray(slots) ? slots.slice() : [];
+  if (arr.some((s) => Number(s) > 0 && Number(s) < 100000)) return arr;
+
+  const prof = selectedProfile(account);
+  if (!prof || !Array.isArray(prof.equiped_skills) || !prof.equiped_skills.length) {
+    return arr;
+  }
+
+  while (arr.length < 16) arr.push(0);
+  for (const sk of prof.equiped_skills) {
+    const slotId = Number(sk && sk.slot_id) || 0;
+    const skillId = Number(sk && sk.skill_id) || 0;
+    if (skillId <= 0) continue;
+    // Only write into empty indices — never clobber skins or a skill just placed
+    // for a different slot_id. Prefer the profile's slot_id when it is free.
+    if (slotId < arr.length && Number(arr[slotId]) === 0) {
+      arr[slotId] = skillId;
+      continue;
+    }
+    const empty = arr.findIndex((s) => Number(s) === 0);
+    if (empty >= 0) arr[empty] = skillId;
+    else arr.push(skillId);
+  }
+  return arr;
+}
+
 module.exports = {
   // constants
   DEFAULT_REGION,
@@ -312,5 +351,6 @@ module.exports = {
   selectedProfile,
   buildAvatarProfile,
   mapProfileToAvatarProfile,
-  syncSelectedItemsFromProfile
+  syncSelectedItemsFromProfile,
+  ensureSkillSlots
 };

@@ -30,6 +30,7 @@ const { lookup } = require('../protocol/protos');
 const fleet = require('./fleet');
 const { getBus } = require('../bus/instance');
 const { getRepo } = require('../db/repo');
+const { ensureSkillSlots } = require('../handlers/_shared');
 
 const MIN_PLAYERS = Number(process.env.MM_MIN_PLAYERS || 1);    // form a match at N players (1 for solo private server)
 const TIMEOUT_MS = Number(process.env.MM_TIMEOUT_MS || 5000);  // ...or after this wait
@@ -88,25 +89,10 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
 
   // Skill slots: the match server derives the equipped-skills list from
   // show.slots (ids < 100000), falling back to defaults when empty. The
-  // selected_items.slots cache is NOT authoritative — the client's ChooseSlots
-  // endpoint lets it overwrite slots with arbitrary/empty entries, wiping the
-  // skills. When the cache carries no skill-range id, rebuild the 16-slot
-  // layout from the selected profile's equiped_skills (the authoritative source
-  // written by EquipSkill) so the player's skills reach EVERY match.
-  let slots = Array.isArray(sel.slots) ? sel.slots : [];
-  if (!slots.some((s) => Number(s) > 0 && Number(s) < 100000)) {
-    const profiles = (acc.profile && acc.profile.profiles) || [];
-    const prof = profiles.find((p) => p && p.is_selected) || profiles[0];
-    if (prof && Array.isArray(prof.equiped_skills) && prof.equiped_skills.length) {
-      const healed = new Array(16).fill(0);
-      for (const sk of prof.equiped_skills) {
-        const slotId = Number(sk && sk.slot_id) || 0;
-        const skillId = Number(sk && sk.skill_id) || 0;
-        if (slotId >= 0 && slotId < healed.length && skillId > 0) healed[slotId] = skillId;
-      }
-      slots = healed;
-    }
-  }
+  // selected_items.slots cache is NOT authoritative — ChooseSlots can wipe
+  // skills while leaving weapon skins. ensureSkillSlots merges equiped_skills
+  // into the existing array so skills reach EVERY match without dropping skins.
+  const slots = ensureSkillSlots(acc, Array.isArray(sel.slots) ? sel.slots : []);
 
   // FIX (Bug 5 – Mode Switching): pass the client's game_mode verbatim to the match-server.
   // The old heuristic forced game_mode=1 (BR) whenever map_id=1 && match_mode=1 && game_mode=15,
