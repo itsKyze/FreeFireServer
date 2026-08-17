@@ -141,7 +141,12 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
 function toGroupInfo(group) {
   if (!group) return null;
 
-  const hostUid = Number(group.host_id || (group.members[0] && (group.members[0].account.uid || group.members[0].account.account_id)) || 0);
+  // Ensure host_id is set and valid — default to first member if missing
+  let hostUid = Number(group.host_id || 0);
+  if (!hostUid && group.members.length > 0) {
+    hostUid = Number(group.members[0].account.uid || group.members[0].account.account_id || 0);
+    group.host_id = hostUid; // Update stored host_id
+  }
 
   // Find host member and other members
   let hostMember = null;
@@ -149,17 +154,19 @@ function toGroupInfo(group) {
 
   for (const m of group.members) {
     const mUid = Number(m.account.uid || m.account.account_id);
-    if (mUid === hostUid) {
+    if (mUid === hostUid && mUid !== 0) {  // Ensure mUid is valid (not 0)
       hostMember = m;
     } else {
       otherMembers.push(m);
     }
   }
 
-  // Fallback: if host not found, promote first member
-  if (!hostMember && otherMembers.length > 0) {
-    hostMember = otherMembers.shift();
+  // Fallback: if host not found AND we have members, promote first member as host
+  if (!hostMember && group.members.length > 0) {
+    hostMember = group.members[0];
     group.host_id = Number(hostMember.account.uid || hostMember.account.account_id);
+    // Re-sort: move hostMember to first position in members array
+    group.members = [hostMember, ...group.members.slice(1).filter(m => m !== hostMember)];
   }
 
   const membersList = [];

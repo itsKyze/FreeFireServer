@@ -117,7 +117,7 @@ function getMembers(key) {
 async function handleJoin(reqObj, ctx) {
   const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
   const key = channelKey(channel_id, channel_type);
-  const uid = ctx.account.uid;
+  const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(key, uid);
 
   // Issue a channel_secret if the client didn't bring a valid one — the send
@@ -173,7 +173,7 @@ async function handleJoin(reqObj, ctx) {
 
 // ── JOIN_WORLD_CHAN_NTF (subcmd = 5) — client opened the World Chat tab ───────
 async function handleJoinWorld(reqObj, ctx) {
-  const uid = ctx.account.uid;
+  const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(WORLD_CHANNEL_KEY, uid);
   // Same stability rule as handleJoin: client-echoed secret wins, then the
   // stored one, mint only as a last resort.
@@ -196,7 +196,7 @@ async function handleJoinWorld(reqObj, ctx) {
 async function handleTextMsg(reqObj, ctx) {
   const { channel_id, channel_type, content } = reqObj;
   const key = channelKey(channel_id, channel_type);
-  const uid = ctx.account.uid;
+  const uid = ctx.account.uid || ctx.account.account_id;
 
   // Ensure sender is registered in this channel (and holds a secret)
   joinChannel(key, uid);
@@ -237,14 +237,16 @@ async function handleTextMsg(reqObj, ctx) {
 
   // For World Chat (type=5) and Clan Chat (type=1): fan out to ALL online gateway sessions
   if (channel_type === 5 || channel_type === 1) {
-    if (ctx.gateway && ctx.gateway.sessions) {
+    if (ctx.gateway && ctx.gateway.sessions && ctx.gateway.sessions.size > 0) {
       for (const memberUid of ctx.gateway.sessions.keys()) {
-        targets.add(memberUid);
-        // Register them so future world messages reach them
-        if (channel_type === 5) {
-          joinChannel(WORLD_CHANNEL_KEY, memberUid);
-          if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(memberUid)) {
-            setSecret(WORLD_CHANNEL_KEY, memberUid, newSecret());
+        if (memberUid && Number(memberUid) > 0) {
+          targets.add(memberUid);
+          // Register them so future world messages reach them
+          if (channel_type === 5) {
+            joinChannel(WORLD_CHANNEL_KEY, memberUid);
+            if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(memberUid)) {
+              setSecret(WORLD_CHANNEL_KEY, memberUid, newSecret());
+            }
           }
         }
       }
@@ -253,15 +255,20 @@ async function handleTextMsg(reqObj, ctx) {
 
   let delivered = 0;
   for (const memberUid of targets) {
-    const sent = ctx.gateway.notify(
-      memberUid,
-      EProtocol.CHANNEL,        // 18
-      EChannel.TEXT_MSG_NTF,    // 2
-      'tcp.TextMsgReq',
-      ntfObj,
-      0
-    );
-    if (sent) delivered++;
+    if (!memberUid || Number(memberUid) <= 0) continue;  // Skip invalid UIDs
+    try {
+      const sent = ctx.gateway.notify(
+        memberUid,
+        EProtocol.CHANNEL,        // 18
+        EChannel.TEXT_MSG_NTF,    // 2
+        'tcp.TextMsgReq',
+        ntfObj,
+        0
+      );
+      if (sent) delivered++;
+    } catch (e) {
+      ctx.logger.warn(`[channel] delivery to uid=${memberUid} failed: ${e.message}`);
+    }
   }
 
   ctx.logger.info(
@@ -276,8 +283,9 @@ async function handleTextMsg(reqObj, ctx) {
 async function handleLeave(reqObj, ctx) {
   const { channel_id, channel_type } = reqObj;
   const key = channelKey(channel_id, channel_type);
-  leaveChannel(key, ctx.account.uid);
-  ctx.logger.info(`[channel] uid=${ctx.account.uid} left channel key=${key}`);
+  const uid = ctx.account.uid || ctx.account.account_id;
+  leaveChannel(key, uid);
+  ctx.logger.info(`[channel] uid=${uid} left channel key=${key}`);
   return {
     channel_id: channel_id || 0,
     channel_type: channel_type || 0
