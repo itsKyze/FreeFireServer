@@ -158,11 +158,10 @@ async function handleJoin(reqObj, ctx) {
         ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF for world channel`);
       }
     }
-    // Push unmuted signal so the send button is unlocked
-    pushUnmuted(ctx.gateway, uid);
   }
 
   ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
+  // Push unmuted signal (ChatMutedTTLNtf with ttl=0) so the send button is unlocked
   pushUnmuted(ctx.gateway, uid);
   return {
     channel_id: channel_id || 0,
