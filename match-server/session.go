@@ -90,6 +90,11 @@ type session struct {
 	// splits to per-player in 4c.)
 	playerPos message.Vec3
 
+	// brLanded is true once this player's cmd-1001 position reports a ground-level Y after the
+	// BR plane jump: the client flew the plane path, jumped, parachuted, and touched down — so the
+	// server must NOT force-land them again.
+	brLanded bool
+
 	// moveBody is this player's latest cmd-1001 state body (upstream [4:41] — pos+dirs+velocity+
 	// state+aim+platform), re-framed verbatim into the movement relay batch (Step 6).
 	moveBody []byte

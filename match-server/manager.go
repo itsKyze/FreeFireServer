@@ -1,6 +1,10 @@
 package main
 
-import "sync"
+import (
+	"log"
+	"sync"
+	"time"
+)
 
 // maxPlayers caps a CS match's roster at the user's 8-player limit; the minimum of 2 comes for
 // free because a lone human always has the enemy bot for company. The MatchManager enforces the
@@ -73,6 +77,55 @@ func (mgr *MatchManager) reap(m MatchHandle) {
 		}
 	}
 	mgr.matches = kept
+}
+
+// takeover handles the scene-switch reconnect: after cmd 110 (BattleStart) the client loads the
+// battle scene on a NEW UDP connection and re-posts cmd 440 with the SAME prepare_token. If that
+// account already sits in a started, live match, this is the reconnect — we re-point the new
+// connection at the EXISTING session (which holds all gameplay state) instead of minting a fresh
+// match (which would respawn at the Waiting Island and restart the countdown). Returns true when
+// the join was re-routed (handleJoinMatchPost then skips matchManager.join).
+//
+// The roster scan here reads m.players on the receive goroutine — tolerated the same way canAdmit
+// reads m.started (match-start / player-join booleans are manager-guarded routing views); during a
+// reconnect the roster is stable (nobody joins/leaves).
+func (mgr *MatchManager) takeover(s *session) bool {
+	mgr.mu.Lock()
+	var old *session
+	var m *Match
+	for _, cand := range mgr.matches {
+		mm, ok := cand.(*Match)
+		if !ok || mm.ended || !mm.started {
+			continue
+		}
+		if o := mm.sessionByAccount(s.player.AccountID); o != nil {
+			m, old = mm, o
+			break
+		}
+	}
+	if m == nil {
+		mgr.mu.Unlock()
+		return false
+	}
+	// Re-key the sessions map NOW (receive goroutine, under sessionsMu): the new UDP addr must
+	// dispatch to the existing session so the client's very next packet lands on live state.
+	sessionsMu.Lock()
+	delete(sessions, old.remote.String())
+	sessions[s.remote.String()] = old
+	sessionsMu.Unlock()
+	mgr.mu.Unlock()
+
+	// Stamp lastSeen immediately (atomic — safe from any goroutine): the scene-load silence already
+	// ate most of the disconnect grace, and sweepDisconnects (match loop) must NOT reap this pawn
+	// before reconnectTakeover adopts the new transport on the mailbox.
+	old.lastSeen.Store(time.Now().UnixNano())
+
+	log.Printf("[mm-udp] scene-switch reconnect: acc=%d ent=%#x re-routed on new conn %v (mid=%d, phase=%v)",
+		old.player.AccountID, old.entityID, s.remote, old.player.MatchID, m.phase)
+	// Adopt the new connection's transport + re-run the join handshake on the match loop (the sole
+	// owner of the roster), serialized with the PRI/GRI stream.
+	old.enqueue(func() { m.reconnectTakeover(old, s) })
+	return true
 }
 
 // count returns the number of live matches (diagnostics / future reaping).

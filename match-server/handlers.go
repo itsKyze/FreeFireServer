@@ -137,6 +137,13 @@ func (s *session) handlePing(p *packet.Packet) {
 func (s *session) handleJoinMatchPost(p *packet.Packet) {
 	s.player = resolvePlayer(s.prepareToken(p.Payload))
 	s.joined = true
+	// Scene-switch reconnect: after cmd 110 (BattleStart) the client loads the battle scene on a NEW
+	// UDP connection and re-posts cmd 440 with the same prepare_token. If the account already sits
+	// in a started match, re-route it there (reconnectTakeover) instead of a fresh join — otherwise
+	// the player respawns on the Waiting Island and the 45s countdown restarts forever.
+	if matchManager.takeover(s) {
+		return
+	}
 	matchManager.join(s) // Step 5b: route to a match (existing with room, else new) + admit
 }
 
@@ -215,6 +222,17 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	z := int32(binary.LittleEndian.Uint32(p.Payload[12:]))
 	pos := message.Vec3{X: float64(x) / 1000, Y: float64(y) / 1000, Z: float64(z) / 1000}
 	s.playerPos = pos
+	// BR landing detection: after the plane jump the client flies the plane path, jumps, and
+	// parachutes down. Once its reported Y drops to the map's ground band (below the plane, above
+	// a through-the-map fall), mark it REALLY landed — so the server skips the force-land fallback
+	// and won't teleport it back to a fixed ground drop. Gated on the plane jump having fired
+	// (brLandDeadline set) so the Waiting Island (Y≈24, deadline zero) can't false-trigger it.
+	if !s.brLanded && s.match != nil && s.match.isBR() && !s.match.brLandDeadline.IsZero() &&
+		pos.Y >= 0.0 && pos.Y < 100.0 {
+		s.brLanded = true
+		log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skip force-land",
+			s.entityID, pos.X, pos.Y, pos.Z)
+	}
 	// Keep the state body for the relay batch. Upstream = id(4) + 36-byte core (pos..aim); the
 	// platform byte may or may not follow. Take the core from [4:40] and the platform from [40] if
 	// present (else 0); the downstream entry is [slot] ++ this 37-byte body.

@@ -124,8 +124,8 @@ const (
 	holdDur          = 6 * time.Hour           // Fight/MatchEnd/held-Prepare: a fixed far-future deadline so phaseParam stays CONSTANT across the phase (a drifting param makes the client re-fire the round-start each tick)
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
-	brPlaneDur     = 10 * time.Second // time players spend skydiving in the plane before being force-landed on the BR map
-	brWaitDur      = 45 * time.Second // time on Waiting Island before the plane jump (BR only)
+	brPlaneDur      = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
+	brWaitDur       = 45 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -416,6 +416,89 @@ func (m *Match) admitLater(s *session) {
 	s.sendCSShop()      // and the shop, so they can buy
 	s.broadcastZone()   // draw the current safe zone for the joiner
 	log.Printf("[mm-udp] admitted player slot=%d ent=%#08x (roster=%d) %v", s.slot, s.entityID, len(m.players), s.remote)
+}
+
+// reconnectTakeover wires a scene-switch reconnect onto the RUNNING match loop (called via the
+// mailbox, so it mutates the roster/transport on the single owner). The client re-posted cmd 440 on
+// a NEW UDP connection after cmd 110 BattleStart (it loaded the BR battle scene). `old` is the
+// existing in-match session (all gameplay state); `fresh` is the new-connection shell. We move the
+// fresh transport (conn/remote/out) onto `old` — the roster pointer stays put, so the PRI/GRI
+// stream the loop keeps broadcasting already reaches the new address — then re-run the join
+// handshake (cmd 100/101/130) so the client syncs into the RUNNING match, NOT a fresh one.
+func (m *Match) reconnectTakeover(old, fresh *session) {
+	old.out.stop() // abandon the dead waiting-island transport; the loop now writes through fresh.out
+	old.conn = fresh.conn
+	old.remote = fresh.remote
+	old.out = fresh.out
+	old.lastSeen.Store(time.Now().UnixNano())
+	old.disconnected = false
+	old.disconnectedAt = time.Time{}
+	// Re-key the sessions map so the NEW addr dispatches to the old session (takeover() already did
+	// the map swap under sessionsMu on the receive goroutine — nothing else to do here).
+	log.Printf("[mm-udp] reconnectTakeover: re-routed ent=%#x to conn %v (mid=%d, phase=%v)",
+		old.entityID, old.remote, old.player.MatchID, m.phase)
+
+	// BR: put the reconnected player ON THE PLANE (or at its ground landing if the plane phase has
+	// already ended) FIRST, so the cmd 101 that reissueJoin sends next carries the plane spawn as
+	// the client's authoritative spawn — it loads the map scene in the air instead of on the
+	// Waiting Island.
+	if m.isBR() {
+		m.pinBRPlayer(old)
+	}
+
+	// The client just loaded the battle scene and expects the full join handshake again.
+	m.reissueJoin(old)
+
+	// Stream the current GRI phase immediately so the fresh connection sees where the match is
+	// (the loop's priTick throttle might leave it ~300ms behind otherwise).
+	m.stream()
+	m.streamClock()
+}
+
+// reissueJoin re-runs the join answer (cmd 100 + cmd 101 roster + cmd 130) for a session that
+// reconnected after a scene switch. It deliberately does NOT touch the match phase/deadlines or the
+// player's spawn: the client already IS in the battle; it just needs the roster + bindings again.
+func (m *Match) reissueJoin(s *session) {
+	s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2),
+		fmt.Sprintf("cmd=100 LGIGCGIDOKP result=0 (rejoin acc=%d)", s.player.AccountID))
+	s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(s.player, m.serverTick()),
+		fmt.Sprintf("cmd=101 GKBDLJFGGMI acc=%d ent=%d %q (rejoin)", s.player.AccountID, s.player.EntityID, s.player.Name))
+	for _, p := range m.players { // all roster humans (self already sent first) + the bot
+		if p != s {
+			s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(p.player, m.serverTick()),
+				fmt.Sprintf("cmd=101 rejoin other acc=%d ent=%d %q", p.player.AccountID, p.player.EntityID, p.player.Name))
+		}
+	}
+	if m.botEntity != 0 {
+		s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(m.bot, m.serverTick()),
+			fmt.Sprintf("cmd=101 BOT acc=%d ent=%#x %q (rejoin)", m.bot.AccountID, m.bot.EntityID, m.bot.Name))
+	}
+	s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished (rejoin)")
+	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
+		"cmd=176 SYNC_REGION_ACTIVITIES (rejoin) — trigger dynamic-prefab visibility (jump pads/boxes)")
+	m.bindAll()          // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
+	s.broadcastZone()    // draw the current safe zone for the reconnected player
+	m.broadcastZoneIndex() // name the current city in the round-intro UI
+}
+
+// pinBRPlayer positions a (re)connected BR player at the plane jump spawn — or its assigned ground
+// landing if the plane phase has already ended — so the scene-switch reconnect loads the player in
+// the air instead of at the Waiting Island spawn. Runs on the match loop (mailbox).
+func (m *Match) pinBRPlayer(s *session) {
+	landing := !m.brLandDeadline.IsZero() && !time.Now().Before(m.brLandDeadline) // plane phase over?
+	pos, face := GetBRPlaneSpawn(s.player.MapID, int(s.slot)-1)
+	what := "plane"
+	if landing {
+		pos, face = GetBRGroundLanding(s.player.MapID, int(s.slot)-1)
+		what = "ground"
+	}
+	s.player.SpawnPos = pos
+	s.player.SpawnFace = face
+	s.playerPos = pos
+	m.tpSeq++
+	m.broadcastData(packet.CmdTeleport, message.ForceTeleport(s.entityID, m.tpSeq, pos, face, 0),
+		fmt.Sprintf("cmd=145 BR %s pin ent=%#x pos=(%.1f,%.1f,%.1f)", what, s.entityID, pos.X, pos.Y, pos.Z))
+	log.Printf("[mm-br] BR reconnect pin -> %s (%.1f,%.1f,%.1f) ent=%#x", what, pos.X, pos.Y, pos.Z, s.entityID)
 }
 
 // startCSMatch launches the match's tick loop once per session. Safe to call from both the
@@ -895,10 +978,17 @@ func (m *Match) advancePhase(now time.Time) {
 		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
 			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
 		}
-		// BR plane landing: after the skydive timer, force-land everyone to valid ground positions
+		// BR plane landing: after the skydive window, force-land anyone who never reported a real
+		// landing (fell through the map / never jumped). Players who landed on their own (brLanded)
+		// are left exactly where they are — the client is already running the plane→parachute→touchdown.
 		if m.isBR() && !m.brLanded && !m.brLandDeadline.IsZero() && now.After(m.brLandDeadline) {
 			m.brLanded = true
+			landed := 0
 			for i, p := range m.players {
+				if p.brLanded {
+					landed++
+					continue
+				}
 				m.tpSeq++
 				groundPos, groundFace := GetBRGroundLanding(p.player.MapID, i)
 				m.broadcastData(packet.CmdTeleport, message.ForceTeleport(p.entityID, m.tpSeq, groundPos, groundFace, 0),
@@ -913,7 +1003,7 @@ func (m *Match) advancePhase(now time.Time) {
 				m.broadcastData(packet.CmdTeleport, message.ForceTeleport(m.botEntity, m.tpSeq, botPos, botFace, 0),
 					fmt.Sprintf("cmd=145 BR bot force-land ent=%#x pos=(%.1f,%.1f,%.1f)", m.botEntity, botPos.X, botPos.Y, botPos.Z))
 			}
-			log.Printf("[mm-br] BR plane landing: force-landed all players on map=%d", m.currentMapID())
+			log.Printf("[mm-br] BR plane landing deadline passed: force-landed %d/%d players (map=%d)", len(m.players)-landed, len(m.players), m.currentMapID())
 		}
 		return
 	}

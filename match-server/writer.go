@@ -38,6 +38,7 @@ type Writer struct {
 	key  []byte
 	ch   chan outItem
 	acks chan ackMessage // client ACKs (seq + ackBits) routed here from the receive loop; drained by run()
+	done chan struct{}    // closed by stop(): run() exits, abandoning the (dead) transport
 
 	// Owned SOLELY by run(): the reliable sequence counter (shared by hello + reliable data),
 	// the send_option=2 data order counter, and the un-ACKed reliable-send buffer. No mutex —
@@ -83,6 +84,7 @@ func newWriter(conn *net.UDPConn, addr *net.UDPAddr, key []byte) *Writer {
 		key:     key,
 		ch:      make(chan outItem, 512),
 		acks:    make(chan ackMessage, 1024),
+		done:    make(chan struct{}),
 		pending: map[uint16]*pendingPkt{},
 	}
 	go w.run()
@@ -97,6 +99,8 @@ func (w *Writer) run() {
 	defer t.Stop()
 	for {
 		select {
+		case <-w.done: // transport abandoned (scene-switch reconnect): exit and drop pending
+			return
 		case it, ok := <-w.ch:
 			if !ok {
 				return
@@ -219,6 +223,17 @@ ack_bits_received=0x%08x
 // onAck routes a client ACK (of one of our reliable seqs + ackBits) to run().
 func (w *Writer) onAck(seq uint16, ackBits uint32) {
 	w.acks <- ackMessage{seq: seq, ackBits: ackBits}
+}
+
+// stop abandons this Writer's transport (used when a client's match connection is taken over by a
+// NEW UDP session after the scene-switch reconnect): run() exits and any pending retransmits to the
+// old address are dropped. Idempotent.
+func (w *Writer) stop() {
+	select {
+	case <-w.done:
+	default:
+		close(w.done)
+	}
 }
 
 // dumpPending returns a diagnostic summary of all currently un-ACKed reliable packets.

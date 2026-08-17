@@ -59,6 +59,18 @@ func (m *Match) sessionByEntity(entity uint32) *session {
 	return nil
 }
 
+// sessionByAccount finds the roster human with the given account id, or nil. Used by the
+// scene-switch reconnect path (the client re-posts cmd 440 on a NEW UDP port after cmd 110
+// BattleStart) to route the fresh connection back to the already-running match.
+func (m *Match) sessionByAccount(accountID uint64) *session {
+	for _, p := range m.players {
+		if p.player.AccountID == accountID {
+			return p
+		}
+	}
+	return nil
+}
+
 // teamSize counts a team's participants: roster humans plus the bot (which is on the enemy team).
 func (m *Match) teamSize(team byte) int {
 	n := 0
