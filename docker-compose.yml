@@ -101,7 +101,7 @@ x-auth: &auth
     APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
     DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?set DISCORD_CLIENT_ID in .env}
     DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?set DISCORD_CLIENT_SECRET in .env}
-    DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-http://${AUTH_LOGIN_DOMAIN:-169.58.152.247}:${AUTH_LOGIN_PORT:-25565}/oauth/discord/callback}
+    DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-https://${AUTH_LOGIN_DOMAIN:-auth.11-eleven.xyz}/oauth/discord/callback}
     OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:?set OAUTH_STATE_SECRET in .env}
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)

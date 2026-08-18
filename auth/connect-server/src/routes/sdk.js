@@ -3,7 +3,7 @@
 // SDK compatibility routes for the Beetalk/Garena client (FreeFire).
 //
 // The game's SDK (see SDKConstants.smali) dials these paths against the
-// connect host (the APK bakes PRODUCTION_HOST = http://169.58.152.247:5000):
+// connect host (the APK bakes PRODUCTION_HOST = https://connect.11-eleven.xyz):
 //   POST /oauth/guest/register
 //   POST /oauth/guest/token/grant
 //   POST /oauth/token/exchange
