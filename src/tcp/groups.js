@@ -296,13 +296,11 @@ function create(account, reqObj = {}, gateway = null) {
     ]
   };
 
-  generateGroupCode(group); // Auto-generate 6-digit Team Code so UI immediately displays it
-
   groupsMap.set(groupId, group);
   playerGroupMap.set(uid, groupId);
 
   const info = toGroupInfo(group);
-  logger.info(`[group] CREATE id=${groupId} uid=${uid} code=${group.group_code} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
+  logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
   return info;
 }
 
