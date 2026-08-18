@@ -54,15 +54,12 @@ module.exports = function registerDialogRoutes(app, { pairings }) {
     const clientId = req.query.client_id;
     const redirectUriRaw = req.query.redirect_uri;
 
-    // Hide the endpoint from casual scanners: without both parameters we
-    // return the exact fake unavailability page the original server used.
+    const path = require('path');
+    const FRONTEND_LOGIN = path.resolve(__dirname, '..', '..', '..', 'frontend', 'login', 'index.html');
+
+    // If accessed directly without OAuth query params, render the frontend login page
     if (!clientId || !redirectUriRaw) {
-      req.log && req.log.warn(
-        { have_client_id: !!clientId, have_redirect_uri: !!redirectUriRaw },
-        'dialog probe rejected'
-      );
-      res.status(503).type('html').send(renderFake503());
-      return;
+      return res.sendFile(FRONTEND_LOGIN);
     }
 
     const redirectUri = normalizeRedirectUri(String(redirectUriRaw));

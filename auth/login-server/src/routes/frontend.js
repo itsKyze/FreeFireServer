@@ -49,8 +49,8 @@ module.exports = function registerFrontendRoutes(app) {
     res.redirect(authorizeUrl);
   });
 
-  // Root landing page
+  // Root landing page -> Login Frontend
   app.get('/', (req, res) => {
-    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+    res.sendFile(path.join(LOGIN_DIR, 'index.html'));
   });
 };
