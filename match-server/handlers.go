@@ -90,9 +90,10 @@ func (s *session) route(p *packet.Packet) {
 	//
 	// 280  RUDP_MANUAL_CHALLENGE        — manual-challenge notification (C→S only)
 	// 306  RUDP_CLIENT_CLOTHES          — client reports its applied cosmetics (C→S telemetry)
+	// 382  RUDP_PLAYER_INROOM          — client confirms it boarded the BR plane (C→S only, no reply needed)
 	// 425  RUDP_SEND_MTPINFO            — MTP (matchmaking telemetry?) info packet (C→S)
 	// 445  RUDP_SEND_MTPINFOEXT         — MTP extended info (C→S)
-	case 280, 306, 425, 445, 146:
+	case 280, 306, 382, 425, 445, 146:
 		// no-op: known C→S notifications; no response required
 		// 146 = RUDP_CONFIRM_SERVERFORCE_SYNC_PLAYER_STATE (client confirms teleport/force-sync receipt)
 	default:

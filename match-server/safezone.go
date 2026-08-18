@@ -75,7 +75,22 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 // right away — otherwise the previous round's circle (at the old city's coords) stays up
 // until the Fight phase's runSafeZone re-sends it, leaving a wrong/absent zone during the
 // buy phase at the new city.
+//
+// In BR mode during the Fight phase, we must replay the ACTUAL current zone state from
+// m.zoneOuterR / m.zoneInnerR rather than recalculating from the CS ratio — otherwise a
+// scene-switch reconnect gets the wrong (CS-style) inner radius.
 func (s *session) broadcastZone() {
+	m := s.match
+	if m != nil && m.zoneOn && (s.player.GameMode == 1 || s.player.GameMode == 2) {
+		// BR Fight phase: replay the live multi-phase zone state.
+		phaseIdx := byte(m.brZonePhaseIdx)
+		spanFlag := message.ZoneWaiting
+		if m.zoneShrink {
+			spanFlag = message.ZoneShrinking
+		}
+		s.sendZone(phaseIdx, m.zoneCenter, m.zoneOuterR, m.zoneCenter, m.zoneInnerR, spanFlag, zoneWaitDur)
+		return
+	}
 	center, outerR := s.zoneGeometry()
 	innerR := outerR * zoneInnerRatio
 	s.sendZone(byte(s.match.round), center, outerR, center, innerR, message.ZoneWaiting, zoneWaitDur)

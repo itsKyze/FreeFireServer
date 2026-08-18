@@ -332,6 +332,9 @@ func (m *Match) admitFirst(s *session) {
 // CSV name (protocol/gamezoneinfodec.txt, ZoneID 0-11). The dict defaults to 99 (a miss) until this is
 // sent, so this is the actual city-name lever (the ShowCase cmd-294 path did nothing). See cs-round-city.
 func (m *Match) broadcastZoneIndex() {
+	if m.isBR() || m.isTraining() {
+		return // BR and Training do not use CS round-intro city zone indexes (prevents corrupting BR HUD)
+	}
 	zone := byte(m.arena.ZoneID)
 	entries := make([]message.ZoneEntry, 0, len(m.players))
 	for _, p := range m.players {
@@ -439,21 +442,17 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 	log.Printf("[mm-udp] reconnectTakeover: re-routed ent=%#x to conn %v (mid=%d, phase=%v)",
 		old.entityID, old.remote, old.player.MatchID, m.phase)
 
-	// BR: put the reconnected player ON THE PLANE (or at its ground landing if the plane phase has
-	// already ended) FIRST, so the cmd 101 that reissueJoin sends next carries the plane spawn as
-	// the client's authoritative spawn — it loads the map scene in the air instead of on the
-	// Waiting Island.
+	// BR: set the authoritative spawn on the player object before reissueJoin sends cmd 101.
+	// We deliberately do NOT send cmd 145 (ForceTeleport) here: the Free Fire client automatically
+	// spawns the player inside the airplane along the map flight path. Sending cmd 145 would eject
+	// the player immediately into free-fall skydiving and skip the airplane cutscene.
 	if m.isBR() {
+		old.brLanded = false
 		m.prepareBRSpawn(old)
 	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
 	m.reissueJoin(old)
-
-	// In BR, confirm the player's position via CmdTeleport AFTER pawn is initialized in client scene.
-	if m.isBR() {
-		m.teleportBRPlayer(old)
-	}
 
 	// Stream the current GRI phase immediately so the fresh connection sees where the match is
 	// (the loop's priTick throttle might leave it ~300ms behind otherwise).
