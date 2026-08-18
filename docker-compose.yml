@@ -236,6 +236,9 @@ services:
         condition: service_completed_successfully
     deploy:
       replicas: ${GATEWAY_REPLICAS:-1}
+    volumes:
+      - ./src:/app/src:ro
+      - ./protocol:/app/protocol:ro
     labels:
       - traefik.enable=true
       - traefik.tcp.routers.gateway.rule=HostSNI(`*`)
