@@ -64,6 +64,20 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/download' || req.path === '/download.html') {
         return res.sendFile(path.join(EUISS_DIR, 'download.html'));
       }
+      // Keys / Login / Register are proxied from auth domain
+      if (req.path === '/keys' || req.path === '/keys/' || req.path === '/keys/index.html') {
+        return res.sendFile(path.join(KEYS_DIR, 'index.html'));
+      }
+      if (req.path === '/login' || req.path === '/login/' || req.path === '/login/index.html') {
+        return res.sendFile(path.join(LOGIN_DIR, 'index.html'));
+      }
+      if (req.path === '/register' || req.path === '/register/' || req.path === '/register/index.html') {
+        return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
+      }
+      // Serve static assets from euxiss dir for sub-paths
+      if (req.path.startsWith('/euxiss/')) {
+        return express.static(EUISS_DIR)(req, res, next);
+      }
       return express.static(EUISS_DIR)(req, res, next);
     }
 
@@ -134,8 +148,8 @@ module.exports = function registerFrontendRoutes(app) {
     res.redirect(authorizeUrl);
   });
 
-  // Default root landing page -> Login Frontend
+  // Root landing page -> EUXISS Portal
   app.get('/', (req, res) => {
-    res.sendFile(path.join(LOGIN_DIR, 'index.html'));
+    res.sendFile(path.join(EUISS_DIR, 'index.html'));
   });
 };
