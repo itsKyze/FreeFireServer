@@ -385,26 +385,8 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.redirect(`/pair/status?id=${encodeURIComponent(pair_id)}`);
     }
 
-    // ── Direct browser access: show branded success page ────────────────
-    return res.send(`
-      <!DOCTYPE html>
-      <html lang="ar" dir="rtl">
-      <head><meta charset="utf-8">
-      <title>Login Success | تم تسجيل الدخول</title>
-      <style>
-        body{background:#050508;color:#fff;font-family:'Cairo',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:8px;text-align:center;padding:20px}
-        h2{color:#00e676;margin:0;font-size:22px}
-        p{color:#888;margin:0;font-size:14px}
-        a{margin-top:20px;color:#000;background:#00f8b9;text-decoration:none;border-radius:10px;padding:12px 24px;font-weight:700}
-      </style>
-      </head>
-      <body>
-        <h2>✅ تم تسجيل الدخول بنجاح</h2>
-        <p>مرحباً، ${escape(guest.dc_handle || guest.dc_email)}! ادخل الآن إلى اللعبة.</p>
-        <a href="/keys">الذهاب إلى اللوحة</a>
-      </body>
-      </html>
-    `);
+    // ── Direct browser access: redirect to keys dashboard ────────────────
+    return res.redirect('/keys');
   });
 
   app.post('/panel/login', handlePanelLogin);
