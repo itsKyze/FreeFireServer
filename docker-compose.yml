@@ -124,16 +124,14 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.websecure.http.tls=true
       # Gateway listens on TCP_PORT (the notification-channel port handed to the
       # client in GetLoginData); keep it in sync with the published port below.
       - --entrypoints.gateway.address=:${TCP_PORT:-10300}
-      # ALL HTTP domains are Cloudflare-proxied: Cloudflare terminates TLS with its
-      # own trusted cert and talks HTTP to the origin ("Flexible" SSL), so Traefik
-      # serves plain HTTP and needs NO ACME/Let's Encrypt at all (no rate limits, no
-      # renewals). The gateway (TCP_PORT) and match (UDP) stay grey/direct —
-      # Cloudflare can't proxy raw TCP/UDP without Spectrum.
     ports:
       - "80:80"
+      - "443:443"
       - "${TCP_PORT:-10300}:${TCP_PORT:-10300}"   # TCP gateway (raw AES passthrough)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
@@ -194,7 +192,7 @@ services:
     labels:
       - traefik.enable=${LIVE_DOMAIN:+true}
       - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-localhost}`)
-      - traefik.http.routers.live.entrypoints=web
+      - traefik.http.routers.live.entrypoints=web,websecure
       - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
 
   login:
@@ -210,7 +208,7 @@ services:
     labels:
       - traefik.enable=${LOGIN_DOMAIN:+true}
       - traefik.http.routers.login.rule=Host(`${LOGIN_DOMAIN:-localhost}`)
-      - traefik.http.routers.login.entrypoints=web
+      - traefik.http.routers.login.entrypoints=web,websecure
       - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-3001}
 
   main:
@@ -226,7 +224,7 @@ services:
     labels:
       - traefik.enable=${MAIN_DOMAIN:+true}
       - traefik.http.routers.main.rule=Host(`${MAIN_DOMAIN:-localhost}`)
-      - traefik.http.routers.main.entrypoints=web
+      - traefik.http.routers.main.entrypoints=web,websecure
       - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-3002}
 
   # TCP gateway: raw AES socket (app-layer crypto, NOT TLS) → Traefik TCP passthrough
@@ -335,7 +333,7 @@ services:
       - mongodata:/data/db
 
   # Discord-OAuth "fbconnect" auth server: connect (SDK/token API) + login (the
-  # browser dialog). HTTP on the `web` entrypoint; Cloudflare fronts them with TLS.
+  # browser dialog).
   auth-connect:
     <<: *auth
     command: ["npm", "run", "start:connect"]
@@ -344,7 +342,7 @@ services:
     labels:
       - traefik.enable=${AUTH_CONNECT_DOMAIN:+true}
       - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN:-localhost}`)
-      - traefik.http.routers.authconnect.entrypoints=web
+      - traefik.http.routers.authconnect.entrypoints=web,websecure
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
 
   auth-login:
@@ -355,7 +353,7 @@ services:
     labels:
       - traefik.enable=${AUTH_LOGIN_DOMAIN:+true}
       - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-localhost}`)
-      - traefik.http.routers.authlogin.entrypoints=web
+      - traefik.http.routers.authlogin.entrypoints=web,websecure
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
   adminer:
     image: adminer:latest
