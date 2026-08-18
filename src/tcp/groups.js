@@ -293,7 +293,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: true } // Creator is Captain (role=2, ready=true)
+      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (ready=false -> START button)
     ]
   };
 
