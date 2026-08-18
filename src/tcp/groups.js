@@ -113,7 +113,7 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     avatar_id: Number(sel.avatar_id || 101000001),
     skin_color: Number(sel.skin_color || 0),
     clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
-    ready: isCaptain ? false : !!ready, // Captain NEVER readies up (captain only starts)
+    ready: isCaptain ? true : !!ready, // Captain is ALWAYS ready (shows START button + unlocks mode selection)
     rank: Number((account && account.rank) || 21),
     ranking_points: Number((account && account.ranking_points) || 3200),
     banner_id: Number(sel.banner_id || 0),
@@ -172,8 +172,8 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    hostMember.ready = false;
-    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
+    hostMember.ready = true;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, true));
   }
   for (const m of otherMembers) {
     m.role = ROLE_MEMBER;
@@ -255,7 +255,7 @@ function leaveExistingGroup(accountId, gateway) {
     // If the captain left, reassign captain role (2) to the next member
     if (Number(group.host_id) === uid) {
       group.members[0].role = ROLE_CAPTAIN;
-      group.members[0].ready = false;
+      group.members[0].ready = true;
       group.host_id = Number(group.members[0].account.uid || group.members[0].account.account_id);
       logger.info(`[group] new captain for id=${groupId} is uid=${group.host_id}`);
     }
@@ -292,7 +292,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (role=2, ready=false)
+      { account, role: ROLE_CAPTAIN, ready: true } // Creator is Captain (role=2, ready=true)
     ]
   };
 
