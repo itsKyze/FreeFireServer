@@ -1,13 +1,14 @@
 'use strict';
 
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const {
   config,
   createRateLimiter,
   asyncHandler,
   signState,
 } = require('@auth/shared');
-const renderLoginPage = require('../views/login');
 const renderFake503 = require('../views/fake-503');
 
 const ALLOWED_REDIRECT_URIS = new Set(['fbconnect://success']);
@@ -54,7 +55,6 @@ module.exports = function registerDialogRoutes(app, { pairings }) {
     const clientId = req.query.client_id;
     const redirectUriRaw = req.query.redirect_uri;
 
-    const path = require('path');
     const FRONTEND_LOGIN = path.resolve(__dirname, '..', '..', '..', 'frontend', 'login', 'index.html');
 
     // If accessed directly without OAuth query params, render the frontend login page
@@ -85,9 +85,17 @@ module.exports = function registerDialogRoutes(app, { pairings }) {
       'dialog rendered'
     );
 
-    res.status(200).type('html').send(
-      renderLoginPage({ discordAuthorizeUrl: authorizeUrl, pairId })
-    );
+    // Serve the branded frontend login page and pass the OAuth flow params
+    // (pair_id + Discord authorize URL) to it so the page can drive the
+    // WebView polling exactly like the old server-rendered dialog did.
+    let html = fs.readFileSync(FRONTEND_LOGIN, 'utf8');
+    const payload = encodeURIComponent(JSON.stringify({
+      discordAuthorizeUrl: authorizeUrl,
+      pairId,
+    }));
+    html = html.replace('<body>', `<body data-oauth='${payload}'>`);
+
+    res.status(200).type('html').send(html);
   });
 
   for (const p of paths) app.get(p, rateLimit, handler);
