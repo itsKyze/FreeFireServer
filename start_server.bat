@@ -21,6 +21,7 @@ for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr " :19132 "') do taskki
 for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr " :19133 "') do taskkill /PID %%a /F >nul 2>&1
 for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr " :8084 "') do taskkill /PID %%a /F >nul 2>&1
 for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr " :5000 "') do taskkill /PID %%a /F >nul 2>&1
+for /f "tokens=5" %%a in ('netstat -ano 2^>nul ^| findstr " :25565 "') do taskkill /PID %%a /F >nul 2>&1
 timeout /t 1 /nobreak >nul
 
 echo [*] Checking game server dependencies...
@@ -41,7 +42,11 @@ copy /y .env auth\.env >nul 2>&1
 echo.
 echo [*] Starting Connect Server (port 5000)...
 start "ConnectServer" /min cmd /c "cd /d %~dp0auth && node connect-server/src/index.js"
-timeout /t 2 /nobreak >nul
+timeout /t 1 /nobreak >nul
+
+echo [*] Starting Login / Web Server (port 25565)...
+start "LoginServer" /min cmd /c "cd /d %~dp0auth && node login-server/src/index.js"
+timeout /t 1 /nobreak >nul
 
 echo [*] Starting Match Server (port 10100)...
 if exist match-server\match-server.exe (
@@ -62,10 +67,13 @@ echo     LOGIN   : http://localhost:19132
 echo     MAIN    : http://localhost:19133
 echo     TCP     : localhost:8084
 echo     CONNECT : http://localhost:5000
+echo     WEB/AUTH: http://localhost:25565
 echo ================================
 echo.
-echo   Test live  : http://localhost:19134/live/ver.php
-echo   Test guest : http://localhost:5000/oauth/guest/register
+echo   Test live     : http://localhost:19134/live/ver.php
+echo   Test guest    : http://localhost:5000/oauth/guest/register
+echo   Test EUXISS   : http://localhost:25565/euxiss
+echo   Test Download : http://localhost:25565/download
 echo.
 echo ================================
 echo.

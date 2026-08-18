@@ -32,9 +32,46 @@ function buildDiscordAuthorizeUrl(pairId, purpose) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
-  // Ensure trailing slash on directories for proper relative asset loading
+  // Domain / Subdomain based routing middleware
+  app.use((req, res, next) => {
+    const rawHost = (req.headers['x-forwarded-host'] || req.hostname || req.get('host') || '').toLowerCase();
+    const host = rawHost.split(':')[0];
+
+    // download.11-eleven.xyz domain -> Serves download.html as root / default
+    if (host === 'download.11-eleven.xyz' || host.startsWith('download.')) {
+      if (req.path === '/' || req.path === '/index.html' || req.path === '/download' || req.path === '/download.html') {
+        return res.sendFile(path.join(EUISS_DIR, 'download.html'));
+      }
+    }
+
+    // euxiss.11-eleven.xyz domain -> Serves euxiss/index.html as root
+    if (host === 'euxiss.11-eleven.xyz' || host.startsWith('euxiss.')) {
+      if (req.path === '/' || req.path === '/index.html') {
+        return res.sendFile(path.join(EUISS_DIR, 'index.html'));
+      }
+      if (req.path === '/download' || req.path === '/download.html') {
+        return res.sendFile(path.join(EUISS_DIR, 'download.html'));
+      }
+    }
+
+    next();
+  });
+
+  // Dedicated routes for direct access & fallback
+  app.get('/download', (req, res) => {
+    res.sendFile(path.join(EUISS_DIR, 'download.html'));
+  });
+  app.get('/download.html', (req, res) => {
+    res.sendFile(path.join(EUISS_DIR, 'download.html'));
+  });
   app.get('/euxiss', (req, res) => {
     res.sendFile(path.join(EUISS_DIR, 'index.html'));
+  });
+  app.get('/euxiss/download', (req, res) => {
+    res.sendFile(path.join(EUISS_DIR, 'download.html'));
+  });
+  app.get('/euxiss/download.html', (req, res) => {
+    res.sendFile(path.join(EUISS_DIR, 'download.html'));
   });
   app.get('/keys', (req, res) => {
     res.sendFile(path.join(KEYS_DIR, 'index.html'));
@@ -51,6 +88,9 @@ module.exports = function registerFrontendRoutes(app) {
   app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
   app.use('/login', express.static(LOGIN_DIR, { index: 'index.html' }));
   app.use('/register', express.static(REGISTER_DIR, { index: 'index.html' }));
+
+  // Static fallback for subdomains
+  app.use(express.static(EUISS_DIR));
 
   // Discord OAuth initiation shortcut
   app.get('/auth/discord', (req, res) => {
