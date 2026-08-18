@@ -218,6 +218,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         registered_ip: req.ip,
         renovated_at: null,
         renovated_ip: null,
+        platform: 1,
       };
 
       const accountDoc = {
@@ -347,6 +348,10 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         return res.redirect(`/login?error=invalid`);
       }
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    if (guest.platform !== 1 && guests.updatePlatform) {
+      await guests.updatePlatform(guest.open_id, 1);
     }
 
     const now = nowSeconds();

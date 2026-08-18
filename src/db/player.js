@@ -58,7 +58,7 @@ function createDefaultPlayer(uid) {
     account_id: uid,
     plat_id: 1,
     open_id: String(uid),
-    open_id_type: '0',
+    open_id_type: '3',
     nickname: `Player_${uid}`,
     created_at: Math.floor(Date.now() / 1000),
     last_login_at: Math.floor(Date.now() / 1000),

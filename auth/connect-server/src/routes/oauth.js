@@ -27,17 +27,18 @@ module.exports = function registerOAuthRoutes(app, { guests }) {
     const result = await validateAccessToken(guests, token);
     if (!result.ok) return oauthInvalidGrant(res);
     const user = result.user;
+    const platform = (user && typeof user.platform === 'number') ? user.platform : 1;
     return res.status(200).json({
       expiry_time: user.access_expiry,
       uid: Number(user.uid),
       open_id: user.open_id,
-      main_active_platform: 4,
+      main_active_platform: platform,
       app_id: 100067,
-      platform: 4,
+      platform: platform,
       create_time: user.create_time,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
       login_type: 2,
-      login_platform: 4,
+      login_platform: platform,
     });
   }));
 
@@ -105,9 +106,9 @@ module.exports = function registerOAuthRoutes(app, { guests }) {
       create_time: user.create_time,
       expires_in: 1_296_000,
       expiry_time: user.access_expiry,
-      main_active_platform: 4,
+      main_active_platform: 1,
       open_id: user.open_id,
-      platform: 4,
+      platform: 1,
       refresh_expiry_time: user.refresh_expiry,
       refresh_token: user.refresh_token,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
