@@ -884,17 +884,11 @@ func (m *Match) startFight(now time.Time) {
 	m.spawnAirDrop() // spawn the first AirDrop crate at fight start
 
 	if m.isBR() {
-		// After cmd 110 BattleStart the client starts loading the BR map scene. We must NOT
-		// send cmd 145 ForceTeleport here because the client is still in the Waiting Island
-		// scene and would simply fall from the sky there.
-		//
-		// Instead: once the client finishes scene loading it opens a NEW UDP connection
-		// (scene-switch reconnect). That triggers reconnectTakeover() -> pinBRPlayer() which
-		// sends the plane-spawn teleport when the client is actually inside the BR map scene.
-		// So we only set brLandDeadline here as a safety-net for the force-land fallback.
+		m.arena.City = ""
+		m.reviveAll() // Reset all HP, life states, and knocks from Waiting Island combat
 		m.brLandDeadline = now.Add(brPlaneDur)
 		m.brLanded = false
-		log.Printf("[mm-br] BR BattleStart sent — waiting for client scene reconnect (plane spawn via pinBRPlayer) map=%d (land deadline in %v)", m.currentMapID(), brPlaneDur)
+		log.Printf("[mm-br] BR BattleStart sent — waiting for client scene reconnect (plane flight active) map=%d (land deadline in %v)", m.currentMapID(), brPlaneDur)
 	}
 }
 
@@ -979,8 +973,21 @@ func (m *Match) spawnFallbackBot() {
 func (m *Match) advancePhase(now time.Time) {
 	s := m.s
 	if m.phase == phFight { // condition-based, not a deadline
-		if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
-			m.endFight(now) // a whole team is down (dead / knocked-then-swept) -> round over
+		if m.isBR() {
+			// In Battle Royale mode: NO round transitions (it is a single continuous match).
+			// The match ends only when the local squad or all human players are eliminated.
+			aliveHumans := 0
+			for _, p := range m.players {
+				if m.lifeOf(p.entityID) == lifeAlive {
+					aliveHumans++
+				}
+			}
+			if aliveHumans == 0 {
+				m.matchWon = false
+				m.enter(now, phMatchEndPause, matchEndPause)
+			}
+		} else if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
+			m.endFight(now) // CS mode: a whole team is down -> round over
 		}
 		// BR plane landing: after the skydive window, force-land anyone who never reported a real
 		// landing (fell through the map / never jumped). Players who landed on their own (brLanded)
