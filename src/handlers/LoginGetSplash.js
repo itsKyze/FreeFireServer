@@ -20,7 +20,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           language: 'en',
           order_in_this_language: 1,
           title: 'Welcome!',
-          image_url: 'https://euxiss.github.io/resources/euxiss_baner.png',
+          image_url: 'https://euxiss.github.io/resources/euxiss_baner2.png',
           fb_page_id: '',
           image_url_for_lobby: 'https://euxiss.github.io/resources/euxiss_baner.png',
           link_url: 'https://example.com',
