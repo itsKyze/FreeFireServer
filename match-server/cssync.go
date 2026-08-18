@@ -161,11 +161,11 @@ func (s *session) giveLoadout(resetCoins bool) {
 		s.itemOnHand = 0 // no gun -> hold fists (melee slot)
 	}
 
-	if cfg.infiniteGloo && !isTraining { // testing: seed gloo walls so placing needs no shop trip
+	if isTraining || cfg.infiniteGloo { // In Training Grounds or test mode: seed gloo walls so practice needs no extra steps
 		glooUID := s.nextUID()
 		s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotBuilding, Data: glooDataID, Unique: glooUID})
-		s.clientUIDs[glooUID] = lootItem{unique: glooUID, data: glooDataID, count: 5}
-		inv = append(inv, message.InvItem{Unique: glooUID, Data: glooDataID, Count: 5})
+		s.clientUIDs[glooUID] = lootItem{unique: glooUID, data: glooDataID, count: 25}
+		inv = append(inv, message.InvItem{Unique: glooUID, Data: glooDataID, Count: 25})
 	}
 	s.attachments = nil // fresh loadout: forget the old weapons' mounts (the cmd 327 wipe below drops them client-side too)
 	s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)

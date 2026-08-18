@@ -54,6 +54,10 @@ module.exports = {
         for (let i = 0; i <= 200; i++) {
           if (i === 25) {
             arr.push({ id: 25, is_open: true, content: "5" });
+          } else if (i === 26) {
+            arr.push({ id: 26, is_open: true, content: "1" }); // SwitchFunc_CHAT_WORLD_CHANNEL
+          } else if (i === 47) {
+            arr.push({ id: 47, is_open: true, content: "1" }); // SwitchFunc_NEW_TEAM_UI
           } else {
             arr.push({ id: i, is_open: true });
           }

@@ -11,6 +11,9 @@ x-node: &node
     context: .
     dockerfile: docker/node.Dockerfile
   restart: unless-stopped
+  volumes:
+    - ./src:/app/src:ro
+    - ./protocol:/app/protocol:ro
   environment:
     NODE_ENV: production
     REDIS_URL: redis://redis:6379

@@ -191,11 +191,11 @@ func (s *session) handlePlaceIcewall(p *packet.Packet) {
 		return
 	}
 
-	// 1) DEDUCT one, unless infinite. UnlimitedAmmo (room_setting bit 0x2) covers gloo too: the
+	// 1) DEDUCT one, unless infinite or Training Grounds mode. UnlimitedAmmo (room_setting bit 0x2) covers gloo too: the
 	//    client already gives guns infinite ammo, but gloo walls are server-tracked, so we must
 	//    also skip the deduction here or the wall count still drains. cmd 112 DropInventoryRes SETS
 	//    the client's stack to the new count (client removes the item at 0).
-	infiniteGloo := cfg.infiniteGloo || s.match.settings.unlimitedAmmo
+	infiniteGloo := cfg.infiniteGloo || s.match.settings.unlimitedAmmo || s.match.isTraining()
 	var autoSwitch uint32 // if the last gloo was thrown, the weapon to auto-switch the placer back to
 	if !infiniteGloo {
 		newCount := glooCount - 1
