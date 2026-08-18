@@ -195,11 +195,15 @@ function toGroupInfo(group) {
     secret_code: String(group.secret_code || ''),
     required_rank: Number(group.required_rank || 0),
     group_tag: String(group.group_tag || ''),
-    voice_id: 0,
+    voice_id: Number(group.group_id) || 0,
     workshop_code: String(group.workshop_code || ''),
     workshop_name: String(group.workshop_name || ''),
     members: membersList
   };
+  // NOTE: voice_id above was hardcoded to 0 for every team — with GetAgoraToken.js
+  // now issuing real per-channel tokens, the client needs a per-team channel name.
+  // We reuse group_id as the Agora channel name via the "voice_id" field so each
+  // team gets its own isolated voice channel instead of colliding on a shared "0".
 }
 
 function broadcastGroupInfo(group, gateway, exceptUid = null) {
