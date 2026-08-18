@@ -187,9 +187,11 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
     // touching accounts. Because withUidRetry re-throws any non-duplicate error,
     // we validate the key result inside the retry and bail with a flag.
     let invalidKey = false;
-    const created = await withUidRetry(async () => {
-      const uid = await nextUid(guests);
-      const openId = 'user-' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 16);
+    let created = null;
+    try {
+      created = await withUidRetry(async () => {
+        const uid = await nextUid(guests);
+        const openId = 'user-' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 16);
 
       const guestDoc = {
         open_id: openId,
@@ -233,7 +235,16 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
       await guests.insertUser(guestDoc);
       await accounts.insertAccount(accountDoc);
       return { uid, openId };
-    });
+      });
+    } catch (err) {
+      // Log the full error so we can diagnose the "Registration error".
+      req.log && req.log.error({ err, username, email }, 'registration failed');
+      const errResp = {
+        success: false,
+        message: (err && err.message) || 'Registration failed. Please try again.',
+      };
+      return res.status(500).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
 
     if (invalidKey) {
       const errResp = { success: false, invalid_key: true, message: 'Invalid or already-used access key.' };
