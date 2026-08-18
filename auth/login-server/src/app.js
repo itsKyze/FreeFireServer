@@ -17,6 +17,7 @@ const registerLegalRoutes = require('./routes/legal');
 const registerPairRoutes = require('./routes/pair');
 const registerApiRoutes = require('./routes/api');
 const registerFrontendRoutes = require('./routes/frontend');
+const registerAdminRoutes = require('./routes/admin');
 const renderErrorPage = require('./views/error');
 
 const STATIC_DIR = path.join(__dirname, '..', 'static');
@@ -77,6 +78,9 @@ function createApp({ guests, accounts, pairings, keys }) {
   // Frontend API & Static Pages
   registerApiRoutes(app, { guests, accounts, keys, pairings });
   registerFrontendRoutes(app);
+
+  // Admin Panel
+  registerAdminRoutes(app, { guests, accounts, keys, pairings });
 
   // 404 fallback.
   app.use((req, res) => {

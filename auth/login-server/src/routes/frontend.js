@@ -7,6 +7,7 @@ const { config, signState } = require('@auth/shared');
 
 const FRONTEND_DIR = path.resolve(__dirname, '..', '..', '..', 'frontend');
 const EUISS_DIR = path.join(FRONTEND_DIR, 'euxiss');
+const ADMIN_DIR = path.join(FRONTEND_DIR, 'admin');
 const KEYS_DIR = path.join(FRONTEND_DIR, 'keys');
 const LOGIN_DIR = path.join(FRONTEND_DIR, 'login');
 const REGISTER_DIR = path.join(FRONTEND_DIR, 'register');
@@ -134,6 +135,9 @@ module.exports = function registerFrontendRoutes(app) {
   });
   app.get('/register', (req, res) => {
     res.sendFile(path.join(REGISTER_DIR, 'index.html'));
+  });
+  app.get('/admin', (req, res) => {
+    res.sendFile(path.join(ADMIN_DIR, 'index.html'));
   });
 
   // Discord OAuth initiation shortcut

@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EUXISS Server Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg: #0a0a12;
+      --card: rgba(18, 18, 30, .92);
+      --card-hover: rgba(25, 25, 42, .95);
+      --border: rgba(100, 80, 200, .2);
+      --border-hover: rgba(120, 100, 220, .35);
+      --cyan: #00f8b9;
+      --purple: #7c5cfc;
+      --red: #ff4757;
+      --green: #2ed573;
+      --yellow: #ffa502;
+      --text: #e0e0e8;
+      --text-dim: #7a7a8e;
+      --sidebar-w: 260px;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, .4)
+    }
+
+    html {
+      font-size: 14px
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(124, 92, 252, .3);
+      border-radius: 3px
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(124, 92, 252, .5)
+    }
+
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px 40px;
+      width: 380px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      animation: fadeUp .5s ease
+    }
+
+    .login-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px
+    }
+
+    .login-sub {
+      font-size: .85rem;
+      color: var(--text-dim);
+      margin-bottom: 32px;
+      letter-spacing: 2px
+    }
+
+    .login-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 18, .8);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+      transition: .3s;
+      margin-bottom: 16px
+    }
+
+    .login-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124, 92, 252, .15)
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      color: #0a0a12;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: .3s;
+      letter-spacing: 1px
+    }
+
+    .login-btn:hover {
+      opacity: .9;
+      transform: translateY(-1px)
+    }
+
+    .login-btn:active {
+      transform: translateY(0)
+    }
+
+    .login-error {
+      color: var(--red);
+      font-size: .85rem;
+      margin-top: 12px;
+      min-height: 20px
+    }
+
+    .login-loading {
+      display: none;
+      gap: 4px;
+      justify-content: center;
+      margin-top: 16px
+    }
+
+    .login-loading .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--purple);
+      animation: dotPulse 1.2s infinite
+    }
+
+    .login-loading .dot:nth-child(2) {
+      animation-delay: .2s
+    }
+
+    .login-loading .dot:nth-child(3) {
+      animation-delay: .4s
+    }
+
+    #app {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden
+    }
+
+    #app.active {
+      display: flex
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: .3s
+    }
+
+    .sidebar-header {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border)
+    }
+
+    .sidebar-logo {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.6rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px
+    }
+
+    .sidebar-sub {
+      font-size: .7rem;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      margin-top: 2px
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 16px 12px;
+      overflow-y: auto
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: .2s;
+      color: var(--text-dim);
+      font-size: .9rem;
+      font-weight: 500;
+      position: relative;
+      margin-bottom: 2px
+    }
+
+    .nav-item:hover {
+      background: rgba(124, 92, 252, .08);
+      color: var(--text)
+    }
+
+    .nav-item.active {
+      background: rgba(124, 92, 252, .15);
+      color: var(--cyan);
+      font-weight: 600
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 60%;
+      background: linear-gradient(180deg, var(--cyan), var(--purple));
+      border-radius: 2px
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      opacity: .7
+    }
+
+    .nav-item.active svg {
+      opacity: 1
+    }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid var(--border)
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: .2s;
+      font-size: .85rem;
+      text-decoration: none
+    }
+
+    .sidebar-link:hover {
+      background: rgba(100, 80, 200, .08);
+      color: var(--text)
+    }
+
+    .sidebar-exit {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      color: var(--red);
+      cursor: pointer;
+      transition: .2s;
+      font-size: .85rem;
+      border: none;
+      background: none;
+      width: 100%
+    }
+
+    .sidebar-exit:hover {
+      background: rgba(255, 71, 87, .1)
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 10, 18, .6);
+      backdrop-filter: blur(12px);
+      min-height: 64px
+    }
+
+    .topbar-left h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text)
+    }
+
+    .topbar-left p {
+      font-size: .8rem;
+      color: var(--text-dim);
+      margin-top: 2px
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--text);
+      font-size: .82rem;
+      cursor: pointer;
+      transition: .2s;
+      font-weight: 500;
+      white-space: nowrap
+    }
+
+    .btn:hover {
+      border-color: var(--border-hover);
+      background: var(--card-hover)
+    }
+
+    .btn-cyan {
+      border-color: rgba(0, 248, 185, .3);
+      color: var(--cyan)
+    }
+
+    .btn-cyan:hover {
+      background: rgba(0, 248, 185, .1);
+      border-color: var(--cyan)
+    }
+
+    .btn-purple {
+      border-color: rgba(124, 92, 252, .3);
+      color: var(--purple)
+    }
+
+    .btn-purple:hover {
+      background: rgba(124, 92, 252, .1);
+      border-color: var(--purple)
+    }
+
+    .btn-red {
+      border-color: rgba(255, 71, 87, .3);
+      color: var(--red)
+    }
+
+    .btn-red:hover {
+      background: rgba(255, 71, 87, .1);
+      border-color: var(--red)
+    }
+
+    .btn-green {
+      border-color: rgba(46, 213, 115, .3);
+      color: var(--green)
+    }
+
+    .btn-green:hover {
+      background: rgba(46, 213, 115, .1);
+      border-color: var(--green)
+    }
+
+    .btn-solid-green {
+      background: linear-gradient(135deg, rgba(46, 213, 115, .2), rgba(46, 213, 115, .1));
+      border-color: rgba(46, 213, 115, .4);
+      color: var(--green)
+    }
+
+    .btn-solid-red {
+      background: linear-gradient(135deg, rgba(255, 71, 87, .2), rgba(255, 71, 87, .1));
+      border-color: rgba(255, 71, 87, .4);
+      color: var(--red)
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: .78rem
+    }
+
+    .btn:disabled {
+      opacity: .4;
+      cursor: not-allowed
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px
+    }
+
+    .page {
+      display: none;
+      animation: fadeUp .3s ease
+    }
+
+    .page.active {
+      display: block
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: .3s;
+      position: relative;
+      overflow: hidden
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow)
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--purple), transparent);
+      opacity: 0;
+      transition: .3s
+    }
+
+    .stat-card:hover::after {
+      opacity: 1
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      font-size: 1.2rem
+    }
+
+    .stat-icon.cpu {
+      background: rgba(124, 92, 252, .15);
+      color: var(--purple)
+    }
+
+    .stat-icon.mem {
+      background: rgba(0, 248, 185, .15);
+      color: var(--cyan)
+    }
+
+    .stat-icon.disk {
+      background: rgba(255, 165, 2, .15);
+      color: var(--yellow)
+    }
+
+    .stat-icon.net {
+      background: rgba(46, 213, 115, .15);
+      color: var(--green)
+    }
+
+    .stat-label {
+      font-size: .78rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 4px
+    }
+
+    .stat-sub {
+      font-size: .78rem;
+      color: var(--text-dim)
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, .06);
+      border-radius: 3px;
+      margin-top: 12px;
+      overflow: hidden
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .6s ease;
+      position: relative
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 20px;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3));
+      border-radius: 3px
+    }
+
+    .progress-fill.green {
+      background: linear-gradient(90deg, #2ed573, #00f8b9)
+    }
+
+    .progress-fill.purple {
+      background: linear-gradient(90deg, #7c5cfc, #00f8b9)
+    }
+
+    .progress-fill.red {
+      background: linear-gradient(90deg, #ff4757, #ffa502)
+    }
+
+    .progress-fill.yellow {
+      background: linear-gradient(90deg, #ffa502, #ff6348)
+    }
+
+    .section-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .section-title::before {
+      content: '';
+      width: 3px;
+      height: 18px;
+      background: linear-gradient(180deg, var(--cyan), var(--purple));
+      border-radius: 2px
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px
+    }
+
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      transition: .3s
+    }
+
+    .service-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow)
+    }
+
+    .service-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px
+    }
+
+    .service-name {
+      font-weight: 600;
+      font-size: .95rem
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: .72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px
+    }
+
+    .badge-online {
+      background: rgba(46, 213, 115, .15);
+      color: var(--green);
+      border: 1px solid rgba(46, 213, 115, .25)
+    }
+
+    .badge-offline {
+      background: rgba(255, 71, 87, .15);
+      color: var(--red);
+      border: 1px solid rgba(255, 71, 87, .25)
+    }
+
+    .service-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px
+    }
+
+    .service-meta-item {
+      font-size: .75rem;
+      color: var(--text-dim)
+    }
+
+    .service-meta-item span {
+      display: block;
+      font-weight: 600;
+      color: var(--text);
+      font-size: .85rem;
+      margin-top: 2px
+    }
+
+    .service-actions {
+      display: flex;
+      gap: 8px
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse
+    }
+
+    th {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      background: rgba(10, 10, 18, .4)
+    }
+
+    td {
+      padding: 12px 18px;
+      border-bottom: 1px solid rgba(100, 80, 200, .08);
+      font-size: .88rem;
+      white-space: nowrap
+    }
+
+    tr:hover td {
+      background: rgba(124, 92, 252, .04)
+    }
+
+    .badge-active {
+      background: rgba(46, 213, 115, .15);
+      color: var(--green);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600
+    }
+
+    .badge-banned {
+      background: rgba(255, 71, 87, .15);
+      color: var(--red);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600
+    }
+
+    .badge-unused {
+      background: rgba(124, 92, 252, .15);
+      color: var(--purple);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600
+    }
+
+    .badge-used {
+      background: rgba(0, 248, 185, .12);
+      color: var(--cyan);
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: .75rem;
+      font-weight: 600
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 12px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 18, .8);
+      color: var(--text);
+      font-size: .9rem;
+      outline: none;
+      transition: .3s
+    }
+
+    .search-input:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124, 92, 252, .12)
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px
+    }
+
+    .page-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: .2s;
+      font-size: .85rem
+    }
+
+    .page-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text)
+    }
+
+    .page-btn.active {
+      background: rgba(124, 92, 252, .2);
+      border-color: var(--purple);
+      color: var(--purple)
+    }
+
+    .key-gen-form {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap
+    }
+
+    .key-input {
+      width: 120px;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 18, .8);
+      color: var(--text);
+      font-size: .9rem;
+      outline: none
+    }
+
+    .key-input:focus {
+      border-color: var(--purple)
+    }
+
+    .key-text {
+      font-family: 'Courier New', monospace;
+      font-size: .82rem;
+      color: var(--cyan);
+      background: rgba(0, 248, 185, .06);
+      padding: 4px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px
+    }
+
+    .log-viewer {
+      background: #060610;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: 'Courier New', monospace;
+      font-size: .82rem;
+      line-height: 1.7;
+      max-height: calc(100vh - 280px);
+      overflow-y: auto;
+      color: #b0b0c0;
+      white-space: pre-wrap;
+      word-break: break-all
+    }
+
+    .log-line {
+      padding: 1px 0
+    }
+
+    .log-line.error {
+      color: var(--red)
+    }
+
+    .log-line.warn {
+      color: var(--yellow)
+    }
+
+    .log-line.info {
+      color: var(--cyan)
+    }
+
+    .log-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap
+    }
+
+    .log-controls select,
+    .log-controls input[type=number] {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 18, .8);
+      color: var(--text);
+      font-size: .85rem;
+      outline: none
+    }
+
+    .log-controls select:focus,
+    .log-controls input[type=number]:focus {
+      border-color: var(--purple)
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .85rem;
+      color: var(--text-dim)
+    }
+
+    .toggle {
+      width: 40px;
+      height: 22px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, .1);
+      position: relative;
+      cursor: pointer;
+      transition: .3s
+    }
+
+    .toggle.active {
+      background: rgba(124, 92, 252, .4)
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      transition: .3s
+    }
+
+    .toggle.active::after {
+      left: 21px;
+      background: var(--purple)
+    }
+
+    .config-group {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px
+    }
+
+    .config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(100, 80, 200, .08)
+    }
+
+    .config-row:last-child {
+      border-bottom: none
+    }
+
+    .config-label {
+      font-weight: 500
+    }
+
+    .config-desc {
+      font-size: .8rem;
+      color: var(--text-dim);
+      margin-top: 2px
+    }
+
+    .config-value {
+      font-family: 'Courier New', monospace;
+      font-size: .88rem;
+      color: var(--cyan)
+    }
+
+    textarea.config-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: rgba(10, 10, 18, .8);
+      color: var(--text);
+      font-size: .88rem;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      margin-top: 10px
+    }
+
+    textarea.config-textarea:focus {
+      border-color: var(--purple)
+    }
+
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    .toast {
+      padding: 14px 20px;
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      font-size: .88rem;
+      animation: toastIn .3s ease;
+      min-width: 260px;
+      max-width: 380px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .toast.success {
+      border-color: rgba(46, 213, 115, .4)
+    }
+
+    .toast.error {
+      border-color: rgba(255, 71, 87, .4)
+    }
+
+    .toast.info {
+      border-color: rgba(124, 92, 252, .4)
+    }
+
+    .toast-exit {
+      animation: toastOut .3s ease forwards
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .6);
+      backdrop-filter: blur(4px);
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn .2s ease
+    }
+
+    .modal-overlay.active {
+      display: flex
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      width: 90%;
+      max-width: 500px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      animation: fadeUp .3s ease
+    }
+
+    .modal-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 1.3rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: .2s
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, .05)
+    }
+
+    .modal-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(100, 80, 200, .08);
+      font-size: .88rem
+    }
+
+    .modal-row:last-child {
+      border-bottom: none
+    }
+
+    .modal-label {
+      color: var(--text-dim)
+    }
+
+    .modal-val {
+      font-weight: 500
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-dim)
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: .3
+    }
+
+    .empty-state p {
+      font-size: .9rem
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0
+      }
+
+      to {
+        opacity: 1
+      }
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(40px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateX(0)
+      }
+
+      to {
+        opacity: 0;
+        transform: translateX(40px)
+      }
+    }
+
+    @keyframes dotPulse {
+
+      0%,
+      80%,
+      100% {
+        transform: scale(0);
+        opacity: .5
+      }
+
+      40% {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    @media(max-width:900px) {
+      .sidebar {
+        position: fixed;
+        left: -280px;
+        transition: .3s;
+        z-index: 200
+      }
+
+      .sidebar.open {
+        left: 0
+      }
+
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, .5);
+        z-index: 150
+      }
+
+      .sidebar-overlay.active {
+        display: block
+      }
+
+      .mobile-toggle {
+        display: flex !important
+      }
+
+      .topbar {
+        padding: 16px 20px
+      }
+
+      .content {
+        padding: 20px
+      }
+    }
+
+    .mobile-toggle {
+      display: none !important;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="login-screen">
+    <div class="login-card">
+      <div class="login-logo">EUXISS</div>
+      <div class="login-sub">SERVER CONTROL</div>
+      <input type="password" class="login-input" id="login-password" placeholder="Enter admin password"
+        autocomplete="off">
+      <button class="login-btn" id="login-btn" onclick="doLogin()">ACCESS PANEL</button>
+      <div class="login-loading" id="login-loading">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </div>
+
+  <div id="app">
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">EUXISS</div>
+        <div class="sidebar-sub">SERVER CONTROL</div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Dashboard
+        </div>
+        <div class="nav-item" data-page="players" onclick="navigate('players')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          Players
+        </div>
+        <div class="nav-item" data-page="keys" onclick="navigate('keys')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path
+              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          Keys
+        </div>
+        <div class="nav-item" data-page="services" onclick="navigate('services')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+            <line x1="6" y1="6" x2="6.01" y2="6" />
+            <line x1="6" y1="18" x2="6.01" y2="18" />
+          </svg>
+          Services
+        </div>
+        <div class="nav-item" data-page="logs" onclick="navigate('logs')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>
+          Logs
+        </div>
+        <div class="nav-item" data-page="config" onclick="navigate('config')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          Configuration
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <a class="sidebar-link" href="/login" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+            <polyline points="10 17 15 12 10 7" />
+            <line x1="15" y1="12" x2="3" y2="12" />
+          </svg>
+          Open Login
+        </a>
+        <button class="sidebar-exit" onclick="logout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Exit
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="mobile-toggle" onclick="toggleSidebar()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <div class="topbar-left">
+            <h1 id="page-title">Dashboard</h1>
+            <p id="page-subtitle">Real-time server status</p>
+          </div>
+        </div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </div>
+
+      <div class="content">
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid" id="stats-grid"></div>
+          <div class="section-title">Services</div>
+          <div class="services-grid" id="dashboard-services"></div>
+        </div>
+
+        <!-- Players Page -->
+        <div class="page" id="page-players">
+          <div class="search-bar">
+            <input class="search-input" id="player-search" placeholder="Search by UID, nickname, or email..."
+              onkeyup="debounceSearchPlayers()">
+            <button class="btn btn-purple" onclick="loadPlayers()">Search</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>UID</th>
+                  <th>Nickname</th>
+                  <th>Open ID</th>
+                  <th>Email</th>
+                  <th>Registered</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="players-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="players-pagination"></div>
+        </div>
+
+        <!-- Keys Page -->
+        <div class="page" id="page-keys">
+          <div class="stats-grid" id="keys-stats"></div>
+          <div class="section-title">Generate New Keys</div>
+          <div class="key-gen-form">
+            <input type="number" class="key-input" id="key-count" min="1" max="50" value="10">
+            <button class="btn btn-cyan" onclick="generateKeys()">Generate Keys</button>
+            <button class="btn btn-red" onclick="deleteUnusedKeys()">Delete All Unused</button>
+          </div>
+          <div class="section-title">All Keys</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Status</th>
+                  <th>Created</th>
+                  <th>Used By</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Services Page -->
+        <div class="page" id="page-services">
+          <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+            <button class="btn btn-green" onclick="controlAll('start')">Start All</button>
+            <button class="btn btn-purple" onclick="controlAll('restart')">Restart All</button>
+            <button class="btn btn-red" onclick="controlAll('stop')">Stop All</button>
+          </div>
+          <div class="services-grid" id="all-services"></div>
+        </div>
+
+        <!-- Logs Page -->
+        <div class="page" id="page-logs">
+          <div class="log-controls">
+            <select id="log-service" onchange="loadLogs()">
+              <option value="redis">Redis</option>
+              <option value="game-http-tcp">Game HTTP+TCP</option>
+              <option value="web-auth">Web Auth</option>
+              <option value="matchmaker">Matchmaker</option>
+              <option value="settlement">Settlement</option>
+              <option value="udp-match">UDP Match Engine</option>
+              <option value="udp-br">UDP Battle Royale</option>
+              <option value="udp-training">UDP Training</option>
+              <option value="udp-gladiadores">UDP Gladiadores</option>
+            </select>
+            <input type="number" id="log-lines" value="200" min="10" max="2000" style="width:90px"
+              onchange="loadLogs()">
+            <button class="btn btn-purple" onclick="loadLogs()">Refresh</button>
+            <div class="toggle-wrap">
+              <div class="toggle" id="auto-refresh-toggle" onclick="toggleAutoRefresh()"></div>
+              Auto-refresh
+            </div>
+          </div>
+          <div class="log-viewer" id="log-viewer">Loading logs...</div>
+        </div>
+
+        <!-- Config Page -->
+        <div class="page" id="page-config">
+          <div class="config-group" id="config-display"></div>
+          <div class="section-title">Maintenance Mode</div>
+          <div class="config-group">
+            <div class="config-row">
+              <div>
+                <div class="config-label">Maintenance Mode</div>
+                <div class="config-desc">Enable to show maintenance screen to all players</div>
+              </div>
+              <div class="toggle" id="maintenance-toggle" onclick="toggleMaintenance()"></div>
+            </div>
+            <div style="margin-top:16px">
+              <div class="config-label" style="margin-bottom:6px">Maintenance Announcement</div>
+              <textarea class="config-textarea" id="maintenance-text"
+                placeholder="Enter maintenance announcement message..."></textarea>
+            </div>
+            <div style="margin-top:16px;text-align:right">
+              <button class="btn btn-cyan" onclick="saveMaintenance()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <script>
+    let TOKEN = localStorage.getItem('admin_token') || '';
+    let currentPage = 'dashboard';
+    let playersPage = 1;
+    let autoRefreshInterval = null;
+    let refreshInterval = null;
+    let searchDebounce = null;
+
+    const API = '/admin/api';
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'X-Admin-Token': TOKEN };
+    }
+
+    async function api(path, opts = {}) {
+      try {
+        const res = await fetch(API + path, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+        if (res.status === 401) { showLogin(); throw new Error('Unauthorized'); }
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || e.message || 'Request failed'); }
+        return res.json();
+      } catch (err) { if (err.message !== 'Unauthorized') toast(err.message, 'error'); throw err; }
+    }
+
+    async function doLogin() {
+      const pw = document.getElementById('login-password').value;
+      if (!pw) return;
+      document.getElementById('login-btn').style.display = 'none';
+      document.getElementById('login-loading').style.display = 'flex';
+      document.getElementById('login-error').textContent = '';
+      try {
+        const res = await fetch(API + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        TOKEN = data.token;
+        localStorage.setItem('admin_token', TOKEN);
+        showApp();
+      } catch (err) {
+        document.getElementById('login-error').textContent = err.message;
+      } finally {
+        document.getElementById('login-btn').style.display = '';
+        document.getElementById('login-loading').style.display = 'none';
+      }
+    }
+
+    function showLogin() {
+      TOKEN = '';
+      localStorage.removeItem('admin_token');
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('app').classList.remove('active');
+      clearInterval(refreshInterval);
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-error').textContent = '';
+    }
+
+    function showApp() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app').classList.add('active');
+      loadDashboard();
+      refreshInterval = setInterval(() => { if (currentPage === 'dashboard') loadDashboard(); }, 5000);
+    }
+
+    function logout() { showLogin(); }
+
+    document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.page === page));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-overlay').classList.remove('active');
+      const titles = { dashboard: ['Dashboard', 'Real-time server status'], players: ['Players Management', 'View and manage all registered players'], keys: ['Access Keys', 'Generate and manage access keys'], services: ['Services', 'Manage all server services'], logs: ['Logs', 'View service logs in real-time'], config: ['Configuration', 'Server settings and maintenance'] };
+      document.getElementById('page-title').textContent = titles[page][0];
+      document.getElementById('page-subtitle').textContent = titles[page][1];
+      if (page === 'dashboard') { loadDashboard(); setDashboardActions(); }
+      else if (page === 'players') { loadPlayers(); document.getElementById('topbar-actions').innerHTML = ''; }
+      else if (page === 'keys') { loadKeys(); document.getElementById('topbar-actions').innerHTML = ''; }
+      else if (page === 'services') { loadAllServices(); document.getElementById('topbar-actions').innerHTML = ''; }
+      else if (page === 'logs') { loadLogs(); document.getElementById('topbar-actions').innerHTML = ''; }
+      else if (page === 'config') { loadConfig(); document.getElementById('topbar-actions').innerHTML = ''; }
+    }
+
+    function setDashboardActions() {
+      document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-purple btn-sm" onclick="createBackup()">Create Backup</button>
+    <button class="btn btn-solid-red btn-sm" onclick="controlAll('stop')">Stop All</button>
+    <button class="btn btn-solid-green btn-sm" onclick="controlAll('restart')">Restart All</button>`;
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-overlay').classList.toggle('active');
+    }
+
+    function formatBytes(b) {
+      if (!b || b === 0) return '0 B';
+      if (b < 1024) return b + ' B';
+      if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+      if (b < 1073741824) return (b / 1048576).toFixed(1) + ' MB';
+      return (b / 1073741824).toFixed(2) + ' GB';
+    }
+
+    function formatUptime(s) {
+      if (!s || s < 0) return '--';
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (h > 24) { const d = Math.floor(h / 24); return d + 'd ' + (h % 24) + 'h'; }
+      return h + 'h ' + m + 'm';
+    }
+
+    function toast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      const icons = { success: '&#10003;', error: '&#10007;', info: '&#9432;' };
+      t.innerHTML = `<span style="font-size:1.1rem">${icons[type] || icons.info}</span><span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('toast-exit'); setTimeout(() => t.remove(), 300); }, 3500);
+    }
+
+    function progressColor(pct) {
+      if (pct > 85) return 'red';
+      if (pct > 60) return 'yellow';
+      return 'green';
+    }
+
+    async function loadDashboard() {
+      try {
+        const data = await api('/stats');
+        const s = data.system || {};
+        const svc = data.services || {};
+        const online = data.online || {};
+        const redis = data.redis || {};
+        document.getElementById('stats-grid').innerHTML = `
+      <div class="stat-card"><div class="stat-icon cpu">&#9881;</div><div class="stat-label">CPU Usage</div><div class="stat-value">${s.cpu || 0}%</div><div class="stat-sub">${s.cpuModel || s.cores || ''}</div><div class="progress-bar"><div class="progress-fill ${progressColor(s.cpu || 0)}" style="width:${Math.min(s.cpu || 0, 100)}%"></div></div></div>
+      <div class="stat-card"><div class="stat-icon mem">&#9783;</div><div class="stat-label">Memory</div><div class="stat-value">${s.memoryPercent || 0}%</div><div class="stat-sub">${formatBytes(s.memoryUsed)} / ${formatBytes(s.memoryTotal)}</div><div class="progress-bar"><div class="progress-fill ${progressColor(s.memoryPercent || 0)}" style="width:${Math.min(s.memoryPercent || 0, 100)}%"></div></div></div>
+      <div class="stat-card"><div class="stat-icon disk">&#9850;</div><div class="stat-label">Disk</div><div class="stat-value">${s.diskPercent || 0}%</div><div class="stat-sub">Free: ${formatBytes(s.diskFree)}</div><div class="progress-bar"><div class="progress-fill ${progressColor(s.diskPercent || 0)}" style="width:${Math.min(s.diskPercent || 0, 100)}%"></div></div></div>
+      <div class="stat-card"><div class="stat-icon net">&#9733;</div><div class="stat-label">Online / Redis</div><div class="stat-value">${online.count || 0}</div><div class="stat-sub">Queue: ${online.queue || 0} | Redis: ${redis.connected ? '<span style="color:var(--green)">Connected</span>' : '<span style="color:var(--red)">Disconnected</span>'}</div></div>`;
+        renderServices(svc, 'dashboard-services');
+      } catch (e) { }
+    }
+
+    function renderServices(svc, containerId) {
+      const el = document.getElementById(containerId);
+      if (!svc || !Object.keys(svc).length) { el.innerHTML = '<div class="empty-state"><p>No services found</p></div>'; return; }
+      el.innerHTML = Object.entries(svc).map(([name, info]) => {
+        const online = info.status === 'online' || info.running;
+        return `<div class="service-card">
+      <div class="service-header"><div class="service-name">${name}</div><div class="badge ${online ? 'badge-online' : 'badge-offline'}">${online ? 'ONLINE' : 'OFFLINE'}</div></div>
+      <div class="service-meta">
+        <div class="service-meta-item">PID<span>${info.pid || '--'}</span></div>
+        <div class="service-meta-item">Port<span>${info.port || '--'}</span></div>
+        <div class="service-meta-item">CPU<span>${(info.cpu || 0).toFixed(1)}%</span></div>
+        <div class="service-meta-item">Memory<span>${formatBytes(info.memory)}</span></div>
+        <div class="service-meta-item">Uptime<span>${formatUptime(info.uptime)}</span></div>
+        <div class="service-meta-item">Restarts<span>${info.restarts || 0}</span></div>
+      </div>
+      <div class="service-actions">
+        <button class="btn btn-green btn-sm" onclick="controlService('${name}','start')" ${online ? 'disabled' : ''}>Start</button>
+        <button class="btn btn-purple btn-sm" onclick="controlService('${name}','restart')">Restart</button>
+        <button class="btn btn-red btn-sm" onclick="controlService('${name}','stop')" ${!online ? 'disabled' : ''}>Stop</button>
+      </div></div>`;
+      }).join('');
+    }
+
+    async function controlService(name, action) {
+      try {
+        await api(`/services/${name}/${action}`, { method: 'POST' });
+        toast(`${action} sent to ${name}`, 'success');
+        setTimeout(() => { if (currentPage === 'dashboard') loadDashboard(); else if (currentPage === 'services') loadAllServices(); }, 1000);
+      } catch (e) { }
+    }
+
+    async function controlAll(action) {
+      try {
+        await api(`/${action === 'restart' ? 'restart' : action}-all`, { method: 'POST' });
+        toast(`All services ${action}ed`, 'success');
+        setTimeout(() => { if (currentPage === 'dashboard') loadDashboard(); else loadAllServices(); }, 2000);
+      } catch (e) { }
+    }
+
+    async function createBackup() { toast('Backup creation started...', 'info'); }
+
+    async function loadAllServices() {
+      try {
+        const data = await api('/services');
+        renderServices(data.services, 'all-services');
+      } catch (e) { }
+    }
+
+    let _playerSearchTimeout;
+    function debounceSearchPlayers() { clearTimeout(_playerSearchTimeout); _playerSearchTimeout = setTimeout(() => { playersPage = 1; loadPlayers(); }, 400); }
+
+    async function loadPlayers() {
+      const search = document.getElementById('player-search').value;
+      try {
+        const data = await api(`/players?search=${encodeURIComponent(search)}&page=${playersPage}&limit=20`);
+        const players = data.players || [];
+        const total = data.total || 0;
+        const tbody = document.getElementById('players-tbody');
+        if (!players.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim);padding:32px">No players found</td></tr>'; document.getElementById('players-pagination').innerHTML = ''; return; }
+        tbody.innerHTML = players.map(p => `<tr>
+      <td style="font-family:monospace;color:var(--cyan)">${p.uid || p.id || '--'}</td>
+      <td>${p.nickname || p.name || '--'}</td>
+      <td style="font-family:monospace;font-size:.78rem">${p.openId || p.open_id || '--'}</td>
+      <td>${p.email || '--'}</td>
+      <td>${p.registered ? new Date(p.registered).toLocaleDateString() : '--'}</td>
+      <td>${p.banned ? '<span class="badge-banned">BANNED</span>' : '<span class="badge-active">ACTIVE</span>'}</td>
+      <td><button class="btn btn-sm btn-purple" onclick="viewPlayer('${p.uid || p.id}')">View</button> <button class="btn btn-sm ${p.banned ? 'btn-green' : 'btn-red'}" onclick="toggleBan('${p.uid || p.id}', ${!p.banned})">${p.banned ? 'Unban' : 'Ban'}</button> <button class="btn btn-sm btn-red" onclick="kickPlayer('${p.uid || p.id}')">Kick</button></td></tr>`).join('');
+        const totalPages = Math.ceil(total / 20);
+        const pg = document.getElementById('players-pagination');
+        let html = '';
+        if (totalPages > 1) {
+          for (let i = 1; i <= totalPages; i++) { html += `<button class="page-btn ${i === playersPage ? 'active' : ''}" onclick="playersPage=${i};loadPlayers()">${i}</button>`; }
+        }
+        pg.innerHTML = html;
+      } catch (e) { document.getElementById('players-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-dim)">Failed to load players</td></tr>'; }
+    }
+
+    async function viewPlayer(uid) {
+      try {
+        const data = await api(`/players/${uid}`);
+        const p = data;
+        document.getElementById('modal').innerHTML = `<div class="modal-title">Player Details <button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <div class="modal-row"><div class="modal-label">UID</div><div class="modal-val" style="font-family:monospace;color:var(--cyan)">${p.uid || p.id || '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Nickname</div><div class="modal-val">${p.nickname || p.name || '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Open ID</div><div class="modal-val" style="font-family:monospace">${p.openId || p.open_id || '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Email</div><div class="modal-val">${p.email || '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Registered</div><div class="modal-val">${p.registered ? new Date(p.registered).toLocaleString() : '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Level</div><div class="modal-val">${p.level || '--'}</div></div>
+      <div class="modal-row"><div class="modal-label">Diamonds</div><div class="modal-val">${p.diamonds || p.gems || 0}</div></div>
+      <div class="modal-row"><div class="modal-label">Gold</div><div class="modal-val">${p.gold || 0}</div></div>
+      <div class="modal-row"><div class="modal-label">Status</div><div class="modal-val">${p.banned ? '<span class="badge-banned">BANNED</span>' : '<span class="badge-active">ACTIVE</span>'}</div></div>`;
+        document.getElementById('modal-overlay').classList.add('active');
+      } catch (e) { }
+    }
+
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); }
+
+    async function toggleBan(uid, ban) {
+      try { await api(`/players/${uid}/${ban ? 'ban' : 'unban'}`, { method: 'POST' }); toast(`Player ${ban ? 'banned' : 'unbanned'}`, 'success'); loadPlayers(); } catch (e) { }
+    }
+
+    async function kickPlayer(uid) {
+      try { await api(`/players/${uid}/kick`, { method: 'POST' }); toast('Player kicked', 'success'); } catch (e) { }
+    }
+
+    async function loadKeys() {
+      try {
+        const data = await api('/keys');
+        const keys = data.keys || [];
+        const used = keys.filter(k => k.used || k.usedBy).length;
+        document.getElementById('keys-stats').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total Keys</div><div class="stat-value" style="color:var(--purple)">${keys.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Used Keys</div><div class="stat-value" style="color:var(--red)">${used}</div></div>
+      <div class="stat-card"><div class="stat-label">Available Keys</div><div class="stat-value" style="color:var(--green)">${keys.length - used}</div></div>`;
+        const tbody = document.getElementById('keys-tbody');
+        if (!keys.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-dim);padding:32px">No keys generated yet</td></tr>'; return; }
+        tbody.innerHTML = keys.map(k => {
+          const isUsed = k.used || k.usedBy;
+          return `<tr>
+        <td><span class="key-text">${k.key || k.id || '--'}</span></td>
+        <td>${isUsed ? '<span class="badge-used">USED</span>' : '<span class="badge-unused">UNUSED</span>'}</td>
+        <td>${k.created ? new Date(k.created).toLocaleDateString() : '--'}</td>
+        <td>${k.usedBy || k.used_by || '--'}</td>
+        <td>${!isUsed ? `<button class="btn btn-sm btn-red" onclick="deleteKey('${k.key || k.id}')">Delete</button>` : ''}</td></tr>`;
+        }).join('');
+      } catch (e) { }
+    }
+
+    async function generateKeys() {
+      const count = parseInt(document.getElementById('key-count').value) || 10;
+      try { await api('/keys/generate', { method: 'POST', body: JSON.stringify({ count }) }); toast(`Generated ${count} keys`, 'success'); loadKeys(); } catch (e) { }
+    }
+
+    async function deleteKey(key) {
+      try { await api(`/keys/${encodeURIComponent(key)}`, { method: 'DELETE' }); toast('Key deleted', 'success'); loadKeys(); } catch (e) { }
+    }
+
+    async function deleteUnusedKeys() {
+      if (!confirm('Delete all unused keys?')) return;
+      try { await api('/keys/delete-unused', { method: 'DELETE' }); toast('Unused keys deleted', 'success'); loadKeys(); } catch (e) { }
+    }
+
+    async function loadLogs() {
+      const service = document.getElementById('log-service').value;
+      const lines = document.getElementById('log-lines').value || 200;
+      try {
+        const data = await api(`/logs/${service}?lines=${lines}`);
+        const el = document.getElementById('log-viewer');
+        const logs = data.log || data.logs || data.lines || data;
+        const text = typeof logs === 'string' ? logs : (Array.isArray(logs) ? logs.join('\n') : JSON.stringify(logs, null, 2));
+        el.innerHTML = text.split('\n').map(line => {
+          let cls = '';
+          if (/\berror\b/i.test(line)) cls = 'error';
+          else if (/\bwarn/i.test(line)) cls = 'warn';
+          else if (/\binfo\b/i.test(line)) cls = 'info';
+          return `<div class="log-line ${cls}">${escapeHtml(line)}</div>`;
+        }).join('');
+        el.scrollTop = el.scrollHeight;
+      } catch (e) { document.getElementById('log-viewer').textContent = 'Failed to load logs'; }
+    }
+
+    function escapeHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    function toggleAutoRefresh() {
+      const el = document.getElementById('auto-refresh-toggle');
+      el.classList.toggle('active');
+      if (el.classList.contains('active')) {
+        autoRefreshInterval = setInterval(loadLogs, 3000);
+      } else { clearInterval(autoRefreshInterval); autoRefreshInterval = null; }
+    }
+
+    async function loadConfig() {
+      try {
+        const data = await api('/config');
+        const el = document.getElementById('config-display');
+        const cfg = data.config || data;
+        const rows = Object.entries(cfg).filter(([k]) => !['maintenance', 'maintenanceMessage'].includes(k)).map(([k, v]) => {
+          return `<div class="config-row"><div class="config-label">${k.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div><div class="config-value">${typeof v === 'boolean' ? (v ? 'Enabled' : 'Disabled') : v}</div></div>`;
+        }).join('');
+        el.innerHTML = `<div class="section-title">Server Configuration</div>` + rows;
+        document.getElementById('maintenance-toggle').classList.toggle('active', !!cfg.maintenance);
+        document.getElementById('maintenance-text').value = cfg.maintenanceMessage || cfg.maintenance_message || '';
+      } catch (e) { }
+    }
+
+    function toggleMaintenance() {
+      document.getElementById('maintenance-toggle').classList.toggle('active');
+    }
+
+    async function saveMaintenance() {
+      const enabled = document.getElementById('maintenance-toggle').classList.contains('active');
+      const announcement = document.getElementById('maintenance-text').value;
+      try { await api('/maintenance', { method: 'POST', body: JSON.stringify({ enabled, announcement }) }); toast('Maintenance settings saved', 'success'); } catch (e) { }
+    }
+
+    // Init
+    setDashboardActions();
+    if (TOKEN) showApp(); else showLogin();
+  </script>
+</body>
+
+</html>
