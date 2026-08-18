@@ -105,5 +105,20 @@ func lerpRadius(outer, inner float64, elapsed time.Duration) float64 {
 	return outer + (inner-outer)*t
 }
 
+// lerpRadiusWithDur interpolates the zone radius from outer to inner over a custom duration.
+func lerpRadiusWithDur(outer, inner float64, elapsed, dur time.Duration) float64 {
+	if dur <= 0 {
+		return inner
+	}
+	t := elapsed.Seconds() / dur.Seconds()
+	if t <= 0 {
+		return outer
+	}
+	if t >= 1 {
+		return inner
+	}
+	return outer + (inner-outer)*t
+}
+
 // dist2D returns the horizontal distance between two world points.
 func dist2D(a, b message.Vec3) float64 { return math.Hypot(a.X-b.X, a.Z-b.Z) }

@@ -65,6 +65,7 @@ type Match struct {
 	zoneShrink      bool
 	zoneShrinkStart time.Time
 	zoneLastDmg     time.Time // last out-of-zone damage tick (2s cadence)
+	brZonePhaseIdx  int       // multi-phase BR safezone index
 
 	// Multiplayer death rules (Step 5): per-entity lifecycle + live knock records, keyed like
 	// m.hp so humans and the bot are handled uniformly. lastTeamFell / roundOver drive round-end.
@@ -443,11 +444,16 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 	// the client's authoritative spawn — it loads the map scene in the air instead of on the
 	// Waiting Island.
 	if m.isBR() {
-		m.pinBRPlayer(old)
+		m.prepareBRSpawn(old)
 	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
 	m.reissueJoin(old)
+
+	// In BR, confirm the player's position via CmdTeleport AFTER pawn is initialized in client scene.
+	if m.isBR() {
+		m.teleportBRPlayer(old)
+	}
 
 	// Stream the current GRI phase immediately so the fresh connection sees where the match is
 	// (the loop's priTick throttle might leave it ~300ms behind otherwise).
@@ -481,10 +487,8 @@ func (m *Match) reissueJoin(s *session) {
 	m.broadcastZoneIndex() // name the current city in the round-intro UI
 }
 
-// pinBRPlayer positions a (re)connected BR player at the plane jump spawn — or its assigned ground
-// landing if the plane phase has already ended — so the scene-switch reconnect loads the player in
-// the air instead of at the Waiting Island spawn. Runs on the match loop (mailbox).
-func (m *Match) pinBRPlayer(s *session) {
+// prepareBRSpawn sets the player's spawn transform for Battle Royale before cmd 101 is built.
+func (m *Match) prepareBRSpawn(s *session) {
 	landing := !m.brLandDeadline.IsZero() && !time.Now().Before(m.brLandDeadline) // plane phase over?
 	pos, face := GetBRPlaneSpawn(s.player.MapID, int(s.slot)-1)
 	what := "plane"
@@ -495,10 +499,16 @@ func (m *Match) pinBRPlayer(s *session) {
 	s.player.SpawnPos = pos
 	s.player.SpawnFace = face
 	s.playerPos = pos
+	log.Printf("[mm-br] prepareBRSpawn -> %s (%.1f,%.1f,%.1f) ent=%#x", what, pos.X, pos.Y, pos.Z, s.entityID)
+}
+
+// teleportBRPlayer sends the authoritative CmdTeleport after the client pawn has been bound.
+func (m *Match) teleportBRPlayer(s *session) {
+	pos := s.player.SpawnPos
+	face := s.player.SpawnFace
 	m.tpSeq++
 	m.broadcastData(packet.CmdTeleport, message.ForceTeleport(s.entityID, m.tpSeq, pos, face, 0),
-		fmt.Sprintf("cmd=145 BR %s pin ent=%#x pos=(%.1f,%.1f,%.1f)", what, s.entityID, pos.X, pos.Y, pos.Z))
-	log.Printf("[mm-br] BR reconnect pin -> %s (%.1f,%.1f,%.1f) ent=%#x", what, pos.X, pos.Y, pos.Z, s.entityID)
+		fmt.Sprintf("cmd=145 BR pin ent=%#x pos=(%.1f,%.1f,%.1f)", s.entityID, pos.X, pos.Y, pos.Z))
 }
 
 // startCSMatch launches the match's tick loop once per session. Safe to call from both the
@@ -1189,6 +1199,32 @@ func (m *Match) startZone() {
 		return
 	}
 	s := m.s
+	now := time.Now()
+
+	if m.isBR() {
+		info := GetBRMapInfo(m.currentMapID())
+		phases := info.ZonePhases
+		if len(phases) == 0 {
+			phases = defaultBRZonePhases
+		}
+		m.brZonePhaseIdx = 0
+		p := phases[0]
+		m.zoneCenter = info.Center
+		m.zoneOuterR = info.OuterRadius
+		if m.zoneOuterR <= 0 {
+			m.zoneOuterR = p.OuterR
+		}
+		m.zoneInnerR = p.InnerR
+		m.zoneWaitEnd = now.Add(p.WaitDur)
+		m.zoneShrink = false
+		m.zoneLastDmg = now
+		m.zoneOn = true
+		s.sendZone(0, m.zoneCenter, m.zoneOuterR, m.zoneCenter, m.zoneInnerR, message.ZoneWaiting, p.WaitDur)
+		log.Printf("[mm-br] BR Multi-Phase SafeZone started: Phase 0 (%s) r=%.0f->%.0f center=(%.0f,%.0f) wait=%v shrink=%v",
+			p.Name, m.zoneOuterR, m.zoneInnerR, m.zoneCenter.X, m.zoneCenter.Z, p.WaitDur, p.ShrinkDur)
+		return
+	}
+
 	center, outerR := s.zoneGeometry()
 	m.zoneCenter = center
 	m.zoneOuterR = outerR
@@ -1200,7 +1236,6 @@ func (m *Match) startZone() {
 	if cfg.zoneStatic {
 		waitDur = holdDur // never shrinks: a fixed damaging circle (walk out of it to trigger a knockdown)
 	}
-	now := time.Now()
 	m.zoneWaitEnd = now.Add(waitDur)
 	m.zoneShrink = false
 	m.zoneLastDmg = now // first out-of-zone damage fires ~zoneDamageEvery from now
@@ -1219,6 +1254,75 @@ func (m *Match) stepZone(now time.Time) {
 		return
 	}
 	s := m.s
+
+	if m.isBR() {
+		info := GetBRMapInfo(m.currentMapID())
+		phases := info.ZonePhases
+		if len(phases) == 0 {
+			phases = defaultBRZonePhases
+		}
+		if m.brZonePhaseIdx >= len(phases) {
+			m.brZonePhaseIdx = len(phases) - 1
+		}
+		p := phases[m.brZonePhaseIdx]
+
+		// 1. Wait -> Shrink transition
+		if !m.zoneShrink && !now.Before(m.zoneWaitEnd) {
+			m.zoneShrink = true
+			m.zoneShrinkStart = now
+			s.sendZone(byte(m.brZonePhaseIdx), m.zoneCenter, m.zoneOuterR, m.zoneCenter, m.zoneInnerR, message.ZoneShrinking, p.ShrinkDur)
+			log.Printf("[mm-br] SafeZone Phase %d (%s) shrinking started: r=%.0f->%.0f dur=%v",
+				m.brZonePhaseIdx, p.Name, m.zoneOuterR, m.zoneInnerR, p.ShrinkDur)
+			// Periodic AirDrop spawning on odd zone phases (e.g. phases 1, 3, 5)
+			if m.brZonePhaseIdx%2 == 1 {
+				m.spawnAirDrop()
+			}
+		}
+
+		// 2. Shrink -> Next Phase transition
+		if m.zoneShrink && now.After(m.zoneShrinkStart.Add(p.ShrinkDur)) {
+			if m.brZonePhaseIdx+1 < len(phases) {
+				m.brZonePhaseIdx++
+				nextP := phases[m.brZonePhaseIdx]
+				m.zoneOuterR = m.zoneInnerR
+				m.zoneInnerR = nextP.InnerR
+				m.zoneCenter = brNextCenter(m.zoneCenter, m.zoneOuterR, m.zoneInnerR)
+				m.zoneShrink = false
+				m.zoneWaitEnd = now.Add(nextP.WaitDur)
+				s.sendZone(byte(m.brZonePhaseIdx), m.zoneCenter, m.zoneOuterR, m.zoneCenter, m.zoneInnerR, message.ZoneWaiting, nextP.WaitDur)
+				log.Printf("[mm-br] SafeZone advanced to Phase %d (%s): wait=%v shrink=%v r=%.0f->%.0f center=(%.0f,%.0f)",
+					m.brZonePhaseIdx, nextP.Name, nextP.WaitDur, nextP.ShrinkDur, m.zoneOuterR, m.zoneInnerR, m.zoneCenter.X, m.zoneCenter.Z)
+			}
+		}
+
+		// 3. Out-of-zone damage tick (2s cadence)
+		if now.Sub(m.zoneLastDmg) < zoneDamageEvery {
+			return
+		}
+		m.zoneLastDmg = now
+		curR := m.zoneOuterR
+		if m.zoneShrink {
+			curR = lerpRadiusWithDur(m.zoneOuterR, m.zoneInnerR, now.Sub(m.zoneShrinkStart)-zoneClientLag, p.ShrinkDur)
+		}
+		dmg := p.DmgPerTick
+		if dmg <= 0 {
+			dmg = 1
+		}
+		for _, pl := range m.players {
+			if m.lifeOf(pl.entityID) != lifeAlive {
+				continue
+			}
+			pos := pl.playerPos
+			if d := dist2D(pos, m.zoneCenter); d > curR {
+				log.Printf("[mm-br] SafeZone damage: %#x %.0fm out (r=%.0f) at (%.0f,%.0f) -> -%d HP %v",
+					pl.entityID, d-curR, curR, pos.X, pos.Z, dmg, pl.remote)
+				m.applyDamage(pl.entityID, 0, uint16(dmg), 0)
+			}
+		}
+		return
+	}
+
+	// CS / default mode zone:
 	if !m.zoneShrink && !now.Before(m.zoneWaitEnd) { // wait -> shrink boundary
 		s.sendZone(byte(m.round), m.zoneCenter, m.zoneOuterR, m.zoneCenter, m.zoneInnerR, message.ZoneShrinking, zoneShrinkDur)
 		m.zoneShrink = true
