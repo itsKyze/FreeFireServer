@@ -183,7 +183,7 @@ function toGroupInfo(group) {
   return {
     group_id: Number(group.group_id),
     region: group.region || 'DEFAULT',
-    auto_group: group.auto_group !== false,
+    auto_group: Boolean(group.auto_group),
     group_mode: Number(group.group_mode != null ? group.group_mode : 3),
     game_mode: Number(group.game_mode != null ? group.game_mode : 1),
     match_mode: Number(group.match_mode != null ? group.match_mode : 1),
@@ -283,7 +283,7 @@ function create(account, reqObj = {}, gateway = null) {
     map_ids: Array.isArray(reqObj.map_ids) && reqObj.map_ids.length ? reqObj.map_ids : [1],
     difficulty: reqObj.difficulty != null ? Number(reqObj.difficulty) : 0,
     is_public: true,
-    auto_group: true,
+    auto_group: Boolean(reqObj.auto_group),
     group_code: '',
     secret_code: reqObj.secret_code || '',
     required_rank: reqObj.required_rank || 0,
