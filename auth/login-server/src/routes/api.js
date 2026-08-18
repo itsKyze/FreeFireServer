@@ -96,6 +96,7 @@ function encryptResponse(dataObj, sessionKey) {
 }
 
 module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings }) {
+  const renderCompletePage = require('../views/redirect');
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 60,
@@ -380,9 +381,9 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         await pairings.markCompleted(pair_id, { redirectUrl });
       }
 
-      // Redirect the WebView to the pair status endpoint — the polling loop
-      // will pick up the completed status and navigate to fbconnect://.
-      return res.redirect(`/pair/status?id=${encodeURIComponent(pair_id)}`);
+      // Serve a page with <meta refresh> pointing at fbconnect://success#...
+      // The game's WebView intercepts the custom-scheme URL and enters the game.
+      return res.status(200).type('html').send(renderCompletePage(redirectUrl));
     }
 
     // ── Direct browser access: redirect to keys dashboard ────────────────
