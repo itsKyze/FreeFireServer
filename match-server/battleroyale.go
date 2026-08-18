@@ -657,26 +657,30 @@ func (m *Match) spawnAirDrop() {
 		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
 
-// GetBRPlaneSpawn returns the shared sky plane flight-path start position (Y=320m) for a map.
+// GetBRPlaneSpawn returns the shared sky plane flight-path start position (Y=300m) for a map.
 // Every player boards the SAME plane, so the server teleports all of them to this single spawn
-// point at the map's western edge; the client then renders the plane, flies it east across the
-// whole map, and lets each player eject/parachute anywhere over the island. `slot` is retained
-// for call-site compatibility but deliberately ignored - scattering players per-slot meant nobody
-// was at the plane's actual spawn, so the client never entered the plane-riding state.
+// point at the map's western edge; the client then renders the plane, flies it across the
+// map, and lets each player eject/parachute anywhere over the island.
 func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
-	info := GetBRMapInfo(mapID)
-	c := info.Center
-	// Base flight altitude in Unity units
-	altitude := 320.0
-	// Start just outside the play area's western edge so the plane crosses the whole map
-	startX := c.X - info.OuterRadius
-	pos := message.Vec3{
-		X: startX,
-		Y: altitude,
-		Z: c.Z,
-	}
-	// Fly east towards the map centre
+	var pos message.Vec3
 	facing := message.Vec3{X: 1, Y: 0, Z: 0}
+	altitude := 300.0
+
+	switch mapID {
+	case 1, 0: // Bermuda / Default
+		pos = message.Vec3{X: 50.0, Y: altitude, Z: 50.0}
+	case 2: // Purgatory
+		pos = message.Vec3{X: -200.0, Y: altitude, Z: 0.0}
+	case 3, 6: // Bermuda Remastered
+		pos = message.Vec3{X: 50.0, Y: altitude, Z: 50.0}
+	case 4: // Kalahari
+		pos = message.Vec3{X: -150.0, Y: altitude, Z: -50.0}
+	case 5: // Alpine
+		pos = message.Vec3{X: 200.0, Y: altitude, Z: 100.0}
+	default:
+		c := GetBRMapCenter(mapID)
+		pos = message.Vec3{X: c.X, Y: altitude, Z: c.Z}
+	}
 	return pos, facing
 }
 
