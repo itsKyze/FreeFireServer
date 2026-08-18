@@ -5,8 +5,8 @@ module.exports = function registerMiscRoutes(app) {
     res.status(200).json({ status: 'ok', service: 'login-server' });
   });
 
-  // Redirect the root to the frontend keys/dashboard page
+  // Redirect the root to the frontend login page
   app.get('/', (req, res) => {
-    res.redirect('/keys');
+    res.redirect('/login');
   });
 };
