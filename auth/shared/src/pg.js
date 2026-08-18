@@ -61,6 +61,7 @@ async function ensureSchema() {
       dc_id          TEXT UNIQUE,
       dc_handle      TEXT,
       dc_email       TEXT,
+      password_hash  TEXT,
       renovation     BOOLEAN NOT NULL DEFAULT FALSE,
       access_token   TEXT,
       refresh_token  TEXT,
@@ -109,6 +110,20 @@ async function ensureSchema() {
       expires_at   TIMESTAMPTZ NOT NULL
     )`);
   await p.query(`CREATE INDEX IF NOT EXISTS pairings_expires_at_idx ON ${schema}.pairings (expires_at)`);
+
+  // keys: single-use access codes generated after a Discord login (/keys) and
+  // consumed during registration (/register). `key` is the primary key; an
+  // index on owner_dc_id lets an admin list all keys for a Discord account.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.keys (
+      key             TEXT PRIMARY KEY,
+      owner_dc_id     TEXT,
+      status          TEXT NOT NULL DEFAULT 'unused',
+      used_by_open_id TEXT,
+      created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+      used_at         TIMESTAMPTZ
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS keys_owner_dc_id_idx ON ${schema}.keys (owner_dc_id)`);
 
   startPairingSweeper();
   logger.info({ schema }, 'pg schema ensured');

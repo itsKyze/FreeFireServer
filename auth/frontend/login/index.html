@@ -595,13 +595,13 @@
 
         <form id="loginForm" method="POST" action="/panel/login" novalidate>
           <div class="fg">
-            <label class="fl" for="username" id="lblUser">اسم المستخدم</label>
+            <label class="fl" for="username" id="lblUser">البريد الإلكتروني</label>
             <div class="iw">
-              <input type="text" id="username" name="username" class="fi" required autocomplete="username"
-                placeholder="أدخل اسم المستخدم" aria-required="true">
+              <input type="email" id="username" name="username" class="fi" required autocomplete="email"
+                placeholder="أدخل بريدك الإلكتروني" aria-required="true" inputmode="email">
               <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
               </svg>
             </div>
           </div>
@@ -650,8 +650,8 @@
     const S = {
       ar: {
         dir: 'rtl', heroSub: 'سيرفر فري فاير الخاص', cardTitle: 'تسجيل الدخول',
-        cardDesc: 'سجّل الدخول باستخدام بيانات حسابك', lblUser: 'اسم المستخدم',
-        phUser: 'أدخل اسم المستخدم', lblPass: 'كلمة المرور', phPass: 'أدخل كلمة المرور',
+        cardDesc: 'سجّل الدخول بالبريد الإلكتروني وكلمة المرور', lblUser: 'البريد الإلكتروني',
+        phUser: 'أدخل بريدك الإلكتروني', lblPass: 'كلمة المرور', phPass: 'أدخل كلمة المرور',
         btnText: 'دخول', btnLoading: 'جاري الدخول...', terms: 'شروط الخدمة',
         privacy: 'سياسة الخصوصية', capAlert: 'يرجى إكمال اختبار التحقق أولاً.',
         disc: 'هذا مشروع مجتمعي مستقل. غير تابع من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.',
@@ -659,8 +659,8 @@
       },
       en: {
         dir: 'ltr', heroSub: 'Free Fire Private Server', cardTitle: 'Sign In',
-        cardDesc: 'Sign in with your game credentials', lblUser: 'Username',
-        phUser: 'Enter your username', lblPass: 'Password', phPass: 'Enter your password',
+        cardDesc: 'Sign in with your email and password', lblUser: 'Email',
+        phUser: 'Enter your email', lblPass: 'Password', phPass: 'Enter your password',
         btnText: 'Sign In', btnLoading: 'Signing in...', terms: 'Terms of Service',
         privacy: 'Privacy Policy', capAlert: 'Please complete the captcha first.',
         disc: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',

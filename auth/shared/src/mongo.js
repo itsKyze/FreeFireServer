@@ -39,6 +39,13 @@ async function ensureIndexes(db) {
     { key: { open_id: 1 }, unique: true, background: true, name: 'open_id_unique' },
     { key: { uid: 1 }, unique: true, background: true, name: 'uid_unique' },
   ]);
+  await db.collection('keys').createIndexes([
+    { key: { key: 1 }, unique: true, background: true, name: 'key_unique' },
+    { key: { owner_dc_id: 1 }, background: true, name: 'owner_dc_id' },
+  ]);
+  await db.collection('guests').createIndexes([
+    { key: { dc_email: 1 }, background: true, name: 'dc_email' },
+  ]);
   // `pairings` documents are short-lived. The TTL index on `expires_at`
   // causes MongoDB's TTL monitor (runs ~every 60s) to remove abandoned
   // rows automatically, so we never accumulate stale bridges.

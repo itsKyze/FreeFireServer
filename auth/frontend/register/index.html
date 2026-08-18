@@ -854,6 +854,17 @@
               </div>
             </div>
             <div class="fg">
+              <label class="fl" for="email" data-ar="البريد الإلكتروني" data-en="Email">البريد الإلكتروني</label>
+              <div class="iw">
+                <input type="email" id="email" name="email" class="fi" required autocomplete="email"
+                  placeholder="example@email.com" data-ph-ar="أدخل بريدك الإلكتروني" data-ph-en="Enter your email">
+                <svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+              </div>
+            </div>
+            <div class="fg">
               <label class="fl" for="password" data-ar="كلمة المرور" data-en="Password">كلمة المرور</label>
               <div class="iw">
                 <input type="password" id="password" name="password" class="fi" required autocomplete="new-password"
@@ -1070,15 +1081,17 @@
       if (!capToken) { showAlert('error', ar ? 'يرجى إكمال اختبار التحقق' : 'Complete the captcha'); return }
       if (!sessionData) { showAlert('error', ar ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.'); return }
       const user = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
       const pw = document.getElementById('password').value;
       const cpw = document.getElementById('confirmPassword').value;
       const key = document.getElementById('key').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { showAlert('error', ar ? 'أدخل بريداً إلكترونياً صحيحاً' : 'Enter a valid email'); return }
       if (pw !== cpw) { showAlert('error', ar ? 'كلمتا المرور غير متطابقتين' : 'Passwords do not match'); return }
       const btn = document.getElementById('submitBtn');
       btn.disabled = true; btn.classList.add('loading');
       document.getElementById('btnTxt').textContent = ar ? 'جاري التسجيل...' : 'Registering...';
       try {
-        const payload = JSON.stringify({ username: user, password: pw, key, captcha_token: capToken, timestamp: Date.now(), fingerprint: getFingerprint() });
+        const payload = JSON.stringify({ username: user, email, password: pw, key, captcha_token: capToken, timestamp: Date.now(), fingerprint: getFingerprint() });
         const encPayload = encryptData(payload);
         const r = await fetch('/api/register', {
           method: 'POST',
@@ -1088,10 +1101,18 @@
         let d = await r.json();
         if (d.encrypted && d.payload) { try { d = decryptResp(d.payload) } catch (ex) { throw new Error('Decrypt fail') } }
         if (r.status === 429) { showAlert('error', d.message || (ar ? 'محاولات كثيرة. انتظر.' : 'Too many attempts.')); btn.disabled = false; btn.classList.remove('loading'); document.getElementById('btnTxt').setAttribute('data-ar', 'تسجيل الحساب'); applyLang(); return }
+        if (d.invalid_key) {
+          showAlert('error', d.message || (ar ? 'المفتاح غير صالح أو مستخدم من قبل' : 'Invalid or already-used key'));
+          btn.disabled = false; btn.classList.remove('loading');
+          return;
+        }
         if (d.account_exists) { showAccountExists(d.username); return }
         if (d.success) {
           showAlert('success', ar ? `✅ تم إنشاء الحساب! UID: ${d.uid}` : `✅ Account created! UID: ${d.uid}`);
-          document.getElementById('registerForm').style.display = 'none';
+          setTimeout(function () {
+            window.location.href = '/login';
+          }, 1200);
+          btn.classList.add('loading');
           sessionData = null;
         } else {
           showAlert('error', d.message || (ar ? 'خطأ أثناء التسجيل' : 'Registration error'));
@@ -1167,6 +1188,8 @@
 
     window.addEventListener('load', () => {
       applyLang();
+      const preKey = new URLSearchParams(location.search).get('key');
+      if (preKey) document.getElementById('key').value = preKey;
       if (!localStorage.getItem('terms_accepted')) document.getElementById('termsOverlay').classList.remove('hidden');
       else document.getElementById('termsOverlay').classList.add('hidden');
       const cc = document.cookie.split('; ').find(c => c.startsWith('cookie_consent='));

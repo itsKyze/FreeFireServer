@@ -38,7 +38,7 @@ const CSP_HEADER = [
   "object-src 'none'",
 ].join('; ');
 
-function createApp({ guests, accounts, pairings }) {
+function createApp({ guests, accounts, pairings, keys }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
@@ -72,10 +72,10 @@ function createApp({ guests, accounts, pairings }) {
   registerLegalRoutes(app);
   registerPairRoutes(app, { pairings });
   registerDialogRoutes(app, { pairings });
-  registerDiscordRoutes(app, { guests, accounts, pairings });
+  registerDiscordRoutes(app, { guests, accounts, pairings, keys });
 
   // Frontend API & Static Pages
-  registerApiRoutes(app, { guests, accounts });
+  registerApiRoutes(app, { guests, accounts, keys });
   registerFrontendRoutes(app);
 
   // 404 fallback.

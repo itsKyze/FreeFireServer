@@ -14,6 +14,8 @@ const httpErrors = require('./http-errors');
 const { createGuestsRepo } = require('./repositories/guests');
 const { createAccountsRepo } = require('./repositories/accounts');
 const { createPairingsRepo } = require('./repositories/pairings');
+const { createKeysRepo } = require('./repositories/keys');
+const password = require('./password');
 
 module.exports = {
   config,
@@ -58,4 +60,9 @@ module.exports = {
   createGuestsRepo,
   createAccountsRepo,
   createPairingsRepo,
+  createKeysRepo,
+
+  // password hashing
+  hashPassword: password.hashPassword,
+  verifyPassword: password.verifyPassword,
 };

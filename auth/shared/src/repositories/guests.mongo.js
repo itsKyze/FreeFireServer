@@ -19,6 +19,7 @@ const AUTH_PROJECTION = {
   refresh_expiry: 1,
   create_time: 1,
   renovation: 1,
+  password_hash: 1,
 };
 
 function createGuestsRepoMongo(db) {
@@ -26,6 +27,11 @@ function createGuestsRepoMongo(db) {
 
   async function findByDcId(dcId) {
     return collection.findOne({ dc_id: dcId }, { projection: AUTH_PROJECTION });
+  }
+
+  async function findByEmail(email) {
+    if (!email) return null;
+    return collection.findOne({ dc_email: email }, { projection: AUTH_PROJECTION });
   }
 
   async function findByOpenId(openId) {
@@ -59,6 +65,13 @@ function createGuestsRepoMongo(db) {
     await collection.updateOne(
       { open_id: openId },
       { $set: { dc_handle, dc_email } }
+    );
+  }
+
+  async function setPasswordHash(openId, passwordHash) {
+    await collection.updateOne(
+      { open_id: openId },
+      { $set: { password_hash: passwordHash } }
     );
   }
 
@@ -107,12 +120,14 @@ function createGuestsRepoMongo(db) {
 
   return {
     findByDcId,
+    findByEmail,
     findByOpenId,
     findByAccessToken,
     findByRefreshToken,
     findByAccessAndRefreshToken,
     insertUser,
     updateDiscordFields,
+    setPasswordHash,
     setTokens,
     refreshAccessToken,
     clearTokens,

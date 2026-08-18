@@ -1,7 +1,18 @@
 'use strict';
 
 const crypto = require('crypto');
-const path = require('path');
+
+// Minimal HTML escaper for reflecting user-controlled values (handles) into
+// the success page. Node has no global `escape`, so define one locally.
+function escape(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const {
   config,
   logger,
@@ -12,6 +23,8 @@ const {
   withUidRetry,
   issueTokens,
   nowSeconds,
+  hashPassword,
+  verifyPassword,
 } = require('@auth/shared');
 
 // In-memory active secure sessions (session_id -> { key, createdAt, fingerprint })
@@ -77,7 +90,7 @@ function encryptResponse(dataObj, sessionKey) {
   }
 }
 
-module.exports = function registerApiRoutes(app, { guests, accounts }) {
+module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 60,
@@ -129,6 +142,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
 
     const username = (payload.username || '').trim();
     const password = payload.password || '';
+    const email = (payload.email || payload.username || '').trim().toLowerCase();
     const key = (payload.key || '').trim();
 
     if (!username || username.length < 3) {
@@ -141,32 +155,49 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
       return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
     }
 
-    // Check if account already exists
-    const openId = 'user-' + crypto.createHash('sha256').update(username.toLowerCase()).digest('hex').slice(0, 16);
-    const existingGuest = await guests.findByOpenId(openId);
-    const existingAccount = await accounts.findByOpenId(openId);
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      const errResp = { success: false, message: 'Invalid email address.' };
+      return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
 
-    if (existingGuest || existingAccount) {
+    // An access key is required to register.
+    if (!key) {
+      const errResp = { success: false, message: 'An access key is required.' };
+      return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
+
+    // Check if account already exists (by email).
+    const existingByEmail = await guests.findByEmail(email);
+    if (existingByEmail) {
       const existsResp = {
         account_exists: true,
         success: false,
         username,
-        message: 'Account already exists for this user.',
+        message: 'An account already exists for this email.',
       };
       return res.status(200).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
     }
 
     const now = nowSeconds();
     const nowIso = new Date(now * 1000).toISOString();
+    const passwordHash = hashPassword(password);
 
+    // Allocate a stable open_id up front (deterministic from email) and consume
+    // the single-use key. If the key is missing/already used we abort before
+    // touching accounts. Because withUidRetry re-throws any non-duplicate error,
+    // we validate the key result inside the retry and bail with a flag.
+    let invalidKey = false;
     const created = await withUidRetry(async () => {
       const uid = await nextUid(guests);
+      const openId = 'user-' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 16);
+
       const guestDoc = {
         open_id: openId,
         uid,
         dc_id: 'reg-' + uid,
         dc_handle: username,
-        dc_email: `${username}@auth.local`,
+        dc_email: email,
+        password_hash: passwordHash,
         renovation: false,
         access_token: null,
         refresh_token: null,
@@ -192,20 +223,37 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
         created_at: nowIso,
       };
 
+      // Consume the single-use key. If it is missing or already used, abort.
+      const consumed = await keys.consume(key, openId);
+      if (!consumed) {
+        invalidKey = true;
+        return null;
+      }
+
       await guests.insertUser(guestDoc);
       await accounts.insertAccount(accountDoc);
       return { uid, openId };
     });
 
-    // Issue tokens for the new user
-    const tokenSet = await issueTokens(guests, openId, { ip: req.ip, now });
+    if (invalidKey) {
+      const errResp = { success: false, invalid_key: true, message: 'Invalid or already-used access key.' };
+      return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
 
-    req.log && req.log.info({ uid: created.uid, username, openId }, 'frontend user registered');
+    if (!created) {
+      const errResp = { success: false, message: 'Registration failed. Please try again.' };
+      return res.status(500).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
+
+    // Issue tokens for the new user
+    const tokenSet = await issueTokens(guests, created.openId, { ip: req.ip, now });
+
+    req.log && req.log.info({ uid: created.uid, username, openId: created.openId }, 'frontend user registered');
 
     const successResp = {
       success: true,
       uid: created.uid,
-      open_id: openId,
+      open_id: created.openId,
       access_token: tokenSet.access_token,
       message: 'Account created successfully!',
     };
@@ -261,36 +309,63 @@ module.exports = function registerApiRoutes(app, { guests, accounts }) {
   }));
 
   // 7. Panel Login: /panel/login & /api/login
+  // Authenticates with the email + password registered on /register, issues
+  // tokens, and (for form posts) renders a branded success page that links to
+  // the game.
   const handlePanelLogin = asyncHandler(async (req, res) => {
     const { username, password } = req.body || {};
-    if (!username) {
-      return res.status(400).send('Username is required.');
+    const loginId = String(username || '').trim().toLowerCase();
+    if (!loginId || !password) {
+      return res.status(400).send('Email and password are required.');
     }
-    const openId = 'user-' + crypto.createHash('sha256').update(String(username).toLowerCase()).digest('hex').slice(0, 16);
-    let guest = await guests.findByOpenId(openId);
-    if (!guest) {
-      // Check dc_handle match
-      const allGuest = await guests.findByDcId && await guests.findByDcId(username);
-      if (allGuest) guest = allGuest;
+
+    // Look up by email first, then fall back to the game handle (dc_handle).
+    let guest = await guests.findByEmail(loginId);
+    if (!guest) guest = await guests.findByDcId(loginId);
+
+    if (!guest || !guest.password_hash || !verifyPassword(password, guest.password_hash)) {
+      // Same failure shape regardless of whether the account exists, so we
+      // don't leak whether an email is registered.
+      if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
+        return res.redirect(`/login?error=invalid`);
+      }
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
+
+    const now = nowSeconds();
+    const tokenSet = await issueTokens(guests, guest.open_id, { ip: req.ip, now });
+
+    req.log && req.log.info({ uid: guest.uid, open_id: guest.open_id }, 'frontend user logged in');
 
     if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
       return res.send(`
         <!DOCTYPE html>
         <html lang="ar" dir="rtl">
-        <head><title>Login Success | تسجيل الدخول</title><meta charset="utf-8">
-        <style>body{background:#111;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;}</style>
+        <head><meta charset="utf-8">
+        <title>Login Success | تم تسجيل الدخول</title>
+        <style>
+          body{background:#050508;color:#fff;font-family:'Cairo',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:8px;text-align:center;padding:20px}
+          h2{color:#00e676;margin:0;font-size:22px}
+          p{color:#888;margin:0;font-size:14px}
+          a{margin-top:20px;color:#000;background:#00f8b9;text-decoration:none;border-radius:10px;padding:12px 24px;font-weight:700}
+        </style>
         </head>
         <body>
-          <h2 style="color:#4caf50;">✅ Logged in successfully | تم تسجيل الدخول بنجاح</h2>
-          <p>Welcome, <strong>${escape(username)}</strong>! | مرحباً <strong>${escape(username)}</strong>!</p>
-          <a href="/keys" style="color:#e50914;margin-top:20px;text-decoration:none;border:1px solid #e50914;padding:8px 16px;border-radius:4px;">Go to Panel | الذهاب إلى اللوحة</a>
+          <h2>✅ تم تسجيل الدخول بنجاح</h2>
+          <p>مرحباً، ${escape(guest.dc_handle || guest.dc_email)}! ادخل الآن إلى اللعبة.</p>
+          <a href="/keys">الذهاب إلى اللوحة</a>
         </body>
         </html>
       `);
     }
 
-    return res.status(200).json({ success: true, username, message: 'Logged in successfully | تم تسجيل الدخول بنجاح' });
+    return res.status(200).json({
+      success: true,
+      username: guest.dc_handle || guest.dc_email,
+      open_id: guest.open_id,
+      access_token: tokenSet.access_token,
+      message: 'Logged in successfully',
+    });
   });
 
   app.post('/panel/login', handlePanelLogin);

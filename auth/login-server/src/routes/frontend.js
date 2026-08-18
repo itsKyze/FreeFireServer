@@ -10,9 +10,13 @@ const KEYS_DIR = path.join(FRONTEND_DIR, 'keys');
 const LOGIN_DIR = path.join(FRONTEND_DIR, 'login');
 const REGISTER_DIR = path.join(FRONTEND_DIR, 'register');
 
-function buildDiscordAuthorizeUrl(pairId) {
+function buildDiscordAuthorizeUrl(pairId, purpose) {
   const state = signState(
-    { redirect_uri: 'fbconnect://success', pair_id: pairId || crypto.randomUUID() },
+    {
+      redirect_uri: 'fbconnect://success',
+      pair_id: pairId || crypto.randomUUID(),
+      ...(purpose ? { purpose } : {}),
+    },
     { secret: config.OAUTH_STATE_SECRET }
   );
   const params = new URLSearchParams({
@@ -46,6 +50,13 @@ module.exports = function registerFrontendRoutes(app) {
   // Discord OAuth initiation shortcut
   app.get('/auth/discord', (req, res) => {
     const authorizeUrl = buildDiscordAuthorizeUrl();
+    res.redirect(authorizeUrl);
+  });
+
+  // /keys page: Discord OAuth that mints an access key on callback. The state
+  // carries purpose='keys' so the callback mints a key instead of a pairing.
+  app.get('/auth/discord/keys', (req, res) => {
+    const authorizeUrl = buildDiscordAuthorizeUrl(null, 'keys');
     res.redirect(authorizeUrl);
   });
 

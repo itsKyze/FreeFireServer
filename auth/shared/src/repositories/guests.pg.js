@@ -13,7 +13,7 @@
 // The columns exposed to callers (== the Mongo AUTH_PROJECTION).
 const SELECT_COLS =
   'open_id, uid, dc_id, dc_handle, dc_email, access_token, refresh_token, ' +
-  'access_expiry, refresh_expiry, create_time, renovation';
+  'access_expiry, refresh_expiry, create_time, renovation, password_hash';
 
 function mapGuest(row) {
   if (!row) return null;
@@ -29,6 +29,7 @@ function mapGuest(row) {
     refresh_expiry: row.refresh_expiry == null ? null : Number(row.refresh_expiry),
     create_time: row.create_time == null ? null : Number(row.create_time),
     renovation: row.renovation === true,
+    password_hash: row.password_hash,
   };
 }
 
@@ -42,6 +43,11 @@ function createGuestsRepoPg({ pool, schema }) {
 
   async function findByDcId(dcId) {
     return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE dc_id = $1`, [dcId]);
+  }
+
+  async function findByEmail(email) {
+    if (!email) return null;
+    return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE dc_email = $1`, [email]);
   }
 
   async function findByOpenId(openId) {
@@ -70,17 +76,19 @@ function createGuestsRepoPg({ pool, schema }) {
   // persist the known columns. A concurrent race on uid/dc_id raises a unique
   // violation (SQLSTATE 23505) which ids.withUidRetry catches and retries.
   async function insertUser(doc) {
-    const d = { renovation: false, ...doc };
+    const d = { renovation: false, password_hash: null, ...doc };
     await pool.query(
       `INSERT INTO ${T}
          (open_id, uid, dc_id, dc_handle, dc_email, renovation,
           access_token, refresh_token, access_expiry, refresh_expiry, create_time,
-          last_login, last_ip, registered_at, registered_ip, renovated_at, renovated_ip)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+          last_login, last_ip, registered_at, registered_ip, renovated_at, renovated_ip,
+          password_hash)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
       [
         d.open_id, d.uid, d.dc_id, d.dc_handle, d.dc_email, d.renovation === true,
         d.access_token, d.refresh_token, d.access_expiry, d.refresh_expiry, d.create_time,
         d.last_login, d.last_ip, d.registered_at, d.registered_ip, d.renovated_at, d.renovated_ip,
+        d.password_hash,
       ]
     );
     return d;
@@ -90,6 +98,13 @@ function createGuestsRepoPg({ pool, schema }) {
     await pool.query(
       `UPDATE ${T} SET dc_handle = $2, dc_email = $3 WHERE open_id = $1`,
       [openId, dc_handle, dc_email]
+    );
+  }
+
+  async function setPasswordHash(openId, passwordHash) {
+    await pool.query(
+      `UPDATE ${T} SET password_hash = $2 WHERE open_id = $1`,
+      [openId, passwordHash]
     );
   }
 
@@ -125,12 +140,14 @@ function createGuestsRepoPg({ pool, schema }) {
 
   return {
     findByDcId,
+    findByEmail,
     findByOpenId,
     findByAccessToken,
     findByRefreshToken,
     findByAccessAndRefreshToken,
     insertUser,
     updateDiscordFields,
+    setPasswordHash,
     setTokens,
     refreshAccessToken,
     clearTokens,

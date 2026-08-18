@@ -14,18 +14,22 @@ const DEFAULT_MAX_AGE_SECONDS = 600;
 //     pairing row in MongoDB.
 //
 // Wire format:
-//   base64url(json({ r, n, t, p? })) + "." + base64url(hmac_sha256(secret, encoded))
+//   base64url(json({ r, n, t, p?, u? })) + "." + base64url(hmac_sha256(secret, encoded))
 //
 // `pair_id` is optional at the state module level so tests and non-pairing
 // flows do not have to construct one. Callers that require it (e.g., the
-// login-server callback route) validate its presence themselves.
-function signState({ redirect_uri, pair_id }, { secret, now = Math.floor(Date.now() / 1000) } = {}) {
+// login-server callback route) validate its presence themselves. `purpose`
+// (u) lets a single OAuth round-trip signal what the callback should do
+// (e.g. 'keys' for the /keys Discord-login key generator vs the default game
+// pairing flow).
+function signState({ redirect_uri, pair_id, purpose }, { secret, now = Math.floor(Date.now() / 1000) } = {}) {
   const body = {
     r: redirect_uri,
     n: crypto.randomBytes(12).toString('base64url'),
     t: now,
   };
   if (pair_id) body.p = pair_id;
+  if (purpose) body.u = purpose;
   const encoded = base64UrlNoPad(Buffer.from(JSON.stringify(body), 'utf8'));
   const sig = base64UrlNoPad(crypto.createHmac('sha256', secret).update(encoded).digest());
   return `${encoded}.${sig}`;
@@ -56,7 +60,8 @@ function verifyState(state, { secret, maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS, n
   if (now - body.t > maxAgeSeconds) return { ok: false, reason: 'expired' };
 
   const pair_id = typeof body.p === 'string' && body.p.length > 0 ? body.p : null;
-  return { ok: true, redirect_uri: body.r, pair_id };
+  const purpose = typeof body.u === 'string' && body.u.length > 0 ? body.u : null;
+  return { ok: true, redirect_uri: body.r, pair_id, purpose };
 }
 
 module.exports = { signState, verifyState };

@@ -7,6 +7,7 @@ const {
   createGuestsRepo,
   createAccountsRepo,
   createPairingsRepo,
+  createKeysRepo,
 } = require('@auth/shared');
 const createApp = require('./app');
 
@@ -20,7 +21,8 @@ async function main() {
   const guests = createGuestsRepo(handle);
   const accounts = createAccountsRepo(handle);
   const pairings = createPairingsRepo(handle);
-  const app = createApp({ guests, accounts, pairings });
+  const keys = createKeysRepo(handle);
+  const app = createApp({ guests, accounts, pairings, keys });
 
   const server = app.listen(config.LOGIN_PORT, () => {
     logger.info(

@@ -9,10 +9,11 @@ const {
 
 const { exchangeCode, fetchUser, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
+const { issueKey } = require('../key-flow');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
 
-module.exports = function registerDiscordRoute(app, { guests, accounts, pairings }) {
+module.exports = function registerDiscordRoute(app, { guests, accounts, pairings, keys }) {
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 30,
@@ -70,6 +71,32 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
     }
     const redirectUri = stateResult.redirect_uri;
     const pairId = stateResult.pair_id;
+
+    // ---- /keys purpose: mint an access key after Discord login ----------
+    // No pairing row is involved. We exchange the code, identify the Discord
+    // user, mint + store a key, and redirect the browser back to /keys with
+    // the key so the page can surface it and guide the user to /register.
+    if (stateResult.purpose === 'keys') {
+      let discordUser;
+      try {
+        const { accessToken: discordAccessToken } = await exchangeCode(code);
+        discordUser = await fetchUser(discordAccessToken);
+      } catch (err) {
+        if (err instanceof DiscordApiError) {
+          req.log && req.log.warn({ stage: err.stage, status: err.status }, 'discord api failed (keys)');
+        } else {
+          req.log && req.log.error({ err }, 'discord keys flow unexpected error');
+        }
+        return res.status(502).type('html').send(renderErrorPage({
+          title: 'Sign-in temporarily unavailable',
+          message: 'We could not reach Discord to generate your key. Please try again in a moment.',
+        }));
+      }
+
+      const key = await issueKey(keys, { dcId: discordUser.id, log: req.log });
+      req.log && req.log.info({ dc_id: discordUser.id }, 'access key generated after discord login');
+      return res.redirect(`/keys?key=${encodeURIComponent(key)}`);
+    }
 
     // From this point on we own a pair_id and can propagate failures back
     // to the polling WebView via markFailed.
