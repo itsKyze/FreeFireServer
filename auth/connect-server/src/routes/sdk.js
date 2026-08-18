@@ -52,7 +52,7 @@ function platformForMethod(method) {
     case 'line':     return { platform: 3, main_active_platform: 3 };
     case 'garena':   return { platform: 4, main_active_platform: 4 };
     case 'guest':
-    default:         return { platform: 0, main_active_platform: 4 };
+    default:         return { platform: 1, main_active_platform: 1 };
   }
 }
 
@@ -65,7 +65,7 @@ function methodFromPath(path) {
   if (path.includes('/wechat'))   return 'wechat';
   if (path.includes('/vk'))       return 'vk';
   if (path.includes('/guest'))    return 'guest';
-  return 'garena';
+  return 'facebook';
 }
 
 // Derive a stable, unique open_id for a player from their credential.
@@ -246,8 +246,8 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
     const now = nowSeconds();
     // Previously hardcoded to 4 (Garena) for every account, so the client
     // always showed the Garena logo/icon regardless of how the player
-    // actually logged in. Report the platform stored at login instead.
-    const platform = typeof user.platform === 'number' ? user.platform : 4;
+    // actually logged in. Report the platform stored at login instead, defaulting to 1 (Facebook).
+    const platform = typeof user.platform === 'number' ? user.platform : 1;
     return res.status(200).json({
       expiry_time: user.access_expiry,
       uid: Number(user.uid),
