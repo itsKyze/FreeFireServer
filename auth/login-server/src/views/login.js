@@ -35,7 +35,7 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
       border-bottom: 1px solid #2a2a2a;
       line-height: 1.4;
     }
-    .disclaimer strong { color: #ff6600; }
+    .disclaimer strong { color: #00f8b93d; }
     main {
       flex: 1;
       display: flex;
@@ -117,7 +117,7 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
       color: #555;
     }
     footer a { color: #666; text-decoration: none; margin: 0 6px; }
-    footer a:hover { color: #ff6600; }
+    footer a:hover { color: #00f8b93d; }
   </style>
 </head>
 <body data-pair-id="${pair}">

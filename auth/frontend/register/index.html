@@ -919,7 +919,7 @@
               <div class="h-captcha" data-sitekey="94bea0ac-d6dc-45ec-adce-d2fe24f06076" data-theme="dark"
                 data-callback="onCaptchaOk" data-expired-callback="onCaptchaExp"></div>
             </div>
-            <button type="submit" class="btn btn-primary" id="submitBtn" disabled aria-disabled="true">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
               <span id="btnTxt" data-ar="تسجيل الحساب" data-en="Register">تسجيل الحساب</span>
               <span class="spin" aria-hidden="true"></span>
             </button>
@@ -1029,8 +1029,8 @@
       fill.style.width = pct + '%'; fill.style.background = colors[Math.min(score - 1, 4)] || '#e50914';
     }
 
-    function onCaptchaOk(t) { capToken = t; if (sessionData) { document.getElementById('submitBtn').disabled = false; document.getElementById('submitBtn').setAttribute('aria-disabled', 'false') } }
-    function onCaptchaExp() { capToken = null; document.getElementById('submitBtn').disabled = true }
+    function onCaptchaOk(t) { capToken = t; document.getElementById('submitBtn').disabled = false; document.getElementById('submitBtn').setAttribute('aria-disabled', 'false') }
+    function onCaptchaExp() { capToken = null; }
 
     function getFingerprint() {
       const c = document.createElement('canvas'), ctx = c.getContext('2d');
@@ -1078,8 +1078,6 @@
     document.getElementById('registerForm').addEventListener('submit', async e => {
       e.preventDefault();
       const ar = lang === 'ar';
-      if (!capToken) { showAlert('error', ar ? 'يرجى إكمال اختبار التحقق' : 'Complete the captcha'); return }
-      if (!sessionData) { showAlert('error', ar ? 'انتهت الجلسة. أعد التحميل.' : 'Session expired. Reload.'); return }
       const user = document.getElementById('username').value.trim();
       const email = document.getElementById('email').value.trim();
       const pw = document.getElementById('password').value;
@@ -1091,16 +1089,14 @@
       btn.disabled = true; btn.classList.add('loading');
       document.getElementById('btnTxt').textContent = ar ? 'جاري التسجيل...' : 'Registering...';
       try {
-        const payload = JSON.stringify({ username: user, email, password: pw, key, captcha_token: capToken, timestamp: Date.now(), fingerprint: getFingerprint() });
-        const encPayload = encryptData(payload);
         const r = await fetch('/api/register', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionData.session_id },
-          body: JSON.stringify({ payload: encPayload })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, email, password: pw, key })
         });
-        let d = await r.json();
-        if (d.encrypted && d.payload) { try { d = decryptResp(d.payload) } catch (ex) { throw new Error('Decrypt fail') } }
-        if (r.status === 429) { showAlert('error', d.message || (ar ? 'محاولات كثيرة. انتظر.' : 'Too many attempts.')); btn.disabled = false; btn.classList.remove('loading'); document.getElementById('btnTxt').setAttribute('data-ar', 'تسجيل الحساب'); applyLang(); return }
+        let d;
+        try { d = await r.json(); } catch (ex) { d = { message: 'Bad response' }; }
+        if (r.status === 429) { showAlert('error', d.message || (ar ? 'محاولات كثيرة. انتظر.' : 'Too many attempts.')); btn.disabled = false; btn.classList.remove('loading'); return }
         if (d.invalid_key) {
           showAlert('error', d.message || (ar ? 'المفتاح غير صالح أو مستخدم من قبل' : 'Invalid or already-used key'));
           btn.disabled = false; btn.classList.remove('loading');
@@ -1113,7 +1109,6 @@
             window.location.href = '/login';
           }, 1200);
           btn.classList.add('loading');
-          sessionData = null;
         } else {
           showAlert('error', d.message || (ar ? 'خطأ أثناء التسجيل' : 'Registration error'));
           btn.disabled = false; btn.classList.remove('loading');
@@ -1194,7 +1189,8 @@
       else document.getElementById('termsOverlay').classList.add('hidden');
       const cc = document.cookie.split('; ').find(c => c.startsWith('cookie_consent='));
       if (cc && cc.split('=')[1] === 'accepted') document.getElementById('cookieBanner').classList.add('hidden');
-      initSession();
+      document.getElementById('submitBtn').disabled = false;
+      document.getElementById('submitBtn').setAttribute('aria-disabled', 'false');
     });
   </script>
 </body>

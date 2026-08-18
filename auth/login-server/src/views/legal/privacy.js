@@ -17,7 +17,7 @@ const HTML = `<!doctype html>
     }
     .container { max-width: 780px; margin: 0 auto; }
     h1 { color: #fff; font-size: 24px; margin-bottom: 24px; }
-    h2 { color: #ff6600; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; margin-top: 28px; margin-bottom: 10px; }
+    h2 { color: #00f8b93d; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; margin-top: 28px; margin-bottom: 10px; }
     p, li { font-size: 14px; margin: 10px 0; }
     ul { padding-left: 24px; }
     .disclaimer {
@@ -28,7 +28,7 @@ const HTML = `<!doctype html>
       margin-bottom: 24px;
     }
     .disclaimer p { color: #7ac8ff; margin: 0; font-size: 13px; }
-    a { color: #ff6600; text-decoration: none; }
+    a { color: #00f8b93d; text-decoration: none; }
     a:hover { text-decoration: underline; }
     .back { display: inline-block; margin-top: 32px; color: #888; font-size: 13px; }
   </style>

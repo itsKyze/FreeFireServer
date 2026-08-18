@@ -629,7 +629,7 @@
               data-callback="onCaptcha" data-expired-callback="onCaptchaExpire"></div>
           </div>
 
-          <button type="submit" class="btn-login" id="btnLogin" disabled aria-disabled="true">
+          <button type="submit" class="btn-login" id="btnLogin">
             <span id="btnText">دخول</span>
             <span class="spin" aria-hidden="true"></span>
           </button>
@@ -708,11 +708,10 @@
           : '<polyline points="20 6 9 17 4 12"/>'
         }</svg><span>${msg}</span></div>`;
     }
-    function onCaptcha() { capOk = true; const b = document.getElementById('btnLogin'); b.disabled = false; b.setAttribute('aria-disabled', 'false') }
-    function onCaptchaExpire() { capOk = false; const b = document.getElementById('btnLogin'); b.disabled = true; b.setAttribute('aria-disabled', 'true') }
+    function onCaptcha() { capOk = true; }
+    function onCaptchaExpire() { capOk = false; }
     document.getElementById('loginForm').addEventListener('submit', function (e) {
       const s = S[lang] || S.ar;
-      if (!capOk) { e.preventDefault(); showAlert('error', s.capAlert); return false }
       const b = document.getElementById('btnLogin');
       b.disabled = true; b.classList.add('loading');
       document.getElementById('btnText').textContent = s.btnLoading;
