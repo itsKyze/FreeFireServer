@@ -25,6 +25,7 @@ const {
   nowSeconds,
   hashPassword,
   verifyPassword,
+  buildSignedRequest,
 } = require('@auth/shared');
 
 // In-memory active secure sessions (session_id -> { key, createdAt, fingerprint })
@@ -32,6 +33,10 @@ const sessions = new Map();
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
 
 // Periodic session cleanup
+
+// fbconnect redirect URL constants (mirrored from login-flow.js)
+const GRANTED_SCOPES = 'user_friends%2Cemail%2Copenid%2Cpublic_profile%2Cbasic_info';
+const DATA_ACCESS_OFFSET_SECONDS = 5_183_716;
 setInterval(() => {
   const now = Date.now();
   for (const [id, s] of sessions.entries()) {
@@ -90,7 +95,7 @@ function encryptResponse(dataObj, sessionKey) {
   }
 }
 
-module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
+module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings }) {
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 60,
@@ -321,10 +326,12 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
 
   // 7. Panel Login: /panel/login & /api/login
   // Authenticates with the email + password registered on /register, issues
-  // tokens, and (for form posts) renders a branded success page that links to
-  // the game.
+  // tokens, and (for form posts from the game's WebView with a pair_id)
+  // completes the pairing and redirects to fbconnect://success#... so the
+  // game intercepts the login.  For direct browser access (no pair_id) a
+  // branded success page is shown instead.
   const handlePanelLogin = asyncHandler(async (req, res) => {
-    const { username, password } = req.body || {};
+    const { username, password, pair_id } = req.body || {};
     const loginId = String(username || '').trim().toLowerCase();
     if (!loginId || !password) {
       return res.status(400).send('Email and password are required.');
@@ -335,8 +342,6 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
     if (!guest) guest = await guests.findByDcId(loginId);
 
     if (!guest || !guest.password_hash || !verifyPassword(password, guest.password_hash)) {
-      // Same failure shape regardless of whether the account exists, so we
-      // don't leak whether an email is registered.
       if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
         return res.redirect(`/login?error=invalid`);
       }
@@ -346,37 +351,60 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys }) {
     const now = nowSeconds();
     const tokenSet = await issueTokens(guests, guest.open_id, { ip: req.ip, now });
 
-    req.log && req.log.info({ uid: guest.uid, open_id: guest.open_id }, 'frontend user logged in');
+    req.log && req.log.info({ uid: guest.uid, open_id: guest.open_id, pair_id: pair_id || null }, 'frontend user logged in');
 
-    if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
-      return res.send(`
-        <!DOCTYPE html>
-        <html lang="ar" dir="rtl">
-        <head><meta charset="utf-8">
-        <title>Login Success | تم تسجيل الدخول</title>
-        <style>
-          body{background:#050508;color:#fff;font-family:'Cairo',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:8px;text-align:center;padding:20px}
-          h2{color:#00e676;margin:0;font-size:22px}
-          p{color:#888;margin:0;font-size:14px}
-          a{margin-top:20px;color:#000;background:#00f8b9;text-decoration:none;border-radius:10px;padding:12px 24px;font-weight:700}
-        </style>
-        </head>
-        <body>
-          <h2>✅ تم تسجيل الدخول بنجاح</h2>
-          <p>مرحباً، ${escape(guest.dc_handle || guest.dc_email)}! ادخل الآن إلى اللعبة.</p>
-          <a href="/keys">الذهاب إلى اللوحة</a>
-        </body>
-        </html>
-      `);
+    // ── Game WebView path: pair_id was passed from the dialog page ──────
+    // Build the fbconnect://success#... redirect URL that the game's native
+    // URL-scheme handler intercepts, mark the pairing completed, and redirect
+    // the WebView so the polling loop picks it up.
+    if (pair_id) {
+      const redirectUri = 'fbconnect://success';
+      const signedRequest = buildSignedRequest({
+        uid: guest.uid,
+        accessToken: tokenSet.access_token,
+        appId: config.APP_ID,
+        appSecret: config.APP_SECRET,
+        issuedAt: tokenSet.create_time,
+      });
+      const dataAccessExpiry = tokenSet.create_time + DATA_ACCESS_OFFSET_SECONDS;
+      const redirectUrl =
+        `${redirectUri}#granted_scopes=${GRANTED_SCOPES}` +
+        `&denied_scopes=` +
+        `&signed_request=${signedRequest}` +
+        `&access_token=${tokenSet.access_token}` +
+        `&data_access_expiration_time=${dataAccessExpiry}` +
+        `&expires_in=1296000`;
+
+      // Mark the pairing completed so the WebView's polling loop returns it.
+      if (pairings && pairings.markCompleted) {
+        await pairings.markCompleted(pair_id, { redirectUrl });
+      }
+
+      // Redirect the WebView to the pair status endpoint — the polling loop
+      // will pick up the completed status and navigate to fbconnect://.
+      return res.redirect(`/pair/status?id=${encodeURIComponent(pair_id)}`);
     }
 
-    return res.status(200).json({
-      success: true,
-      username: guest.dc_handle || guest.dc_email,
-      open_id: guest.open_id,
-      access_token: tokenSet.access_token,
-      message: 'Logged in successfully',
-    });
+    // ── Direct browser access: show branded success page ────────────────
+    return res.send(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head><meta charset="utf-8">
+      <title>Login Success | تم تسجيل الدخول</title>
+      <style>
+        body{background:#050508;color:#fff;font-family:'Cairo',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;gap:8px;text-align:center;padding:20px}
+        h2{color:#00e676;margin:0;font-size:22px}
+        p{color:#888;margin:0;font-size:14px}
+        a{margin-top:20px;color:#000;background:#00f8b9;text-decoration:none;border-radius:10px;padding:12px 24px;font-weight:700}
+      </style>
+      </head>
+      <body>
+        <h2>✅ تم تسجيل الدخول بنجاح</h2>
+        <p>مرحباً، ${escape(guest.dc_handle || guest.dc_email)}! ادخل الآن إلى اللعبة.</p>
+        <a href="/keys">الذهاب إلى اللوحة</a>
+      </body>
+      </html>
+    `);
   });
 
   app.post('/panel/login', handlePanelLogin);

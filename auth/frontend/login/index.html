@@ -594,6 +594,7 @@
         </div>
 
         <form id="loginForm" method="POST" action="/panel/login" novalidate>
+          <input type="hidden" name="pair_id" id="pairIdField" value="">
           <div class="fg">
             <label class="fl" for="username" id="lblUser">البريد الإلكتروني</label>
             <div class="iw">
@@ -742,6 +743,13 @@
         form.style.display = 'none';
         const btn = document.getElementById('discordBtn');
         btn.href = oauth.discordAuthorizeUrl;
+
+        // Pass pairId to the email+password login form so the server can
+        // complete the pairing and redirect the game's WebView to fbconnect://
+        if (oauth.pairId) {
+          document.getElementById('pairIdField').value = oauth.pairId;
+          document.getElementById('loginForm').style.display = '';
+        }
 
         const statusEl = document.getElementById('discordStatus');
         const spinnerEl = document.getElementById('discordSpinner');

@@ -75,7 +75,7 @@ function createApp({ guests, accounts, pairings, keys }) {
   registerDiscordRoutes(app, { guests, accounts, pairings, keys });
 
   // Frontend API & Static Pages
-  registerApiRoutes(app, { guests, accounts, keys });
+  registerApiRoutes(app, { guests, accounts, keys, pairings });
   registerFrontendRoutes(app);
 
   // 404 fallback.
