@@ -875,22 +875,17 @@ func (m *Match) startFight(now time.Time) {
 	m.spawnAirDrop() // spawn the first AirDrop crate at fight start
 
 	if m.isBR() {
-		// Teleport all players from Waiting Island to sky plane jump flight path (Y=320m)
-		for i, p := range m.players {
-			m.tpSeq++
-			skyPos, facing := GetBRPlaneSpawn(p.player.MapID, i)
-			m.broadcastData(packet.CmdTeleport, message.ForceTeleport(p.entityID, m.tpSeq, skyPos, facing, 0),
-				fmt.Sprintf("cmd=145 BR plane jump ent=%#x pos=(%.1f,%.1f,%.1f)", p.entityID, skyPos.X, skyPos.Y, skyPos.Z))
-		}
-		if m.botEntity != 0 {
-			m.tpSeq++
-			botPos, facing := GetBRPlaneSpawn(m.s.player.MapID, len(m.players)+1)
-			m.broadcastData(packet.CmdTeleport, message.ForceTeleport(m.botEntity, m.tpSeq, botPos, facing, 0),
-				fmt.Sprintf("cmd=145 BR bot plane jump ent=%#x pos=(%.1f,%.1f,%.1f)", m.botEntity, botPos.X, botPos.Y, botPos.Z))
-		}
+		// After cmd 110 BattleStart the client starts loading the BR map scene. We must NOT
+		// send cmd 145 ForceTeleport here because the client is still in the Waiting Island
+		// scene and would simply fall from the sky there.
+		//
+		// Instead: once the client finishes scene loading it opens a NEW UDP connection
+		// (scene-switch reconnect). That triggers reconnectTakeover() -> pinBRPlayer() which
+		// sends the plane-spawn teleport when the client is actually inside the BR map scene.
+		// So we only set brLandDeadline here as a safety-net for the force-land fallback.
 		m.brLandDeadline = now.Add(brPlaneDur)
 		m.brLanded = false
-		log.Printf("[mm-br] BR match transitioned from Waiting Island to Plane Jump at Y=320m across map=%d (land in %v)", m.currentMapID(), brPlaneDur)
+		log.Printf("[mm-br] BR BattleStart sent — waiting for client scene reconnect (plane spawn via pinBRPlayer) map=%d (land deadline in %v)", m.currentMapID(), brPlaneDur)
 	}
 }
 
