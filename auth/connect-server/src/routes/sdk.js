@@ -192,21 +192,13 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
   const post = (p, h) => app.all(p, rateLimit, asyncHandler(h));
 
   // --- Guest login ---------------------------------------------------------
-  // Derives open_id from device_id so the same device always gets the same account.
+  // Disabled: only email+password registration via the login server is allowed.
   post('/oauth/guest/register', async (req, res) => {
-    const credential = credentialFromReq(req, 'guest');
-    const openId = deriveOpenId(credential);
-    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
-    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
-    return res.status(200).json(payload);
+    return res.status(200).json({ error: 'invalid_grant', code: 2017, message: 'Guest login is disabled.' });
   });
 
   post('/oauth/guest/token/grant', async (req, res) => {
-    const credential = credentialFromReq(req, 'guest');
-    const openId = deriveOpenId(credential);
-    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
-    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
-    return res.status(200).json(payload);
+    return res.status(200).json({ error: 'invalid_grant', code: 2017, message: 'Guest login is disabled.' });
   });
 
   // --- Token refresh -------------------------------------------------------
@@ -289,10 +281,9 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
   post('/oauth/token/wechat/exchange',    socialExchange('wechat'));
 
   // --- Guest binding -------------------------------------------------------
+  // Disabled: only email+password login is allowed.
   post('/game/guest/bind', async (req, res) => {
-    const credential = credentialFromReq(req, 'guest');
-    const openId = deriveOpenId(credential);
-    return res.status(200).json({ status: 0, result: 0, open_id: openId });
+    return res.status(200).json({ error: 'invalid_grant', code: 2017 });
   });
 
   // --- User info / friends -------------------------------------------------
