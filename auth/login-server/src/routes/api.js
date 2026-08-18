@@ -354,40 +354,35 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
 
     req.log && req.log.info({ uid: guest.uid, open_id: guest.open_id, pair_id: pair_id || null }, 'frontend user logged in');
 
-    // ── Game WebView path: pair_id was passed from the dialog page ──────
-    // Build the fbconnect://success#... redirect URL that the game's native
-    // URL-scheme handler intercepts, mark the pairing completed, and redirect
-    // the WebView so the polling loop picks it up.
-    if (pair_id) {
-      const redirectUri = 'fbconnect://success';
-      const signedRequest = buildSignedRequest({
-        uid: guest.uid,
-        accessToken: tokenSet.access_token,
-        appId: config.APP_ID,
-        appSecret: config.APP_SECRET,
-        issuedAt: tokenSet.create_time,
-      });
-      const dataAccessExpiry = tokenSet.create_time + DATA_ACCESS_OFFSET_SECONDS;
-      const redirectUrl =
-        `${redirectUri}#granted_scopes=${GRANTED_SCOPES}` +
-        `&denied_scopes=` +
-        `&signed_request=${signedRequest}` +
-        `&access_token=${tokenSet.access_token}` +
-        `&data_access_expiration_time=${dataAccessExpiry}` +
-        `&expires_in=1296000`;
+    // ── Build the fbconnect:// redirect that the game's WebView intercepts ──
+    const redirectUri = 'fbconnect://success';
+    const signedRequest = buildSignedRequest({
+      uid: guest.uid,
+      accessToken: tokenSet.access_token,
+      appId: config.APP_ID,
+      appSecret: config.APP_SECRET,
+      issuedAt: tokenSet.create_time,
+    });
+    const dataAccessExpiry = tokenSet.create_time + DATA_ACCESS_OFFSET_SECONDS;
+    const redirectUrl =
+      `${redirectUri}#granted_scopes=${GRANTED_SCOPES}` +
+      `&denied_scopes=` +
+      `&signed_request=${signedRequest}` +
+      `&access_token=${tokenSet.access_token}` +
+      `&data_access_expiration_time=${dataAccessExpiry}` +
+      `&expires_in=1296000`;
 
-      // Mark the pairing completed so the WebView's polling loop returns it.
-      if (pairings && pairings.markCompleted) {
-        await pairings.markCompleted(pair_id, { redirectUrl });
-      }
-
-      // Serve a page with <meta refresh> pointing at fbconnect://success#...
-      // The game's WebView intercepts the custom-scheme URL and enters the game.
-      return res.status(200).type('html').send(renderCompletePage(redirectUrl));
+    // If a pair_id was sent, mark the pairing completed so the polling loop
+    // also picks it up (belt-and-suspenders for the Discord-flow path).
+    if (pair_id && pairings && pairings.markCompleted) {
+      await pairings.markCompleted(pair_id, { redirectUrl });
     }
 
-    // ── Direct browser access: redirect to keys dashboard ────────────────
-    return res.redirect('/keys');
+    // Serve a page with <meta refresh> pointing at fbconnect://success#...
+    // The game's native URL-scheme handler intercepts this and enters the game.
+    // In a regular browser the custom-scheme redirect is inert; the page is
+    // still usable as a "you may close this tab" fallback.
+    return res.status(200).type('html').send(renderCompletePage(redirectUrl));
   });
 
   app.post('/panel/login', handlePanelLogin);
