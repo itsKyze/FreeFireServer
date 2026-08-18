@@ -279,7 +279,7 @@ function create(account, reqObj = {}, gateway = null) {
     host_id: uid,
     group_mode: reqObj.group_mode != null ? Number(reqObj.group_mode) : 3, // Default Squad (3)
     game_mode: reqObj.game_mode != null ? Number(reqObj.game_mode) : 1,
-    match_mode: reqObj.match_mode != null ? Number(reqObj.match_mode) : 1,
+    match_mode: reqObj.match_mode != null ? Number(reqObj.match_mode) : 2, // Default BR Ranked (2)
     map_ids: Array.isArray(reqObj.map_ids) && reqObj.map_ids.length ? reqObj.map_ids : [1],
     difficulty: reqObj.difficulty != null ? Number(reqObj.difficulty) : 0,
     is_public: true,
