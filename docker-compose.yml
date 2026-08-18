@@ -352,7 +352,7 @@ services:
       - "${AUTH_LOGIN_PORT:-25565}:${AUTH_LOGIN_PORT:-25565}"
     labels:
       - traefik.enable=${AUTH_LOGIN_DOMAIN:+true}
-      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-localhost}`, `${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`, `${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`)
+      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-localhost}`) || Host(`${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`) || Host(`${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`)
       - traefik.http.routers.authlogin.entrypoints=web,websecure
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
   adminer:
