@@ -129,6 +129,38 @@ function createGuestsRepoMongo(db) {
     return typeof result[0].max === 'bigint' ? Number(result[0].max) : result[0].max;
   }
 
+  async function search({ offset = 0, limit = 50, filter = null }) {
+    const query = filter
+      ? {
+          $or: [
+            { dc_email: { $regex: filter, $options: 'i' } },
+            { dc_handle: { $regex: filter, $options: 'i' } },
+            { uid: { $regex: filter } },
+          ],
+        }
+      : {};
+    return collection
+      .find(query, { projection: AUTH_PROJECTION })
+      .sort({ uid: -1 })
+      .skip(offset)
+      .limit(limit)
+      .toArray();
+  }
+
+  async function count(filter = null) {
+    if (filter) {
+      const query = {
+        $or: [
+          { dc_email: { $regex: filter, $options: 'i' } },
+          { dc_handle: { $regex: filter, $options: 'i' } },
+          { uid: { $regex: filter } },
+        ],
+      };
+      return collection.countDocuments(query);
+    }
+    return collection.countDocuments({});
+  }
+
   return {
     findByDcId,
     findByEmail,
@@ -144,6 +176,8 @@ function createGuestsRepoMongo(db) {
     refreshAccessToken,
     clearTokens,
     currentMaxUid,
+    search,
+    count,
   };
 }
 

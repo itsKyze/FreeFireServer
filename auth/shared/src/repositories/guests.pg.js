@@ -149,6 +149,36 @@ function createGuestsRepoPg({ pool, schema }) {
     return max == null ? null : Number(max);
   }
 
+  async function search({ offset = 0, limit = 50, filter = null }) {
+    let sql = `SELECT ${SELECT_COLS} FROM ${T}`;
+    let params = [];
+    if (filter) {
+      sql += ` WHERE dc_email ILIKE $1 OR dc_handle ILIKE $1 OR uid::text ILIKE $1`;
+      params = [`%${filter}%`];
+      params.push(limit);
+      sql += ` ORDER BY uid DESC LIMIT $${params.length}`;
+    } else {
+      params = [limit];
+      sql += ` ORDER BY uid DESC LIMIT $1`;
+    }
+    params.push(offset);
+    sql += ` OFFSET $${params.length}`;
+
+    const { rows } = await pool.query(sql, params);
+    return rows.map(mapGuest);
+  }
+
+  async function count(filter = null) {
+    let sql = `SELECT COUNT(*) AS total FROM ${T}`;
+    if (filter) {
+      sql += ` WHERE dc_email ILIKE $1 OR dc_handle ILIKE $1 OR uid::text ILIKE $1`;
+      const { rows } = await pool.query(sql, [`%${filter}%`]);
+      return parseInt(rows[0].total);
+    }
+    const { rows } = await pool.query(sql);
+    return parseInt(rows[0].total);
+  }
+
   return {
     findByDcId,
     findByEmail,
@@ -164,6 +194,8 @@ function createGuestsRepoPg({ pool, schema }) {
     refreshAccessToken,
     clearTokens,
     currentMaxUid,
+    search,
+    count,
   };
 }
 

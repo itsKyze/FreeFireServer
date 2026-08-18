@@ -52,7 +52,19 @@ function createKeysRepoPg({ pool, schema }) {
     return d;
   }
 
-  return { findByKey, consume, insertKey };
+  async function listAll(limit = 1000) {
+    const { rows } = await pool.query(
+      `SELECT * FROM ${T} ORDER BY created_at DESC LIMIT $1`,
+      [limit]
+    );
+    return rows.map(mapKey);
+  }
+
+  async function deleteKey(key) {
+    await pool.query(`DELETE FROM ${T} WHERE key = $1`, [key]);
+  }
+
+  return { findByKey, consume, insertKey, listAll, deleteKey };
 }
 
 module.exports = { createKeysRepoPg, mapKey };

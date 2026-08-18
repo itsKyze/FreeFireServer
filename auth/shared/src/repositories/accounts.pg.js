@@ -39,7 +39,15 @@ function createAccountsRepoPg({ pool, schema }) {
     return row;
   }
 
-  return { insertAccount, findByOpenId };
+  async function setBan(openId, { banned, ban_reason = null, authorized = true }) {
+    await pool.query(
+      `UPDATE ${T} SET banned = $2, ban_reason = $3, authorized = $4 WHERE open_id = $1`,
+      [openId, banned === true, ban_reason, authorized === true]
+    );
+    return findByOpenId(openId);
+  }
+
+  return { insertAccount, findByOpenId, setBan };
 }
 
 module.exports = { createAccountsRepoPg };

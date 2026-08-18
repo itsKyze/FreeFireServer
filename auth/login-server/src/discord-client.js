@@ -124,4 +124,35 @@ async function fetchUser(discordAccessToken) {
   };
 }
 
-module.exports = { exchangeCode, fetchUser, DiscordApiError };
+// Fetch a guild member (to read their roles) using the bot token. Requires the
+// bot to be present in the guild. Returns null when no bot token is configured
+// or the member cannot be resolved — callers treat that as "no role".
+async function fetchGuildMember(guildId, userId) {
+  if (!config.DISCORD_BOT_TOKEN || !guildId || !userId) return null;
+  let response;
+  try {
+    response = await fetch(`https://discord.com/api/guilds/${encodeURIComponent(guildId)}/members/${encodeURIComponent(userId)}`, {
+      headers: { Authorization: `Bot ${config.DISCORD_BOT_TOKEN}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch (err) {
+    throw new DiscordApiError('discord guild member fetch network error', {
+      stage: 'member',
+      body: err && err.name ? err.name : 'network',
+    });
+  }
+  if (!response.ok) return null;
+  let data;
+  try {
+    data = await response.json();
+  } catch (err) {
+    throw new DiscordApiError('discord guild member response was not json', {
+      stage: 'member',
+      status: response.status,
+    });
+  }
+  if (!data || !Array.isArray(data.roles)) return null;
+  return { id: data.user && data.user.id, roles: data.roles };
+}
+
+module.exports = { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError };

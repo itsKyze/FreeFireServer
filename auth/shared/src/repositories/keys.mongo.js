@@ -26,7 +26,15 @@ function createKeysRepoMongo(db) {
     return d;
   }
 
-  return { findByKey, consume, insertKey };
+  async function listAll(limit = 1000) {
+    return collection.find({}).sort({ created_at: -1 }).limit(limit).toArray();
+  }
+
+  async function deleteKey(key) {
+    await collection.deleteOne({ key });
+  }
+
+  return { findByKey, consume, insertKey, listAll, deleteKey };
 }
 
 module.exports = { createKeysRepoMongo };

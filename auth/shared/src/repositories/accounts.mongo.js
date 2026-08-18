@@ -24,7 +24,15 @@ function createAccountsRepoMongo(db) {
     return collection.findOne({ open_id: openId }, { projection: { _id: 0 } });
   }
 
-  return { insertAccount, findByOpenId };
+  async function setBan(openId, { banned, ban_reason = null, authorized = true }) {
+    await collection.updateOne(
+      { open_id: openId },
+      { $set: { banned: banned === true, ban_reason, authorized: authorized === true } }
+    );
+    return findByOpenId(openId);
+  }
+
+  return { insertAccount, findByOpenId, setBan };
 }
 
 module.exports = { createAccountsRepoMongo };

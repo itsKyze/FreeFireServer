@@ -7,9 +7,10 @@ const {
   verifyState,
 } = require('@auth/shared');
 
-const { exchangeCode, fetchUser, DiscordApiError } = require('../discord-client');
+const { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
 const { issueKey } = require('../key-flow');
+const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
 
@@ -96,6 +97,51 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
       const key = await issueKey(keys, { dcId: discordUser.id, log: req.log });
       req.log && req.log.info({ dc_id: discordUser.id }, 'access key generated after discord login');
       return res.redirect(`/keys?key=${encodeURIComponent(key)}`);
+    }
+
+    // ---- /admin purpose: sign in to the admin panel -----------------------
+    // No pairing row is involved. We exchange the code, fetch the Discord user,
+    // verify they hold the configured admin role, and — if allowed — mint an
+    // admin session token and bounce the browser to the panel.
+    if (stateResult.purpose === 'admin') {
+      let discordUser;
+      try {
+        const { accessToken: discordAccessToken } = await exchangeCode(code);
+        discordUser = await fetchUser(discordAccessToken);
+      } catch (err) {
+        if (err instanceof DiscordApiError) {
+          req.log && req.log.warn({ stage: err.stage, status: err.status }, 'discord api failed (admin)');
+        } else {
+          req.log && req.log.error({ err }, 'discord admin flow unexpected error');
+        }
+        return res.status(502).type('html').send(renderErrorPage({
+          title: 'Sign-in temporarily unavailable',
+          message: 'We could not reach Discord to verify your access. Please try again in a moment.',
+        }));
+      }
+
+      // Role gate — only enforced when the role id is configured in .env.
+      const requiredRole = config.ADMIN_DISCORD_ROLE_ID;
+      if (requiredRole) {
+        let authorized = false;
+        try {
+          const member = await fetchGuildMember(config.ADMIN_DISCORD_GUILD_ID, discordUser.id);
+          authorized = !!(member && member.roles.includes(requiredRole));
+        } catch (err) {
+          req.log && req.log.warn({ err, dc_id: discordUser.id }, 'admin role lookup failed');
+        }
+        if (!authorized) {
+          req.log && req.log.warn({ dc_id: discordUser.id }, 'admin login denied: missing required role');
+          return res.status(403).type('html').send(renderErrorPage({
+            title: 'Access denied',
+            message: 'Your Discord account does not have permission to access the admin panel.',
+          }));
+        }
+      }
+
+      const token = createAdminSession();
+      req.log && req.log.info({ dc_id: discordUser.id }, 'admin session created after discord login');
+      return res.redirect(`/admin?token=${encodeURIComponent(token)}`);
     }
 
     // From this point on we own a pair_id and can propagate failures back

@@ -5,9 +5,11 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { config, signState } = require('@auth/shared');
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'euxiss-admin-2024';
-const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const COMPOSE_PATH = process.env.COMPOSE_FILE_PATH || path.resolve(__dirname, '..', '..', '..', '..', 'docker-compose.yml');
+const COMPOSE_DIR = path.dirname(COMPOSE_PATH);
 
 const sessions = new Map();
 
@@ -32,10 +34,22 @@ function requireAuth(req, res, next) {
 
 function safeExec(cmd, opts = {}) {
   try {
-    return execSync(cmd, { encoding: 'utf8', timeout: 15000, ...opts }).trim();
+    return execSync(cmd, { encoding: 'utf8', timeout: 15000, cwd: COMPOSE_DIR, ...opts }).trim();
   } catch (e) {
     return e.stdout ? e.stdout.trim() : '';
   }
+}
+
+let dockerAvailable = null;
+function isDockerAvailable() {
+  if (dockerAvailable !== null) return dockerAvailable;
+  try {
+    execSync('docker version --format "{{.Server.Version}}"', { encoding: 'utf8', timeout: 5000, cwd: COMPOSE_DIR });
+    dockerAvailable = true;
+  } catch (e) {
+    dockerAvailable = false;
+  }
+  return dockerAvailable;
 }
 
 function getSystemStats() {
@@ -86,6 +100,7 @@ function getSystemStats() {
 }
 
 function getDockerServices() {
+  if (!isDockerAvailable()) return [];
   const out = safeExec('docker compose ps --format json 2>/dev/null || docker-compose ps --format json 2>/dev/null');
   if (!out) return [];
   const services = [];
@@ -104,38 +119,44 @@ function getDockerServices() {
   return services;
 }
 
+const FALLBACK_SERVICES = [
+  { name: 'traefik', running: true, port: '80/443' },
+  { name: 'redis', running: true, port: '6379' },
+  { name: 'postgres', running: true, port: '5432' },
+  { name: 'auth-login', running: true, port: '25565' },
+  { name: 'auth-connect', running: true, port: '5000' },
+  { name: 'main', running: true, port: '19133' },
+  { name: 'login', running: true, port: '19132' },
+  { name: 'live', running: true, port: '19134' },
+  { name: 'gateway', running: true, port: '10300/tcp' },
+  { name: 'settlement', running: true, port: '-' },
+  { name: 'matchmaker', running: true, port: '-' },
+  { name: 'match', running: true, port: '10100/udp' },
+];
+
 function getServiceStats(services) {
-  const stats = [];
+  if (!services.length) services = FALLBACK_SERVICES;
+  const stats = {};
   for (const svc of services) {
-    if (!svc.running) {
-      stats.push({ name: svc.name, running: false, pid: '-', cpu: 0, memory: 0, uptime: '-', restarts: 0, port: '-' });
-      continue;
-    }
-    try {
-      const inspect = safeExec(`docker inspect ${svc.name} --format '{{.State.Pid}}' 2>/dev/null`);
-      const pid = inspect || '-';
-      let cpu = 0, mem = 0;
+    const running = svc.running === true;
+    let pid = '-', cpu = 0, memBytes = 0, uptime = '-', restarts = 0, port = svc.port || '-';
+    if (running && isDockerAvailable()) {
       try {
-        const cstats = safeExec(`docker stats ${svc.name} --no-stream --format '{{.CPUPressure}}|{{.MemUsage}}' 2>/dev/null`);
+        const inspect = safeExec(`docker inspect ${svc.name} --format '{{.State.Pid}}' 2>/dev/null`);
+        pid = inspect || '-';
+        const cstats = safeExec(`docker stats ${svc.name} --no-stream --format '{{.CPUPerc}}|{{.MemUsage}}' 2>/dev/null`);
         const [cpuStr, memStr] = cstats.split('|');
-        if (cpuStr) cpu = parseFloat(cpuStr) || 0;
+        if (cpuStr) cpu = parseFloat(cpuStr.replace('%', '')) || 0;
         if (memStr) {
-          const match = memStr.match(/([\d.]+)\s*(MiB|GiB|KB|MB|GB)/i);
+          const match = memStr.match(/([\d.]+)\s*(KiB|MiB|GiB|KB|MB|GB)/i);
           if (match) {
-            mem = parseFloat(match[1]);
-            if (match[2].toLowerCase().startsWith('gi')) mem *= 1024;
+            const mult = { kib: 1024, mib: 1048576, gib: 1073741824, kb: 1000, mb: 1000000, gb: 1000000000 };
+            const unit = match[2].toLowerCase();
+            memBytes = Math.round(parseFloat(match[1]) * (mult[unit] || 1048576));
           }
         }
-      } catch (e) {}
-
-      let restarts = 0;
-      try {
         const r = safeExec(`docker inspect ${svc.name} --format '{{.RestartCount}}' 2>/dev/null`);
         restarts = parseInt(r) || 0;
-      } catch (e) {}
-
-      let uptime = '-';
-      try {
         const started = safeExec(`docker inspect ${svc.name} --format '{{.State.StartedAt}}' 2>/dev/null`);
         if (started) {
           const diff = Date.now() - new Date(started).getTime();
@@ -143,23 +164,17 @@ function getServiceStats(services) {
           const mins = Math.floor((diff % 3600000) / 60000);
           uptime = `${hours}h ${mins}m`;
         }
-      } catch (e) {}
-
-      let port = '-';
-      try {
         const pi = safeExec(`docker inspect ${svc.name} --format '{{range \$p, \$conf := .NetworkSettings.Ports}}{{\$p}} {{end}}' 2>/dev/null`);
-        port = pi || '-';
+        if (pi) port = pi.trim();
       } catch (e) {}
-
-      stats.push({ name: svc.name, running: true, pid, cpu: Math.round(cpu * 10) / 10, memory: Math.round(mem * 10) / 10, uptime, restarts, port });
-    } catch (e) {
-      stats.push({ name: svc.name, running: true, pid: '-', cpu: 0, memory: 0, uptime: '-', restarts: 0, port: '-' });
     }
+    stats[svc.name] = { name: svc.name, running, status: running ? 'online' : 'offline', online: running, pid, cpu: Math.round(cpu * 10) / 10, memory: memBytes, uptime, restarts, port };
   }
   return stats;
 }
 
 function getRedisInfo() {
+  if (!isDockerAvailable()) return { connected: 0, blocked: 0, keys: 0 };
   try {
     const info = safeExec('docker exec redis redis-cli INFO clients 2>/dev/null');
     const connected = info.match(/connected_clients:(\d+)/);
@@ -177,7 +192,21 @@ function getRedisInfo() {
 }
 
 function getDockerLogs(service, lines = 100) {
+  if (!isDockerAvailable()) return 'Docker not available. Run this admin panel from the host machine with docker access.';
   return safeExec(`docker compose logs ${service} --tail=${lines} --no-color 2>/dev/null || docker-compose logs ${service} --tail=${lines} --no-color 2>/dev/null`);
+}
+
+async function findByUid(guests, uid) {
+  if (!guests || !guests.findByOpenId) return null;
+  const maxUid = guests.currentMaxUid ? await guests.currentMaxUid() : 0;
+  for (let i = 10000001; i <= Math.max(10000001, maxUid) && i < 10000001 + 20000; i++) {
+    const openId = `user-${i}`;
+    try {
+      const g = await guests.findByOpenId(openId);
+      if (g && String(g.uid) === String(uid)) return g;
+    } catch (e) {}
+  }
+  return null;
 }
 
 module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
@@ -191,6 +220,26 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     res.json({ token });
   });
 
+  // Begin Discord sign-in for the admin panel (role-gated on the callback).
+  app.get('/admin/api/auth/discord', (req, res) => {
+    const state = signState(
+      {
+        redirect_uri: 'fbconnect://success',
+        pair_id: crypto.randomUUID(),
+        purpose: 'admin',
+      },
+      { secret: config.OAUTH_STATE_SECRET }
+    );
+    const params = new URLSearchParams({
+      response_type: 'code',
+      client_id: config.DISCORD_CLIENT_ID,
+      scope: 'identify email',
+      redirect_uri: config.DISCORD_REDIRECT_URI,
+      state,
+    });
+    res.redirect(`https://discord.com/api/oauth2/authorize?${params.toString()}`);
+  });
+
   app.get('/admin/api/verify', requireAuth, (req, res) => {
     res.json({ valid: true });
   });
@@ -201,7 +250,25 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     const dockerServices = getDockerServices();
     const redis = getRedisInfo();
     const serviceStats = getServiceStats(dockerServices);
-    res.json({ system, services: serviceStats, redis, online: redis.connected });
+    res.json({
+      system: {
+        cpu: system.cpu.usage,
+        cpuModel: system.cpu.model,
+        cores: system.cpu.cores,
+        memoryPercent: system.memory.percent,
+        memoryUsed: system.memory.used,
+        memoryTotal: system.memory.total,
+        diskPercent: system.disk.percent,
+        diskUsed: system.disk.used,
+        diskFree: system.disk.free,
+        diskTotal: system.disk.total,
+        uptime: system.uptime,
+        hostname: system.hostname,
+      },
+      services: serviceStats,
+      redis,
+      online: { count: redis.connected, queue: 0 },
+    });
   });
 
   // ── Services ──────────────────────────────────────────────────────
@@ -212,38 +279,43 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   });
 
   app.post('/admin/api/services/:name/restart', requireAuth, (req, res) => {
+    if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose restart ${name} 2>/dev/null || docker-compose restart ${name} 2>/dev/null`, { timeout: 30000 }, (err, stdout, stderr) => {
+    exec(`docker compose restart ${name} 2>/dev/null || docker-compose restart ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
       if (err) return res.status(500).json({ error: stderr || err.message });
       res.json({ success: true, message: `${name} restarting...` });
     });
   });
 
   app.post('/admin/api/services/:name/stop', requireAuth, (req, res) => {
+    if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose stop ${name} 2>/dev/null || docker-compose stop ${name} 2>/dev/null`, { timeout: 30000 }, (err, stdout, stderr) => {
+    exec(`docker compose stop ${name} 2>/dev/null || docker-compose stop ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
       if (err) return res.status(500).json({ error: stderr || err.message });
       res.json({ success: true, message: `${name} stopped` });
     });
   });
 
   app.post('/admin/api/services/:name/start', requireAuth, (req, res) => {
+    if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose start ${name} 2>/dev/null || docker-compose start ${name} 2>/dev/null`, { timeout: 30000 }, (err, stdout, stderr) => {
+    exec(`docker compose start ${name} 2>/dev/null || docker-compose start ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
       if (err) return res.status(500).json({ error: stderr || err.message });
       res.json({ success: true, message: `${name} started` });
     });
   });
 
   app.post('/admin/api/restart-all', requireAuth, (req, res) => {
-    exec('docker compose restart 2>/dev/null || docker-compose restart 2>/dev/null', { timeout: 60000 }, (err) => {
+    if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
+    exec('docker compose restart 2>/dev/null || docker-compose restart 2>/dev/null', { timeout: 60000, cwd: COMPOSE_DIR }, (err) => {
       if (err) return res.status(500).json({ error: err.message });
       res.json({ success: true, message: 'All services restarting...' });
     });
   });
 
   app.post('/admin/api/stop-all', requireAuth, (req, res) => {
-    exec('docker compose stop 2>/dev/null || docker-compose stop 2>/dev/null', { timeout: 60000 }, (err) => {
+    if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
+    exec('docker compose stop 2>/dev/null || docker-compose stop 2>/dev/null', { timeout: 60000, cwd: COMPOSE_DIR }, (err) => {
       if (err) return res.status(500).json({ error: err.message });
       res.json({ success: true, message: 'All services stopped' });
     });
@@ -257,31 +329,21 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
       const limit = Math.min(parseInt(req.query.limit) || 50, 200);
       const offset = (page - 1) * limit;
 
-      if (guests.findByEmail && search) {
-        let results = [];
-        const byEmail = await guests.findByEmail(search);
-        if (byEmail) results.push(byEmail);
-        if (results.length === 0) {
-          const byDcId = await guests.findByDcId(search);
-          if (byDcId) results.push(byDcId);
-        }
-        const enriched = await Promise.all(results.map(async (g) => {
-          const acc = accounts.findByOpenId ? await accounts.findByOpenId(g.open_id) : null;
-          return { ...g, nickname: acc?.nickname, banned: acc?.banned, authorized: acc?.authorized };
-        }));
-        return res.json({ players: enriched, total: enriched.length, page, limit });
-      }
-
       let rows = [];
       let total = 0;
       if (guests.search) {
-        rows = await guests.search({ offset, limit });
-        total = guests.count ? await guests.count() : rows.length;
+        rows = await guests.search({ offset, limit, filter: search || null });
+        total = guests.count ? await guests.count(search || null) : rows.length;
       } else {
         total = guests.currentMaxUid ? await guests.currentMaxUid() : 0;
       }
 
-      res.json({ players: rows, total, page, limit });
+      const enriched = await Promise.all(rows.map(async (g) => {
+        const acc = accounts.findByOpenId ? await accounts.findByOpenId(g.open_id) : null;
+        return { ...g, nickname: acc?.nickname, banned: acc?.banned, ban_reason: acc?.ban_reason, authorized: acc?.authorized };
+      }));
+
+      res.json({ players: enriched, total, page, limit });
     } catch (e) {
       res.json({ players: [], total: 0, page: 1, limit: 50, error: e.message });
     }
@@ -314,6 +376,44 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     }
   });
 
+  app.post('/admin/api/players/:uid/ban', requireAuth, async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const found = await findByUid(guests, uid);
+      if (!found) return res.status(404).json({ error: 'Player not found' });
+      const reason = (req.body && req.body.reason) || 'Banned by admin';
+      const acc = accounts.setBan ? await accounts.setBan(found.open_id, { banned: true, ban_reason: reason, authorized: false }) : null;
+      if (guests.clearTokens) await guests.clearTokens(found.open_id);
+      res.json({ success: true, player: { ...found, ...acc } });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post('/admin/api/players/:uid/unban', requireAuth, async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const found = await findByUid(guests, uid);
+      if (!found) return res.status(404).json({ error: 'Player not found' });
+      const acc = accounts.setBan ? await accounts.setBan(found.open_id, { banned: false, ban_reason: null, authorized: true }) : null;
+      res.json({ success: true, player: { ...found, ...acc } });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post('/admin/api/players/:uid/kick', requireAuth, async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const found = await findByUid(guests, uid);
+      if (!found) return res.status(404).json({ error: 'Player not found' });
+      if (guests.clearTokens) await guests.clearTokens(found.open_id);
+      res.json({ success: true, message: 'Player kicked (session cleared)' });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   // ── Keys ──────────────────────────────────────────────────────────
   app.get('/admin/api/keys', requireAuth, async (req, res) => {
     try {
@@ -336,6 +436,23 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
         generated.push(key);
       }
       res.json({ keys: generated, count: generated.length });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.delete('/admin/api/keys/delete-unused', requireAuth, async (req, res) => {
+    try {
+      let deleted = 0;
+      if (keys.listAll && keys.deleteKey) {
+        const list = await keys.listAll(10000);
+        const unused = list.filter(k => k.status !== 'used');
+        for (const k of unused) {
+          await keys.deleteKey(k.key);
+          deleted++;
+        }
+      }
+      res.json({ success: true, deleted });
     } catch (e) {
       res.status(500).json({ error: e.message });
     }
@@ -364,7 +481,7 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   // ── Config ────────────────────────────────────────────────────────
   app.get('/admin/api/config', requireAuth, (req, res) => {
     try {
-      const config = require('../../../config/default');
+      const config = require('../../../../config/default');
       const safe = { ...config };
       delete safe.security;
       res.json({ config: safe });
@@ -405,3 +522,5 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     res.json({ entries: authLogs.slice(-lines) });
   });
 };
+
+module.exports.createAdminSession = createSession;

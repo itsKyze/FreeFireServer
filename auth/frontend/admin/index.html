@@ -70,102 +70,97 @@
     #login-screen {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 9999
+      z-index: 9999;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
     }
 
     .login-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 48px 40px;
-      width: 380px;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      padding: 40px 32px;
+      max-width: 400px;
+      width: 100%;
       text-align: center;
-      box-shadow: var(--shadow);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
       animation: fadeUp .5s ease
     }
 
     .login-logo {
       font-family: 'Orbitron', monospace;
-      font-size: 2rem;
+      font-size: 1.6rem;
       font-weight: 900;
-      background: linear-gradient(135deg, var(--cyan), var(--purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 4px
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 8px;
+      -webkit-background-clip: initial;
+      -webkit-text-fill-color: initial;
+      background: none
     }
 
     .login-sub {
       font-size: .85rem;
-      color: var(--text-dim);
-      margin-bottom: 32px;
-      letter-spacing: 2px
+      color: #888;
+      margin-bottom: 28px;
+      letter-spacing: 1px;
+      text-transform: uppercase
     }
 
-    .login-input {
+    .login-desc {
+      color: #888;
+      font-size: 13px;
+      margin-bottom: 24px;
+      line-height: 1.5
+    }
+
+    .discord-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
       width: 100%;
-      padding: 14px 18px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: rgba(10, 10, 18, .8);
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: .3s;
-      margin-bottom: 16px
-    }
-
-    .login-input:focus {
-      border-color: var(--purple);
-      box-shadow: 0 0 0 3px rgba(124, 92, 252, .15)
-    }
-
-    .login-btn {
-      width: 100%;
-      padding: 14px;
+      box-sizing: border-box;
+      background: #5865F2;
+      color: #fff;
       border: none;
-      border-radius: var(--radius-sm);
-      background: linear-gradient(135deg, var(--purple), var(--cyan));
-      color: #0a0a12;
-      font-family: 'Orbitron', monospace;
-      font-weight: 700;
-      font-size: .95rem;
+      border-radius: 8px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
       cursor: pointer;
-      transition: .3s;
-      letter-spacing: 1px
+      transition: background .15s ease;
+      text-decoration: none
     }
 
-    .login-btn:hover {
-      opacity: .9;
-      transform: translateY(-1px)
+    .discord-btn:hover {
+      background: #4752C4
     }
 
-    .login-btn:active {
-      transform: translateY(0)
-    }
-
-    .login-error {
-      color: var(--red);
-      font-size: .85rem;
-      margin-top: 12px;
-      min-height: 20px
+    .discord-btn svg {
+      flex-shrink: 0
     }
 
     .login-loading {
       display: none;
-      gap: 4px;
+      align-items: center;
       justify-content: center;
-      margin-top: 16px
+      gap: 10px;
+      color: #666;
+      font-size: 13px;
+      min-height: 22px;
+      margin-top: 20px
     }
 
     .login-loading .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--purple);
+      background: #5865F2;
       animation: dotPulse 1.2s infinite
     }
 
@@ -175,6 +170,20 @@
 
     .login-loading .dot:nth-child(3) {
       animation-delay: .4s
+    }
+
+    .login-error {
+      color: #ff6b6b;
+      font-size: .85rem;
+      margin-top: 12px;
+      min-height: 20px
+    }
+
+    .login-hint {
+      margin-top: 18px;
+      color: #555;
+      font-size: 11px;
+      line-height: 1.5
     }
 
     #app {
@@ -1237,15 +1246,21 @@
     <div class="login-card">
       <div class="login-logo">EUXISS</div>
       <div class="login-sub">SERVER CONTROL</div>
-      <input type="password" class="login-input" id="login-password" placeholder="Enter admin password"
-        autocomplete="off">
-      <button class="login-btn" id="login-btn" onclick="doLogin()">ACCESS PANEL</button>
+      <div class="login-desc">Sign in with your Discord account to access the control panel.</div>
+      <button class="discord-btn" id="login-btn" onclick="doDiscordLogin()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+        </svg>
+        Continue with Discord
+      </button>
       <div class="login-loading" id="login-loading">
         <div class="dot"></div>
         <div class="dot"></div>
         <div class="dot"></div>
+        <span id="login-loading-text">Waiting for Discord&hellip;</span>
       </div>
       <div class="login-error" id="login-error"></div>
+      <div class="login-hint">Only users with the assigned role on the Discord server can access this panel.</div>
     </div>
   </div>
 
@@ -1503,25 +1518,12 @@
       } catch (err) { if (err.message !== 'Unauthorized') toast(err.message, 'error'); throw err; }
     }
 
-    async function doLogin() {
-      const pw = document.getElementById('login-password').value;
-      if (!pw) return;
-      document.getElementById('login-btn').style.display = 'none';
+    async function doDiscordLogin() {
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
       document.getElementById('login-loading').style.display = 'flex';
       document.getElementById('login-error').textContent = '';
-      try {
-        const res = await fetch(API + '/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Login failed');
-        TOKEN = data.token;
-        localStorage.setItem('admin_token', TOKEN);
-        showApp();
-      } catch (err) {
-        document.getElementById('login-error').textContent = err.message;
-      } finally {
-        document.getElementById('login-btn').style.display = '';
-        document.getElementById('login-loading').style.display = 'none';
-      }
+      window.location.href = API + '/auth/discord';
     }
 
     function showLogin() {
@@ -1530,7 +1532,6 @@
       document.getElementById('login-screen').style.display = 'flex';
       document.getElementById('app').classList.remove('active');
       clearInterval(refreshInterval);
-      document.getElementById('login-password').value = '';
       document.getElementById('login-error').textContent = '';
     }
 
@@ -1543,7 +1544,18 @@
 
     function logout() { showLogin(); }
 
-    document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+    // Pick up an admin token passed back from the Discord callback (?token=...),
+    // then scrub it from the URL so it isn't left in the address bar/history.
+    function captureTokenFromUrl() {
+      const m = window.location.search.match(/[?&]token=([^&]+)/);
+      if (!m) return false;
+      const t = m[1];
+      try { TOKEN = decodeURIComponent(t); } catch (e) { TOKEN = t; }
+      localStorage.setItem('admin_token', TOKEN);
+      const url = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, url);
+      return true;
+    }
 
     function navigate(page) {
       currentPage = page;
@@ -1820,7 +1832,7 @@
 
     // Init
     setDashboardActions();
-    if (TOKEN) showApp(); else showLogin();
+    if (captureTokenFromUrl() || TOKEN) showApp(); else showLogin();
   </script>
 </body>
 

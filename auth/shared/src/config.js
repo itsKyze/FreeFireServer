@@ -97,6 +97,15 @@ const config = Object.freeze({
   DISCORD_CLIENT_SECRET: process.env.DISCORD_CLIENT_SECRET,
   DISCORD_REDIRECT_URI: process.env.DISCORD_REDIRECT_URI,
   DISCORD_CALLBACK_PATH: discordCallbackPath,
+  // Bot token used to read a guild member's roles when verifying admin access.
+  DISCORD_BOT_TOKEN: process.env.DISCORD_BOT_TOKEN || '',
+
+  // --- admin panel (Discord role gate) -----------------------------------
+  // Only Discord users holding ADMIN_DISCORD_ROLE_ID inside
+  // ADMIN_DISCORD_GUILD_ID may sign in to /admin. Empty role => the gate is
+  // OFF and any verified Discord user can reach the panel.
+  ADMIN_DISCORD_GUILD_ID: process.env.ADMIN_DISCORD_GUILD_ID || '',
+  ADMIN_DISCORD_ROLE_ID: process.env.ADMIN_DISCORD_ROLE_ID || '',
 
   OAUTH_STATE_SECRET: process.env.OAUTH_STATE_SECRET,
 
