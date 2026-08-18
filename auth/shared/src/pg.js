@@ -78,6 +78,11 @@ async function ensureSchema() {
   await p.query(`CREATE INDEX IF NOT EXISTS guests_access_token_idx ON ${schema}.guests (access_token)`);
   await p.query(`CREATE INDEX IF NOT EXISTS guests_refresh_token_idx ON ${schema}.guests (refresh_token)`);
 
+  // Migrate: add password_hash column if missing (table may exist from before
+  // email+password login was added).
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS password_hash TEXT`);
+  await p.query(`CREATE INDEX IF NOT EXISTS guests_dc_email_idx ON ${schema}.guests (dc_email)`);
+
   // accounts: game-facing data + moderation flags. The game server reads
   // `banned`/`authorized` here to gate login (see src/db/authStore.js). `uid` is
   // indexed but NOT unique: it's keyed by open_id everywhere, and the source
