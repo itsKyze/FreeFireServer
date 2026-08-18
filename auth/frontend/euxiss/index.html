@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EUXISS SERVER — البوابة الرئيسية</title>
+    <meta name="description" content="سيرفر فري فاير الخاص — بوابتك إلى عالم مختلف من اللعب">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --accent: #00f8b9;
+            --accent-dim: rgba(0, 248, 185, .16);
+            --accent-glow: rgba(0, 248, 185, .35);
+            --bg: #050508;
+            --card: rgba(14, 14, 22, .95);
+            --border: rgba(0, 248, 185, .22);
+            --text: #f0f0f0;
+            --muted: #7a7a8a;
+            --r: 18px;
+            --topbar-h: 60px;
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ── BACKGROUNDS ── */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0, 248, 185, .04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 248, 185, .04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            animation: gridScroll 24s linear infinite;
+        }
+
+        @keyframes gridScroll {
+            from {
+                background-position: 0 0
+            }
+
+            to {
+                background-position: 44px 44px
+            }
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 55% at 50% -5%, rgba(0, 248, 185, .13) 0%, transparent 70%),
+                radial-gradient(ellipse 45% 35% at 85% 95%, rgba(0, 248, 185, .07) 0%, transparent 60%),
+                radial-gradient(ellipse 30% 25% at 10% 80%, rgba(88, 101, 242, .05) 0%, transparent 60%);
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            height: var(--topbar-h);
+            background: rgba(5, 5, 8, .88);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(24px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .topbar-logo {
+            height: 36px
+        }
+
+        .topbar-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+        }
+
+        .topbar-name em {
+            color: var(--accent);
+            font-style: normal
+        }
+
+        .topbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            border: 1px solid transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            text-decoration: none;
+            letter-spacing: .5px;
+            transition: all .22s;
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            border-color: var(--border);
+            background: var(--accent-dim);
+        }
+
+        .nav-link.accent {
+            background: var(--accent);
+            color: #000;
+            border-color: transparent;
+            box-shadow: 0 4px 18px var(--accent-glow);
+        }
+
+        .nav-link.accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px var(--accent-glow);
+            background: #00ffc3;
+        }
+
+        .nav-link svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0
+        }
+
+        /* mobile hamburger */
+        .hamburger {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .hamburger:hover {
+            color: #fff;
+            border-color: var(--accent)
+        }
+
+        .hamburger svg {
+            width: 18px;
+            height: 18px;
+            display: block
+        }
+
+        /* lang toggle */
+        .lang-toggle {
+            display: flex;
+            gap: 5px;
+            margin-inline-start: 8px;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(255, 255, 255, .1);
+            color: var(--muted);
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .lang-btn:hover {
+            border-color: var(--border);
+            color: #fff
+        }
+
+        .lang-btn.active {
+            background: var(--accent);
+            border-color: transparent;
+            color: #000
+        }
+
+        /* mobile nav drawer */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: var(--topbar-h);
+            left: 0;
+            right: 0;
+            z-index: 190;
+            background: rgba(5, 5, 8, .97);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(24px);
+            padding: 16px 20px;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-nav.open {
+            display: flex
+        }
+
+        .mobile-nav .nav-link {
+            padding: 12px 16px;
+            font-size: 14px;
+            border: 1px solid var(--border);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: calc(var(--topbar-h) + 40px) 24px 80px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--accent-dim);
+            border: 1px solid var(--border);
+            border-radius: 99px;
+            padding: 5px 14px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: var(--accent);
+            text-transform: uppercase;
+            margin-bottom: 28px;
+            animation: fadeUp .6s ease both;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: .5;
+                transform: scale(.8)
+            }
+        }
+
+        .hero-logo {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 30px rgba(0, 248, 185, .4));
+            animation: fadeUp .65s .05s ease both, floatLogo 6s 1s ease-in-out infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes floatLogo {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 6vw, 4.2rem);
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #fff 20%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 16px;
+            animation: fadeUp .7s .1s ease both;
+        }
+
+        .hero-sub {
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+            color: var(--muted);
+            max-width: 560px;
+            line-height: 1.7;
+            margin-bottom: 44px;
+            animation: fadeUp .75s .15s ease both;
+        }
+
+        .hero-sub em {
+            color: var(--accent);
+            font-style: normal;
+            font-weight: 700
+        }
+
+        .hero-ctas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            animation: fadeUp .8s .2s ease both;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'Cairo', sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            letter-spacing: .5px;
+            transition: all .25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent);
+            transform: translateX(-100%);
+            transition: transform .5s;
+        }
+
+        .cta:hover::after {
+            transform: translateX(100%)
+        }
+
+        .cta-primary {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+
+        .cta-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 36px var(--accent-glow)
+        }
+
+        .cta-primary:active {
+            transform: translateY(0)
+        }
+
+        .cta-secondary {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border) !important;
+            color: #fff;
+        }
+
+        .cta-secondary:hover {
+            background: rgba(0, 248, 185, .08);
+            transform: translateY(-2px);
+            border-color: var(--accent) !important
+        }
+
+        .cta svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0
+        }
+
+        /* scroll indicator */
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: fadeUp 1s .5s ease both;
+        }
+
+        .scroll-chevron {
+            width: 20px;
+            height: 20px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(6px)
+            }
+        }
+
+        /* ── SECTION ── */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 80px 24px;
+        }
+
+        .section-inner {
+            max-width: 1100px;
+            margin: 0 auto
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 24px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 4vw, 2.3rem);
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 10px;
+            letter-spacing: 1.5px;
+        }
+
+        .section-desc {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+            max-width: 560px;
+            margin-bottom: 50px;
+        }
+
+        /* ── PORTAL CARDS ── */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .portal-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 32px 26px 28px;
+            backdrop-filter: blur(30px);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .03) inset,
+                0 20px 50px rgba(0, 0, 0, .5),
+                0 0 30px rgba(0, 248, 185, .04);
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: all .28s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0;
+            transition: opacity .3s;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 248, 185, .45);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, .04) inset,
+                0 28px 60px rgba(0, 0, 0, .6),
+                0 0 50px rgba(0, 248, 185, .1);
+        }
+
+        .portal-card:hover::before {
+            opacity: 1
+        }
+
+        .card-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-dim);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+            transition: all .28s;
+        }
+
+        .portal-card:hover .card-icon {
+            background: rgba(0, 248, 185, .22);
+            box-shadow: 0 0 20px rgba(0, 248, 185, .2);
+        }
+
+        .card-icon svg {
+            width: 26px;
+            height: 26px;
+            color: var(--accent)
+        }
+
+        .card-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .card-info {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.65;
+            flex: 1;
+        }
+
+        .card-arrow {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            margin-top: 4px;
+            transition: gap .2s;
+        }
+
+        .portal-card:hover .card-arrow {
+            gap: 10px
+        }
+
+        .card-arrow svg {
+            width: 14px;
+            height: 14px
+        }
+
+        /* ── FEATURES STRIP ── */
+        .features {
+            background: rgba(0, 248, 185, .03);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+        }
+
+        .feat {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .feat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-dim);
+            border: 1px solid var(--border);
+        }
+
+        .feat-icon svg {
+            width: 22px;
+            height: 22px;
+            color: var(--accent)
+        }
+
+        .feat-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff
+        }
+
+        .feat-desc {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        /* ── STATS BAR ── */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            overflow: hidden;
+            background: var(--card);
+            backdrop-filter: blur(20px);
+            margin-top: 60px;
+        }
+
+        .stat {
+            flex: 1 1 160px;
+            padding: 28px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .stat+.stat::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 0;
+            width: 1px;
+            height: 60%;
+            background: var(--border);
+        }
+
+        .stat-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        /* ── DOWNLOAD CTA SECTION ── */
+        .dl-cta {
+            text-align: center;
+        }
+
+        .dl-cta-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 60px 40px;
+            backdrop-filter: blur(30px);
+            box-shadow: 0 0 60px rgba(0, 248, 185, .06), 0 30px 80px rgba(0, 0, 0, .5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dl-cta-box::before {
+            content: '';
+            position: absolute;
+            top: -60%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 300px;
+            background: radial-gradient(ellipse, rgba(0, 248, 185, .08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .dl-cta-box .section-title {
+            margin-bottom: 14px
+        }
+
+        .dl-cta-box .section-desc {
+            margin: 0 auto 36px;
+            text-align: center
+        }
+
+        .dl-cta-box .hero-ctas {
+            margin-top: 0
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 32px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .footer-logo {
+            height: 28px
+        }
+
+        .footer-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .footer-name em {
+            color: var(--accent);
+            font-style: normal
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap
+        }
+
+        .footer-links a {
+            color: var(--muted);
+            font-size: 12px;
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent)
+        }
+
+        .footer-disc {
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, .2);
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        .footer-disc strong {
+            color: rgba(255, 255, 255, .35)
+        }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity .7s ease, transform .7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0)
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+
+            .topbar-nav,
+            .lang-toggle {
+                display: none
+            }
+
+            .hamburger {
+                display: flex;
+                align-items: center
+            }
+
+            .topbar {
+                padding: 0 18px
+            }
+
+            section {
+                padding: 56px 18px
+            }
+
+            .stats-bar {
+                flex-direction: column
+            }
+
+            .stat+.stat::before {
+                display: none
+            }
+
+            .dl-cta-box {
+                padding: 40px 22px
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-ctas {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+                max-width: 320px
+            }
+
+            .cta {
+                justify-content: center
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <!-- ── TOPBAR ── -->
+    <header class="topbar" role="banner">
+        <a href="./index.html" class="topbar-brand" aria-label="EUXISS SERVER">
+            <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="topbar-logo">
+            <span class="topbar-name">euxiss <em>SERVER</em></span>
+        </a>
+
+        <nav class="topbar-nav" aria-label="Primary navigation" id="desktopNav">
+            <a href="./download.html" class="nav-link" id="navDownload">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span id="navDownloadTxt">تحميل اللعبة</span>
+            </a>
+            <a href="../keys/" class="nav-link" id="navKeys">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path
+                        d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                </svg>
+                <span id="navKeysTxt">مفاتيح الوصول</span>
+            </a>
+            <a href="../login/" class="nav-link" id="navLogin">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                    <polyline points="10 17 15 12 10 7" />
+                    <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                <span id="navLoginTxt">تسجيل الدخول</span>
+            </a>
+            <a href="../register/" class="nav-link accent" id="navRegister">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="8.5" cy="7" r="4" />
+                    <line x1="20" y1="8" x2="20" y2="14" />
+                    <line x1="23" y1="11" x2="17" y2="11" />
+                </svg>
+                <span id="navRegisterTxt">إنشاء حساب</span>
+            </a>
+            <div class="lang-toggle" role="group" aria-label="Language">
+                <button class="lang-btn active" id="langAR" onclick="setLang('ar')" aria-pressed="true">العربية</button>
+                <button class="lang-btn" id="langEN" onclick="setLang('en')" aria-pressed="false">EN</button>
+            </div>
+        </nav>
+
+        <button class="hamburger" id="menuBtn" aria-label="Toggle navigation" aria-expanded="false"
+            onclick="toggleMenu()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="menuIcon">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+        </button>
+    </header>
+
+    <!-- ── MOBILE NAV ── -->
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+        <a href="./download.html" class="nav-link" id="mNavDownload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="mNavDownloadTxt">تحميل اللعبة</span>
+        </a>
+        <a href="../keys/" class="nav-link" id="mNavKeys">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path
+                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
+            <span id="mNavKeysTxt">مفاتيح الوصول</span>
+        </a>
+        <a href="../login/" class="nav-link" id="mNavLogin">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            <span id="mNavLoginTxt">تسجيل الدخول</span>
+        </a>
+        <a href="../register/" class="nav-link accent" id="mNavRegister">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="8.5" cy="7" r="4" />
+                <line x1="20" y1="8" x2="20" y2="14" />
+                <line x1="23" y1="11" x2="17" y2="11" />
+            </svg>
+            <span id="mNavRegisterTxt">إنشاء حساب</span>
+        </a>
+        <div style="display:flex;gap:6px;padding-top:4px">
+            <button class="lang-btn active" id="mlangAR" onclick="setLang('ar')" aria-pressed="true">العربية</button>
+            <button class="lang-btn" id="mlangEN" onclick="setLang('en')" aria-pressed="false">EN</button>
+        </div>
+    </nav>
+
+    <!-- ── HERO ── -->
+    <main role="main">
+        <section class="hero" id="home">
+            <span class="hero-badge" id="heroBadge">سيرفر فري فاير الخاص</span>
+            <img src="https://euxiss.github.io/resources/euxiss.png" alt="EUXISS" class="hero-logo">
+            <h1 class="hero-title">EUXISS SERVER</h1>
+            <p class="hero-sub" id="heroSub">
+                <em id="heroAccent">البوابة الرسمية</em> لسيرفر فري فاير الخاص — تجربة لعب مختلفة، آمنة وحصرية
+            </p>
+            <div class="hero-ctas">
+                <a href="./download.html" class="cta cta-primary" id="ctaDownload">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span id="ctaDownloadTxt">تحميل اللعبة</span>
+                </a>
+                <a href="../register/" class="cta cta-secondary" id="ctaRegister">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="8.5" cy="7" r="4" />
+                        <line x1="20" y1="8" x2="20" y2="14" />
+                        <line x1="23" y1="11" x2="17" y2="11" />
+                    </svg>
+                    <span id="ctaRegisterTxt">إنشاء حساب مجاني</span>
+                </a>
+                <a href="../login/" class="cta cta-secondary" id="ctaLogin">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                    <span id="ctaLoginTxt">تسجيل الدخول</span>
+                </a>
+            </div>
+
+            <div class="scroll-hint" aria-hidden="true">
+                <svg class="scroll-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9" />
+                </svg>
+                <span id="scrollHintTxt">اكتشف المزيد</span>
+            </div>
+        </section>
+
+        <!-- ── PORTAL CARDS ── -->
+        <section id="portal">
+            <div class="section-inner">
+                <p class="section-label reveal" id="portalLabel">الخدمات</p>
+                <h2 class="section-title reveal" id="portalTitle">بوابات الوصول</h2>
+                <p class="section-desc reveal" id="portalDesc">كل ما تحتاجه في مكان واحد — حمّل اللعبة، أدر مفاتيحك،
+                    وسجّل دخولك بسهولة</p>
+
+                <div class="portal-grid">
+
+                    <!-- DOWNLOAD -->
+                    <a href="./download.html" class="portal-card reveal" id="cardDownload" aria-label="تحميل اللعبة">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </div>
+                        <p class="card-name" id="cardDownloadName">تحميل اللعبة</p>
+                        <p class="card-info" id="cardDownloadInfo">حمّل نسخة سيرفر EUXISS الخاص من فري فاير وابدأ
+                            التجربة مباشرةً على أجهزة أندرويد</p>
+                        <span class="card-arrow" aria-hidden="true">
+                            <span id="cardDownloadArrow">انتقل للتحميل</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- KEYS -->
+                    <a href="../keys/" class="portal-card reveal" id="cardKeys" aria-label="مفاتيح الوصول">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path
+                                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                            </svg>
+                        </div>
+                        <p class="card-name" id="cardKeysName">مفاتيح الوصول</p>
+                        <p class="card-info" id="cardKeysInfo">احصل على مفتاح الوصول الخاص بك أو استبدل مفتاحاً موجوداً
+                            للدخول إلى السيرفر</p>
+                        <span class="card-arrow" aria-hidden="true">
+                            <span id="cardKeysArrow">إدارة المفاتيح</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- LOGIN -->
+                    <a href="../login/" class="portal-card reveal" id="cardLogin" aria-label="تسجيل الدخول">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                                <polyline points="10 17 15 12 10 7" />
+                                <line x1="15" y1="12" x2="3" y2="12" />
+                            </svg>
+                        </div>
+                        <p class="card-name" id="cardLoginName">تسجيل الدخول</p>
+                        <p class="card-info" id="cardLoginInfo">سجّل دخولك إلى حسابك عبر البريد الإلكتروني وكلمة المرور
+                            أو باستخدام Discord</p>
+                        <span class="card-arrow" aria-hidden="true">
+                            <span id="cardLoginArrow">الدخول الآن</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </span>
+                    </a>
+
+                    <!-- REGISTER -->
+                    <a href="../register/" class="portal-card reveal" id="cardRegister" aria-label="إنشاء حساب">
+                        <div class="card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="8.5" cy="7" r="4" />
+                                <line x1="20" y1="8" x2="20" y2="14" />
+                                <line x1="23" y1="11" x2="17" y2="11" />
+                            </svg>
+                        </div>
+                        <p class="card-name" id="cardRegisterName">إنشاء حساب</p>
+                        <p class="card-info" id="cardRegisterInfo">أنشئ حسابك الجديد في سيرفر EUXISS وانضم إلى مجتمع
+                            اللاعبين المميز</p>
+                        <span class="card-arrow" aria-hidden="true">
+                            <span id="cardRegisterArrow">التسجيل مجاناً</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                        </span>
+                    </a>
+                </div>
+
+                <!-- STATS -->
+                <div class="stats-bar reveal">
+                    <div class="stat">
+                        <p class="stat-num">10K<span style="font-size:1.2rem">+</span></p>
+                        <p class="stat-label" id="statPlayers">لاعب نشط</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-num">99.9<span style="font-size:1.2rem">%</span></p>
+                        <p class="stat-label" id="statUptime">وقت التشغيل</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-num">0</p>
+                        <p class="stat-label" id="statCost">رسوم اشتراك</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-num">24/7</p>
+                        <p class="stat-label" id="statSupport">دعم فني</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── FEATURES ── -->
+        <section class="features" id="features">
+            <div class="section-inner">
+                <p class="section-label reveal" id="featLabel">لماذا EUXISS</p>
+                <h2 class="section-title reveal" id="featTitle">مميزات السيرفر</h2>
+                <div class="features-grid" style="margin-top:40px">
+                    <div class="feat reveal">
+                        <div class="feat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
+                        </div>
+                        <p class="feat-title" id="feat1Title">آمن وموثوق</p>
+                        <p class="feat-desc" id="feat1Desc">بنية تحتية مشفّرة بالكامل وحماية قصوى للبيانات الشخصية لكل
+                            لاعب</p>
+                    </div>
+                    <div class="feat reveal">
+                        <div class="feat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10" />
+                                <polyline points="12 6 12 12 16 14" />
+                            </svg>
+                        </div>
+                        <p class="feat-title" id="feat2Title">أداء عالي</p>
+                        <p class="feat-desc" id="feat2Desc">سيرفرات عالية الأداء مع زمن استجابة منخفض وتجربة لعب سلسة
+                            بدون انقطاع</p>
+                    </div>
+                    <div class="feat reveal">
+                        <div class="feat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                            </svg>
+                        </div>
+                        <p class="feat-title" id="feat3Title">مجتمع حصري</p>
+                        <p class="feat-desc" id="feat3Desc">انضم إلى مجتمع محدود من اللاعبين المتحمسين وشارك في فعاليات
+                            وبطولات خاصة</p>
+                    </div>
+                    <div class="feat reveal">
+                        <div class="feat-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" />
+                                <line x1="8" y1="21" x2="16" y2="21" />
+                                <line x1="12" y1="17" x2="12" y2="21" />
+                            </svg>
+                        </div>
+                        <p class="feat-title" id="feat4Title">متعدد المنصات</p>
+                        <p class="feat-desc" id="feat4Desc">يدعم أجهزة أندرويد ومتوفر على منصة BlueStacks للعب على
+                            الحاسوب</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── DOWNLOAD CTA ── -->
+        <section class="dl-cta" id="download-cta">
+            <div class="section-inner">
+                <div class="dl-cta-box reveal">
+                    <h2 class="section-title" id="dlCtaTitle">جاهز للانطلاق؟</h2>
+                    <p class="section-desc" id="dlCtaDesc">حمّل اللعبة الآن وابدأ رحلتك في سيرفر EUXISS الخاص — مجاناً
+                        تماماً</p>
+                    <div class="hero-ctas">
+                        <a href="./download.html" class="cta cta-primary" id="dlCtaBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            <span id="dlCtaBtnTxt">تحميل اللعبة مجاناً</span>
+                        </a>
+                        <a href="../keys/" class="cta cta-secondary" id="dlCtaKeysBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path
+                                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                            </svg>
+                            <span id="dlCtaKeysTxt">احصل على مفتاح</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ── FOOTER ── -->
+    <footer role="contentinfo">
+        <a href="./index.html" class="footer-brand">
+            <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="footer-logo">
+            <span class="footer-name">euxiss <em>SERVER</em></span>
+        </a>
+        <nav class="footer-links" aria-label="Footer links">
+            <a href="./download.html" id="footerDownload">تحميل</a>
+            <a href="../keys/" id="footerKeys">المفاتيح</a>
+            <a href="../login/" id="footerLogin">دخول</a>
+            <a href="../register/" id="footerRegister">تسجيل</a>
+        </nav>
+        <p class="footer-disc" id="footerDisc">مشروع مجتمعي مستقل — غير تابع من قِبل <strong>Garena</strong> أو
+            <strong>Free Fire</strong>.</p>
+    </footer>
+
+    <script>
+        /* ── I18N ── */
+        const S = {
+            ar: {
+                dir: 'rtl', lang: 'ar',
+                heroBadge: 'سيرفر فري فاير الخاص',
+                heroAccent: 'البوابة الرسمية',
+                heroSub: 'لسيرفر فري فاير الخاص — تجربة لعب مختلفة، آمنة وحصرية',
+                ctaDownloadTxt: 'تحميل اللعبة', ctaRegisterTxt: 'إنشاء حساب مجاني', ctaLoginTxt: 'تسجيل الدخول',
+                scrollHintTxt: 'اكتشف المزيد',
+                portalLabel: 'الخدمات', portalTitle: 'بوابات الوصول',
+                portalDesc: 'كل ما تحتاجه في مكان واحد — حمّل اللعبة، أدر مفاتيحك، وسجّل دخولك بسهولة',
+                cardDownloadName: 'تحميل اللعبة',
+                cardDownloadInfo: 'حمّل نسخة سيرفر EUXISS الخاص من فري فاير وابدأ التجربة مباشرةً على أجهزة أندرويد',
+                cardDownloadArrow: 'انتقل للتحميل',
+                cardKeysName: 'مفاتيح الوصول',
+                cardKeysInfo: 'احصل على مفتاح الوصول الخاص بك أو استبدل مفتاحاً موجوداً للدخول إلى السيرفر',
+                cardKeysArrow: 'إدارة المفاتيح',
+                cardLoginName: 'تسجيل الدخول',
+                cardLoginInfo: 'سجّل دخولك إلى حسابك عبر البريد الإلكتروني وكلمة المرور أو باستخدام Discord',
+                cardLoginArrow: 'الدخول الآن',
+                cardRegisterName: 'إنشاء حساب',
+                cardRegisterInfo: 'أنشئ حسابك الجديد في سيرفر EUXISS وانضم إلى مجتمع اللاعبين المميز',
+                cardRegisterArrow: 'التسجيل مجاناً',
+                statPlayers: 'لاعب نشط', statUptime: 'وقت التشغيل', statCost: 'رسوم اشتراك', statSupport: 'دعم فني',
+                featLabel: 'لماذا EUXISS', featTitle: 'مميزات السيرفر',
+                feat1Title: 'آمن وموثوق', feat1Desc: 'بنية تحتية مشفّرة بالكامل وحماية قصوى للبيانات الشخصية لكل لاعب',
+                feat2Title: 'أداء عالي', feat2Desc: 'سيرفرات عالية الأداء مع زمن استجابة منخفض وتجربة لعب سلسة بدون انقطاع',
+                feat3Title: 'مجتمع حصري', feat3Desc: 'انضم إلى مجتمع محدود من اللاعبين المتحمسين وشارك في فعاليات وبطولات خاصة',
+                feat4Title: 'متعدد المنصات', feat4Desc: 'يدعم أجهزة أندرويد ومتوفر على منصة BlueStacks للعب على الحاسوب',
+                dlCtaTitle: 'جاهز للانطلاق؟',
+                dlCtaDesc: 'حمّل اللعبة الآن وابدأ رحلتك في سيرفر EUXISS الخاص — مجاناً تماماً',
+                dlCtaBtnTxt: 'تحميل اللعبة مجاناً', dlCtaKeysTxt: 'احصل على مفتاح',
+                navDownloadTxt: 'تحميل اللعبة', navKeysTxt: 'مفاتيح الوصول', navLoginTxt: 'تسجيل الدخول', navRegisterTxt: 'إنشاء حساب',
+                footerDownload: 'تحميل', footerKeys: 'المفاتيح', footerLogin: 'دخول', footerRegister: 'تسجيل',
+                footerDisc: 'مشروع مجتمعي مستقل — غير تابع من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.',
+            },
+            en: {
+                dir: 'ltr', lang: 'en',
+                heroBadge: 'Free Fire Private Server',
+                heroAccent: 'Official Portal',
+                heroSub: 'for the EUXISS Free Fire private server — a different, secure, and exclusive gaming experience',
+                ctaDownloadTxt: 'Download Game', ctaRegisterTxt: 'Create Free Account', ctaLoginTxt: 'Sign In',
+                scrollHintTxt: 'Explore more',
+                portalLabel: 'Services', portalTitle: 'Access Portals',
+                portalDesc: 'Everything you need in one place — download the game, manage your keys, and sign in effortlessly',
+                cardDownloadName: 'Game Download',
+                cardDownloadInfo: 'Download the EUXISS private server build of Free Fire and start playing instantly on Android devices',
+                cardDownloadArrow: 'Go to Download',
+                cardKeysName: 'Access Keys',
+                cardKeysInfo: 'Get your personal access key or redeem an existing one to connect to the server',
+                cardKeysArrow: 'Manage Keys',
+                cardLoginName: 'Sign In',
+                cardLoginInfo: 'Sign into your account using your email & password or via Discord OAuth',
+                cardLoginArrow: 'Sign In Now',
+                cardRegisterName: 'Register',
+                cardRegisterInfo: 'Create your new account on EUXISS server and join our exclusive gaming community',
+                cardRegisterArrow: 'Register Free',
+                statPlayers: 'Active Players', statUptime: 'Uptime', statCost: 'Subscription Fee', statSupport: '24/7 Support',
+                featLabel: 'Why EUXISS', featTitle: 'Server Features',
+                feat1Title: 'Secure & Reliable', feat1Desc: 'Fully encrypted infrastructure with maximum protection for every player\'s personal data',
+                feat2Title: 'High Performance', feat2Desc: 'High-performance servers with low latency and seamless gaming experience without interruption',
+                feat3Title: 'Exclusive Community', feat3Desc: 'Join a select group of dedicated players and participate in special events and tournaments',
+                feat4Title: 'Multi-Platform', feat4Desc: 'Supports Android devices and available on BlueStacks for PC gaming',
+                dlCtaTitle: 'Ready to Play?',
+                dlCtaDesc: 'Download the game now and start your journey on the EUXISS private server — completely free',
+                dlCtaBtnTxt: 'Download Game Free', dlCtaKeysTxt: 'Get an Access Key',
+                navDownloadTxt: 'Download', navKeysTxt: 'Keys', navLoginTxt: 'Sign In', navRegisterTxt: 'Register',
+                footerDownload: 'Download', footerKeys: 'Keys', footerLogin: 'Login', footerRegister: 'Register',
+                footerDisc: 'Independent community project — not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',
+            }
+        };
+
+        let lang = localStorage.getItem('euxiss_lang') || 'ar';
+
+        function setLang(v) { lang = v; localStorage.setItem('euxiss_lang', v); applyLang() }
+        function applyLang() {
+            const s = S[lang] || S.ar;
+            document.documentElement.dir = s.dir;
+            document.documentElement.lang = s.lang;
+
+            // lang buttons (desktop + mobile)
+            ['AR', 'EN'].forEach(function (l) {
+                ['lang', 'mlang'].forEach(function (pfx) {
+                    const b = document.getElementById(pfx + l);
+                    if (!b) return;
+                    b.classList.toggle('active', lang === l.toLowerCase());
+                    b.setAttribute('aria-pressed', String(lang === l.toLowerCase()));
+                });
+            });
+
+            // apply all text keys
+            const textIds = [
+                'heroBadge', 'heroAccent', 'heroSub', 'ctaDownloadTxt', 'ctaRegisterTxt', 'ctaLoginTxt',
+                'scrollHintTxt', 'portalLabel', 'portalTitle', 'portalDesc',
+                'cardDownloadName', 'cardDownloadInfo', 'cardDownloadArrow',
+                'cardKeysName', 'cardKeysInfo', 'cardKeysArrow',
+                'cardLoginName', 'cardLoginInfo', 'cardLoginArrow',
+                'cardRegisterName', 'cardRegisterInfo', 'cardRegisterArrow',
+                'statPlayers', 'statUptime', 'statCost', 'statSupport',
+                'featLabel', 'featTitle', 'feat1Title', 'feat1Desc', 'feat2Title', 'feat2Desc',
+                'feat3Title', 'feat3Desc', 'feat4Title', 'feat4Desc',
+                'dlCtaTitle', 'dlCtaDesc', 'dlCtaBtnTxt', 'dlCtaKeysTxt',
+                'navDownloadTxt', 'navKeysTxt', 'navLoginTxt', 'navRegisterTxt',
+                'mNavDownloadTxt', 'mNavKeysTxt', 'mNavLoginTxt', 'mNavRegisterTxt',
+                'footerDownload', 'footerKeys', 'footerLogin', 'footerRegister'
+            ];
+            const mobileMap = {
+                mNavDownloadTxt: 'navDownloadTxt', mNavKeysTxt: 'navKeysTxt',
+                mNavLoginTxt: 'navLoginTxt', mNavRegisterTxt: 'navRegisterTxt'
+            };
+            textIds.forEach(function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const key = mobileMap[id] || id;
+                if (s[key] !== undefined) el.textContent = s[key];
+            });
+
+            // innerHTML for footer disclaimer
+            const fd = document.getElementById('footerDisc');
+            if (fd) fd.innerHTML = s.footerDisc;
+        }
+
+        /* ── MOBILE MENU ── */
+        function toggleMenu() {
+            const nav = document.getElementById('mobileNav');
+            const btn = document.getElementById('menuBtn');
+            const icon = document.getElementById('menuIcon');
+            const open = nav.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(open));
+            icon.innerHTML = open
+                ? '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'
+                : '<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>';
+        }
+        document.addEventListener('click', function (e) {
+            const nav = document.getElementById('mobileNav');
+            const btn = document.getElementById('menuBtn');
+            if (nav.classList.contains('open') && !nav.contains(e.target) && !btn.contains(e.target)) {
+                toggleMenu();
+            }
+        });
+
+        /* ── SCROLL REVEAL ── */
+        const observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el) });
+
+        /* ── INIT ── */
+        applyLang();
+    </script>
+</body>
+
+</html>

@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const { config, signState } = require('@auth/shared');
 
 const FRONTEND_DIR = path.resolve(__dirname, '..', '..', '..', 'frontend');
+const EUISS_DIR = path.join(FRONTEND_DIR, 'euxiss');
 const KEYS_DIR = path.join(FRONTEND_DIR, 'keys');
 const LOGIN_DIR = path.join(FRONTEND_DIR, 'login');
 const REGISTER_DIR = path.join(FRONTEND_DIR, 'register');
@@ -32,6 +33,9 @@ function buildDiscordAuthorizeUrl(pairId, purpose) {
 
 module.exports = function registerFrontendRoutes(app) {
   // Ensure trailing slash on directories for proper relative asset loading
+  app.get('/euxiss', (req, res) => {
+    res.sendFile(path.join(EUISS_DIR, 'index.html'));
+  });
   app.get('/keys', (req, res) => {
     res.sendFile(path.join(KEYS_DIR, 'index.html'));
   });
@@ -43,6 +47,7 @@ module.exports = function registerFrontendRoutes(app) {
   });
 
   // Static assets under each frontend section
+  app.use('/euxiss', express.static(EUISS_DIR, { index: 'index.html' }));
   app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
   app.use('/login', express.static(LOGIN_DIR, { index: 'index.html' }));
   app.use('/register', express.static(REGISTER_DIR, { index: 'index.html' }));
