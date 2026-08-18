@@ -11,11 +11,9 @@
 const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
-// In Free Fire lobby protocols:
-// GroupMemberInfo.role values: NONE=0 (unset), MEMBER=1 (ready button), CAPTAIN=2 (crown + start button)
-// PlayerRole: 2 = CAPTAIN (Crown owner, Start button), 1 = MEMBER (Ready button)
-const ROLE_CAPTAIN = 2;  // Captain / Host — shows the crown icon + START button in lobby
-const ROLE_MEMBER = 1;   // Normal team member — shows the READY button
+// GroupMemberInfo.role: 0=NONE, 1=MEMBER (READY button), 2=CAPTAIN (START button)
+const ROLE_CAPTAIN = 2;  // Shows crown icon + START button in the lobby
+const ROLE_MEMBER = 1;   // Shows READY button
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
@@ -113,12 +111,12 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     avatar_id: Number(sel.avatar_id || 101000001),
     skin_color: Number(sel.skin_color || 0),
     clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
-    ready: isCaptain ? true : !!ready, // Captain is ALWAYS ready (shows START button + unlocks mode selection)
+    ready: !!ready,   // false = unstarted (START for captain, READY for member); true = started (CANCEL)
     rank: Number((account && account.rank) || 21),
     ranking_points: Number((account && account.ranking_points) || 3200),
     banner_id: Number(sel.banner_id || 0),
     head_pic: Number(sel.head_pic || 0),
-    role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER, // 2 = CAPTAIN (Crown owner), 1 = NORMAL MEMBER
+    role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER, // 2=CAPTAIN (START), 1=MEMBER (READY)
     shows: Array.isArray(sel.shows) ? sel.shows.slice() : [],
     pet_info: petInfo,
     pve_weapon_id: 0,
@@ -172,12 +170,13 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    hostMember.ready = true;
-    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, true));
+    // ready=false → client shows START (بدء) for captain. ready=true → shows CANCEL (إلغاء)
+    hostMember.ready = false;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
   }
   for (const m of otherMembers) {
     m.role = ROLE_MEMBER;
-    membersList.push(buildGroupMemberInfo(m.account, ROLE_MEMBER, m.ready));
+    membersList.push(buildGroupMemberInfo(m.account, ROLE_MEMBER, !!m.ready));
   }
 
   return {
@@ -351,11 +350,54 @@ function setReady(account, ready, gateway) {
   const group = getGroupForAccount(uid);
   if (!group) return null;
 
-  // Captain never readies up (captain only clicks START)
-  if (Number(group.host_id) === uid) {
+  const isCaptain = Number(group.host_id) === uid;
+
+  if (isCaptain) {
+    // Captain pressing READY = pressing START
+    // Only enqueue when ready=true (button pressed) — ready=false means cancelled
+    if (ready) {
+      const matchmaker = require('./matchmaker');
+      const { EMatchmaking } = require('./protocol');
+
+      // Check all teammates are ready before starting
+      if (group.members.length > 1) {
+        const unready = group.members.find((m) => {
+          const mUid = Number(m.account.uid || m.account.account_id);
+          return mUid !== uid && !m.ready;
+        });
+        if (unready) {
+          logger.warn(`[group] READY-START rejected: member uid=${Number(unready.account.uid || unready.account.account_id)} not ready`);
+          return toGroupInfo(group);
+        }
+      }
+
+      const mode = {
+        map_id: Array.isArray(group.map_ids) && group.map_ids[0] ? group.map_ids[0] : 1,
+        game_mode: group.game_mode || 1,
+        group_mode: group.group_mode != null ? group.group_mode : 3,
+        match_mode: group.match_mode || 2,
+        difficulty: group.difficulty || 0
+      };
+
+      const groupInfo = toGroupInfo(group);
+      const startNtf = { group_info: groupInfo, avg_wait_time_sec: 15 };
+
+      logger.info(`[group] READY-START captain=${uid} group=${group.group_id} mode=${mode.group_mode} game_mode=${mode.game_mode} match_mode=${mode.match_mode}`);
+
+      // Enqueue ALL members
+      for (const m of group.members) {
+        matchmaker.enqueue(m.account, gateway, mode);
+      }
+
+      // Broadcast START_NTF to all so everyone sees the search spinner / CANCEL button
+      broadcastToGroup(group, gateway, EGroup.START_NTF, 'tcp.GroupStartNtf', startNtf);
+      return startNtf;
+    }
+    // ready=false from captain: they cancelled — just return current state
     return toGroupInfo(group);
   }
 
+  // Non-captain member toggles ready state
   const member = group.members.find((m) => Number(m.account.uid || m.account.account_id) === uid);
   if (member) {
     member.ready = !!ready;
