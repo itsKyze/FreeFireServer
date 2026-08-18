@@ -20,6 +20,7 @@ const AUTH_PROJECTION = {
   create_time: 1,
   renovation: 1,
   password_hash: 1,
+  platform: 1,
 };
 
 function createGuestsRepoMongo(db) {
@@ -72,6 +73,16 @@ function createGuestsRepoMongo(db) {
     await collection.updateOne(
       { open_id: openId },
       { $set: { password_hash: passwordHash } }
+    );
+  }
+
+  // Update the SDK platform number (Garena/Facebook/Google/...) recorded for
+  // this player, called each time they authenticate so /oauth/token/inspect
+  // can report the account icon that matches how they actually logged in.
+  async function updatePlatform(openId, platform) {
+    await collection.updateOne(
+      { open_id: openId },
+      { $set: { platform } }
     );
   }
 
@@ -129,6 +140,7 @@ function createGuestsRepoMongo(db) {
     updateDiscordFields,
     setPasswordHash,
     setTokens,
+    updatePlatform,
     refreshAccessToken,
     clearTokens,
     currentMaxUid,

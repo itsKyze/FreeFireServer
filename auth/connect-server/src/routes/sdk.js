@@ -132,6 +132,7 @@ async function loginOrRegister(guests, accounts, openId, method, req) {
         registered_ip: ip,
         renovated_at: null,
         renovated_ip: null,
+        platform,
       };
       const accountDoc = {
         open_id: openId,
@@ -152,6 +153,13 @@ async function loginOrRegister(guests, accounts, openId, method, req) {
       }
       return guestDoc;
     });
+  } else if (user.platform !== platform) {
+    // Returning player logging in via a different method than before (e.g.
+    // linked Facebook after starting as Garena). Keep the stored platform in
+    // sync so /oauth/token/inspect reports the account icon that matches how
+    // they actually just logged in.
+    await guests.updatePlatform(openId, platform);
+    user = { ...user, platform };
   }
 
   if (user.renovation === true) {
@@ -236,17 +244,21 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
       return res.status(200).json({ error: 'invalid_grant', code: 2017 });
     }
     const now = nowSeconds();
+    // Previously hardcoded to 4 (Garena) for every account, so the client
+    // always showed the Garena logo/icon regardless of how the player
+    // actually logged in. Report the platform stored at login instead.
+    const platform = typeof user.platform === 'number' ? user.platform : 4;
     return res.status(200).json({
       expiry_time: user.access_expiry,
       uid: Number(user.uid),
       open_id: user.open_id,
-      main_active_platform: 4,
+      main_active_platform: platform,
       app_id: APP_ID_NUM,
-      platform: 4,
+      platform,
       create_time: user.create_time || now,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
       login_type: 2,
-      login_platform: 4,
+      login_platform: platform,
     });
   }));
 

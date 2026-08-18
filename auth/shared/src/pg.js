@@ -73,7 +73,8 @@ async function ensureSchema() {
       registered_at  TEXT,
       registered_ip  TEXT,
       renovated_at   TEXT,
-      renovated_ip   TEXT
+      renovated_ip   TEXT,
+      platform       INTEGER
     )`);
   await p.query(`CREATE INDEX IF NOT EXISTS guests_access_token_idx ON ${schema}.guests (access_token)`);
   await p.query(`CREATE INDEX IF NOT EXISTS guests_refresh_token_idx ON ${schema}.guests (refresh_token)`);
@@ -82,6 +83,13 @@ async function ensureSchema() {
   // email+password login was added).
   await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS password_hash TEXT`);
   await p.query(`CREATE INDEX IF NOT EXISTS guests_dc_email_idx ON ${schema}.guests (dc_email)`);
+
+  // Migrate: add platform column if missing (table may exist from before the
+  // login-method-icon fix was added). Tracks which SDK platform number
+  // (Garena/Facebook/Google/...) a player last authenticated with, so
+  // /oauth/token/inspect can report their real account icon instead of a
+  // hardcoded value.
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS platform INTEGER`);
 
   // accounts: game-facing data + moderation flags. The game server reads
   // `banned`/`authorized` here to gate login (see src/db/authStore.js). `uid` is

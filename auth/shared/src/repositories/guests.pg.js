@@ -13,7 +13,7 @@
 // The columns exposed to callers (== the Mongo AUTH_PROJECTION).
 const SELECT_COLS =
   'open_id, uid, dc_id, dc_handle, dc_email, access_token, refresh_token, ' +
-  'access_expiry, refresh_expiry, create_time, renovation, password_hash';
+  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform';
 
 function mapGuest(row) {
   if (!row) return null;
@@ -30,6 +30,7 @@ function mapGuest(row) {
     create_time: row.create_time == null ? null : Number(row.create_time),
     renovation: row.renovation === true,
     password_hash: row.password_hash,
+    platform: row.platform == null ? null : Number(row.platform),
   };
 }
 
@@ -76,22 +77,32 @@ function createGuestsRepoPg({ pool, schema }) {
   // persist the known columns. A concurrent race on uid/dc_id raises a unique
   // violation (SQLSTATE 23505) which ids.withUidRetry catches and retries.
   async function insertUser(doc) {
-    const d = { renovation: false, password_hash: null, ...doc };
+    const d = { renovation: false, password_hash: null, platform: null, ...doc };
     await pool.query(
       `INSERT INTO ${T}
          (open_id, uid, dc_id, dc_handle, dc_email, renovation,
           access_token, refresh_token, access_expiry, refresh_expiry, create_time,
           last_login, last_ip, registered_at, registered_ip, renovated_at, renovated_ip,
-          password_hash)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)`,
+          password_hash, platform)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
       [
         d.open_id, d.uid, d.dc_id, d.dc_handle, d.dc_email, d.renovation === true,
         d.access_token, d.refresh_token, d.access_expiry, d.refresh_expiry, d.create_time,
         d.last_login, d.last_ip, d.registered_at, d.registered_ip, d.renovated_at, d.renovated_ip,
-        d.password_hash,
+        d.password_hash, d.platform,
       ]
     );
     return d;
+  }
+
+  // Update the SDK platform number (Garena/Facebook/Google/...) recorded for
+  // this player, called each time they authenticate so /oauth/token/inspect
+  // can report the account icon that matches how they actually logged in.
+  async function updatePlatform(openId, platform) {
+    await pool.query(
+      `UPDATE ${T} SET platform = $2 WHERE open_id = $1`,
+      [openId, platform]
+    );
   }
 
   async function updateDiscordFields(openId, { dc_handle, dc_email }) {
@@ -149,6 +160,7 @@ function createGuestsRepoPg({ pool, schema }) {
     updateDiscordFields,
     setPasswordHash,
     setTokens,
+    updatePlatform,
     refreshAccessToken,
     clearTokens,
     currentMaxUid,
