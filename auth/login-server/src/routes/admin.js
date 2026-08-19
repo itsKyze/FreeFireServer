@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { config, signState } = require('@auth/shared');
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'euxiss-admin-2024';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COMPOSE_PATH = process.env.COMPOSE_FILE_PATH || path.resolve(__dirname, '..', '..', '..', '..', 'docker-compose.yml');
 const COMPOSE_DIR = path.dirname(COMPOSE_PATH);
 
