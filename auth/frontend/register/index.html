@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es" dir="ltr">
+<html lang="en" dir="ltr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>EUXISS SERVER — Crear Cuenta</title>
-  <meta name="description" content="Regístrate en el servidor privado de Free Fire con tu llave de acceso">
+  <title>EUXISS SERVER — Create Account</title>
+  <meta name="description" content="Register on the Free Fire private server with your access key">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,21 +24,23 @@
 
     :root {
       --bg: #07060d;
-      --glass-bg: rgba(25, 18, 38, 0.65);
-      --glass-border: rgba(180, 120, 255, 0.22);
-      --glass-border-hover: rgba(200, 150, 255, 0.45);
+      --glass-bg: rgba(20, 15, 34, 0.72);
+      --glass-border: rgba(0, 248, 185, 0.24);
+      --glass-border-hover: rgba(0, 248, 185, 0.45);
+      --cyan: #00f8b9;
+      --cyan-glow: rgba(0, 248, 185, 0.35);
 
       --purple-primary: #7c3aed;
-      --purple-light: #a78bfa;
+      --purple-light: #c4b5fd;
       --purple-vibrant: #9333ea;
 
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
       --text-dim: rgba(255, 255, 255, 0.48);
 
-      --success: #6ee7a0;
-      --success-bg: rgba(34, 197, 94, 0.08);
-      --success-border: rgba(34, 197, 94, 0.35);
+      --success: #00f8b9;
+      --success-bg: rgba(0, 248, 185, 0.08);
+      --success-border: rgba(0, 248, 185, 0.28);
 
       --danger: #f87171;
       --danger-bg: rgba(239, 68, 68, 0.1);
@@ -76,36 +78,30 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(90px);
-      opacity: 0.26;
+      opacity: 0.25;
       animation: floatOrb 18s ease-in-out infinite alternate;
     }
 
     .orb-1 {
-      width: 500px;
-      height: 500px;
-      top: -100px;
+      width: 520px;
+      height: 520px;
+      top: -120px;
       left: 50%;
       transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(139, 92, 246, 0.8) 0%, rgba(109, 40, 217, 0.4) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(124, 58, 237, 0.4) 60%, transparent 75%);
     }
 
     .orb-2 {
-      width: 420px;
-      height: 420px;
+      width: 440px;
+      height: 440px;
       bottom: -100px;
       right: 15%;
-      background: radial-gradient(circle, rgba(88, 101, 242, 0.7) 0%, rgba(76, 29, 149, 0.3) 60%, transparent 75%);
-      animation-duration: 22s;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.7) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
     }
 
     @keyframes floatOrb {
-      0% {
-        transform: translate(-50%, 0) scale(1);
-      }
-
-      100% {
-        transform: translate(-55%, -20px) scale(0.95);
-      }
+      0% { transform: translate(-50%, 0) scale(1); }
+      100% { transform: translate(-55%, -20px) scale(0.95); }
     }
 
     .bg-grid {
@@ -114,8 +110,8 @@
       z-index: 1;
       pointer-events: none;
       background-image:
-        linear-gradient(rgba(180, 120, 255, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(180, 120, 255, 0.035) 1px, transparent 1px);
+        linear-gradient(rgba(0, 248, 185, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 248, 185, 0.035) 1px, transparent 1px);
       background-size: 52px 52px;
       mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
       -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
@@ -134,8 +130,8 @@
       justify-content: space-between;
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      background: rgba(7, 6, 13, 0.4);
-      border-bottom: 1px solid rgba(180, 120, 255, 0.08);
+      background: rgba(7, 6, 13, 0.55);
+      border-bottom: 1px solid var(--glass-border);
     }
 
     .brand-link {
@@ -150,39 +146,33 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.4), rgba(76, 29, 149, 0.2));
-      border: 1px solid rgba(180, 120, 255, 0.3);
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(124, 58, 237, 0.3));
+      border: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 16px var(--cyan-glow);
     }
 
-    .brand-icon svg {
-      width: 18px;
-      height: 18px;
-      color: #d8c4ff;
-    }
+    .brand-icon svg { width: 18px; height: 18px; color: var(--cyan); }
 
     .brand-title {
-      font-family: 'Space Grotesk', 'Outfit', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
       text-transform: uppercase;
       color: #fff;
     }
 
-    .brand-title span {
-      color: var(--purple-light);
-      font-weight: 400;
-    }
+    .brand-title span { color: var(--cyan); font-weight: 400; }
 
     .lang-switcher {
       display: flex;
       align-items: center;
       gap: 4px;
-      background: rgba(25, 18, 38, 0.5);
-      border: 1px solid rgba(180, 120, 255, 0.18);
+      background: rgba(20, 15, 34, 0.6);
+      border: 1px solid var(--glass-border);
       border-radius: 10px;
       padding: 3px;
     }
@@ -192,8 +182,8 @@
       border: none;
       color: var(--text-dim);
       font-size: 11px;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-weight: 700;
+      padding: 5px 12px;
       border-radius: 7px;
       cursor: pointer;
       font-family: inherit;
@@ -201,9 +191,10 @@
     }
 
     .lang-btn.active {
-      background: rgba(124, 58, 237, 0.35);
-      color: #fff;
-      border: 1px solid rgba(180, 120, 255, 0.35);
+      background: rgba(0, 248, 185, 0.2);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 248, 185, 0.4);
+      box-shadow: 0 0 12px rgba(0, 248, 185, 0.2);
     }
 
     .page-container {
@@ -228,11 +219,11 @@
       border-radius: var(--radius-card);
       padding: 34px 34px 30px;
       box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.55),
-        0 0 50px rgba(120, 60, 255, 0.08),
+        0 24px 60px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(0, 248, 185, 0.08),
         inset 0 1px 1px rgba(255, 255, 255, 0.15);
       text-align: center;
-      animation: cardEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .auth-card::before {
@@ -242,19 +233,12 @@
       left: 15%;
       right: 15%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), rgba(192, 132, 252, 0.6), rgba(255, 255, 255, 0.45), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), rgba(0, 248, 185, 0.8), rgba(255, 255, 255, 0.5), transparent);
     }
 
     @keyframes cardEntrance {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .logo-wrapper {
@@ -271,60 +255,56 @@
       width: 68px;
       height: 68px;
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(35, 22, 58, 0.9), rgba(18, 12, 30, 0.95));
-      border: 1px solid rgba(180, 120, 255, 0.3);
+      background: linear-gradient(135deg, rgba(25, 18, 42, 0.95), rgba(12, 10, 22, 0.95));
+      border: 1px solid var(--glass-border);
       box-shadow:
         0 10px 25px rgba(0, 0, 0, 0.4),
-        0 0 30px rgba(147, 51, 234, 0.25),
-        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        0 0 30px rgba(0, 248, 185, 0.2);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .brand-name {
-      font-family: 'Space Grotesk', 'Outfit', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       letter-spacing: 4px;
       text-transform: uppercase;
-      color: #c4b5fd;
-      opacity: 0.85;
+      color: var(--cyan);
+      opacity: 0.9;
       margin-bottom: 8px;
     }
 
     .main-heading {
-      font-family: 'Outfit', 'Inter', sans-serif;
+      font-family: 'Outfit', sans-serif;
       font-size: 27px;
       font-weight: 700;
       letter-spacing: -0.5px;
       line-height: 1.25;
       margin-bottom: 6px;
-      background: linear-gradient(90deg, #ffffff 0%, #f1ebff 45%, #d8c4ff 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #d8fbf2 50%, var(--cyan) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
     html[dir="rtl"] .main-heading {
       font-family: 'Cairo', sans-serif;
+      letter-spacing: normal;
     }
 
     .subtitle {
       font-size: 13px;
       color: rgba(255, 255, 255, 0.65);
-      font-weight: 400;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
-    /* Form Elements */
     .form-group {
       margin-bottom: 14px;
       text-align: left;
     }
 
-    html[dir="rtl"] .form-group {
-      text-align: right;
-    }
+    html[dir="rtl"] .form-group { text-align: right; }
 
     .form-label {
       display: block;
@@ -343,8 +323,8 @@
     .glass-input {
       width: 100%;
       height: 44px;
-      background: rgba(15, 10, 24, 0.6);
-      border: 1px solid rgba(180, 120, 255, 0.2);
+      background: rgba(12, 10, 20, 0.7);
+      border: 1px solid var(--glass-border);
       border-radius: 11px;
       color: #fff;
       font-size: 13.5px;
@@ -354,14 +334,11 @@
       transition: all 0.2s ease;
     }
 
-    html[dir="rtl"] .glass-input {
-      padding: 0 40px 0 14px;
-    }
+    html[dir="rtl"] .glass-input { padding: 0 40px 0 14px; }
 
     .glass-input:focus {
-      border-color: var(--purple-light);
-      box-shadow: 0 0 14px rgba(147, 51, 234, 0.25);
-      background: rgba(20, 12, 32, 0.8);
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan-glow);
     }
 
     .input-icon {
@@ -373,16 +350,36 @@
       pointer-events: none;
     }
 
-    html[dir="rtl"] .input-icon {
-      left: auto;
-      right: 13px;
+    html[dir="rtl"] .input-icon { left: auto; right: 13px; }
+
+    .btn-register-submit {
+      width: 100%;
+      height: 50px;
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.35), rgba(124, 58, 237, 0.5));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-btn);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
     }
 
-    /* Strength Bar */
+    .btn-register-submit:hover {
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.55), rgba(124, 58, 237, 0.7));
+      box-shadow: 0 0 22px var(--cyan-glow);
+      transform: translateY(-1px);
+    }
+
     .strength-meter {
-      display: none;
       height: 4px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 2px;
       margin-top: 6px;
       overflow: hidden;
@@ -391,35 +388,8 @@
     .strength-fill {
       height: 100%;
       width: 0%;
-      transition: all 0.3s ease;
-    }
-
-    .btn-submit {
-      width: 100%;
-      height: 50px;
-      background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: var(--radius-btn);
-      color: #fff;
-      font-size: 14.5px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      margin-top: 10px;
-      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.28);
-      transition: all 0.25s ease;
-    }
-
-    .btn-submit:hover {
-      transform: translateY(-1.5px);
-      filter: brightness(1.1);
-      box-shadow: 0 14px 30px rgba(124, 58, 237, 0.38);
-    }
-
-    .btn-submit:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
+      border-radius: 2px;
+      transition: width 0.3s ease, background-color 0.3s ease;
     }
 
     .card-footer-links {
@@ -437,28 +407,13 @@
       transition: color 0.2s ease;
     }
 
-    .footer-link:hover {
-      color: var(--purple-light);
-    }
+    .footer-link:hover { color: var(--cyan); }
 
     .footer-dot {
       width: 3px;
       height: 3px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.2);
-    }
-
-    .disclaimer-text {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 11px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.35);
-      max-width: 420px;
-    }
-
-    .disclaimer-text strong {
-      color: rgba(255, 255, 255, 0.55);
     }
 
     .alert-banner {
@@ -468,12 +423,7 @@
       padding: 10px 14px;
       border-radius: 12px;
       font-size: 12px;
-      margin-bottom: 18px;
-      text-align: left;
-    }
-
-    html[dir="rtl"] .alert-banner {
-      text-align: right;
+      margin-bottom: 16px;
     }
 
     .alert-banner.error {
@@ -487,47 +437,16 @@
       display: flex;
       background: var(--success-bg);
       border: 1px solid var(--success-border);
-      color: var(--success);
+      color: var(--cyan);
     }
 
-    /* Screen Exists Recovery Box */
-    .exists-box {
-      display: none;
-      background: rgba(18, 12, 28, 0.7);
-      border: 1px solid rgba(180, 120, 255, 0.2);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
+    .disclaimer-text {
       text-align: center;
-    }
-
-    .exists-box p {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-
-    .action-btn-row {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .sub-action-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid rgba(180, 120, 255, 0.25);
-      background: rgba(124, 58, 237, 0.2);
-      color: #fff;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .sub-action-btn:hover {
-      background: rgba(124, 58, 237, 0.5);
+      margin-top: 24px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.35);
+      max-width: 420px;
     }
   </style>
 </head>
@@ -539,33 +458,28 @@
   </div>
   <div class="bg-grid" aria-hidden="true"></div>
 
-  <!-- Header -->
-  <header class="header-bar">
+  <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon
-            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
-          </polygon>
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
         </svg>
       </div>
       <div class="brand-title">EUXISS <span>REGISTER</span></div>
     </a>
 
-    <nav class="lang-switcher">
-      <button class="lang-btn active" id="btnLangES" onclick="setLanguage('es')">ES</button>
-      <button class="lang-btn" id="btnLangEN" onclick="setLanguage('en')">EN</button>
+    <nav class="lang-switcher" aria-label="Language Selector">
+      <button class="lang-btn active" id="btnLangEN" onclick="setLanguage('en')">EN</button>
       <button class="lang-btn" id="btnLangAR" onclick="setLanguage('ar')">العربية</button>
     </nav>
   </header>
 
   <main class="page-container">
     <div class="auth-card">
-
+      
       <div class="logo-wrapper">
         <div class="logo-container">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#d8c4ff" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f8b9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="8.5" cy="7.5" r="4"></circle>
             <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -574,185 +488,130 @@
         </div>
       </div>
 
-      <div class="brand-name" id="brandLabel">PROJECT SAMEL</div>
-      <h1 class="main-heading" id="mainHeading">Crear Cuenta</h1>
-      <p class="subtitle" id="subHeading">Únete al servidor con tu llave de acceso</p>
+      <div class="brand-name" id="brandLabel">PROJECT EUXISS</div>
+      <h1 class="main-heading" id="mainHeading">Create Account</h1>
+      <p class="subtitle" id="subHeading">Enter your details and access key to register</p>
 
       <div class="alert-banner" id="alertBanner" role="alert">
         <span id="alertMessage"></span>
       </div>
 
-      <!-- Account Already Exists Recovery Box -->
-      <div class="exists-box" id="existsBox">
-        <p id="existsText">Esta cuenta ya está registrada.</p>
-        <div class="action-btn-row">
-          <button type="button" class="sub-action-btn" id="btnRenew" onclick="renewAccessKey()">Tجديد المفتاح /
-            Renew</button>
-          <a href="/login" class="sub-action-btn" id="btnGoLogin">Iniciar Sesión</a>
-        </div>
-      </div>
-
-      <!-- Registration Form -->
-      <form id="regForm" onsubmit="handleRegister(event)">
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        
         <div class="form-group">
-          <label class="form-label" for="username" id="lblUser">Nombre de Usuario</label>
+          <label class="form-label" for="username" id="lblUser">Username</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <input type="text" id="username" class="glass-input" required placeholder="TuNombreGamer" minlength="3">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <input type="text" id="username" class="glass-input" required placeholder="GamerName" minlength="3">
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="email" id="lblEmail">Correo Electrónico</label>
+          <label class="form-label" for="email" id="lblEmail">Email Address</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline>
-            </svg>
-            <input type="email" id="email" class="glass-input" required placeholder="correo@ejemplo.com">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <input type="email" id="email" class="glass-input" required placeholder="you@email.com">
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="password" id="lblPass">Contraseña</label>
+          <label class="form-label" for="password" id="lblPass">Password</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <input type="password" id="password" class="glass-input" required placeholder="••••••••" minlength="4"
-              oninput="checkStrength(this.value)">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <input type="password" id="password" class="glass-input" required placeholder="••••••••" minlength="4" oninput="checkStrength(this.value)">
           </div>
-          <div class="strength-meter" id="strengthMeter">
+          <div class="strength-meter">
             <div class="strength-fill" id="strengthFill"></div>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="confirmPassword" id="lblConfirmPass">Confirmar Contraseña</label>
+          <label class="form-label" for="confirmPassword" id="lblConfirmPass">Confirm Password</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
             <input type="password" id="confirmPassword" class="glass-input" required placeholder="••••••••">
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="accessKey" id="lblKey">Llave de Acceso (Access Key)</label>
+          <label class="form-label" for="accessKey" id="lblKey">Access Key</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path
-                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4">
-              </path>
-            </svg>
-            <input type="text" id="accessKey" class="glass-input" required placeholder="Pega tu llave aquí">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+            <input type="text" id="accessKey" class="glass-input" required placeholder="Paste your access key here">
           </div>
         </div>
 
-        <button type="submit" class="btn-submit" id="btnSubmit">
-          Crear Cuenta
+        <button type="submit" class="btn-register-submit" id="btnSubmit">
+          Create Account
         </button>
       </form>
 
       <div class="card-footer-links">
-        <a href="/login" class="footer-link" id="linkLogin">Iniciar Sesión</a>
+        <a href="/login" class="footer-link" id="linkLogin">Already registered? Sign In</a>
         <div class="footer-dot"></div>
-        <a href="/keys" class="footer-link" id="linkKeys">Obtener Llave</a>
-        <div class="footer-dot"></div>
-        <a href="/download" class="footer-link" id="linkDownload">Descargar APK</a>
+        <a href="/keys" class="footer-link" id="linkKeys">Get Key</a>
       </div>
+
     </div>
 
     <p class="disclaimer-text" id="bottomDisclaimer">
-      Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free
-        Fire</strong>.
+      Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
     </p>
   </main>
 
   <script>
-    const I18N_REG = {
-      es: {
-        dir: 'ltr',
-        brand: 'PROJECT SAMEL',
-        heading: 'Crear Cuenta',
-        sub: 'Únete al servidor con tu llave de acceso',
-        user: 'Nombre de Usuario',
-        email: 'Correo Electrónico',
-        pass: 'Contraseña',
-        confirmPass: 'Confirmar Contraseña',
-        key: 'Llave de Acceso (Access Key)',
-        keyPlaceholder: 'Pega tu llave aquí',
-        btnSubmit: 'Crear Cuenta',
-        registering: 'Creando cuenta...',
-        passMismatch: 'Las contraseñas no coinciden.',
-        successMsg: '✅ ¡Cuenta creada exitosamente! Redirigiendo...',
-        login: 'Iniciar Sesión',
-        keys: 'Obtener Llave',
-        download: 'Descargar APK',
-        disclaimer: 'Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free Fire</strong>.'
-      },
+    const I18N = {
       en: {
         dir: 'ltr',
-        brand: 'PROJECT SAMEL',
+        brand: 'PROJECT EUXISS',
         heading: 'Create Account',
-        sub: 'Join the server with your access key',
-        user: 'Username',
-        email: 'Email Address',
-        pass: 'Password',
-        confirmPass: 'Confirm Password',
-        key: 'Access Key',
-        keyPlaceholder: 'Paste your key here',
+        sub: 'Enter your details and access key to register',
+        lblUser: 'Username',
+        lblEmail: 'Email Address',
+        lblPass: 'Password',
+        lblConfirmPass: 'Confirm Password',
+        lblKey: 'Access Key',
         btnSubmit: 'Create Account',
-        registering: 'Creating account...',
+        login: 'Already registered? Sign In',
+        keys: 'Get Key',
+        disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',
         passMismatch: 'Passwords do not match.',
-        successMsg: '✅ Account created successfully! Redirecting...',
-        login: 'Sign In',
-        keys: 'Get Access Key',
-        download: 'Download Client',
-        disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
+        regSuccess: 'Account registered successfully! Redirecting to login...'
       },
       ar: {
         dir: 'rtl',
-        brand: 'مشروع ساميل',
+        brand: 'مشروع يوكسيس',
         heading: 'إنشاء حساب جديد',
-        sub: 'انضم إلى السيرفر باستخدام مفتاح الوصول',
-        user: 'اسم المستخدم',
-        email: 'البريد الإلكتروني',
-        pass: 'كلمة المرور',
-        confirmPass: 'تأكيد كلمة المرور',
-        key: 'مفتاح الوصول (Access Key)',
-        keyPlaceholder: 'ألصق المفتاح هنا',
-        btnSubmit: 'إنشاء الحساب',
-        registering: 'جاري إنشاء الحساب...',
-        passMismatch: 'كلمتا المرور غير متطابقتين.',
-        successMsg: '✅ تم إنشاء الحساب بنجاح! جاري التحويل...',
-        login: 'تسجيل الدخول',
-        keys: 'طلب مفتاح',
-        download: 'تحميل اللعبة',
-        disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.'
+        sub: 'أدخل بياناتك ومفتاح الوصول لتسجيل الحساب',
+        lblUser: 'اسم المستخدم',
+        lblEmail: 'البريد الإلكتروني',
+        lblPass: 'كلمة المرور',
+        lblConfirmPass: 'تأكيد كلمة المرور',
+        lblKey: 'مفتاح الوصول (Access Key)',
+        btnSubmit: 'إنشاء الحساب الآن',
+        login: 'لديك حساب بالفعل؟ تسجيل الدخول',
+        keys: 'طلب مفتاح وصول',
+        disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.',
+        passMismatch: 'كلمات المرور غير متطابقة.',
+        regSuccess: 'تم إنشاء الحساب بنجاح! جاري التحويل...'
       }
     };
 
-    let currentLang = localStorage.getItem('samel_lang') || 'es';
+    let currentLang = localStorage.getItem('euxiss_lang') || 'en';
 
     function setLanguage(lang) {
-      if (!I18N_REG[lang]) lang = 'es';
+      if (!I18N[lang]) lang = 'en';
       currentLang = lang;
-      localStorage.setItem('samel_lang', lang);
+      localStorage.setItem('euxiss_lang', lang);
       applyLanguage();
     }
 
     function applyLanguage() {
-      const data = I18N_REG[currentLang] || I18N_REG.es;
+      const data = I18N[currentLang] || I18N.en;
       document.documentElement.lang = currentLang;
       document.documentElement.dir = data.dir;
 
-      ['es', 'en', 'ar'].forEach(l => {
+      ['en', 'ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l.toUpperCase());
         if (btn) {
           btn.classList.toggle('active', currentLang === l);
@@ -763,17 +622,28 @@
       document.getElementById('brandLabel').textContent = data.brand;
       document.getElementById('mainHeading').textContent = data.heading;
       document.getElementById('subHeading').textContent = data.sub;
-      document.getElementById('lblUser').textContent = data.user;
-      document.getElementById('lblEmail').textContent = data.email;
-      document.getElementById('lblPass').textContent = data.pass;
-      document.getElementById('lblConfirmPass').textContent = data.confirmPass;
-      document.getElementById('lblKey').textContent = data.key;
-      document.getElementById('accessKey').placeholder = data.keyPlaceholder;
+      document.getElementById('lblUser').textContent = data.lblUser;
+      document.getElementById('lblEmail').textContent = data.lblEmail;
+      document.getElementById('lblPass').textContent = data.lblPass;
+      document.getElementById('lblConfirmPass').textContent = data.lblConfirmPass;
+      document.getElementById('lblKey').textContent = data.lblKey;
       document.getElementById('btnSubmit').textContent = data.btnSubmit;
       document.getElementById('linkLogin').textContent = data.login;
       document.getElementById('linkKeys').textContent = data.keys;
-      document.getElementById('linkDownload').textContent = data.download;
       document.getElementById('bottomDisclaimer').innerHTML = data.disclaimer;
+    }
+
+    function checkStrength(val) {
+      const fill = document.getElementById('strengthFill');
+      let score = 0;
+      if (val.length > 5) score += 33;
+      if (/[A-Z]/.test(val) || /[0-9]/.test(val)) score += 33;
+      if (/[^A-Za-z0-9]/.test(val) && val.length > 8) score += 34;
+
+      fill.style.width = score + '%';
+      if (score < 40) fill.style.backgroundColor = 'var(--danger)';
+      else if (score < 70) fill.style.backgroundColor = '#fbbf24';
+      else fill.style.backgroundColor = 'var(--cyan)';
     }
 
     function showAlert(type, msg) {
@@ -782,76 +652,42 @@
       document.getElementById('alertMessage').textContent = msg;
     }
 
-    function checkStrength(val) {
-      const meter = document.getElementById('strengthMeter');
-      const fill = document.getElementById('strengthFill');
-      if (!val) { meter.style.display = 'none'; return; }
-      meter.style.display = 'block';
-      let score = 0;
-      if (val.length >= 6) score++;
-      if (val.length >= 10) score++;
-      if (/[A-Z]/.test(val)) score++;
-      if (/[0-9]/.test(val)) score++;
-      const pcts = [20, 45, 75, 100];
-      const colors = ['#f87171', '#fbbf24', '#a3e635', '#4ade80'];
-      fill.style.width = pcts[Math.min(score, 3)] + '%';
-      fill.style.background = colors[Math.min(score, 3)];
-    }
-
     async function handleRegister(e) {
       e.preventDefault();
-      const data = I18N_REG[currentLang] || I18N_REG.es;
-      const user = document.getElementById('username').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const pass = document.getElementById('password').value;
-      const confirmPass = document.getElementById('confirmPassword').value;
-      const key = document.getElementById('accessKey').value.trim();
+      const data = I18N[currentLang] || I18N.en;
+      const u = document.getElementById('username').value.trim();
+      const em = document.getElementById('email').value.trim();
+      const p = document.getElementById('password').value;
+      const cp = document.getElementById('confirmPassword').value;
+      const k = document.getElementById('accessKey').value.trim();
 
-      if (pass !== confirmPass) {
+      if (p !== cp) {
         showAlert('error', data.passMismatch);
         return;
       }
-
-      const btn = document.getElementById('btnSubmit');
-      btn.disabled = true;
-      btn.textContent = data.registering;
 
       try {
         const res = await fetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username: user, email, password: pass, key })
+          body: JSON.stringify({ username: u, email: em, password: p, key: k })
         });
-
-        const result = await res.json().catch(() => ({}));
-        if (result.account_exists) {
-          document.getElementById('existsBox').style.display = 'block';
-          document.getElementById('existsText').textContent = `Account (${result.username}) already exists.`;
-          btn.disabled = false;
-          btn.textContent = data.btnSubmit;
-          return;
-        }
-
-        if (result.success) {
-          showAlert('success', data.successMsg);
-          setTimeout(() => { window.location.href = '/login'; }, 1200);
+        const result = await res.json();
+        if (res.ok) {
+          showAlert('success', data.regSuccess);
+          setTimeout(() => { window.location.href = '/login'; }, 1500);
         } else {
-          showAlert('error', result.message || 'Error creating account.');
-          btn.disabled = false;
-          btn.textContent = data.btnSubmit;
+          showAlert('error', result.error || result.message || 'Registration failed.');
         }
       } catch (err) {
-        showAlert('error', 'Server connection error.');
-        btn.disabled = false;
-        btn.textContent = data.btnSubmit;
+        showAlert('error', 'Network error. Please try again.');
       }
     }
 
-    // Prefill key if in query param
-    const urlKey = new URLSearchParams(window.location.search).get('key');
-    if (urlKey) {
-      document.getElementById('accessKey').value = urlKey;
-    }
+    // Prefill key if present in query param
+    const urlParams = new URLSearchParams(window.location.search);
+    const k = urlParams.get('key');
+    if (k) document.getElementById('accessKey').value = k;
 
     applyLanguage();
   </script>
