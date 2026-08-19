@@ -479,11 +479,10 @@ func (m *Match) reissueJoin(s *session) {
 			fmt.Sprintf("cmd=101 BOT acc=%d ent=%#x %q (rejoin)", m.bot.AccountID, m.bot.EntityID, m.bot.Name))
 	}
 	s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished (rejoin)")
-	if m.isBR() {
-		mid := s.player.MatchID
-		s.sendDataLog(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", mid), mid, mid),
-			fmt.Sprintf("cmd=110 BattleStart (rejoin BR plane start) mid=%d", mid))
-	}
+	// NOTE: Do NOT send CmdBattleStart (110) here on reconnect.
+	// cmd 110 triggers LoadMPBattleGame(CREATE_NEW_CONN) on the client which reloads the
+	// entire BR scene, causing an infinite EnterGame -> LeaveGame -> reconnect loop.
+	// cmd 110 is broadcast exactly once by the phase machine when phPrepare ends.
 	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
 		"cmd=176 SYNC_REGION_ACTIVITIES (rejoin) — trigger dynamic-prefab visibility (jump pads/boxes)")
 	m.bindAll()          // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
