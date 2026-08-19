@@ -37,6 +37,29 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 1,
     difficulty: "1",
+    player_count_limit: "1;2;4",
+    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
+  },
+  // BR Classic - Bermuda (1002)
+  {
+    map_id: 1,
+    name: "Classic Bermuda",
+    game_mode: 2,
+    match_mode: 1, // MatchMode.CASUAL
+    sort_id: 2,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Classic",
+    language: "en",
+    limited_count: 0,
+    tag: 1,
+    difficulty: "1",
+    player_count_limit: "1;2;4",
     visual_map: "https://euxiss.github.io/resources/br_ranked.png"
   },
   // CS Ranked - Bermuda (1015)
@@ -45,7 +68,7 @@ const OPEN_MODES = [
     name: "CS Ranked",
     game_mode: 15,
     match_mode: 6, // MatchMode.CSRANKING
-    sort_id: 2,
+    sort_id: 3,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -58,6 +81,29 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 2,
     difficulty: "1",
+    player_count_limit: "1;2;4",
+    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+  },
+  // CS Classic - Bermuda (1007)
+  {
+    map_id: 1,
+    name: "Clash Squad",
+    game_mode: 7,
+    match_mode: 1,
+    sort_id: 4,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2030-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Clash Squad",
+    language: "en",
+    limited_count: 0,
+    tag: 2,
+    difficulty: "1",
+    player_count_limit: "1;2;4",
     visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
   },
   // Lone Wolf 1v1 - Bermuda (1049)
@@ -66,7 +112,7 @@ const OPEN_MODES = [
     name: "Lone Wolf",
     game_mode: 49,
     match_mode: 1,
-    sort_id: 3,
+    sort_id: 5,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -79,6 +125,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 3,
     difficulty: "1",
+    player_count_limit: "1;2",
     visual_map: "https://euxiss.github.io/resources/lonewolf.png"
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
@@ -87,7 +134,7 @@ const OPEN_MODES = [
     name: "Training Grounds",
     game_mode: 23,
     match_mode: 5,
-    sort_id: 4,
+    sort_id: 6,
     start_time: "00:00",
     end_time: "23:59",
     is_new: false,
@@ -100,6 +147,7 @@ const OPEN_MODES = [
     limited_count: 0,
     tag: 4,
     difficulty: "1",
+    player_count_limit: "1",
     visual_map: "https://euxiss.github.io/resources/training.png"
   }
 ];
