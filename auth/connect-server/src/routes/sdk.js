@@ -83,8 +83,21 @@ function deriveOpenId(credential) {
 }
 
 // Extract the best available credential from the request body for a given method.
+//
+// IMPORTANT: the open_id derived from this credential is what ties a player to
+// their account (uid, nickname, progression). The ONLY credential that is stable
+// across sessions is the per-install device_id the game persists and includes in
+// SDK payloads. Social access tokens (Facebook/Google/...) rotate on EVERY login,
+// so deriving the open_id from them would mint a brand-new account each time —
+// the player would have to re-create their name on every login. We therefore
+// ALWAYS prefer the stable device_id, and only fall back to the platform token
+// when no device identifier is present at all.
 function credentialFromReq(req, method) {
   const b = req.body || {};
+
+  const stable = b.device_id || b.guest_id;
+  if (stable) return stable;
+
   switch (method) {
     case 'facebook': return b.facebook_access_token || b.access_token || b.token;
     case 'google':   return b.google_access_token   || b.access_token || b.token;
@@ -95,8 +108,7 @@ function credentialFromReq(req, method) {
     case 'garena':   return b.access_token || b.token;
     case 'guest':
     default:
-      // For guests, device_id is the stable per-install identity.
-      return b.device_id || b.guest_id || b.uid || b.open_id;
+      return b.uid || b.open_id;
   }
 }
 
