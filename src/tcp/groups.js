@@ -101,6 +101,17 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     skin_id: 0
   };
 
+  const avatarId = Number((account && (account.avatar_id || sel.avatar_id)) || 102000015);
+  const skinColor = Number((account && (account.skin_color || sel.skin_color)) || 0);
+  const bannerId = Number((account && (account.banner_id || sel.banner_id)) || 0);
+  const headPic = Number((account && (account.head_pic || sel.head_pic)) || 0);
+  const clothes = Array.isArray(account && account.clothes) && account.clothes.length
+    ? account.clothes.slice()
+    : (Array.isArray(sel.clothes) ? sel.clothes.slice() : []);
+  const shows = Array.isArray(account && account.shows) && account.shows.length
+    ? account.shows.slice()
+    : (Array.isArray(sel.shows) ? sel.shows.slice() : []);
+
   const isCaptain = Number(role) === ROLE_CAPTAIN;
 
   return {
@@ -109,22 +120,22 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     region,
     join_time: Math.floor(Date.now() / 1000),
     level: Number((account && account.level) || 1),
-    avatar_id: Number(sel.avatar_id || 101000001),
-    skin_color: Number(sel.skin_color || 0),
-    clothes: Array.isArray(sel.clothes) ? sel.clothes.slice() : [],
-    ready: !!ready,   // false = unstarted (START for captain, READY for member); true = started (CANCEL)
+    avatar_id: avatarId,
+    skin_color: skinColor,
+    clothes,
+    ready: !!ready,
     rank: Number((account && account.rank) || 21),
     ranking_points: Number((account && account.ranking_points) || 3200),
-    banner_id: Number(sel.banner_id || 0),
-    head_pic: Number(sel.head_pic || 0),
-    role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER, // 2=CAPTAIN (START), 1=MEMBER (READY)
-    shows: Array.isArray(sel.shows) ? sel.shows.slice() : [],
+    banner_id: bannerId,
+    head_pic: headPic,
+    role: isCaptain ? ROLE_CAPTAIN : ROLE_MEMBER,
+    shows,
     pet_info: petInfo,
     pve_weapon_id: 0,
-    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Full maps so UI draws normal white name
+    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     cs_rank: Number((account && account.cs_rank) || 21),
     cs_ranking_points: Number((account && account.cs_ranking_points) || 25),
-    pin_id: Number(sel.pin_id || 0),
+    pin_id: Number((account && (account.pin_id || sel.pin_id)) || 0),
     is_cs_ranking_ban: false,
     intimacy_relations: [],
     using_version: 0,

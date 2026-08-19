@@ -12,6 +12,7 @@ const { EProtocol, EGroup } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
+  ctx.logger.info(`[GroupCreate] reqObj = ${JSON.stringify(reqObj)}`);
   const groupInfo = groups.create(ctx.account, reqObj, ctx.gateway);
 
   // Follow-up GROUPINFO after the CREATE reply to fully populate the team panel.
