@@ -21,6 +21,7 @@ const OPEN_MODES = [
   // BR Ranked - Bermuda (1001) — primary / featured mode (default)
   {
     map_id: 1,
+    name: "BR Ranked",
     game_mode: 1,
     match_mode: 2, // MatchMode.RANKING
     sort_id: 1,
@@ -41,6 +42,7 @@ const OPEN_MODES = [
   // CS Ranked - Bermuda (1015)
   {
     map_id: 1,
+    name: "CS Ranked",
     game_mode: 15,
     match_mode: 6, // MatchMode.CSRANKING
     sort_id: 2,
@@ -61,6 +63,7 @@ const OPEN_MODES = [
   // Lone Wolf 1v1 - Bermuda (1049)
   {
     map_id: 1,
+    name: "Lone Wolf",
     game_mode: 49,
     match_mode: 1,
     sort_id: 3,
@@ -81,6 +84,7 @@ const OPEN_MODES = [
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
     map_id: 7,
+    name: "Training Grounds",
     game_mode: 23,
     match_mode: 5,
     sort_id: 4,
@@ -110,6 +114,11 @@ const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
 ];
 
+const RANKING_LEVEL_LIMITS = [
+  { match_mode: 2, game_mode: 1, guest_level: 1, normal_level: 1, guest_register_need_time: 0, normal_register_need_time: 0 },
+  { match_mode: 6, game_mode: 15, guest_level: 1, normal_level: 1, guest_register_need_time: 0, normal_register_need_time: 0 }
+];
+
 // Game mode names translation list
 const GAME_MODE_NAMES = [
   { mode_id: 1, language: 'en', translation: 'BR Ranked' },
@@ -131,7 +140,7 @@ function handler(reqObj, ctx) {
     timezone_offset_secs: -new Date().getTimezoneOffset() * 60,
     game_mode_name_list: { game_mode_names: GAME_MODE_NAMES },
     mode_level_limit_list: { mode_level_limits: ALL_MODE_LEVEL_LIMITS },
-    ranking_level_limit_list: { ranking_level_limits: [] }
+    ranking_level_limit_list: { ranking_level_limits: RANKING_LEVEL_LIMITS }
   };
 }
 
