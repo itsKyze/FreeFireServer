@@ -553,6 +553,8 @@ func (s *session) teleportTo(targetPos, targetFace message.Vec3) {
 func (s *session) handleGetOnStrop(p *packet.Packet) {
 	log.Printf("[mm-udp] cmd=198 GetOnStrop (Zipline mount) ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
 	s.onZipline = true
+	// Reply confirmation to the mounting player so client begins sliding
+	s.sendData(packet.CmdGetOnStrop, p.Payload)
 	if s.match != nil {
 		s.match.broadcastExcept(packet.CmdGetOnStrop, p.Payload, s)
 	}
@@ -563,6 +565,8 @@ func (s *session) handleGetOffStrop(p *packet.Packet) {
 	log.Printf("[mm-udp] cmd=199 GetOffStrop (Zipline dismount) ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
 	s.onZipline = false
 	s.highestFallY = s.playerPos.Y // reset fall tracking on dismount
+	// Reply confirmation to the dismounting player
+	s.sendData(packet.CmdGetOffStrop, p.Payload)
 	if s.match != nil {
 		s.match.broadcastExcept(packet.CmdGetOffStrop, p.Payload, s)
 	}
