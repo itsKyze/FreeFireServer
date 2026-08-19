@@ -172,9 +172,9 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    // ready=false → client shows START (بدء) for captain. ready=true → shows CANCEL (إلغاء)
-    hostMember.ready = false;
-    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
+    // ready=true → Captain is ready/prepared in lobby (client shows START button)
+    hostMember.ready = true;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, true));
   }
   for (const m of otherMembers) {
     m.role = ROLE_MEMBER;
@@ -294,7 +294,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (ready=false -> START button)
+      { account, role: ROLE_CAPTAIN, ready: true } // Creator is Captain (ready=true -> START button)
     ]
   };
 
