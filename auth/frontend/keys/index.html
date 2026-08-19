@@ -14,13 +14,7 @@
     rel="stylesheet">
 
   <style>
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
     :root {
       --bg: #07060d;
@@ -29,530 +23,178 @@
       --glass-border-hover: rgba(0, 248, 185, 0.45);
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
-
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
       --text-dim: rgba(255, 255, 255, 0.48);
-
       --success: #00f8b9;
       --success-bg: rgba(0, 248, 185, 0.08);
       --success-border: rgba(0, 248, 185, 0.28);
-
       --radius-card: 22px;
       --radius-btn: 14px;
     }
 
-    html,
-    body {
-      height: 100%;
-      min-height: 100vh;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+    html, body {
+      height: 100%; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    html[dir="rtl"] { font-family: 'Cairo', 'Inter', sans-serif; }
 
-    html[lang="ar"],
-    html[dir="rtl"] {
-      font-family: 'Cairo', 'Inter', sans-serif;
-    }
+    .ambient-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25; animation: floatOrb 18s ease-in-out infinite alternate; }
+    .orb-1 { width: 520px; height: 520px; top: -120px; left: 50%; transform: translateX(-50%); background: radial-gradient(circle, rgba(0,248,185,0.6) 0%, rgba(0,248,185,0.2) 60%, transparent 75%); }
+    .orb-2 { width: 440px; height: 440px; bottom: -100px; right: 15%; background: radial-gradient(circle, rgba(0,248,185,0.4) 0%, rgba(0,248,185,0.1) 60%, transparent 75%); }
+    @keyframes floatOrb { 0% { transform: translate(-50%, 0) scale(1); } 100% { transform: translate(-55%, -20px) scale(0.95); } }
 
-    .ambient-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.25;
-      animation: floatOrb 18s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 520px;
-      height: 520px;
-      top: -120px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
-    }
-
-    .orb-2 {
-      width: 440px;
-      height: 440px;
-      bottom: -100px;
-      right: 15%;
-      background: radial-gradient(circle, rgba(0, 248, 185, 0.4) 0%, rgba(0, 248, 185, 0.1) 60%, transparent 75%);
-    }
-
-    @keyframes floatOrb {
-      0% {
-        transform: translate(-50%, 0) scale(1);
-      }
-
-      100% {
-        transform: translate(-55%, -20px) scale(0.95);
-      }
-    }
-
-    .bg-grid {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(0, 248, 185, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 248, 185, 0.035) 1px, transparent 1px);
+    .bg-grid { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+      background-image: linear-gradient(rgba(0,248,185,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(0,248,185,0.035) 1px, transparent 1px);
       background-size: 52px 52px;
       mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
       -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
     }
 
-    .header-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 50;
-      height: 64px;
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(7, 6, 13, 0.55);
-      border-bottom: 1px solid var(--glass-border);
+    .header-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 64px; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 6, 13, 0.55); border-bottom: 1px solid var(--glass-border);
     }
-
-    .brand-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-    }
-
-    .brand-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.15));
-      border: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .brand-icon { width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, rgba(0,248,185,0.25), rgba(0,248,185,0.15));
+      border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
       box-shadow: 0 0 16px var(--cyan-glow);
     }
+    .brand-icon img { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
+    .brand-title { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: #fff; }
+    .brand-title span { color: var(--cyan); font-weight: 400; }
 
-    .brand-icon svg {
-      width: 18px;
-      height: 18px;
-      color: var(--cyan);
+    .lang-switcher { display: flex; align-items: center; gap: 4px;
+      background: rgba(20, 15, 34, 0.6); border: 1px solid var(--glass-border);
+      border-radius: 10px; padding: 3px;
+    }
+    .lang-btn { background: transparent; border: none; color: var(--text-dim); font-size: 11px;
+      font-weight: 700; padding: 5px 12px; border-radius: 7px; cursor: pointer;
+      font-family: inherit; transition: all 0.2s ease;
+    }
+    .lang-btn.active { background: rgba(0,248,185,0.2); color: var(--cyan);
+      border: 1px solid rgba(0,248,185,0.4); box-shadow: 0 0 12px rgba(0,248,185,0.2);
     }
 
-    .brand-title {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #fff;
-    }
-
-    .brand-title span {
-      color: var(--cyan);
-      font-weight: 400;
-    }
-
-    .lang-switcher {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      background: rgba(20, 15, 34, 0.6);
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .lang-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-dim);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-
-    .lang-btn.active {
-      background: rgba(0, 248, 185, 0.2);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 248, 185, 0.4);
-      box-shadow: 0 0 12px rgba(0, 248, 185, 0.2);
-    }
-
-    .page-container {
-      position: relative;
-      z-index: 10;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+    .page-container { position: relative; z-index: 10; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 84px 20px 36px;
     }
 
-    .auth-card {
-      position: relative;
-      width: 100%;
-      max-width: 440px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
+    .auth-card { position: relative; width: 100%; max-width: 440px;
+      background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border); border-radius: var(--radius-card);
+      padding: 34px 34px 30px; text-align: center;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,248,185,0.08), inset 0 1px 1px rgba(255,255,255,0.15);
+      animation: cardEntrance 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+    .auth-card::before { content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), rgba(0,248,185,0.8), rgba(255,255,255,0.5), transparent);
+    }
+    @keyframes cardEntrance { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    .logo-wrapper { position: relative; width: 70px; height: 70px; margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-container { width: 68px; height: 68px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(25,18,42,0.95), rgba(12,10,22,0.95));
       border: 1px solid var(--glass-border);
-      border-radius: var(--radius-card);
-      padding: 34px 34px 30px;
-      box-shadow:
-        0 24px 60px rgba(0, 0, 0, 0.6),
-        0 0 40px rgba(0, 248, 185, 0.08),
-        inset 0 1px 1px rgba(255, 255, 255, 0.15);
-      text-align: center;
-      animation: cardEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4), 0 0 30px rgba(0,248,185,0.2);
+      display: flex; align-items: center; justify-content: center;
     }
+    .logo-container img { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; }
 
-    .auth-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 15%;
-      right: 15%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), rgba(0, 248, 185, 0.8), rgba(255, 255, 255, 0.5), transparent);
+    .brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); opacity: 0.9; margin-bottom: 8px;
     }
-
-    @keyframes cardEntrance {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+    .main-heading { font-family: 'Outfit', sans-serif; font-size: 27px; font-weight: 700;
+      letter-spacing: -0.5px; line-height: 1.25; margin-bottom: 6px;
+      background: linear-gradient(90deg, #fff 0%, #d8fbf2 50%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
+    .subtitle { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 18px; }
 
-    .logo-wrapper {
-      position: relative;
-      width: 70px;
-      height: 70px;
-      margin: 0 auto 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .status-badge-container { display: flex; justify-content: center; margin-bottom: 22px; }
+    .capacity-badge { display: inline-flex; align-items: center; gap: 8px;
+      background: var(--success-bg); border: 1px solid var(--success-border);
+      color: var(--cyan); padding: 6px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600;
     }
-
-    .logo-container {
-      width: 68px;
-      height: 68px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(25, 18, 42, 0.95), rgba(12, 10, 22, 0.95));
-      border: 1px solid var(--glass-border);
-      box-shadow:
-        0 10px 25px rgba(0, 0, 0, 0.4),
-        0 0 30px rgba(0, 248, 185, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .brand-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--cyan);
-      opacity: 0.9;
-      margin-bottom: 8px;
-    }
-
-    .main-heading {
-      font-family: 'Outfit', sans-serif;
-      font-size: 27px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      line-height: 1.25;
-      margin-bottom: 6px;
-      background: linear-gradient(90deg, #ffffff 0%, #d8fbf2 50%, var(--cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    html[dir="rtl"] .main-heading {
-      font-family: 'Cairo', sans-serif;
-      letter-spacing: normal;
-    }
-
-    .subtitle {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.65);
-      margin-bottom: 18px;
-    }
-
-    .status-badge-container {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 22px;
-    }
-
-    .capacity-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
-      color: var(--cyan);
-      padding: 6px 14px;
-      border-radius: 9999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--cyan);
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--cyan);
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    .card-description {
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: var(--text-muted);
-      margin-bottom: 24px;
+    .card-description { font-size: 13.5px; line-height: 1.65; color: var(--text-muted); margin-bottom: 24px; }
+
+    /* Key Display */
+    .key-display-card { display: none; background: rgba(12,10,20,0.85);
+      border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px;
+      margin-bottom: 22px; text-align: center;
+    }
+    .key-display-card.active { display: block; }
+
+    .key-code-box { font-family: 'Space Grotesk', monospace; font-size: 15px; font-weight: 700;
+      color: var(--cyan); background: rgba(0,248,185,0.1); border: 1px dashed var(--glass-border);
+      border-radius: 10px; padding: 12px 14px; letter-spacing: 1.5px; cursor: pointer;
+      margin: 12px 0; transition: all 0.2s ease; word-break: break-all; white-space: normal;
+      overflow-wrap: break-word; line-height: 1.6; text-align: center;
+    }
+    .key-code-box:hover { background: rgba(0,248,185,0.18); border-color: var(--cyan); }
+
+    .btn-register-now { display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; height: 48px;
+      background: linear-gradient(135deg, rgba(0,248,185,0.25), rgba(0,248,185,0.45));
+      border: 1px solid var(--glass-border); border-radius: var(--radius-btn);
+      color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+      margin-top: 14px; transition: all 0.2s ease; box-shadow: 0 8px 20px rgba(0,248,185,0.2);
+    }
+    .btn-register-now:hover { background: linear-gradient(135deg, rgba(0,248,185,0.45), rgba(0,248,185,0.65));
+      box-shadow: 0 14px 32px rgba(0,248,185,0.4); transform: translateY(-1.5px);
     }
 
-    /* Minted Key Box */
-    .key-display-card {
-      display: none;
-      background: rgba(12, 10, 20, 0.85);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 22px;
-      text-align: center;
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
+    .feature-card { background: rgba(14,10,24,0.6); border: 1px solid var(--glass-border);
+      border-radius: 12px; padding: 12px 8px; display: flex; flex-direction: column;
+      align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); font-weight: 600;
     }
+    .feature-card svg { width: 18px; height: 18px; color: var(--cyan); }
 
-    .key-display-card.active {
-      display: block;
+    /* Discord Connect Button */
+    .btn-discord { display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; height: 50px; border-radius: var(--radius-btn); cursor: pointer;
+      font-size: 15px; font-weight: 700; text-decoration: none; transition: all 0.25s ease;
+      border: none; font-family: inherit; color: #fff;
+      background: linear-gradient(135deg, #5865F2, #4752C4);
+      box-shadow: 0 6px 20px rgba(88,101,242,0.35);
     }
+    .btn-discord:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(88,101,242,0.5); background: linear-gradient(135deg, #6d7cf5, #5865F2); }
+    .btn-discord svg { width: 22px; height: 22px; }
 
-    .key-code-box {
-      font-family: 'Space Grotesk', monospace;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--cyan);
-      background: rgba(0, 248, 185, 0.1);
-      border: 1px dashed var(--glass-border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      letter-spacing: 1.5px;
-      cursor: pointer;
-      margin: 12px 0;
-      transition: all 0.2s ease;
-      word-break: break-all;
-      white-space: normal;
-      overflow-wrap: break-word;
-      overflow: hidden;
-      line-height: 1.6;
-      text-align: center;
+    .or-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--text-dim); font-size: 11px; font-weight: 600; }
+    .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
+
+    /* User Info after login */
+    .user-info { display: none; align-items: center; gap: 12px; background: rgba(88,101,242,0.1);
+      border: 1px solid rgba(88,101,242,0.25); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
     }
+    .user-info.active { display: flex; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--cyan); }
+    .user-details { flex: 1; text-align: left; }
+    .user-name { font-size: 14px; font-weight: 700; color: #fff; }
+    .user-id { font-size: 11px; color: var(--text-dim); }
 
-    .key-code-box:hover {
-      background: rgba(0, 248, 185, 0.18);
-      border-color: var(--cyan);
-    }
+    .card-footer-links { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; }
+    .footer-link { font-size: 11.5px; color: var(--text-dim); text-decoration: none; transition: color 0.2s ease; }
+    .footer-link:hover { color: var(--cyan); }
+    .footer-dot { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,0.2); }
 
-    .btn-register-now {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      height: 48px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-btn);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      margin-top: 14px;
-      transition: all 0.2s ease;
-      box-shadow: 0 8px 20px rgba(0, 248, 185, 0.2);
-    }
-
-    .btn-register-now:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
-      box-shadow: 0 14px 32px rgba(0, 248, 185, 0.4);
-      transform: translateY(-1.5px);
-    }
-
-    /* Features 3-Grid */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .feature-card {
-      background: rgba(14, 10, 24, 0.6);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 12px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .feature-card svg {
-      width: 18px;
-      height: 18px;
-      color: var(--cyan);
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-      text-align: left;
-    }
-
-    html[dir="rtl"] .form-group {
-      text-align: right;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-icon {
-      position: absolute;
-      left: 13px;
-      width: 16px;
-      height: 16px;
-      color: var(--text-dim);
-      pointer-events: none;
-    }
-
-    html[dir="rtl"] .input-icon {
-      left: auto;
-      right: 13px;
-    }
-
-    .glass-input {
-      width: 100%;
-      height: 44px;
-      background: rgba(12, 10, 20, 0.7);
-      border: 1px solid var(--glass-border);
-      border-radius: 11px;
-      color: #fff;
-      font-size: 13.5px;
-      font-family: inherit;
-      padding: 0 14px 0 40px;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    html[dir="rtl"] .glass-input {
-      padding: 0 40px 0 14px;
-    }
-
-    .glass-input:focus {
-      border-color: var(--cyan);
-      box-shadow: 0 0 14px var(--cyan-glow);
-    }
-
-    .btn-submit-creds {
-      width: 100%;
-      height: 48px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-btn);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      margin-top: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .btn-submit-creds:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
-      box-shadow: 0 14px 28px rgba(0, 248, 185, 0.35);
-      transform: translateY(-1px);
-    }
-
-    .card-footer-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      margin-top: 22px;
-    }
-
-    .footer-link {
-      font-size: 11.5px;
-      color: var(--text-dim);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .footer-link:hover {
-      color: var(--cyan);
-    }
-
-    .footer-dot {
-      width: 3px;
-      height: 3px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .disclaimer-text {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 11px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.35);
-      max-width: 420px;
+    .disclaimer-text { text-align: center; margin-top: 24px; font-size: 11px; line-height: 1.6;
+      color: rgba(255,255,255,0.35); max-width: 420px;
     }
   </style>
 </head>
@@ -567,13 +209,11 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22"
-          style="object-fit:contain;border-radius:4px;">
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss">
       </div>
       <div class="brand-title">EUXISS <span>KEYS</span></div>
     </a>
-
-    <nav class="lang-switcher" aria-label="Language Selector">
+    <nav class="lang-switcher" aria-label="Language">
       <button class="lang-btn active" id="btnLangEN" onclick="setLanguage('en')">EN</button>
       <button class="lang-btn" id="btnLangAR" onclick="setLanguage('ar')">العربية</button>
     </nav>
@@ -584,14 +224,13 @@
 
       <div class="logo-wrapper">
         <div class="logo-container">
-          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46"
-            style="object-fit:contain;border-radius:8px;">
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="EUXISS">
         </div>
       </div>
 
       <div class="brand-name" id="brandLabel">PROJECT EUXISS</div>
       <h1 class="main-heading" id="mainHeading">Access Keys</h1>
-      <p class="subtitle" id="subHeading">Free Fire 2022 · Private Server</p>
+      <p class="subtitle" id="subHeading">Free Fire Private Server</p>
 
       <div class="status-badge-container">
         <div class="capacity-badge">
@@ -600,12 +239,19 @@
         </div>
       </div>
 
-      <!-- Generated Key Result Box -->
-      <div class="key-display-card" id="keyDisplayCard">
-        <div style="font-size:12px;color:var(--text-dim)" id="keyTitle">YOUR GENERATED ACCESS KEY</div>
-        <div class="key-code-box" id="keyCodeBox" onclick="copyKey()" title="Click to copy">
-          EUXISS-XXXX-XXXX-XXXX
+      <!-- User Info (shown after Discord login) -->
+      <div class="user-info" id="userInfo">
+        <img class="user-avatar" id="userAvatar" src="" alt="Avatar">
+        <div class="user-details">
+          <div class="user-name" id="userName"></div>
+          <div class="user-id" id="userId"></div>
         </div>
+      </div>
+
+      <!-- Key Display -->
+      <div class="key-display-card" id="keyDisplayCard">
+        <div style="font-size:12px;color:var(--text-dim)" id="keyTitle">YOUR ACCESS KEY</div>
+        <div class="key-code-box" id="keyCodeBox" onclick="copyKey()" title="Click to copy"></div>
         <p style="font-size:11.5px;color:var(--text-dim)" id="keyHint">
           Click the code to copy, then proceed to registration.
         </p>
@@ -617,13 +263,11 @@
         </a>
       </div>
 
-      <!-- Features Row -->
+      <!-- Features -->
       <div class="features-grid" id="featuresGrid">
         <div class="feature-card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path
-              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4">
-            </path>
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
           </svg>
           <span id="f1">Instant Key</span>
         </div>
@@ -636,31 +280,28 @@
         </div>
         <div class="feature-card">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
           </svg>
           <span id="f3">Free Access</span>
         </div>
       </div>
 
-      <!-- Claim Container -->
+      <!-- Discord Connect Button -->
       <div id="claimContainer">
         <p class="card-description" id="cardDesc">
-          Enter your email to generate and claim your unique private server access key.
+          Connect your Discord account to generate your unique private server access key.
         </p>
 
-        <form id="claimForm" onsubmit="handleClaimKey(event)" style="width:100%">
-          <div class="form-group">
-            <label class="form-label" for="claimEmail" id="lblClaimEmail">Email Address</label>
-            <div class="input-wrapper">
-              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <input type="email" id="claimEmail" class="glass-input" required placeholder="you@email.com">
-            </div>
-          </div>
-          <button type="submit" class="btn-submit-creds" id="btnClaimKey">Generate Access Key</button>
-        </form>
+        <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"/></svg>
+          <span id="btnDiscordTxt">Connect with Discord</span>
+        </a>
+
+        <div class="or-divider" id="orDivider">or</div>
+
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:8px" id="noAccountHint">
+          Don't have a Discord account? <a href="/register" style="color:var(--cyan);text-decoration:none">Register with email</a>
+        </p>
       </div>
 
       <div class="card-footer-links">
@@ -670,7 +311,6 @@
         <div class="footer-dot"></div>
         <a href="/download" class="footer-link" id="linkDownload">Download APK</a>
       </div>
-
     </div>
 
     <p class="disclaimer-text" id="bottomDisclaimer">
@@ -684,41 +324,37 @@
         dir: 'ltr',
         brand: 'PROJECT EUXISS',
         heading: 'Access Keys',
-        sub: 'Free Fire 2022 · Private Server',
+        sub: 'Free Fire Private Server',
         capacity: 'Free access keys available',
-        desc: 'Enter your email to generate and claim your unique private server access key.',
-        claimEmail: 'Email Address',
-        btnClaim: 'Generate Access Key',
-        f1: 'Instant Key',
-        f2: '100% Secure',
-        f3: 'Free Access',
-        keyTitle: 'YOUR GENERATED ACCESS KEY',
+        desc: 'Connect your Discord account to generate your unique private server access key.',
+        keyTitle: 'YOUR ACCESS KEY',
         keyHint: 'Click the code to copy, then proceed to registration.',
         btnGoRegisterTxt: 'Proceed to Registration',
-        login: 'Sign In',
-        register: 'Create Account',
-        download: 'Download APK',
+        btnDiscordTxt: 'Connect with Discord',
+        orDivider: 'or',
+        noAccountHint: 'Don\'t have a Discord account? ',
+        registerLink: 'Register with email',
+        f1: 'Instant Key', f2: '100% Secure', f3: 'Free Access',
+        login: 'Sign In', register: 'Create Account', download: 'Download APK',
         disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
       },
       ar: {
         dir: 'rtl',
-        brand: 'مشروع يوكسيس',
+        brand: 'مشروع EUXISS',
         heading: 'مفاتيح الوصول',
-        sub: 'سيرفر فري فاير 2022 · سيرفر خاص',
-        capacity: 'مفاتيح الوصول المجانية متاحة الآن',
-        desc: 'أدخل بريدك الإلكتروني لتوليد واستلام مفتاح وصول خاص بك مجاناً.',
-        claimEmail: 'البريد الإلكتروني',
-        btnClaim: 'توليد مفتاح الوصول',
-        f1: 'مفتاح فوري',
-        f2: 'آمن 100%',
-        f3: 'وصول مجاني',
+        sub: 'سيرفر فري فاير الخاص',
+        capacity: 'مفاتيح الوصول المجانية متاحة',
+        desc: 'قم بربط حسابك على ديسكور لتوليد مفتاح الوصول الخاص بك.',
         keyTitle: 'مفتاح الوصول الخاص بك',
         keyHint: 'اضغط على الرمز لنسخه، ثم تابع إلى إنشاء الحساب.',
         btnGoRegisterTxt: 'الانتقال إلى إنشاء الحساب',
-        login: 'تسجيل الدخول',
-        register: 'إنشاء حساب جديد',
-        download: 'تحميل اللعبة APK',
-        disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.'
+        btnDiscordTxt: 'الربط عبر ديسكور',
+        orDivider: 'أو',
+        noAccountHint: 'ليس لديك حساب ديسكور؟ ',
+        registerLink: 'سجل بالبريد الإلكتروني',
+        f1: 'مفتاح فوري', f2: 'آمن 100%', f3: 'وصول مجاني',
+        login: 'تسجيل الدخول', register: 'إنشاء حساب', download: 'تحميل APK',
+        disclaimer: 'مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.'
       }
     };
 
@@ -732,84 +368,66 @@
     }
 
     function applyLanguage() {
-      const data = I18N[currentLang] || I18N.en;
+      const d = I18N[currentLang] || I18N.en;
       document.documentElement.lang = currentLang;
-      document.documentElement.dir = data.dir;
+      document.documentElement.dir = d.dir;
 
       ['en', 'ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l.toUpperCase());
-        if (btn) {
-          btn.classList.toggle('active', currentLang === l);
-          btn.setAttribute('aria-pressed', currentLang === l ? 'true' : 'false');
-        }
+        if (btn) { btn.classList.toggle('active', currentLang === l); }
       });
 
-      document.getElementById('brandLabel').textContent = data.brand;
-      document.getElementById('mainHeading').textContent = data.heading;
-      document.getElementById('subHeading').textContent = data.sub;
-      document.getElementById('cardDesc').textContent = data.desc;
-      document.getElementById('lblClaimEmail').textContent = data.claimEmail;
-      document.getElementById('btnClaimKey').textContent = data.btnClaim;
-      document.getElementById('f1').textContent = data.f1;
-      document.getElementById('f2').textContent = data.f2;
-      document.getElementById('f3').textContent = data.f3;
-      document.getElementById('keyTitle').textContent = data.keyTitle;
-      document.getElementById('keyHint').textContent = data.keyHint;
-      document.getElementById('btnGoRegisterTxt').textContent = data.btnGoRegisterTxt;
-      document.getElementById('capacityText').textContent = data.capacity;
-      document.getElementById('linkLogin').textContent = data.login;
-      document.getElementById('linkRegister').textContent = data.register;
-      document.getElementById('linkDownload').textContent = data.download;
-      document.getElementById('bottomDisclaimer').innerHTML = data.disclaimer;
-    }
+      document.getElementById('brandLabel').textContent = d.brand;
+      document.getElementById('mainHeading').textContent = d.heading;
+      document.getElementById('subHeading').textContent = d.sub;
+      document.getElementById('cardDesc').textContent = d.desc;
+      document.getElementById('keyTitle').textContent = d.keyTitle;
+      document.getElementById('keyHint').textContent = d.keyHint;
+      document.getElementById('btnGoRegisterTxt').textContent = d.btnGoRegisterTxt;
+      document.getElementById('btnDiscordTxt').textContent = d.btnDiscordTxt;
+      document.getElementById('capacityText').textContent = d.capacity;
+      document.getElementById('f1').textContent = d.f1;
+      document.getElementById('f2').textContent = d.f2;
+      document.getElementById('f3').textContent = d.f3;
+      document.getElementById('linkLogin').textContent = d.login;
+      document.getElementById('linkRegister').textContent = d.register;
+      document.getElementById('linkDownload').textContent = d.download;
+      document.getElementById('bottomDisclaimer').innerHTML = d.disclaimer;
 
-    async function handleClaimKey(e) {
-      e.preventDefault();
-      const email = document.getElementById('claimEmail').value.trim();
-      if (!email) return;
-      try {
-        const res = await fetch('/api/keys/claim', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
-        });
-        const result = await res.json();
-        if (res.ok && result.key) {
-          document.getElementById('keyCodeBox').textContent = result.key;
-          document.getElementById('keyDisplayCard').classList.add('active');
-          document.getElementById('claimContainer').style.display = 'none';
-          document.getElementById('featuresGrid').style.display = 'none';
-          document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(result.key);
-        } else {
-          alert(result.error || result.message || 'Failed to generate key.');
-        }
-      } catch (err) {
-        alert('Network error. Please try again.');
-      }
+      const hintEl = document.getElementById('noAccountHint');
+      hintEl.innerHTML = d.noAccountHint + '<a href="/register" style="color:var(--cyan);text-decoration:none">' + d.registerLink + '</a>';
     }
 
     function copyKey() {
       const key = document.getElementById('keyCodeBox').textContent.trim();
       navigator.clipboard.writeText(key).then(() => {
-        const orig = document.getElementById('keyCodeBox').textContent;
-        document.getElementById('keyCodeBox').textContent = currentLang === 'ar' ? 'تم النسخ!' : 'COPIED!';
-        setTimeout(() => { document.getElementById('keyCodeBox').textContent = orig; }, 1500);
+        const el = document.getElementById('keyCodeBox');
+        const orig = el.textContent;
+        el.textContent = currentLang === 'ar' ? '!تم النسخ' : 'COPIED!';
+        setTimeout(() => { el.textContent = orig; }, 1500);
       });
     }
 
-    // Check if key is passed via URL query
-    const urlParams = new URLSearchParams(window.location.search);
-    const keyParam = urlParams.get('key');
+    // On page load: check for ?key= param (comes back from Discord OAuth)
+    const params = new URLSearchParams(window.location.search);
+    const keyParam = params.get('key');
     if (keyParam) {
       document.getElementById('keyCodeBox').textContent = keyParam;
       document.getElementById('keyDisplayCard').classList.add('active');
       document.getElementById('claimContainer').style.display = 'none';
       document.getElementById('featuresGrid').style.display = 'none';
       document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(keyParam);
+
+      // Try to fetch Discord user info
+      fetchDiscordUser();
+    }
+
+    async function fetchDiscordUser() {
+      // We can try to get user info from the key owner
+      // For now just show the key flow
     }
 
     applyLanguage();
   </script>
 </body>
-
 </html>
