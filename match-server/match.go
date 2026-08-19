@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log"
+	"math"
 	"time"
 
 	"libmadoka/match-server/message"
@@ -125,8 +126,8 @@ const (
 	holdDur          = 6 * time.Hour           // Fight/MatchEnd/held-Prepare: a fixed far-future deadline so phaseParam stays CONSTANT across the phase (a drifting param makes the client re-fire the round-start each tick)
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
-	brPlaneDur      = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
-	brWaitDur       = 15 * time.Second  // time on Waiting Island before the plane jump (BR only)
+	brPlaneDur     = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
+	brWaitDur      = 30 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -437,12 +438,9 @@ func (m *Match) admitLater(s *session) {
 // buildJoinMatchRes builds the cmd 100 JoinMatchRes packet, populating the flight path in BR mode.
 func (m *Match) buildJoinMatchRes(result uint32) []byte {
 	var flight *message.FlightLine
-	if m.isBR() {
-		startTime := float32(0.0)
-		if !m.matchStart.IsZero() {
-			startTime = float32(time.Since(m.matchStart).Seconds())
-		}
-		flight = GetBRFlightLine(m.currentMapID(), startTime)
+	// Only provide the airplane flight path during the battle phase (in Bermuda scene), NOT on Waiting Island.
+	if m.isBR() && m.phase >= phFight {
+		flight = GetBRFlightLine(m.currentMapID(), 0.0)
 	}
 	return message.JoinMatchRes(result, m.settings.roomSetting, m.settings.roomSetting2, flight)
 }
@@ -467,14 +465,19 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 	log.Printf("[mm-udp] reconnectTakeover: re-routed ent=%#x to conn %v (mid=%d, phase=%v)",
 		old.entityID, old.remote, old.player.MatchID, m.phase)
 
-	// BR: zero out SpawnPos so cmd 101 sends (0,0,0) — the client reads the FlightLine from
-	// cmd 100 to position itself on the airplane. Sending an explicit plane position here forces
-	// the client to spawn the pawn at that world position and drop it in free-fall.
+	// BR: set spawn position to match the airplane flight start point so the pawn binds to the plane.
 	if m.isBR() {
 		old.brLanded = false
-		old.player.SpawnPos = message.Vec3{}
-		old.player.SpawnFace = message.Vec3{}
-		old.playerPos = message.Vec3{}
+		flight := GetBRFlightLine(m.currentMapID(), 0.0)
+		old.player.SpawnPos = flight.Start
+		old.playerPos = flight.Start
+		dx := flight.End.X - flight.Start.X
+		dz := flight.End.Z - flight.Start.Z
+		length := math.Sqrt(dx*dx + dz*dz)
+		if length > 0 {
+			old.player.SpawnFace = message.Vec3{X: dx / length, Y: 0, Z: dz / length}
+		}
+		log.Printf("[mm-br] reconnectTakeover -> flight start (%.1f,%.1f,%.1f) ent=%#x", flight.Start.X, flight.Start.Y, flight.Start.Z, old.entityID)
 	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
@@ -517,8 +520,6 @@ func (m *Match) reissueJoin(s *session) {
 }
 
 // prepareBRSpawn sets the player's spawn for Battle Royale.
-// During the plane phase, SpawnPos is zeroed so cmd 101 lets the client use the FlightLine.
-// After the land deadline, we force-land the player to a ground position.
 func (m *Match) prepareBRSpawn(s *session) {
 	landing := !m.brLandDeadline.IsZero() && !time.Now().Before(m.brLandDeadline) // plane phase over?
 	if landing {
@@ -528,11 +529,16 @@ func (m *Match) prepareBRSpawn(s *session) {
 		s.playerPos = pos
 		log.Printf("[mm-br] prepareBRSpawn -> ground (%.1f,%.1f,%.1f) ent=%#x", pos.X, pos.Y, pos.Z, s.entityID)
 	} else {
-		// Plane phase: send (0,0,0) in cmd 101 — the client reads the FlightLine from cmd 100.
-		s.player.SpawnPos = message.Vec3{}
-		s.player.SpawnFace = message.Vec3{}
-		s.playerPos = message.Vec3{}
-		log.Printf("[mm-br] prepareBRSpawn -> plane (SpawnPos zeroed for FlightLine) ent=%#x", s.entityID)
+		flight := GetBRFlightLine(m.currentMapID(), 0.0)
+		s.player.SpawnPos = flight.Start
+		s.playerPos = flight.Start
+		dx := flight.End.X - flight.Start.X
+		dz := flight.End.Z - flight.Start.Z
+		length := math.Sqrt(dx*dx + dz*dz)
+		if length > 0 {
+			s.player.SpawnFace = message.Vec3{X: dx / length, Y: 0, Z: dz / length}
+		}
+		log.Printf("[mm-br] prepareBRSpawn -> flight start (%.1f,%.1f,%.1f) ent=%#x", flight.Start.X, flight.Start.Y, flight.Start.Z, s.entityID)
 	}
 }
 
@@ -645,7 +651,9 @@ func (m *Match) stream() {
 		}
 		s.sendVar(packet.CmdGRISync, message.CSGRIMatchPoint(uint8(point)), 1)
 	} else {
-		// In BR, stream the phase and timer without CS round metadata
+		// In BR, stream the phase, timer, and Waiting Island countdown banner
+		state, stateDeadline := m.matchState()
+		s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(state, stateDeadline), 1)
 		s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
 	}
 }
@@ -882,8 +890,8 @@ func (m *Match) enterPrepare(now time.Time) {
 		if m.botEntity == 0 {
 			m.spawnFallbackBot()
 		}
-		// BR gets a longer Waiting Island phase (brWaitDur) before the plane jump
-		m.started = true
+		// BR gets a 30s Waiting Island phase with countdown banner before the plane jump
+		m.started = false
 		m.enter(now, phPrepare, brWaitDur)
 		log.Printf("[mm-br] BR Waiting Island phase: %v before plane jump", brWaitDur)
 		return
