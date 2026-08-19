@@ -14,7 +14,7 @@ function handleGetEPInfo(reqObj, ctx) {
   if (!account) return {};
 
   const now = Math.floor(Date.now() / 1000);
-  // EP season id must be one the 1.70.4 client knows, otherwise the reward track
+  // EP season id must be one the 1.70.x client knows, otherwise the reward track
   // renders empty (only the challenge list shows). Override via EP_EVENT_ID env.
   const epEventId = account.ep_event_id || Number(process.env.EP_EVENT_ID) || 45;
   const count = account.ep_badge_count || 999;

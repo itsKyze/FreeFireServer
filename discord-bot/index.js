@@ -2,7 +2,7 @@
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
 
-const { Client, GatewayIntentBits, Collection, EmbedBuilder, ActivityType } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, EmbedBuilder, ActivityType, REST, Routes } = require('discord.js');
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
@@ -149,8 +149,15 @@ client.once('ready', async () => {
     const role = guild.roles.cache.get(ADMIN_ROLE_ID);
     console.log(`[BOT] Admin role: ${role ? role.name : 'NOT FOUND'}`);
     console.log(`[BOT] Guild members: ${guild.memberCount}`);
+
+    // ── Auto-register slash commands ──
+    const rest = new REST({ version: '10' }).setToken(BOT_TOKEN);
+    const body = client.commands.map(cmd => cmd.data.toJSON());
+    console.log(`[BOT] Registering ${body.length} slash commands...`);
+    await rest.put(Routes.applicationGuildCommands(client.user.id, GUILD_ID), { body });
+    console.log(`[BOT] ${body.length} slash commands registered successfully.`);
   } catch (e) {
-    console.warn(`[BOT] Could not fetch guild: ${e.message}`);
+    console.error(`[BOT] Failed to register slash commands: ${e.message}`);
   }
 });
 

@@ -292,7 +292,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       ? decryptPayload(req.body.payload, sessionKey)
       : req.body || {};
 
-    const resp = { success: true, message: 'Key renewed successfully! | تم تجديد المفتاح بنجاح!' };
+    const resp = { success: true, message: 'Key renewed successfully!' };
     return res.status(200).json(sessionKey ? encryptResponse(resp, sessionKey) : resp);
   }));
 
@@ -306,7 +306,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       ? decryptPayload(req.body.payload, sessionKey)
       : req.body || {};
 
-    const resp = { success: true, message: 'Password changed successfully! | تم تغيير كلمة المرور بنجاح!' };
+    const resp = { success: true, message: 'Password changed successfully!' };
     return res.status(200).json(sessionKey ? encryptResponse(resp, sessionKey) : resp);
   }));
 

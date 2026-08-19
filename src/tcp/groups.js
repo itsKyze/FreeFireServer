@@ -466,7 +466,7 @@ function invite(account, inviteeId, gateway, reqObj = {}) {
       // Direct 1-on-1 player invitation
       gateway.notify(targetUid, EProtocol.GROUP, EGroup.INVITE_NTF, 'tcp.GroupInviteNtf', inviteNtf);
     } else if (inviteChannelType === 1 || inviteChannelType === 2 || targetUid === 0) {
-      // World / Guild Recruitment Broadcast (تجنيد / دعوة الفريق إلى العالمية والرابطة)
+      // World / Guild Recruitment Broadcast
       const sel = account.selected_items || {};
       const briefProfile = {
         nickname: String(account.nickname || 'Player'),

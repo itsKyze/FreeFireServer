@@ -48,16 +48,16 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
         (config.maintenance && config.maintenance.enabled === true);
     const isServerOpen = !isMaintenance;
     const maintenanceAnnouncement = isMaintenance
-        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Le serveur sera bientôt prêt.\nالخادم سيكون جاهزاً قريباً - صيانة السيرفر 🛠')
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Server is under maintenance. Please try again later.')
         : '';
     const maintenanceRegion = isMaintenance
-        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Le serveur sera bientôt prêt / الخادم سيكون جاهزاً قريباً 🛠')
+        ? (process.env.MAINTENANCE_ANNOUNCEMENT || (config.maintenance && config.maintenance.announcement) || 'Server is under maintenance. Please try again later.')
         : '';
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
-    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Le serveur sera bientôt prêt / الخادم سيكون جاهزاً قريباً' : '');
+    const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Server is under maintenance.' : '');
 
     // Report the server's REAL version (GAME_VERSION) so a base 1.70.0 client
-    // downloads the 1.70.4 hot-update packages from cdn_url and runs the full
+    // downloads the 1.70.x hot-update packages from cdn_url and runs the full
     // build. Do NOT echo the client's ?version= — that hides the update and the
     // client stays on its base version forever.
     const clientReportedVersion = version;
@@ -66,7 +66,7 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
-        "billboard_msg": isMaintenance ? (maintenanceAnnouncement || "الخادم في وضع صيانة حالياً") : billboardMsg,
+        "billboard_msg": isMaintenance ? (maintenanceAnnouncement || "Server is under maintenance.") : billboardMsg,
         "cdn_url": process.env.CDN_URL || "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
         "client_ip": requestIp,
         "code": 0,

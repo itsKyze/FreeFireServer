@@ -102,14 +102,14 @@ function getMembers(key) {
 
 // Push ChatMutedTTLNtf(ttl=0) to tell the client the player is NOT muted.
   // Without this signal the client keeps the chat send button locked even after
-  // a successful JOIN_CHANNEL, so text messages, quick-chat ("حجز") and emojis
+  // a successful JOIN_CHANNEL, so text messages, quick-chat and emojis
   // never get dispatched.
   function pushUnmuted(gateway, uid) {
     if (!gateway || !gateway.notifyRaw) return;
     const T = lookup('tcp.ChatMutedTTLNtf');
     if (!T) return;
     const payload = Buffer.from(T.encode(T.fromObject({ ttl: 0 })).finish());
-    // Subcmd 6 on CHANNEL protocol = ChatMutedTTLNtf in the 1.70.4 client
+    // Subcmd 6 on CHANNEL protocol = ChatMutedTTLNtf in the 1.70.x client
     gateway.notifyRaw(uid, EProtocol.CHANNEL, 6, payload, 0);
   }
 
