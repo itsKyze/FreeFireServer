@@ -131,15 +131,25 @@ const (
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
 // (clock only) — the setup gaps and the intro-wait window are silent, matching the old code.
-func griPhase(ph csPhase) (uint16, bool) {
+func (m *Match) griPhase(ph csPhase) (uint16, bool) {
+	if m.isBR() {
+		switch ph {
+		case phSetupBind, phSetupGap, phSetupWait, phPrepare:
+			// In Battle Royale, Waiting Island is Phase 0 (CSPhaseWaiting) so the client renders
+			// the top Waiting Island countdown banner ("Match starts in XXs") until BattleStart.
+			return message.CSPhaseWaiting, true
+		case phFight, phMatchEndPause:
+			return message.CSPhaseFight, true
+		case phMatchEnd, phCancelled:
+			return message.CSPhasePost, true
+		default:
+			return 0, false
+		}
+	}
 	switch ph {
 	case phSetupWait:
 		return message.CSPhaseWaiting, true
 	case phCancelled:
-		// Stay in Prepare (unfrozen, at the gate), NOT Fight: the field-3 phase countdown then renders the
-		// 10s cancel timer (param - CurrentServerTime). Fight put the client on the SafeZone round timer,
-		// which — with no zone during the cancel — showed a garbage ~34000-minute value. The "Match cancelled"
-		// text + its authoritative 10s ride field 5 (state 2 / CutShort).
 		return message.CSPhasePrepare, true
 	case phPrepare:
 		return message.CSPhasePrepare, true
@@ -602,32 +612,33 @@ func (m *Match) run() {
 }
 
 // stream broadcasts the current phase's GRI + PRI for one tick (nothing during the silent
+// stream broadcasts the current phase's GRI + PRI for one tick (nothing during the silent
 // setup/intro-wait windows). Mirrors the old streamPhase inner body; sendVar fans out (Step 2).
 func (m *Match) stream() {
 	s := m.s
-	phase, ok := griPhase(m.phase)
+	phase, ok := m.griPhase(m.phase)
 	if !ok {
 		return // silent window (clock only)
 	}
 	param := m.phaseParam()
-	if m.phase == phSetupWait {
-		param = 0 // the brief Waiting intro shows no phase countdown
+	if m.phase == phSetupWait && !m.isBR() {
+		param = 0 // the brief Waiting intro shows no phase countdown in CS
 	}
-	// Held Prepare (waiting) and phCancelled both use phaseParam() as the field-3 countdown deadline so the
-	// client renders the REAL remaining seconds (param - CurrentServerTime): ~30s while waiting for players,
-	// then ~10s while cancelling. The old param=65000 "hold the buy timer high" hack rendered as a ~1083-min
-	// timer once match mode 6 made the phase-countdown HUD exist. phaseParam stays constant across a held
-	// phase (fixed deadline), so it doesn't re-fire the client's phase-change handler each tick.
-	state, stateDeadline := m.matchState()
 	s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
-	s.sendVar(packet.CmdGRISync, message.CSGRIInit(m.settings.maxRound, uint8(m.round-1)), 1) // fields 1,2 (round config)
-	s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(state, stateDeadline), 1)            // field 5 (waiting/cancel overlay)
-	s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
-	point := 0
-	if m.teamScore[0] == m.settings.roundsToWin-1 || m.teamScore[1] == m.settings.roundsToWin-1 {
-		point = 1 // next round is the decider
+	if !m.isBR() {
+		state, stateDeadline := m.matchState()
+		s.sendVar(packet.CmdGRISync, message.CSGRIInit(m.settings.maxRound, uint8(m.round-1)), 1) // fields 1,2 (round config)
+		s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(state, stateDeadline), 1)            // field 5 (waiting/cancel overlay)
+		s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
+		point := 0
+		if m.teamScore[0] == m.settings.roundsToWin-1 || m.teamScore[1] == m.settings.roundsToWin-1 {
+			point = 1 // next round is the decider
+		}
+		s.sendVar(packet.CmdGRISync, message.CSGRIMatchPoint(uint8(point)), 1)
+	} else {
+		// In BR, stream the phase and timer without CS round metadata
+		s.sendVar(packet.CmdGRISync, message.CSGRIPhase(phase, param), 1)
 	}
-	s.sendVar(packet.CmdGRISync, message.CSGRIMatchPoint(uint8(point)), 1)
 }
 
 // streamClock streams cmd 1000 (server clock) to every human in the roster so the CS countdowns
