@@ -340,7 +340,25 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
 
       const enriched = await Promise.all(rows.map(async (g) => {
         const acc = accounts.findByOpenId ? await accounts.findByOpenId(g.open_id) : null;
-        return { ...g, nickname: acc?.nickname, banned: acc?.banned, ban_reason: acc?.ban_reason, authorized: acc?.authorized };
+        let gameAcc = null;
+        try {
+          if (guests.getGameAccountByOpenId) {
+            gameAcc = await guests.getGameAccountByOpenId(g.open_id);
+          }
+        } catch (e) {}
+        const nickname = (acc && acc.nickname) || (gameAcc && gameAcc.nickname) || g.dc_handle || '';
+        const email = g.dc_email || g.email || '';
+        const registered = g.registered_at || g.created_at || '';
+        return {
+          ...g,
+          email,
+          nickname,
+          registered,
+          registered_at: registered,
+          banned: acc?.banned || false,
+          ban_reason: acc?.ban_reason || '',
+          authorized: acc?.authorized !== false,
+        };
       }));
 
       res.json({ players: enriched, total, page, limit });
@@ -352,25 +370,46 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   app.get('/admin/api/players/:uid', requireAuth, async (req, res) => {
     try {
       const uid = req.params.uid;
-      const allGuests = [];
-      const maxUid = guests.currentMaxUid ? await guests.currentMaxUid() : 0;
-
       let found = null;
-      for (let i = 10000001; i <= Math.min(10000001 + 500, maxUid); i++) {
-        const openId = `user-${i}`;
-        try {
-          const g = await guests.findByOpenId(openId);
-          if (g && String(g.uid) === String(uid)) {
-            found = g;
-            break;
-          }
-        } catch (e) {}
+      if (guests.search) {
+        const matches = await guests.search({ limit: 1, filter: String(uid) });
+        found = matches.find(m => String(m.uid) === String(uid)) || null;
+      }
+      if (!found) {
+        const maxUid = guests.currentMaxUid ? await guests.currentMaxUid() : 0;
+        for (let i = 10000001; i <= Math.min(10000001 + 500, maxUid); i++) {
+          const openId = `user-${i}`;
+          try {
+            const g = await guests.findByOpenId(openId);
+            if (g && String(g.uid) === String(uid)) {
+              found = g;
+              break;
+            }
+          } catch (e) {}
+        }
       }
 
       if (!found) return res.status(404).json({ error: 'Player not found' });
 
       const acc = accounts.findByOpenId ? await accounts.findByOpenId(found.open_id) : null;
-      res.json({ player: { ...found, nickname: acc?.nickname, banned: acc?.banned, ban_reason: acc?.ban_reason, authorized: acc?.authorized } });
+      let gameAcc = null;
+      try {
+        if (guests.getGameAccountByOpenId) {
+          gameAcc = await guests.getGameAccountByOpenId(found.open_id);
+        }
+      } catch (e) {}
+      const nickname = (acc && acc.nickname) || (gameAcc && gameAcc.nickname) || found.dc_handle || '';
+      res.json({
+        player: {
+          ...found,
+          email: found.dc_email || found.email || '',
+          nickname,
+          registered: found.registered_at || found.created_at || '',
+          banned: acc?.banned || false,
+          ban_reason: acc?.ban_reason || '',
+          authorized: acc?.authorized !== false,
+        },
+      });
     } catch (e) {
       res.status(500).json({ error: e.message });
     }

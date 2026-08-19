@@ -13,7 +13,7 @@
 // The columns exposed to callers (== the Mongo AUTH_PROJECTION).
 const SELECT_COLS =
   'open_id, uid, dc_id, dc_handle, dc_email, access_token, refresh_token, ' +
-  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform, game_role';
+  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform, game_role, registered_at, last_login';
 
 function mapGuest(row) {
   if (!row) return null;
@@ -32,6 +32,8 @@ function mapGuest(row) {
     password_hash: row.password_hash,
     platform: row.platform == null ? null : Number(row.platform),
     game_role: row.game_role == null ? 0 : Number(row.game_role),
+    registered_at: row.registered_at,
+    last_login: row.last_login,
   };
 }
 
@@ -41,6 +43,18 @@ function createGuestsRepoPg({ pool, schema }) {
   async function one(sql, params) {
     const { rows } = await pool.query(sql, params);
     return mapGuest(rows[0]);
+  }
+
+  async function getGameAccountByOpenId(openId) {
+    try {
+      const { rows } = await pool.query(
+        'SELECT account_id, open_id, nickname FROM public.accounts WHERE open_id = $1 LIMIT 1',
+        [openId]
+      );
+      return rows[0] || null;
+    } catch (e) {
+      return null;
+    }
   }
 
   async function findByDcId(dcId) {
@@ -205,6 +219,7 @@ function createGuestsRepoPg({ pool, schema }) {
     search,
     count,
     setGameRole,
+    getGameAccountByOpenId,
   };
 }
 

@@ -63,6 +63,9 @@ async function handleMajorLogin(reqObj, ctx) {
   // If the auth guest has a game_role (e.g. Discord admin), apply it.
   if (authStore.isEnabled()) {
     try {
+      if (account.nickname) {
+        await authStore.updateNickname(openId, account.nickname);
+      }
       const guest = await authStore.guestByOpenId(openId);
       if (guest && guest.game_role && Number(guest.game_role) > 0) {
         const gr = Number(guest.game_role);

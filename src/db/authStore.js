@@ -89,10 +89,27 @@ async function accountByOpenId(openId) {
   return rows[0] || null;
 }
 
+async function updateNickname(openId, nickname) {
+  ensure();
+  if (!enabled || !openId || !nickname) return;
+  try {
+    await runQuery(
+      `UPDATE ${schema}.accounts SET nickname = $2 WHERE open_id = $1`,
+      [openId, nickname]
+    );
+    await runQuery(
+      `UPDATE ${schema}.guests SET dc_handle = $2 WHERE open_id = $1 AND (dc_handle IS NULL OR dc_handle = '')`,
+      [openId, nickname]
+    );
+  } catch (e) {
+    logger.warn(`[authStore] updateNickname failed: ${e.message}`);
+  }
+}
+
 async function close() {
   if (pool && pool.end) {
     try { await pool.end(); } finally { pool = null; enabled = false; }
   }
 }
 
-module.exports = { isEnabled, guestByOpenId, accountByOpenId, close };
+module.exports = { isEnabled, guestByOpenId, accountByOpenId, updateNickname, close };
