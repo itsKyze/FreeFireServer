@@ -11,11 +11,9 @@
 const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
-// GroupMemberInfo.role (field 14) — client interprets:
-// 2 = HOST/CAPTAIN (shows START button + crown + enables mode select)
-// 1 = MEMBER (shows READY button)
-const ROLE_CAPTAIN = 2;  // role=2 → START button + crown for captain
-const ROLE_MEMBER = 1;   // role=1 → READY button for normal members
+// GroupMemberInfo.role (field 14)
+const ROLE_CAPTAIN = 0;  // 0 = default (Captain at index 0)
+const ROLE_MEMBER = 1;   // 1 = member
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
@@ -172,9 +170,9 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    // ready=true → Captain is ready/prepared in lobby (client shows START button)
-    hostMember.ready = true;
-    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, true));
+    // ready=false → Captain is in idle lobby state (shows START button)
+    hostMember.ready = false;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
   }
   for (const m of otherMembers) {
     m.role = ROLE_MEMBER;
@@ -294,7 +292,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: true } // Creator is Captain (ready=true -> START button)
+      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (ready=false -> START button)
     ]
   };
 
