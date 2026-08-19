@@ -658,33 +658,33 @@ func (m *Match) spawnAirDrop() {
 }
 
 // GetBRFlightLine returns the airplane flight path trajectory for a BR map.
-// Start and End vectors define the line across the island at altitude Y=350m.
+// Start and End vectors define the line across the island at altitude Y=300m.
 // startTime is the server game time (in seconds) when the flight starts.
 func GetBRFlightLine(mapID uint32, startTime float32) *message.FlightLine {
 	var start, end message.Vec3
-	altitude := 350.0
-	speed := float32(45.0)
+	altitude := 300.0
+	speed := float32(40.0)
 
 	switch mapID {
-	case 1, 0: // Bermuda
-		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
-		end = message.Vec3{X: 1600.0, Y: altitude, Z: 800.0}
-	case 2: // Purgatory
-		start = message.Vec3{X: -700.0, Y: altitude, Z: -700.0}
-		end = message.Vec3{X: 800.0, Y: altitude, Z: 800.0}
+	case 1, 0: // Bermuda (crosses Sentosa -> Peak -> Observatory)
+		start = message.Vec3{X: 1150.0, Y: altitude, Z: -450.0}
+		end = message.Vec3{X: -150.0, Y: altitude, Z: 550.0}
+	case 2: // Purgatory (crosses Brasilia -> Moathouse)
+		start = message.Vec3{X: 450.0, Y: altitude, Z: -600.0}
+		end = message.Vec3{X: -350.0, Y: altitude, Z: 500.0}
 	case 3, 6: // Bermuda Remastered
-		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
-		end = message.Vec3{X: 1600.0, Y: altitude, Z: 800.0}
+		start = message.Vec3{X: 1150.0, Y: altitude, Z: -450.0}
+		end = message.Vec3{X: -150.0, Y: altitude, Z: 550.0}
 	case 4: // Kalahari
-		start = message.Vec3{X: -500.0, Y: altitude, Z: -500.0}
-		end = message.Vec3{X: 600.0, Y: altitude, Z: 600.0}
+		start = message.Vec3{X: -300.0, Y: altitude, Z: -350.0}
+		end = message.Vec3{X: 400.0, Y: altitude, Z: 450.0}
 	case 5: // Alpine
-		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
-		end = message.Vec3{X: 800.0, Y: altitude, Z: 800.0}
+		start = message.Vec3{X: 500.0, Y: altitude, Z: -400.0}
+		end = message.Vec3{X: -400.0, Y: altitude, Z: 500.0}
 	default:
 		c := GetBRMapCenter(mapID)
-		start = message.Vec3{X: c.X - 1000.0, Y: altitude, Z: c.Z - 1000.0}
-		end = message.Vec3{X: c.X + 1000.0, Y: altitude, Z: c.Z + 1000.0}
+		start = message.Vec3{X: c.X + 600.0, Y: altitude, Z: c.Z - 600.0}
+		end = message.Vec3{X: c.X - 600.0, Y: altitude, Z: c.Z + 600.0}
 	}
 
 	return &message.FlightLine{

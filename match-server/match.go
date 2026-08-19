@@ -467,10 +467,14 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 	log.Printf("[mm-udp] reconnectTakeover: re-routed ent=%#x to conn %v (mid=%d, phase=%v)",
 		old.entityID, old.remote, old.player.MatchID, m.phase)
 
-	// BR: set the authoritative spawn on the player object before reissueJoin sends cmd 101.
+	// BR: zero out SpawnPos so cmd 101 sends (0,0,0) — the client reads the FlightLine from
+	// cmd 100 to position itself on the airplane. Sending an explicit plane position here forces
+	// the client to spawn the pawn at that world position and drop it in free-fall.
 	if m.isBR() {
 		old.brLanded = false
-		m.prepareBRSpawn(old)
+		old.player.SpawnPos = message.Vec3{}
+		old.player.SpawnFace = message.Vec3{}
+		old.playerPos = message.Vec3{}
 	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
@@ -512,19 +516,24 @@ func (m *Match) reissueJoin(s *session) {
 	m.broadcastZoneIndex() // name the current city in the round-intro UI
 }
 
-// prepareBRSpawn sets the player's spawn transform for Battle Royale before cmd 101 is built.
+// prepareBRSpawn sets the player's spawn for Battle Royale.
+// During the plane phase, SpawnPos is zeroed so cmd 101 lets the client use the FlightLine.
+// After the land deadline, we force-land the player to a ground position.
 func (m *Match) prepareBRSpawn(s *session) {
 	landing := !m.brLandDeadline.IsZero() && !time.Now().Before(m.brLandDeadline) // plane phase over?
-	pos, face := GetBRPlaneSpawn(s.player.MapID, int(s.slot)-1)
-	what := "plane"
 	if landing {
-		pos, face = GetBRGroundLanding(s.player.MapID, int(s.slot)-1)
-		what = "ground"
+		pos, face := GetBRGroundLanding(s.player.MapID, int(s.slot)-1)
+		s.player.SpawnPos = pos
+		s.player.SpawnFace = face
+		s.playerPos = pos
+		log.Printf("[mm-br] prepareBRSpawn -> ground (%.1f,%.1f,%.1f) ent=%#x", pos.X, pos.Y, pos.Z, s.entityID)
+	} else {
+		// Plane phase: send (0,0,0) in cmd 101 — the client reads the FlightLine from cmd 100.
+		s.player.SpawnPos = message.Vec3{}
+		s.player.SpawnFace = message.Vec3{}
+		s.playerPos = message.Vec3{}
+		log.Printf("[mm-br] prepareBRSpawn -> plane (SpawnPos zeroed for FlightLine) ent=%#x", s.entityID)
 	}
-	s.player.SpawnPos = pos
-	s.player.SpawnFace = face
-	s.playerPos = pos
-	log.Printf("[mm-br] prepareBRSpawn -> %s (%.1f,%.1f,%.1f) ent=%#x", what, pos.X, pos.Y, pos.Z, s.entityID)
 }
 
 // teleportBRPlayer sends the authoritative CmdTeleport after the client pawn has been bound.
