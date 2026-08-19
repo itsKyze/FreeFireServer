@@ -623,24 +623,6 @@ func (m *Match) spawnAirDrop() {
 		runtime: 0,
 	})
 
-	// Gloo Walls x3
-	glooUID := m.nextUID()
-	box.items = append(box.items, lootItem{
-		unique:  glooUID,
-		data:    1201,
-		count:   3,
-		runtime: 0,
-	})
-
-	// Medkit x3
-	medUID := m.nextUID()
-	box.items = append(box.items, lootItem{
-		unique:  medUID,
-		data:    101,
-		count:   3,
-		runtime: 3,
-	})
-
 	m.containers[boxID] = box
 
 	// Convert loot items to wire pickup format
@@ -711,19 +693,13 @@ func (m *Match) spawnBRInitialMapLoot() {
 		})
 		box.items = append(box.items, lootItem{
 			unique:  m.nextUID(),
-			data:    101, // Medkit
-			count:   2,
-			runtime: 2,
-		})
-		box.items = append(box.items, lootItem{
-			unique:  m.nextUID(),
-			data:    1201, // Gloo Wall
-			count:   2,
+			data:    302, // Lvl 2 Vest
+			count:   1,
 			runtime: 0,
 		})
 		box.items = append(box.items, lootItem{
 			unique:  m.nextUID(),
-			data:    302, // Lvl 2 Vest
+			data:    305, // Lvl 2 Helmet
 			count:   1,
 			runtime: 0,
 		})

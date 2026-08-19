@@ -234,35 +234,29 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	pos := message.Vec3{X: float64(x) / 1000, Y: float64(y) / 1000, Z: float64(z) / 1000}
 	s.playerPos = pos
 	// BR landing detection: after the plane jump the client flies the plane path, jumps, and
-	// parachutes down. Once its reported Y drops to the map's ground band (below the plane, above
-	// a through-the-map fall), mark it REALLY landed — so the server skips the force-land fallback
-	// and won't teleport it back to a fixed ground drop. Gated on the plane jump having fired
-	// (brLandDeadline set) so the Waiting Island (Y≈24, deadline zero) can't false-trigger it.
+	// parachutes down. Once its reported Y drops to the map's ground band (Y < 30.0m),
+	// mark it REALLY landed — so the server skips the force-land fallback and skydive ends.
 	if !s.brLanded && s.match != nil && s.match.isBR() && !s.match.brLandDeadline.IsZero() &&
-		pos.Y >= 0.0 && pos.Y < 100.0 {
+		pos.Y >= 0.0 && pos.Y < 30.0 {
 		s.brLanded = true
 		s.highestFallY = pos.Y
-		log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skip force-land",
+		log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skydive/parachute complete",
 			s.entityID, pos.X, pos.Y, pos.Z)
 	}
 
-	// Fall damage: active only AFTER initial landing (skydiving/parachuting exempt) and when not on zipline
+	// Fall damage: active only AFTER initial skydive landing and when not on zipline
 	if s.brLanded && !s.onZipline && s.match != nil && s.match.isBR() {
 		if pos.Y > s.highestFallY {
 			s.highestFallY = pos.Y
-		} else if s.highestFallY > pos.Y+6.0 {
+		} else if s.highestFallY-pos.Y > 8.5 {
 			fallDist := s.highestFallY - pos.Y
-			if fallDist > 7.5 {
-				fallDmg := uint16((fallDist - 7.5) * 8.0)
-				if fallDmg > 120 {
-					fallDmg = 120
-				}
-				s.match.applyDamage(s.entityID, 0, fallDmg, 0)
-				log.Printf("[mm-br] Fall damage: ent=%#x fell %.1fm -> took %d dmg", s.entityID, fallDist, fallDmg)
+			fallDmg := uint16((fallDist - 8.5) * 10.0)
+			if fallDmg > 120 {
+				fallDmg = 120
 			}
 			s.highestFallY = pos.Y
-		} else {
-			s.highestFallY = pos.Y
+			s.match.applyDamage(s.entityID, 0, fallDmg, 0)
+			log.Printf("[mm-br] Fall damage: ent=%#x fell %.1fm -> took %d dmg", s.entityID, fallDist, fallDmg)
 		}
 	}
 	// Keep the state body for the relay batch. Upstream = id(4) + 36-byte core (pos..aim); the
