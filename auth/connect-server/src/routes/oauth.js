@@ -92,8 +92,11 @@ module.exports = function registerOAuthRoutes(app, { guests }) {
   // The original endpoint bridges the fbconnect access token into an
   // OAuth-shaped response for the SDK. Here it just re-serves the stored
   // token pair after validating it.
-  app.post('/oauth/token/facebook/exchange', rateLimit, asyncHandler(async (req, res) => {
-    const fbToken = req.body && req.body.facebook_access_token;
+  app.all('/oauth/token/facebook/exchange', rateLimit, asyncHandler(async (req, res) => {
+    const b = req.body || {};
+    const q = req.query || {};
+    const authHeader = req.headers.authorization ? req.headers.authorization.replace(/^Bearer\s+/i, '') : null;
+    const fbToken = b.facebook_access_token || b.access_token || b.token || q.facebook_access_token || q.access_token || q.token || authHeader;
     if (!fbToken) return oauthInvalidGrant(res);
 
     const result = await validateAccessToken(guests, fbToken);
@@ -102,19 +105,23 @@ module.exports = function registerOAuthRoutes(app, { guests }) {
     const user = result.user;
     const platform = typeof user.platform === 'number' ? user.platform : 3;
     return res.status(200).json({
-      access_token: user.access_token,
+      status: 0,
       code: 0,
+      result: 0,
+      open_id: user.open_id,
+      openid: user.open_id,
+      access_token: user.access_token,
       create_time: user.create_time,
       expires_in: 1_296_000,
       expiry_time: user.access_expiry,
       main_active_platform: platform,
-      open_id: user.open_id,
       platform,
       refresh_expiry_time: user.refresh_expiry,
       refresh_token: user.refresh_token,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
       token_type: 'Bearer',
       uid: Number(user.uid),
+      account_id: Number(user.uid),
     });
   }));
 };

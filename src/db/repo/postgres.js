@@ -31,6 +31,7 @@ function rowToAccount(row) {
 // The denormalised columns extracted from the account doc, kept in sync on save.
 function denorm(account) {
   return {
+    open_id: account.open_id ?? null,
     open_id_type: account.open_id_type ?? null,
     nickname: account.nickname ?? null,
     region: account.region ?? null,
@@ -99,12 +100,12 @@ class PostgresRepo {
     const d = denorm(account);
     await this.pool.query(
       `UPDATE accounts SET
-         open_id_type=$2, nickname=$3, region=$4, language=$5, device_id=$6,
-         client_version=$7, level=$8, clan_id=$9, last_login_at=$10,
-         token=$11, token_created_at=$12, state=$13::jsonb
+         open_id=$2, open_id_type=$3, nickname=$4, region=$5, language=$6, device_id=$7,
+         client_version=$8, level=$9, clan_id=$10, last_login_at=$11,
+         token=$12, token_created_at=$13, state=$14::jsonb
        WHERE account_id=$1`,
       [
-        accountId, d.open_id_type, d.nickname, d.region, d.language, d.device_id,
+        accountId, d.open_id, d.open_id_type, d.nickname, d.region, d.language, d.device_id,
         d.client_version, d.level, d.clan_id, account.last_login_at, d.token,
         d.token_created_at, JSON.stringify(account)
       ]

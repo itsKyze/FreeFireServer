@@ -95,21 +95,19 @@ function deriveOpenId(credential) {
 // when no device identifier is present at all.
 function credentialFromReq(req, method) {
   const b = req.body || {};
-
-  const stable = b.device_id || b.guest_id;
-  if (stable) return stable;
+  const q = req.query || {};
 
   switch (method) {
-    case 'facebook': return b.facebook_access_token || b.access_token || b.token;
-    case 'google':   return b.google_access_token   || b.access_token || b.token;
-    case 'line':     return b.line_access_token      || b.access_token || b.token;
-    case 'twitter':  return b.twitter_access_token   || b.access_token || b.token;
-    case 'wechat':   return b.wechat_access_token    || b.access_token || b.token;
-    case 'vk':       return b.vk_access_token        || b.access_token || b.token;
-    case 'garena':   return b.access_token || b.token;
+    case 'facebook': return b.facebook_access_token || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'google':   return b.google_access_token   || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'line':     return b.line_access_token      || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'twitter':  return b.twitter_access_token   || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'wechat':   return b.wechat_access_token    || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'vk':       return b.vk_access_token        || b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
+    case 'garena':   return b.access_token || b.token || q.access_token || b.device_id || b.guest_id;
     case 'guest':
     default:
-      return b.uid || b.open_id;
+      return b.device_id || b.guest_id || b.uid || b.open_id || q.device_id;
   }
 }
 
@@ -275,21 +273,92 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
     });
   }));
 
-  app.get('/oauth/logout', rateLimit, asyncHandler(async (req, res) => {
-    const accessToken = req.query.access_token;
-    const refreshToken = req.query.refresh_token;
-    if (!accessToken || !refreshToken) {
-      return res.status(200).json({ success: 'true' });
+  app.all('/oauth/logout', rateLimit, asyncHandler(async (req, res) => {
+    const accessToken = req.query.access_token || (req.body && req.body.access_token);
+    const refreshToken = req.query.refresh_token || (req.body && req.body.refresh_token);
+    if (!accessToken && !refreshToken) {
+      return res.status(200).json({ success: 'true', result: 0 });
     }
-    const user = await guests.findByAccessAndRefreshToken(accessToken, refreshToken);
-    if (!user) return res.status(200).json({ success: 'true' });
-    await guests.clearTokens(user.open_id);
-    return res.status(200).json({ result: 0 });
+    let user = null;
+    if (accessToken && refreshToken) {
+      user = await guests.findByAccessAndRefreshToken(accessToken, refreshToken);
+    }
+    if (!user && accessToken) {
+      user = await guests.findByAccessToken(accessToken);
+    }
+    if (!user && refreshToken) {
+      user = await guests.findByRefreshToken(refreshToken);
+    }
+    if (user) {
+      await guests.clearTokens(user.open_id);
+    }
+    return res.status(200).json({ result: 0, success: 'true' });
   }));
 
   // --- Social / token exchanges --------------------------------------------
-  // Each one derives a unique open_id from the platform credential.
+  // Resolves the existing player if they already have an issued access_token/session,
+  // otherwise provisions/derives a stable open_id and registers them.
   const socialExchange = (method) => async (req, res) => {
+    const b = req.body || {};
+    const q = req.query || {};
+    const authHeader = req.headers.authorization ? req.headers.authorization.replace(/^Bearer\s+/i, '') : null;
+    const token = b.facebook_access_token || b.google_access_token || b.access_token || b.token || q.access_token || q.token || authHeader;
+    const refreshToken = b.refresh_token || q.refresh_token;
+    const explicitOpenId = b.open_id || b.openid || q.open_id;
+
+    let user = null;
+    if (token) {
+      user = await guests.findByAccessToken(token);
+    }
+    if (!user && refreshToken) {
+      user = await guests.findByRefreshToken(refreshToken);
+    }
+    if (!user && explicitOpenId) {
+      user = await guests.findByOpenId(explicitOpenId);
+    }
+
+    if (user) {
+      if (user.renovation === true) {
+        return res.status(200).json({ error: 'invalid_grant', code: 2017 });
+      }
+      const now = nowSeconds();
+      const { platform, main_active_platform } = platformForMethod(method);
+      if (user.platform !== platform && guests.updatePlatform) {
+        await guests.updatePlatform(user.open_id, platform);
+      }
+      let tokenSet;
+      if (!user.access_token || (user.access_expiry && now >= user.access_expiry)) {
+        tokenSet = await issueTokens(guests, user.open_id, { ip: req.ip, now });
+      } else {
+        tokenSet = {
+          access_token: user.access_token,
+          refresh_token: user.refresh_token,
+          create_time: user.create_time || now,
+          access_expiry: user.access_expiry,
+          refresh_expiry: user.refresh_expiry,
+        };
+      }
+      return res.status(200).json({
+        status: 0,
+        code: 0,
+        result: 0,
+        open_id: user.open_id,
+        openid: user.open_id,
+        access_token: tokenSet.access_token,
+        refresh_token: tokenSet.refresh_token,
+        expiry_time: tokenSet.access_expiry,
+        expires_in: Math.max(0, tokenSet.access_expiry - now),
+        refresh_expiry_time: tokenSet.refresh_expiry,
+        token_type: 'Bearer',
+        platform,
+        main_active_platform,
+        uid: Number(user.uid),
+        account_id: Number(user.uid),
+        scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],
+        create_time: tokenSet.create_time,
+      });
+    }
+
     const credential = credentialFromReq(req, method);
     const openId = deriveOpenId(credential);
     const payload = await loginOrRegister(guests, accounts, openId, method, req);
