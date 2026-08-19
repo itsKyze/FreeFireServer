@@ -753,6 +753,7 @@ function createFromLogin(loginReqObj) {
 module.exports = {
   DEFAULT_PLAYER,
   DEFAULT_REGION,
+  GUEST_OPEN_ID,
   deriveOpenId,
   getByToken,
   getById,

@@ -13,7 +13,23 @@ const gate = require('./_authGate');
 const authStore = require('../db/authStore');
 
 async function handleMajorRegister(reqObj, ctx) {
-  const openId = player.deriveOpenId(reqObj);
+  let openId = player.deriveOpenId(reqObj);
+
+  // Recover the real open_id from the login_token when the client only sends a
+  // login_token (re-login after logout). Keying the account by its real open_id
+  // keeps the same account across sessions instead of minting a new one.
+  if (openId === player.GUEST_OPEN_ID && authStore.isEnabled()) {
+    try {
+      const loginToken = reqObj.login_token || reqObj.access_token || '';
+      const guest = loginToken ? await authStore.guestByAccessToken(loginToken) : null;
+      if (guest && guest.open_id) {
+        ctx.logger.info(`[login] MajorRegister recovered open_id=${guest.open_id} from login_token`);
+        openId = guest.open_id;
+      }
+    } catch (e) {
+      ctx.logger.warn(`[login] MajorRegister open_id recovery failed (non-fatal): ${e.message}`);
+    }
+  }
 
   // Registration hardening. NOTE: this request is a PlatformRegisterReq, which
   // carries NEITHER client_version NOR signature_md5 (those live on LoginReq /
@@ -30,7 +46,9 @@ async function handleMajorRegister(reqObj, ctx) {
   const banned = await gate.checkBan(openId, null);
   if (banned) return gate.reject(ctx, banned);
 
-  const account = await getRepo().createFromLogin(reqObj);
+  // Force createFromLogin to key the account by the (possibly recovered) openId,
+  // otherwise it falls back to GUEST_OPEN_ID and mints a new account.
+  const account = await getRepo().createFromLogin({ ...(reqObj || {}), open_id: openId });
 
   // If the auth guest has a game_role (e.g. Discord admin), apply it.
   if (authStore.isEnabled()) {

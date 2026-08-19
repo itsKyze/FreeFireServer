@@ -76,6 +76,20 @@ async function guestByOpenId(openId) {
   return rows[0] || null;
 }
 
+// Look up a guest by its access_token (the game client's login_token). Used
+// by the login handlers to recover the real open_id when the client only sends
+// a login_token (e.g. re-login after logout) but no stable open_id.
+async function guestByAccessToken(accessToken) {
+  ensure();
+  if (!enabled || !accessToken) return null;
+  const { rows } = await runQuery(
+    `SELECT open_id, uid, access_token, renovation, access_expiry, game_role
+       FROM ${schema}.guests WHERE access_token = $1`,
+    [accessToken]
+  );
+  return rows[0] || null;
+}
+
 // The accounts row (game data + moderation flags) for an open_id, or null.
 // Throws on DB error (except schema-missing -> self-disable).
 async function accountByOpenId(openId) {
@@ -112,4 +126,4 @@ async function close() {
   }
 }
 
-module.exports = { isEnabled, guestByOpenId, accountByOpenId, updateNickname, close };
+module.exports = { isEnabled, guestByOpenId, guestByAccessToken, accountByOpenId, updateNickname, close };

@@ -26,7 +26,22 @@ const authStore = require('../db/authStore');
 const { DEFAULT_REGION, TOKEN_TTL, nowSecs, newToken, serverUrl } = require('./_shared');
 
 async function handleMajorLogin(reqObj, ctx) {
-  const openId = player.deriveOpenId(reqObj);
+  let openId = player.deriveOpenId(reqObj);
+
+  // Recover the real open_id from the login_token (re-login after logout) so we
+  // don't fall back to GUEST_OPEN_ID and prompt a brand-new account. Best-effort.
+  if (openId === player.GUEST_OPEN_ID && authStore.isEnabled()) {
+    try {
+      const loginToken = reqObj.login_token || reqObj.access_token || '';
+      const guest = loginToken ? await authStore.guestByAccessToken(loginToken) : null;
+      if (guest && guest.open_id) {
+        ctx.logger.info(`[login] PlatformLogin recovered open_id=${guest.open_id} from login_token`);
+        openId = guest.open_id;
+      }
+    } catch (e) {
+      ctx.logger.warn(`[login] PlatformLogin open_id recovery failed (non-fatal): ${e.message}`);
+    }
+  }
 
   // Same login hardening as MajorLogin (this is the deprecated alias). All gates
   // OFF/safe by default — see config.auth.

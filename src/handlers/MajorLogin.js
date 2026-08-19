@@ -23,7 +23,25 @@ const authStore = require('../db/authStore');
 const { DEFAULT_REGION, TOKEN_TTL, nowSecs, newToken, serverUrl } = require('./_shared');
 
 async function handleMajorLogin(reqObj, ctx) {
-  const openId = player.deriveOpenId(reqObj);
+  let openId = player.deriveOpenId(reqObj);
+
+  // Recover the real open_id from the login_token when the client only sends a
+  // login_token (typical on re-login after logout): the account is keyed by its
+  // real open_id, so falling back to GUEST_OPEN_ID would wrongly prompt the user
+  // to create a brand-new account. Best-effort — if it fails we keep the
+  // original openId and the normal 404 path still applies.
+  if (openId === player.GUEST_OPEN_ID && authStore.isEnabled()) {
+    try {
+      const loginToken = reqObj.login_token || reqObj.access_token || '';
+      const guest = loginToken ? await authStore.guestByAccessToken(loginToken) : null;
+      if (guest && guest.open_id) {
+        ctx.logger.info(`[login] MajorLogin recovered open_id=${guest.open_id} from login_token`);
+        openId = guest.open_id;
+      }
+    } catch (e) {
+      ctx.logger.warn(`[login] MajorLogin open_id recovery failed (non-fatal): ${e.message}`);
+    }
+  }
 
   // Login hardening (all gates OFF/safe by default — see config.auth): reject a
   // bad client_version / signature_md5, or an open_id not registered on the auth
