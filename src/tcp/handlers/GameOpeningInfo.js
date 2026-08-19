@@ -130,7 +130,8 @@ function handler(reqObj, ctx) {
     opening_info_list: { gameOpeningInfos: OPEN_MODES },
     timezone_offset_secs: -new Date().getTimezoneOffset() * 60,
     game_mode_name_list: { game_mode_names: GAME_MODE_NAMES },
-    mode_level_limit_list: { mode_level_limits: ALL_MODE_LEVEL_LIMITS }
+    mode_level_limit_list: { mode_level_limits: ALL_MODE_LEVEL_LIMITS },
+    ranking_level_limit_list: { ranking_level_limits: [] }
   };
 }
 

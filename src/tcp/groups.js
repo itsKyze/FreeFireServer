@@ -11,10 +11,10 @@
 const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
-// GroupMemberInfo.role (field 14) — no enum in proto, client interprets:
-// 0 = HOST/CAPTAIN (shows START button + crown)
+// GroupMemberInfo.role (field 14) — client interprets:
+// 2 = HOST/CAPTAIN (shows START button + crown + enables mode select)
 // 1 = MEMBER (shows READY button)
-const ROLE_CAPTAIN = 0;  // role=0 → START button + crown for captain
+const ROLE_CAPTAIN = 2;  // role=2 → START button + crown for captain
 const ROLE_MEMBER = 1;   // role=1 → READY button for normal members
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
