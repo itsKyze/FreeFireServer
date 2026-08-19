@@ -6,12 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>EUXISS SERVER — Portal de Acceso</title>
   <meta name="description" content="Servidor Privado Free Fire — Enlaza tu cuenta de Discord para acceder al juego">
-  
+
   <!-- Modern Typography: Inter & Outfit & Cairo for Arabic -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet">
+
   <style>
     *,
     *::before,
@@ -126,9 +128,11 @@
       0% {
         transform: translate(-50%, 0) scale(1);
       }
+
       50% {
         transform: translate(-45%, 30px) scale(1.06);
       }
+
       100% {
         transform: translate(-55%, -20px) scale(0.95);
       }
@@ -140,7 +144,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background-image: 
+      background-image:
         linear-gradient(rgba(180, 120, 255, 0.035) 1px, transparent 1px),
         linear-gradient(90deg, rgba(180, 120, 255, 0.035) 1px, transparent 1px);
       background-size: 52px 52px;
@@ -277,7 +281,7 @@
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-card);
       padding: 34px 34px 30px;
-      box-shadow: 
+      box-shadow:
         0 24px 60px rgba(0, 0, 0, 0.55),
         0 0 50px rgba(120, 60, 255, 0.08),
         inset 0 1px 1px rgba(255, 255, 255, 0.15);
@@ -328,7 +332,7 @@
       border-radius: 20px;
       background: linear-gradient(135deg, rgba(35, 22, 58, 0.9), rgba(18, 12, 30, 0.95));
       border: 1px solid rgba(180, 120, 255, 0.3);
-      box-shadow: 
+      box-shadow:
         0 10px 25px rgba(0, 0, 0, 0.4),
         0 0 30px rgba(147, 51, 234, 0.25),
         inset 0 1px 1px rgba(255, 255, 255, 0.2);
@@ -341,7 +345,7 @@
     .logo-wrapper:hover .logo-container {
       transform: translateY(-2px);
       border-color: rgba(200, 150, 255, 0.5);
-      box-shadow: 
+      box-shadow:
         0 14px 30px rgba(0, 0, 0, 0.5),
         0 0 40px rgba(147, 51, 234, 0.4),
         inset 0 1px 1px rgba(255, 255, 255, 0.3);
@@ -455,6 +459,7 @@
         transform: scale(0.8);
         opacity: 0.9;
       }
+
       100% {
         transform: scale(2.4);
         opacity: 0;
@@ -499,7 +504,7 @@
       font-family: inherit;
       text-decoration: none;
       cursor: pointer;
-      box-shadow: 
+      box-shadow:
         0 10px 24px rgba(88, 101, 242, 0.28),
         0 0 20px rgba(88, 101, 242, 0.15),
         inset 0 1px 1px rgba(255, 255, 255, 0.25);
@@ -522,7 +527,7 @@
     .btn-discord:hover {
       transform: translateY(-1.5px) scale(1.012);
       filter: brightness(1.08);
-      box-shadow: 
+      box-shadow:
         0 14px 30px rgba(88, 101, 242, 0.38),
         0 0 32px rgba(88, 101, 242, 0.25),
         inset 0 1px 1px rgba(255, 255, 255, 0.35);
@@ -824,6 +829,7 @@
         opacity: 0;
         transform: translateY(-8px);
       }
+
       to {
         opacity: 1;
         transform: translateY(0);
@@ -860,12 +866,14 @@
 
     /* ── Accessibility: Reduced Motion ── */
     @media (prefers-reduced-motion: reduce) {
+
       *,
       *::before,
       *::after {
         animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
+
       .orb {
         animation: none !important;
       }
@@ -887,8 +895,11 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link" aria-label="EUXISS Home">
       <div class="brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <polygon
+            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2">
+          </polygon>
         </svg>
       </div>
       <div class="brand-title">EUXISS <span>SERVER</span></div>
@@ -905,19 +916,20 @@
   <!-- Main Viewport -->
   <main class="page-container" role="main">
     <div class="auth-card" role="region" aria-label="Authentication Card">
-      
+
       <!-- Logo Emblem -->
       <div class="logo-wrapper">
         <div class="logo-container">
           <svg class="logo-glyph" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 3L30 9.5V19C30 26.2 24.9 32.8 18 34.5C11.1 32.8 6 26.2 6 19V9.5L18 3Z" fill="url(#shieldGrad)" stroke="rgba(192, 132, 252, 0.6)" stroke-width="1.5"/>
-            <path d="M18 10L23.5 15.5L18 25L12.5 15.5L18 10Z" fill="#ffffff" fill-opacity="0.9"/>
-            <circle cx="18" cy="17.5" r="3" fill="#9333ea"/>
+            <path d="M18 3L30 9.5V19C30 26.2 24.9 32.8 18 34.5C11.1 32.8 6 26.2 6 19V9.5L18 3Z" fill="url(#shieldGrad)"
+              stroke="rgba(192, 132, 252, 0.6)" stroke-width="1.5" />
+            <path d="M18 10L23.5 15.5L18 25L12.5 15.5L18 10Z" fill="#ffffff" fill-opacity="0.9" />
+            <circle cx="18" cy="17.5" r="3" fill="#9333ea" />
             <defs>
               <linearGradient id="shieldGrad" x1="6" y1="3" x2="30" y2="34.5" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#9333ea" stop-opacity="0.8"/>
-                <stop offset="0.6" stop-color="#6b21a8" stop-opacity="0.6"/>
-                <stop offset="1" stop-color="#3b0764" stop-opacity="0.9"/>
+                <stop stop-color="#9333ea" stop-opacity="0.8" />
+                <stop offset="0.6" stop-color="#6b21a8" stop-opacity="0.6" />
+                <stop offset="1" stop-color="#3b0764" stop-opacity="0.9" />
               </linearGradient>
             </defs>
           </svg>
@@ -948,7 +960,8 @@
 
       <!-- Error / Notification Banner -->
       <div class="alert-banner" id="alertBanner" role="alert">
-        <svg id="alertIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg id="alertIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="12" y1="8" x2="12" y2="12"></line>
           <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -961,7 +974,8 @@
         <a id="btnDiscord" class="btn-discord" href="/auth/discord" onclick="handleDiscordClick(event)">
           <!-- Discord Vector Icon -->
           <svg class="discord-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+            <path
+              d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
           </svg>
           <span id="discordBtnText">Entrar con Discord</span>
         </a>
@@ -996,7 +1010,7 @@
       <div class="credentials-drawer" id="credentialsDrawer">
         <form id="credsForm" method="POST" action="/panel/login">
           <input type="hidden" name="pair_id" id="pairIdField" value="">
-          
+
           <div class="form-group">
             <label class="form-label" for="userEmail" id="lblEmail">Correo Electrónico</label>
             <div class="input-wrapper">
@@ -1004,7 +1018,8 @@
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
-              <input type="email" id="userEmail" name="username" class="glass-input" required placeholder="tu@correo.com">
+              <input type="email" id="userEmail" name="username" class="glass-input" required
+                placeholder="tu@correo.com">
             </div>
           </div>
 
@@ -1015,7 +1030,8 @@
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
               </svg>
-              <input type="password" id="userPassword" name="password" class="glass-input" required placeholder="••••••••">
+              <input type="password" id="userPassword" name="password" class="glass-input" required
+                placeholder="••••••••">
             </div>
           </div>
 
@@ -1038,7 +1054,8 @@
 
     <!-- Independent Project Disclaimer -->
     <p class="disclaimer-text" id="bottomDisclaimer">
-      Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free Fire</strong>.
+      Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free
+        Fire</strong>.
     </p>
   </main>
 
