@@ -95,6 +95,10 @@ type session struct {
 	// server must NOT force-land them again.
 	brLanded bool
 
+	// Fall damage tracking & Zipline state
+	highestFallY float64
+	onZipline    bool
+
 	// moveBody is this player's latest cmd-1001 state body (upstream [4:41] — pos+dirs+velocity+
 	// state+aim+platform), re-framed verbatim into the movement relay batch (Step 6).
 	moveBody []byte

@@ -51,6 +51,11 @@ const (
 	CmdEmote                = 369  // client <-> server: 0x171 — play emote. C2S LAPCIFKMAAP [u32 emoteId][u8 effIdx][u8 loop][u8 leadIngame][u32 followLeader][u32 leadTick]; S2C NIBOCOJJCCJ [u32 pid][u32 emoteId][u8 effIdx][u8 loop] relayed to others
 	CmdBattleFlagReq        = 276  // client -> server: 0x114 GILPGGDOOGE — RequestUseBattleFlag: [u32 owner][i32 x][i32 y][i32 z /1000][u32 flagConfigId]; client planted a flag-emote flag
 	CmdBattleFlagSync       = 277  // server -> client: 0x115 AACLJKNELJE — [i16 count]{AMPGELLIDGH: u32 owner, u32 objectId, u8 active(0=despawn), i32 x/y/z /1000, u32 flagConfigId, u8 extra=0}×count; authoritative named-flag spawn/despawn
+	CmdStartClimb           = 193  // client <-> server: RUDP_START_CLIMB — climbing/vaulting obstacle
+	CmdParachuteState       = 194  // client <-> server: RUDP_VEHICLE_CHANGE_ParachuteState — parachute deployment state
+	CmdGetOnStrop           = 198  // client <-> server: RUDP_GETON_STROP — mount zipline
+	CmdGetOffStrop          = 199  // client <-> server: RUDP_GETOFF_STROP — dismount zipline
+	CmdInteraction          = 390  // client <-> server: interaction action relay
 	CmdEquipAttachment      = 122  // client -> server: RUDP_EQUIP_ATTACHMENT — client's manual attachment equip (server auto-maxes on buy, so logged/ignored)
 	CmdUnequipAttachment    = 123  // client -> server: RUDP_UNEQUIP_ATTACHMENT — IGNORED (attachments are kept locked on the weapon)
 	CmdAttachmentChanged    = 124  // server -> client: KBDODAHANGB — RUDP_ATTACHMENT_CHANGED (force-equip a maxed attachment onto a bought weapon)

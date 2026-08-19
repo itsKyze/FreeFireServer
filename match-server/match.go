@@ -520,6 +520,7 @@ func (m *Match) reissueJoin(s *session) {
 	m.bindAll()          // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
 	s.broadcastZone()    // draw the current safe zone for the reconnected player
 	m.broadcastZoneIndex() // name the current city in the round-intro UI
+	m.resyncAllContainers(s) // send all active map crates and airdrop boxes
 }
 
 // prepareBRSpawn sets the player's spawn for Battle Royale.
@@ -933,6 +934,7 @@ func (m *Match) startFight(now time.Time) {
 	if m.isBR() {
 		m.arena.City = ""
 		m.reviveAll() // Reset all HP, life states, and knocks from Waiting Island combat
+		m.spawnBRInitialMapLoot() // Spawn loot crates and weapon supply boxes across the whole map
 		m.brLandDeadline = now.Add(brPlaneDur)
 		m.brLanded = false
 		log.Printf("[mm-br] BR BattleStart sent — waiting for client scene reconnect (plane flight active) map=%d (land deadline in %v)", m.currentMapID(), brPlaneDur)

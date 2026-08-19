@@ -657,13 +657,115 @@ func (m *Match) spawnAirDrop() {
 		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
 
+// spawnBRInitialMapLoot populates ground loot crates in all towns and key areas across the map.
+func (m *Match) spawnBRInitialMapLoot() {
+	if m == nil || m.containers == nil {
+		if m.containers == nil {
+			m.containers = make(map[uint16]*container)
+		}
+	}
+	mapID := m.currentMapID()
+	var locations []message.Vec3
+
+	switch mapID {
+	case 1, 0, 3, 6:
+		locations = bermudaAirDropSpawns
+	case 2:
+		locations = purgatoryAirDropSpawns
+	case 4:
+		locations = kalahariAirDropSpawns
+	case 5:
+		locations = alpineAirDropSpawns
+	default:
+		locations = bermudaAirDropSpawns
+	}
+
+	lootWeapons := []uint32{1, 2, 4, 5, 6, 7, 8, 11, 13, 14, 16, 27}
+	for i, loc := range locations {
+		boxID := m.allocContainerID()
+		box := &container{
+			id:    boxID,
+			pos:   loc,
+			ctype: message.ContainerDynamic,
+		}
+
+		wData := lootWeapons[i%len(lootWeapons)]
+		wUID := m.nextUID()
+		wMag := loadedMagFor(wData, 0)
+		ammoType := weaponAmmo[wData]
+		if ammoType == 0 {
+			ammoType = 201
+		}
+
+		box.items = append(box.items, lootItem{
+			unique:  wUID,
+			data:    wData,
+			count:   1,
+			runtime: wMag,
+		})
+		box.items = append(box.items, lootItem{
+			unique:  m.nextUID(),
+			data:    ammoType,
+			count:   60,
+			runtime: 0,
+		})
+		box.items = append(box.items, lootItem{
+			unique:  m.nextUID(),
+			data:    101, // Medkit
+			count:   2,
+			runtime: 2,
+		})
+		box.items = append(box.items, lootItem{
+			unique:  m.nextUID(),
+			data:    1201, // Gloo Wall
+			count:   2,
+			runtime: 0,
+		})
+		box.items = append(box.items, lootItem{
+			unique:  m.nextUID(),
+			data:    302, // Lvl 2 Vest
+			count:   1,
+			runtime: 0,
+		})
+
+		m.containers[boxID] = box
+
+		var pickups []message.PickupItem
+		for _, it := range box.items {
+			pickups = append(pickups, it.pickupItem(boxID))
+		}
+		pkt := message.AddPickupList(pickups, box.pos, box.ctype)
+		m.broadcastData(packet.CmdAddPickupList, pkt, "")
+	}
+	log.Printf("[mm-br] Initial BR ground loot spawned: %d supply crates across map=%d", len(locations), mapID)
+}
+
+// resyncAllContainers sends all currently active ground crates to a joining/reconnecting player.
+func (m *Match) resyncAllContainers(s *session) {
+	if m == nil || s == nil || len(m.containers) == 0 {
+		return
+	}
+	for boxID, box := range m.containers {
+		if len(box.items) == 0 {
+			continue
+		}
+		var pickups []message.PickupItem
+		for _, it := range box.items {
+			pickups = append(pickups, it.pickupItem(boxID))
+		}
+		pkt := message.AddPickupList(pickups, box.pos, box.ctype)
+		s.sendData(packet.CmdAddPickupList, pkt)
+	}
+	log.Printf("[mm-br] Resynced %d loot crates to player uid=%d", len(m.containers), s.player.AccountID)
+}
+
 // GetBRFlightLine returns the airplane flight path trajectory for a BR map.
-// Start and End vectors define the line across the island at altitude Y=300m.
+// Start and End vectors define the line across the island at altitude Y=350m.
 // startTime is the server game time (in seconds) when the flight starts.
 func GetBRFlightLine(mapID uint32, startTime float32) *message.FlightLine {
 	var start, end message.Vec3
-	altitude := 300.0
-	speed := float32(40.0)
+	altitude := 350.0
+	speed := float32(45.0)
 
 	switch mapID {
 	case 1, 0: // Bermuda (crosses Sentosa -> Peak -> Observatory)

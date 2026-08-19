@@ -80,6 +80,16 @@ func (s *session) route(p *packet.Packet) {
 		s.handleStopRescue(p)
 	case 320: // RUDP_MANUAL_ZONE_ENTEROREXIT — portal / zone enter/exit trigger
 		s.handleManualZoneEnterOrExit(p)
+	case packet.CmdGetOnStrop: // 198 — mount zipline
+		s.handleGetOnStrop(p)
+	case packet.CmdGetOffStrop: // 199 — dismount zipline
+		s.handleGetOffStrop(p)
+	case packet.CmdStartClimb: // 193 — climbing / vaulting obstacle
+		s.handleStartClimb(p)
+	case packet.CmdParachuteState: // 194 — parachute state
+		s.handleParachuteState(p)
+	case packet.CmdInteraction: // 390 — interaction
+		s.handleInteraction(p)
 	case packet.CmdTrainingRackSelect: // 330 — Training weapon rack: player hovered/selected a slot
 		s.handleTrainingRackSelect(p)
 	case packet.CmdTrainingUseRack: // 334 — Training weapon rack: player confirmed pick-up
@@ -231,8 +241,29 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	if !s.brLanded && s.match != nil && s.match.isBR() && !s.match.brLandDeadline.IsZero() &&
 		pos.Y >= 0.0 && pos.Y < 100.0 {
 		s.brLanded = true
+		s.highestFallY = pos.Y
 		log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skip force-land",
 			s.entityID, pos.X, pos.Y, pos.Z)
+	}
+
+	// Fall damage: active only AFTER initial landing (skydiving/parachuting exempt) and when not on zipline
+	if s.brLanded && !s.onZipline && s.match != nil && s.match.isBR() {
+		if pos.Y > s.highestFallY {
+			s.highestFallY = pos.Y
+		} else if s.highestFallY > pos.Y+6.0 {
+			fallDist := s.highestFallY - pos.Y
+			if fallDist > 7.5 {
+				fallDmg := uint16((fallDist - 7.5) * 8.0)
+				if fallDmg > 120 {
+					fallDmg = 120
+				}
+				s.match.applyDamage(s.entityID, 0, fallDmg, 0)
+				log.Printf("[mm-br] Fall damage: ent=%#x fell %.1fm -> took %d dmg", s.entityID, fallDist, fallDmg)
+			}
+			s.highestFallY = pos.Y
+		} else {
+			s.highestFallY = pos.Y
+		}
 	}
 	// Keep the state body for the relay batch. Upstream = id(4) + 36-byte core (pos..aim); the
 	// platform byte may or may not follow. Take the core from [4:40] and the platform from [40] if
@@ -522,6 +553,49 @@ func (s *session) teleportTo(targetPos, targetFace message.Vec3) {
 	body := message.ForceTeleport(s.player.EntityID, s.match.tpSeq, targetPos, targetFace, 0)
 	s.match.broadcastData(packet.CmdTeleport, body,
 		fmt.Sprintf("cmd=145 Teleport ent=%#x to (%.2f, %.2f, %.2f)", s.player.EntityID, targetPos.X, targetPos.Y, targetPos.Z))
+}
+
+// handleGetOnStrop handles cmd 198: player mounted a zipline.
+func (s *session) handleGetOnStrop(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=198 GetOnStrop (Zipline mount) ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
+	s.onZipline = true
+	if s.match != nil {
+		s.match.broadcastExcept(packet.CmdGetOnStrop, p.Payload, s)
+	}
+}
+
+// handleGetOffStrop handles cmd 199: player dismounted a zipline.
+func (s *session) handleGetOffStrop(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=199 GetOffStrop (Zipline dismount) ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
+	s.onZipline = false
+	s.highestFallY = s.playerPos.Y // reset fall tracking on dismount
+	if s.match != nil {
+		s.match.broadcastExcept(packet.CmdGetOffStrop, p.Payload, s)
+	}
+}
+
+// handleStartClimb handles cmd 193: player began climbing or vaulting an obstacle.
+func (s *session) handleStartClimb(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=193 StartClimb ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
+	if s.match != nil {
+		s.match.broadcastExcept(packet.CmdStartClimb, p.Payload, s)
+	}
+}
+
+// handleParachuteState handles cmd 194: parachute deployment / glide state update.
+func (s *session) handleParachuteState(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=194 ParachuteState ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
+	if s.match != nil {
+		s.match.broadcastExcept(packet.CmdParachuteState, p.Payload, s)
+	}
+}
+
+// handleInteraction handles cmd 390: generic object interaction relay.
+func (s *session) handleInteraction(p *packet.Packet) {
+	log.Printf("[mm-udp] cmd=390 Interaction ent=%#x len=%d payload=%x", s.entityID, len(p.Payload), p.Payload)
+	if s.match != nil {
+		s.match.broadcastExcept(packet.CmdInteraction, p.Payload, s)
+	}
 }
 
 // handleUnknown logs an unrecognised packet with its full payload for RE.

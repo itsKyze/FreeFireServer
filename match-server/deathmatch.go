@@ -33,6 +33,15 @@ func (m *Match) broadcastDataUnreliable(cmd uint16, payload []byte, what string)
 	}
 }
 
+// broadcastExcept reliably sends a packet to all players in the match EXCEPT the sender.
+func (m *Match) broadcastExcept(cmd uint16, payload []byte, except *session) {
+	for _, p := range m.players {
+		if p != except && p.out != nil {
+			p.out.send(&packet.Packet{SendOption: packet.SendReliable, Cmd: cmd, Flags: packet.FlagEncrypted, Payload: payload}, "")
+		}
+	}
+}
+
 // deathPos returns the world position to report an entity died / was knocked at: a human's
 // last-known position (it moves — e.g. a zone death where it wandered), or the bot's static spawn.
 func (m *Match) deathPos(entity uint32) message.Vec3 {
@@ -53,6 +62,10 @@ func (m *Match) deathPos(entity uint32) message.Vec3 {
 // 0 is an environment (out-of-zone) hit.
 func (m *Match) applyDamage(victim, attacker uint32, dmg uint16, bodyPart uint8) {
 	if m.roundOver {
+		return
+	}
+	// In Battle Royale, Waiting Island is completely peaceful: no damage and no kills.
+	if m.isBR() && m.phase < phFight {
 		return
 	}
 	if m.lifeOf(victim) == lifeKnocked {
