@@ -20,11 +20,12 @@ const groupsMap = new Map();       // groupId (number) -> Group
 const playerGroupMap = new Map();  // accountId (number) -> groupId (number)
 const groupCodeMap = new Map();    // groupCode (string) -> groupId (number)
 
-let groupCounter = 100000;
+let groupCounter = 10000;
 
 function nextGroupId() {
   groupCounter += 1;
-  return Number(`${Date.now().toString().slice(-6)}${groupCounter}`);
+  if (groupCounter > 999999) groupCounter = 10000;
+  return groupCounter;
 }
 
 function maxMembersForMode(groupMode) {
