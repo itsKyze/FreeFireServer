@@ -3,6 +3,8 @@ module libmadoka/match-server
 go 1.25
 
 require (
+	github.com/gorilla/mux v1.8.1
+	github.com/lib/pq v1.12.3
 	github.com/redis/go-redis/v9 v9.21.0
 	google.golang.org/protobuf v1.36.11
 )

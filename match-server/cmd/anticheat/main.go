@@ -13,13 +13,11 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/gorilla/mux"
 	"github.com/lib/pq"
-	_ "github.com/lib/pq"
 )
 
 
@@ -571,7 +569,6 @@ func (de *DetectionEngine) calculateMetrics(events []*GameEvent) *GameMetrics {
 	var totalSpeed float64
 	var speeds []float64
 	var positions []struct{ X, Y, Z float64 }
-	var kills int
 	var headshots int
 	var totalEvents int
 
@@ -657,7 +654,11 @@ func (de *DetectionEngine) calculateMetrics(events []*GameEvent) *GameMetrics {
 	}
 
 	metrics.HeadshotRate = float64(headshots) / float64(totalEvents)
-	metrics.KillRate = float64(events[0].Health > 0 && events[len(events)-1].Health <= 0) / float64(totalEvents)
+	killCount := 0
+	if events[0].Health > 0 && events[len(events)-1].Health <= 0 {
+		killCount = 1
+	}
+	metrics.KillRate = float64(killCount) / float64(totalEvents)
 
 	// Wallhack detection (abnormal awareness through walls)
 	// Simplified: high accuracy when targets are behind obstacles

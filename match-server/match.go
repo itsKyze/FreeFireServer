@@ -126,7 +126,7 @@ const (
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
 	brPlaneDur      = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
-	brWaitDur       = 45 * time.Second  // time on Waiting Island before the plane jump (BR only)
+	brWaitDur       = 15 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -479,6 +479,11 @@ func (m *Match) reissueJoin(s *session) {
 			fmt.Sprintf("cmd=101 BOT acc=%d ent=%#x %q (rejoin)", m.bot.AccountID, m.bot.EntityID, m.bot.Name))
 	}
 	s.sendDataLog(packet.CmdJoinMatchFinished, message.JoinMatchFinished(), "cmd=130 JoinMatchFinished (rejoin)")
+	if m.isBR() {
+		mid := s.player.MatchID
+		s.sendDataLog(packet.CmdBattleStart, message.BattleStart(fmt.Sprintf("battle_start_%03d", mid), mid, mid),
+			fmt.Sprintf("cmd=110 BattleStart (rejoin BR plane start) mid=%d", mid))
+	}
 	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
 		"cmd=176 SYNC_REGION_ACTIVITIES (rejoin) — trigger dynamic-prefab visibility (jump pads/boxes)")
 	m.bindAll()          // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
