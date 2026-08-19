@@ -481,9 +481,21 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   // ── Config ────────────────────────────────────────────────────────
   app.get('/admin/api/config', requireAuth, (req, res) => {
     try {
-      const config = require('../../../../config/default');
-      const safe = { ...config };
-      delete safe.security;
+      // Build the visible config from the shared config object (loaded from env)
+      // rather than requiring a config file that isn't present in the container.
+      const safe = {
+        nodeEnv: config.NODE_ENV,
+        isProduction: config.isProduction,
+        connectPort: config.CONNECT_PORT,
+        loginPort: config.LOGIN_PORT,
+        dbBackend: config.DB_BACKEND,
+        pgSchema: config.PG_SCHEMA,
+        appId: config.APP_ID,
+        discordClientId: config.DISCORD_CLIENT_ID,
+        discordRedirectUri: config.DISCORD_REDIRECT_URI,
+        adminDiscordGuildId: config.ADMIN_DISCORD_GUILD_ID,
+        adminDiscordRoleId: config.ADMIN_DISCORD_ROLE_ID,
+      };
       res.json({ config: safe });
     } catch (e) {
       res.status(500).json({ error: e.message });
