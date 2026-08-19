@@ -12,10 +12,10 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14) — client interprets:
-// 2 = HOST/CAPTAIN (shows START button + crown + enables mode select)
-// 1 = MEMBER (shows READY button)
-const ROLE_CAPTAIN = 2;  // role=2 → START button + crown for captain
-const ROLE_MEMBER = 1;   // role=1 → READY button for normal members
+// 1 = HOST/CAPTAIN (shows START button + crown + enables mode select)
+// 0 = MEMBER (shows READY button)
+const ROLE_CAPTAIN = 1;  // role=1 → START button + crown for captain
+const ROLE_MEMBER = 0;   // role=0 → READY button for normal members
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
@@ -199,6 +199,7 @@ function toGroupInfo(group) {
     voice_id: Number(group.group_id) || 0,
     workshop_code: String(group.workshop_code || ''),
     workshop_name: String(group.workshop_name || ''),
+    hide_captain_lobby: false,
     members: membersList
   };
   // NOTE: voice_id above was hardcoded to 0 for every team — with GetAgoraToken.js
