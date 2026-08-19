@@ -44,15 +44,16 @@ const {
 const APP_ID = '100067';
 const APP_ID_NUM = 100067;
 
-// Map the login method to platform numbers the SDK expects.
+// Map the login method to platform numbers matching the AccountExternalPlatform
+// enum in protocol/protos/COW.proto so the game client shows the correct icon.
 function platformForMethod(method) {
   switch (method) {
-    case 'facebook': return { platform: 1, main_active_platform: 1 };
+    case 'facebook': return { platform: 3, main_active_platform: 3 };
     case 'google':   return { platform: 2, main_active_platform: 2 };
     case 'line':     return { platform: 3, main_active_platform: 3 };
-    case 'garena':   return { platform: 4, main_active_platform: 4 };
+    case 'garena':   return { platform: 1, main_active_platform: 1 };
     case 'guest':
-    default:         return { platform: 1, main_active_platform: 1 }; // 1 = Facebook (guest uses Facebook icon in-game)
+    default:         return { platform: 4, main_active_platform: 4 };
   }
 }
 
@@ -268,7 +269,7 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
     // Previously hardcoded to 4 (Garena) for every account, so the client
     // always showed the Garena logo/icon regardless of how the player
     // actually logged in. Report the platform stored at login instead, defaulting to 1 (Facebook).
-    const platform = typeof user.platform === 'number' ? user.platform : 1;
+    const platform = typeof user.platform === 'number' ? user.platform : 3;
     return res.status(200).json({
       expiry_time: user.access_expiry,
       uid: Number(user.uid),

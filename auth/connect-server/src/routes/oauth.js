@@ -100,15 +100,16 @@ module.exports = function registerOAuthRoutes(app, { guests }) {
     if (!result.ok) return oauthInvalidGrant(res);
 
     const user = result.user;
+    const platform = typeof user.platform === 'number' ? user.platform : 3;
     return res.status(200).json({
       access_token: user.access_token,
       code: 0,
       create_time: user.create_time,
       expires_in: 1_296_000,
       expiry_time: user.access_expiry,
-      main_active_platform: 1,
+      main_active_platform: platform,
       open_id: user.open_id,
-      platform: 1,
+      platform,
       refresh_expiry_time: user.refresh_expiry,
       refresh_token: user.refresh_token,
       scope: ['get_user_info', 'get_friends', 'payment', 'send_request'],

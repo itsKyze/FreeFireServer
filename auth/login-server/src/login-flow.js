@@ -50,11 +50,11 @@ async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, acco
       return { ok: false, reason: 'renovation' };
     }
 
-    if (existing.platform !== 1 && guests.updatePlatform) {
-      await guests.updatePlatform(existing.open_id, 1);
+    if (existing.platform !== 3 && guests.updatePlatform) {
+      await guests.updatePlatform(existing.open_id, 3);
     }
 
-    user = { ...existing, platform: 1, dc_handle: discordUser.username, dc_email: discordUser.email };
+    user = { ...existing, platform: 3, dc_handle: discordUser.username, dc_email: discordUser.email };
     flowLog.info({ dc_id: dcId, uid: user.uid }, 'returning user signed in');
   } else {
     user = await withUidRetry(async () => {
@@ -79,7 +79,7 @@ async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, acco
         registered_ip: ip,
         renovated_at: null,
         renovated_ip: null,
-        platform: 1,
+        platform: 3,
       };
 
       const accountDoc = {
