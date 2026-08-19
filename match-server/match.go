@@ -307,7 +307,7 @@ func (m *Match) sweepDisconnects(now time.Time) {
 func (m *Match) admitFirst(s *session) {
 	m.loadMatchSettings(s.player.MatchID) // custom-room round count / economy (or defaults) — before the GRI/round setup
 	m.setupMatch(s)
-	s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2), "cmd=100 LGIGCGIDOKP result=0")
+	s.sendDataLog(packet.CmdJoinMatchRes, m.buildJoinMatchRes(0), "cmd=100 LGIGCGIDOKP result=0")
 	s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(s.player, m.serverTick()),
 		fmt.Sprintf("cmd=101 GKBDLJFGGMI acc=%d ent=%d %q", s.player.AccountID, s.player.EntityID, s.player.Name))
 
@@ -384,7 +384,7 @@ func (m *Match) admitLater(s *session) {
 		m.retireBot()
 	}
 
-	s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2), "cmd=100 join res (2nd+ player)")
+	s.sendDataLog(packet.CmdJoinMatchRes, m.buildJoinMatchRes(0), "cmd=100 join res (2nd+ player)")
 	s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(s.player, m.serverTick()), // the joiner's OWN entity FIRST (client adopts the first as its local player)
 		fmt.Sprintf("cmd=101 self ent=%d %q", s.player.EntityID, s.player.Name))
 	for _, p := range m.players {
@@ -415,11 +415,22 @@ func (m *Match) admitLater(s *session) {
 		}
 	}
 
-	m.bindAll()         // everyone re-binds so the cmd 900 PRI routes the new RepID
-	s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
-	s.sendCSShop()      // and the shop, so they can buy
-	s.broadcastZone()   // draw the current safe zone for the joiner
+	m.bindAll() // everyone re-binds so the cmd 900 PRI routes the new RepID
+	if !m.isBR() {
+		s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
+		s.sendCSShop()      // and the shop, so they can buy
+	}
+	s.broadcastZone() // draw the current safe zone for the joiner
 	log.Printf("[mm-udp] admitted player slot=%d ent=%#08x (roster=%d) %v", s.slot, s.entityID, len(m.players), s.remote)
+}
+
+// buildJoinMatchRes builds the cmd 100 JoinMatchRes packet, populating the flight path in BR mode.
+func (m *Match) buildJoinMatchRes(result uint32) []byte {
+	var flight *message.FlightLine
+	if m.isBR() {
+		flight = GetBRFlightLine(m.currentMapID())
+	}
+	return message.JoinMatchRes(result, m.settings.roomSetting, m.settings.roomSetting2, flight)
 }
 
 // reconnectTakeover wires a scene-switch reconnect onto the RUNNING match loop (called via the
@@ -443,9 +454,6 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 		old.entityID, old.remote, old.player.MatchID, m.phase)
 
 	// BR: set the authoritative spawn on the player object before reissueJoin sends cmd 101.
-	// We deliberately do NOT send cmd 145 (ForceTeleport) here: the Free Fire client automatically
-	// spawns the player inside the airplane along the map flight path. Sending cmd 145 would eject
-	// the player immediately into free-fall skydiving and skip the airplane cutscene.
 	if m.isBR() {
 		old.brLanded = false
 		m.prepareBRSpawn(old)
@@ -464,7 +472,7 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 // reconnected after a scene switch. It deliberately does NOT touch the match phase/deadlines or the
 // player's spawn: the client already IS in the battle; it just needs the roster + bindings again.
 func (m *Match) reissueJoin(s *session) {
-	s.sendDataLog(packet.CmdJoinMatchRes, message.JoinMatchRes(0, m.settings.roomSetting, m.settings.roomSetting2),
+	s.sendDataLog(packet.CmdJoinMatchRes, m.buildJoinMatchRes(0),
 		fmt.Sprintf("cmd=100 LGIGCGIDOKP result=0 (rejoin acc=%d)", s.player.AccountID))
 	s.sendDataLog(packet.CmdPlayerJoin, message.PlayerJoin(s.player, m.serverTick()),
 		fmt.Sprintf("cmd=101 GKBDLJFGGMI acc=%d ent=%d %q (rejoin)", s.player.AccountID, s.player.EntityID, s.player.Name))
@@ -1036,8 +1044,10 @@ func (m *Match) advancePhase(now time.Time) {
 	case phSetupGap:
 		m.enter(now, phSetupWait, setupWaitDur) // brief Waiting intro before the shop opens
 	case phSetupWait:
-		s.sendCSShop()
-		s.sendStartingLoadout()
+		if !m.isBR() {
+			s.sendCSShop()
+			s.sendStartingLoadout()
+		}
 		m.enterPrepare(now) // -> hold Prepare + waiting overlay (too few players), or the normal buy phase
 	case phCancelled: // the "Match cancelled" hold ended -> return everyone to the lobby + reap the match
 		s.sendVar(packet.CmdGRISync, message.CSGRIMatchState(message.CSDrawMatchEnd, 0), 1)

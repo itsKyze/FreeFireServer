@@ -657,31 +657,49 @@ func (m *Match) spawnAirDrop() {
 		boxID, dropID, pos.X, pos.Y, pos.Z, m.currentMapID(), len(pickups))
 }
 
-// GetBRPlaneSpawn returns the shared sky plane flight-path start position (Y=300m) for a map.
-// Every player boards the SAME plane, so the server teleports all of them to this single spawn
-// point at the map's western edge; the client then renders the plane, flies it across the
-// map, and lets each player eject/parachute anywhere over the island.
-func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
-	var pos message.Vec3
-	facing := message.Vec3{X: 1, Y: 0, Z: 0}
-	altitude := 300.0
+// GetBRFlightLine returns the airplane flight path trajectory for a BR map.
+// Start and End vectors define the line across the island at altitude Y=350m.
+func GetBRFlightLine(mapID uint32) *message.FlightLine {
+	var start, end message.Vec3
+	altitude := 350.0
+	speed := float32(55.0)
 
 	switch mapID {
-	case 1, 0: // Bermuda / Default
-		pos = message.Vec3{X: 50.0, Y: altitude, Z: 50.0}
+	case 1, 0: // Bermuda
+		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
+		end = message.Vec3{X: 1600.0, Y: altitude, Z: 800.0}
 	case 2: // Purgatory
-		pos = message.Vec3{X: -200.0, Y: altitude, Z: 0.0}
+		start = message.Vec3{X: -700.0, Y: altitude, Z: -700.0}
+		end = message.Vec3{X: 800.0, Y: altitude, Z: 800.0}
 	case 3, 6: // Bermuda Remastered
-		pos = message.Vec3{X: 50.0, Y: altitude, Z: 50.0}
+		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
+		end = message.Vec3{X: 1600.0, Y: altitude, Z: 800.0}
 	case 4: // Kalahari
-		pos = message.Vec3{X: -150.0, Y: altitude, Z: -50.0}
+		start = message.Vec3{X: -500.0, Y: altitude, Z: -500.0}
+		end = message.Vec3{X: 600.0, Y: altitude, Z: 600.0}
 	case 5: // Alpine
-		pos = message.Vec3{X: 200.0, Y: altitude, Z: 100.0}
+		start = message.Vec3{X: -600.0, Y: altitude, Z: -600.0}
+		end = message.Vec3{X: 800.0, Y: altitude, Z: 800.0}
 	default:
 		c := GetBRMapCenter(mapID)
-		pos = message.Vec3{X: c.X, Y: altitude, Z: c.Z}
+		start = message.Vec3{X: c.X - 1000.0, Y: altitude, Z: c.Z - 1000.0}
+		end = message.Vec3{X: c.X + 1000.0, Y: altitude, Z: c.Z + 1000.0}
 	}
-	return pos, facing
+
+	return &message.FlightLine{
+		ID:    1,
+		Start: start,
+		End:   end,
+		Speed: speed,
+		Time:  0.0,
+	}
+}
+
+// GetBRPlaneSpawn returns the shared sky plane flight-path start position for a map.
+func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
+	fl := GetBRFlightLine(mapID)
+	facing := message.Vec3{X: 1, Y: 0, Z: 0}
+	return fl.Start, facing
 }
 
 // GetBRGroundLanding returns a valid ground-level position on the BR map for a given slot.

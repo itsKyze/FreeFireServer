@@ -81,7 +81,11 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 // scene-switch reconnect gets the wrong (CS-style) inner radius.
 func (s *session) broadcastZone() {
 	m := s.match
-	if m != nil && m.zoneOn && (s.player.GameMode == 1 || s.player.GameMode == 2) {
+	if m != nil && (s.player.GameMode == 1 || s.player.GameMode == 2) {
+		if !m.zoneOn {
+			// On Waiting Island before BattleStart, safe zone is not active yet.
+			return
+		}
 		// BR Fight phase: replay the live multi-phase zone state.
 		phaseIdx := byte(m.brZonePhaseIdx)
 		spanFlag := message.ZoneWaiting
