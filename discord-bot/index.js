@@ -2,13 +2,12 @@
 
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
 
-const { Client, GatewayIntentBits, Collection, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
+const { Client, GatewayIntentBits, Collection, EmbedBuilder, ActivityType } = require('discord.js');
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
-const { execSync, exec } = require('child_process');
+const { execSync } = require('child_process');
 const os = require('os');
-const crypto = require('crypto');
 
 // ── Database ────────────────────────────────────────────────────────
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -18,6 +17,7 @@ const AUTH_SCHEMA = process.env.AUTH_PG_SCHEMA || 'auth';
 const BOT_TOKEN = process.env.DISCORD_BOT_TOKEN;
 const GUILD_ID = process.env.ADMIN_DISCORD_GUILD_ID;
 const ADMIN_ROLE_ID = process.env.ADMIN_DISCORD_ROLE_ID;
+const ADMIN_CHANNEL_ID = '1539708378727714887';
 const COMPOSE_PATH = process.env.COMPOSE_FILE_PATH || path.resolve(__dirname, '..', 'docker-compose.yml');
 const COMPOSE_DIR = path.dirname(COMPOSE_PATH);
 const WEBHOOK_URL = process.env.DISCORD_SECURITY_WEBHOOK_URL;
@@ -58,11 +58,6 @@ function formatUptime(seconds) {
 }
 
 // ── DB Helpers ──────────────────────────────────────────────────────
-async function findPlayerByUid(uid) {
-  const r = await pool.query(`SELECT * FROM ${AUTH_SCHEMA}.guests WHERE uid = $1`, [uid]);
-  return r.rows[0] || null;
-}
-
 async function findPlayerBySearch(query) {
   const r = await pool.query(
     `SELECT * FROM ${AUTH_SCHEMA}.guests
@@ -93,15 +88,8 @@ async function getWallet(accountId) {
 }
 
 async function findByUid(uid) {
-  const maxR = await pool.query(`SELECT MAX(uid) AS max FROM ${AUTH_SCHEMA}.guests`);
-  const maxUid = Number(maxR.rows[0]?.max || 0);
-  for (let i = 10000001; i <= Math.max(10000001, maxUid) && i < 10000001 + 20000; i++) {
-    try {
-      const r = await pool.query(`SELECT * FROM ${AUTH_SCHEMA}.guests WHERE uid = $1`, [i]);
-      if (r.rows[0] && String(r.rows[0].uid) === String(uid)) return r.rows[0];
-    } catch {}
-  }
-  return null;
+  const r = await pool.query(`SELECT * FROM ${AUTH_SCHEMA}.guests WHERE uid = $1`, [uid]);
+  return r.rows[0] || null;
 }
 
 // ── Role Check ──────────────────────────────────────────────────────
@@ -142,13 +130,25 @@ for (const file of fs.readdirSync(commandsPath).filter(f => f.endsWith('.js'))) 
 
 // ── Events ──────────────────────────────────────────────────────────
 client.once('ready', async () => {
-  console.log(`[BOT] Logged in as ${client.user.tag}`);
+  console.log(`[BOT] Logged in as ${client.user.tag} (ID: ${client.user.id})`);
   console.log(`[BOT] Guild: ${GUILD_ID} | Admin Role: ${ADMIN_ROLE_ID}`);
+  console.log(`[BOT] Restricted to channel: ${ADMIN_CHANNEL_ID}`);
+
+  client.user.setPresence({
+    status: 'online',
+    activities: [
+      {
+        name: 'EUXISS Server | /player /ban /stats',
+        type: ActivityType.Watching,
+      },
+    ],
+  });
 
   try {
     const guild = await client.guilds.fetch(GUILD_ID);
     const role = guild.roles.cache.get(ADMIN_ROLE_ID);
     console.log(`[BOT] Admin role: ${role ? role.name : 'NOT FOUND'}`);
+    console.log(`[BOT] Guild members: ${guild.memberCount}`);
   } catch (e) {
     console.warn(`[BOT] Could not fetch guild: ${e.message}`);
   }
@@ -157,17 +157,29 @@ client.once('ready', async () => {
 client.on('interactionCreate', async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
 
+  // ── Channel restriction: only work in the designated channel ──
+  if (interaction.channelId !== ADMIN_CHANNEL_ID) {
+    return interaction.reply({
+      content: `❌ This bot only works in <#${ADMIN_CHANNEL_ID}>.`,
+      ephemeral: true,
+    });
+  }
+
   const command = client.commands.get(interaction.commandName);
   if (!command) return;
 
-  // Admin role check
+  // ── Admin role check ──
   const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
   if (!member || !isAdmin(member)) {
     return interaction.reply({ content: '❌ You need the admin role to use this command.', ephemeral: true });
   }
 
   try {
-    await command.execute(interaction, { pool, AUTH_SCHEMA, findPlayerByUid, findPlayerBySearch, findPlayerAccount, getGameAccount, getWallet, findByUid, safeExec, isDockerAvailable, formatBytes, formatUptime, webhookLog, COMPOSE_DIR, GUILD_ID });
+    await command.execute(interaction, {
+      pool, AUTH_SCHEMA, findPlayerBySearch, findPlayerAccount,
+      getGameAccount, getWallet, findByUid, safeExec, isDockerAvailable,
+      formatBytes, formatUptime, webhookLog, COMPOSE_DIR, GUILD_ID,
+    });
   } catch (e) {
     console.error(`[CMD] Error in /${interaction.commandName}:`, e);
     const reply = { content: `❌ Error: ${e.message}`, ephemeral: true };

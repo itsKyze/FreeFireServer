@@ -372,6 +372,9 @@ services:
       context: .
       dockerfile: docker/bot.Dockerfile
     restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose.yml:/app/docker-compose.yml:ro
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
       DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
@@ -380,6 +383,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-}
       AUTH_PG_SCHEMA: ${AUTH_PG_SCHEMA:-auth}
       DISCORD_SECURITY_WEBHOOK_URL: ${DISCORD_SECURITY_WEBHOOK_URL:-}
+      COMPOSE_FILE_PATH: /app/docker-compose.yml
     depends_on: [postgres, redis]
 
 volumes:
