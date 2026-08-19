@@ -659,10 +659,11 @@ func (m *Match) spawnAirDrop() {
 
 // GetBRFlightLine returns the airplane flight path trajectory for a BR map.
 // Start and End vectors define the line across the island at altitude Y=350m.
-func GetBRFlightLine(mapID uint32) *message.FlightLine {
+// startTime is the server game time (in seconds) when the flight starts.
+func GetBRFlightLine(mapID uint32, startTime float32) *message.FlightLine {
 	var start, end message.Vec3
 	altitude := 350.0
-	speed := float32(55.0)
+	speed := float32(45.0)
 
 	switch mapID {
 	case 1, 0: // Bermuda
@@ -687,17 +688,17 @@ func GetBRFlightLine(mapID uint32) *message.FlightLine {
 	}
 
 	return &message.FlightLine{
-		ID:    1,
+		ID:    0,
 		Start: start,
 		End:   end,
 		Speed: speed,
-		Time:  0.0,
+		Time:  startTime,
 	}
 }
 
 // GetBRPlaneSpawn returns the shared sky plane flight-path start position for a map.
 func GetBRPlaneSpawn(mapID uint32, slot int) (message.Vec3, message.Vec3) {
-	fl := GetBRFlightLine(mapID)
+	fl := GetBRFlightLine(mapID, 0)
 	facing := message.Vec3{X: 1, Y: 0, Z: 0}
 	return fl.Start, facing
 }

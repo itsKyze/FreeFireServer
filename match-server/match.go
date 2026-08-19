@@ -428,7 +428,11 @@ func (m *Match) admitLater(s *session) {
 func (m *Match) buildJoinMatchRes(result uint32) []byte {
 	var flight *message.FlightLine
 	if m.isBR() {
-		flight = GetBRFlightLine(m.currentMapID())
+		startTime := float32(0.0)
+		if !m.matchStart.IsZero() {
+			startTime = float32(time.Since(m.matchStart).Seconds())
+		}
+		flight = GetBRFlightLine(m.currentMapID(), startTime)
 	}
 	return message.JoinMatchRes(result, m.settings.roomSetting, m.settings.roomSetting2, flight)
 }
