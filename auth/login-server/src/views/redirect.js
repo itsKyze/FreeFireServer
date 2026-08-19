@@ -24,7 +24,6 @@ module.exports = function renderCompletePage(redirectUrl) {
       --glass-border: rgba(0, 248, 185, 0.24);
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
-      --purple: #7c3aed;
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
       --text-dim: rgba(255, 255, 255, 0.48);
@@ -46,11 +45,11 @@ module.exports = function renderCompletePage(redirectUrl) {
     }
     .orb-1 {
       width: 500px; height: 500px; top: -100px; left: 50%; transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(124, 58, 237, 0.3) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
     }
     .orb-2 {
       width: 400px; height: 400px; bottom: -80px; right: 10%;
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.7) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(0, 248, 185, 0.4) 0%, rgba(0, 248, 185, 0.1) 60%, transparent 75%);
     }
     @keyframes floatOrb {
       0% { transform: translate(-50%, 0) scale(1); }
@@ -109,7 +108,7 @@ module.exports = function renderCompletePage(redirectUrl) {
     .btn-return {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       width: 100%; height: 50px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.35), rgba(124, 58, 237, 0.5));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       color: #fff; font-size: 15px; font-weight: 700; text-decoration: none;
@@ -117,8 +116,9 @@ module.exports = function renderCompletePage(redirectUrl) {
       transition: all 0.2s ease;
     }
     .btn-return:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.55), rgba(124, 58, 237, 0.7));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
       transform: translateY(-1.5px);
+      box-shadow: 0 14px 32px rgba(0, 248, 185, 0.45);
     }
     .hint {
       margin-top: 18px; color: var(--text-dim); font-size: 11.5px; line-height: 1.5;

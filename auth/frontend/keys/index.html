@@ -30,12 +30,6 @@
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
 
-      --purple-primary: #7c3aed;
-      --purple-light: #c4b5fd;
-      --purple-vibrant: #9333ea;
-
-      --discord: #5865f2;
-
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
       --text-dim: rgba(255, 255, 255, 0.48);
@@ -86,7 +80,7 @@
       top: -120px;
       left: 50%;
       transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(124, 58, 237, 0.4) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
     }
 
     .orb-2 {
@@ -94,7 +88,7 @@
       height: 440px;
       bottom: -100px;
       right: 15%;
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.7) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
+      background: radial-gradient(circle, rgba(0, 248, 185, 0.4) 0%, rgba(0, 248, 185, 0.1) 60%, transparent 75%);
     }
 
     @keyframes floatOrb {
@@ -144,7 +138,7 @@
       width: 32px;
       height: 32px;
       border-radius: 9px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(124, 58, 237, 0.3));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.15));
       border: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
@@ -349,18 +343,24 @@
     .key-display-card.active { display: block; }
 
     .key-code-box {
-      font-family: monospace;
-      font-size: 17px;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 15px;
       font-weight: 700;
       color: var(--cyan);
       background: rgba(0, 248, 185, 0.1);
       border: 1px dashed var(--glass-border);
       border-radius: 10px;
       padding: 12px 14px;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       cursor: pointer;
       margin: 12px 0;
       transition: all 0.2s ease;
+      word-break: break-all;
+      white-space: normal;
+      overflow-wrap: break-word;
+      overflow: hidden;
+      line-height: 1.6;
+      text-align: center;
     }
 
     .key-code-box:hover {
@@ -375,7 +375,7 @@
       gap: 8px;
       width: 100%;
       height: 48px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.3), rgba(124, 58, 237, 0.45));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-btn);
       color: #fff;
@@ -385,11 +385,13 @@
       cursor: pointer;
       margin-top: 14px;
       transition: all 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 248, 185, 0.2);
     }
 
     .btn-register-now:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.5), rgba(124, 58, 237, 0.65));
-      box-shadow: 0 0 20px var(--cyan-glow);
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
+      box-shadow: 0 14px 32px rgba(0, 248, 185, 0.4);
+      transform: translateY(-1.5px);
     }
 
     /* Features 3-Grid */

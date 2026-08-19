@@ -19,7 +19,6 @@ const HTML = `<!doctype html>
       --glass-border: rgba(0, 248, 185, 0.24);
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
-      --purple: #7c3aed;
       --danger: #f87171;
       --danger-bg: rgba(239, 68, 68, 0.08);
       --danger-border: rgba(239, 68, 68, 0.3);

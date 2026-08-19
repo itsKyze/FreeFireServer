@@ -21,9 +21,6 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
       --glass: rgba(20, 15, 34, 0.72);
       --glass-border: rgba(0, 248, 185, 0.24);
       --cyan: #00f8b9;
-      --purple: #7c3aed;
-      --purple-light: #c4b5fd;
-      --discord: #5865f2;
       --success: #00f8b9;
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
@@ -127,7 +124,7 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
     }
     #spinner {
       width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid rgba(180, 120, 255, 0.2); border-top-color: var(--purple-light);
+      border: 2px solid rgba(0, 248, 185, 0.2); border-top-color: var(--cyan);
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
