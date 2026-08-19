@@ -92,8 +92,13 @@
     }
 
     @keyframes floatOrb {
-      0% { transform: translate(-50%, 0) scale(1); }
-      100% { transform: translate(-55%, -20px) scale(0.95); }
+      0% {
+        transform: translate(-50%, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-55%, -20px) scale(0.95);
+      }
     }
 
     .bg-grid {
@@ -161,7 +166,10 @@
       color: #fff;
     }
 
-    .brand-title span { color: var(--cyan); font-weight: 400; }
+    .brand-title span {
+      color: var(--cyan);
+      font-weight: 400;
+    }
 
     .lang-switcher {
       display: flex;
@@ -233,8 +241,15 @@
     }
 
     @keyframes cardEntrance {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .logo-wrapper {
@@ -340,7 +355,9 @@
       text-align: center;
     }
 
-    .key-display-card.active { display: block; }
+    .key-display-card.active {
+      display: block;
+    }
 
     .key-code-box {
       font-family: 'Space Grotesk', monospace;
@@ -422,36 +439,85 @@
       color: var(--cyan);
     }
 
-    .btn-discord {
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    html[dir="rtl"] .form-group {
+      text-align: right;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      width: 16px;
+      height: 16px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+
+    html[dir="rtl"] .input-icon {
+      left: auto;
+      right: 13px;
+    }
+
+    .glass-input {
       width: 100%;
-      height: 52px;
-      background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: var(--radius-btn);
-      color: #ffffff;
-      font-size: 15px;
-      font-weight: 600;
+      height: 44px;
+      background: rgba(12, 10, 20, 0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: 11px;
+      color: #fff;
+      font-size: 13.5px;
       font-family: inherit;
-      text-decoration: none;
+      padding: 0 14px 0 40px;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    html[dir="rtl"] .glass-input {
+      padding: 0 40px 0 14px;
+    }
+
+    .glass-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan-glow);
+    }
+
+    .btn-submit-creds {
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-btn);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(88, 101, 242, 0.28);
-      transition: all 0.25s ease;
+      font-family: inherit;
+      margin-top: 8px;
+      transition: all 0.2s ease;
     }
 
-    .btn-discord:hover {
-      transform: translateY(-1.5px) scale(1.012);
-      filter: brightness(1.08);
-      box-shadow: 0 14px 30px rgba(88, 101, 242, 0.38);
-    }
-
-    .discord-icon {
-      width: 21px;
-      height: 21px;
-      fill: currentColor;
+    .btn-submit-creds:hover {
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
+      box-shadow: 0 14px 28px rgba(0, 248, 185, 0.35);
+      transform: translateY(-1px);
     }
 
     .card-footer-links {
@@ -469,7 +535,9 @@
       transition: color 0.2s ease;
     }
 
-    .footer-link:hover { color: var(--cyan); }
+    .footer-link:hover {
+      color: var(--cyan);
+    }
 
     .footer-dot {
       width: 3px;
@@ -499,7 +567,8 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22" style="object-fit:contain;border-radius:4px;">
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22"
+          style="object-fit:contain;border-radius:4px;">
       </div>
       <div class="brand-title">EUXISS <span>KEYS</span></div>
     </a>
@@ -512,10 +581,11 @@
 
   <main class="page-container">
     <div class="auth-card">
-      
+
       <div class="logo-wrapper">
         <div class="logo-container">
-          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46"
+            style="object-fit:contain;border-radius:8px;">
         </div>
       </div>
 
@@ -541,22 +611,33 @@
         </p>
         <a href="/register" class="btn-register-now" id="btnGoRegister">
           <span id="btnGoRegisterTxt">Proceed to Registration</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
         </a>
       </div>
 
       <!-- Features Row -->
       <div class="features-grid" id="featuresGrid">
         <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path
+              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4">
+            </path>
+          </svg>
           <span id="f1">Instant Key</span>
         </div>
         <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
           <span id="f2">100% Secure</span>
         </div>
         <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
           <span id="f3">Free Access</span>
         </div>
       </div>
@@ -564,13 +645,22 @@
       <!-- Claim Container -->
       <div id="claimContainer">
         <p class="card-description" id="cardDesc">
-          Authenticate with Discord to generate and claim your unique private server access key.
+          Enter your email to generate and claim your unique private server access key.
         </p>
 
-        <a href="/auth/discord/keys" class="btn-discord" id="btnClaimDiscord">
-          <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          <span id="discordBtnText">Claim Key with Discord</span>
-        </a>
+        <form id="claimForm" onsubmit="handleClaimKey(event)" style="width:100%">
+          <div class="form-group">
+            <label class="form-label" for="claimEmail" id="lblClaimEmail">Email Address</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input type="email" id="claimEmail" class="glass-input" required placeholder="you@email.com">
+            </div>
+          </div>
+          <button type="submit" class="btn-submit-creds" id="btnClaimKey">Generate Access Key</button>
+        </form>
       </div>
 
       <div class="card-footer-links">
@@ -596,8 +686,9 @@
         heading: 'Access Keys',
         sub: 'Free Fire 2022 · Private Server',
         capacity: 'Free access keys available',
-        desc: 'Authenticate with Discord to generate and claim your unique private server access key.',
-        btnDiscord: 'Claim Key with Discord',
+        desc: 'Enter your email to generate and claim your unique private server access key.',
+        claimEmail: 'Email Address',
+        btnClaim: 'Generate Access Key',
         f1: 'Instant Key',
         f2: '100% Secure',
         f3: 'Free Access',
@@ -615,8 +706,9 @@
         heading: 'مفاتيح الوصول',
         sub: 'سيرفر فري فاير 2022 · سيرفر خاص',
         capacity: 'مفاتيح الوصول المجانية متاحة الآن',
-        desc: 'سجل الدخول عبر ديسكورد لتوليد واستلام مفتاح وصول خاص بك مجاناً.',
-        btnDiscord: 'استلام المفتاح عبر ديسكورد',
+        desc: 'أدخل بريدك الإلكتروني لتوليد واستلام مفتاح وصول خاص بك مجاناً.',
+        claimEmail: 'البريد الإلكتروني',
+        btnClaim: 'توليد مفتاح الوصول',
         f1: 'مفتاح فوري',
         f2: 'آمن 100%',
         f3: 'وصول مجاني',
@@ -642,7 +734,7 @@
     function applyLanguage() {
       const data = I18N[currentLang] || I18N.en;
       document.documentElement.lang = currentLang;
-      document.documentElement.dir = 'ltr';
+      document.documentElement.dir = data.dir;
 
       ['en', 'ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l.toUpperCase());
@@ -656,7 +748,8 @@
       document.getElementById('mainHeading').textContent = data.heading;
       document.getElementById('subHeading').textContent = data.sub;
       document.getElementById('cardDesc').textContent = data.desc;
-      document.getElementById('discordBtnText').textContent = data.btnDiscord;
+      document.getElementById('lblClaimEmail').textContent = data.claimEmail;
+      document.getElementById('btnClaimKey').textContent = data.btnClaim;
       document.getElementById('f1').textContent = data.f1;
       document.getElementById('f2').textContent = data.f2;
       document.getElementById('f3').textContent = data.f3;
@@ -668,6 +761,31 @@
       document.getElementById('linkRegister').textContent = data.register;
       document.getElementById('linkDownload').textContent = data.download;
       document.getElementById('bottomDisclaimer').innerHTML = data.disclaimer;
+    }
+
+    async function handleClaimKey(e) {
+      e.preventDefault();
+      const email = document.getElementById('claimEmail').value.trim();
+      if (!email) return;
+      try {
+        const res = await fetch('/api/keys/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const result = await res.json();
+        if (res.ok && result.key) {
+          document.getElementById('keyCodeBox').textContent = result.key;
+          document.getElementById('keyDisplayCard').classList.add('active');
+          document.getElementById('claimContainer').style.display = 'none';
+          document.getElementById('featuresGrid').style.display = 'none';
+          document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(result.key);
+        } else {
+          alert(result.error || result.message || 'Failed to generate key.');
+        }
+      } catch (err) {
+        alert('Network error. Please try again.');
+      }
     }
 
     function copyKey() {

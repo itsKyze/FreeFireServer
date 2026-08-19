@@ -367,6 +367,21 @@ services:
       - "8088:8080"
     depends_on: [postgres]
 
+  discord-bot:
+    build:
+      context: .
+      dockerfile: docker/bot.Dockerfile
+    restart: unless-stopped
+    environment:
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
+      ADMIN_DISCORD_GUILD_ID: ${ADMIN_DISCORD_GUILD_ID}
+      ADMIN_DISCORD_ROLE_ID: ${ADMIN_DISCORD_ROLE_ID}
+      DATABASE_URL: ${DATABASE_URL:-}
+      AUTH_PG_SCHEMA: ${AUTH_PG_SCHEMA:-auth}
+      DISCORD_SECURITY_WEBHOOK_URL: ${DISCORD_SECURITY_WEBHOOK_URL:-}
+    depends_on: [postgres, redis]
+
 volumes:
   pgdata:
   redisdata:

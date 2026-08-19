@@ -97,8 +97,13 @@
     }
 
     @keyframes floatOrb {
-      0% { transform: translate(-50%, 0) scale(1); }
-      100% { transform: translate(-55%, -20px) scale(0.95); }
+      0% {
+        transform: translate(-50%, 0) scale(1);
+      }
+
+      100% {
+        transform: translate(-55%, -20px) scale(0.95);
+      }
     }
 
     .bg-grid {
@@ -151,7 +156,11 @@
       box-shadow: 0 0 16px var(--cyan-glow);
     }
 
-    .brand-icon svg { width: 18px; height: 18px; color: var(--cyan); }
+    .brand-icon svg {
+      width: 18px;
+      height: 18px;
+      color: var(--cyan);
+    }
 
     .brand-title {
       font-family: 'Space Grotesk', sans-serif;
@@ -162,7 +171,10 @@
       color: #fff;
     }
 
-    .brand-title span { color: var(--cyan); font-weight: 400; }
+    .brand-title span {
+      color: var(--cyan);
+      font-weight: 400;
+    }
 
     .lang-switcher {
       display: flex;
@@ -234,8 +246,15 @@
     }
 
     @keyframes cardEntrance {
-      from { opacity: 0; transform: translateY(16px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .logo-wrapper {
@@ -301,7 +320,9 @@
       text-align: left;
     }
 
-    html[dir="rtl"] .form-group { text-align: right; }
+    html[dir="rtl"] .form-group {
+      text-align: right;
+    }
 
     .form-label {
       display: block;
@@ -331,7 +352,9 @@
       transition: all 0.2s ease;
     }
 
-    html[dir="rtl"] .glass-input { padding: 0 40px 0 14px; }
+    html[dir="rtl"] .glass-input {
+      padding: 0 40px 0 14px;
+    }
 
     .glass-input:focus {
       border-color: var(--cyan);
@@ -347,12 +370,15 @@
       pointer-events: none;
     }
 
-    html[dir="rtl"] .input-icon { left: auto; right: 13px; }
+    html[dir="rtl"] .input-icon {
+      left: auto;
+      right: 13px;
+    }
 
     .btn-register-submit {
       width: 100%;
       height: 50px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.35), rgba(124, 58, 237, 0.5));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.45));
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-btn);
       color: #fff;
@@ -369,7 +395,7 @@
     }
 
     .btn-register-submit:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.55), rgba(0, 248, 185, 0.7));
+      background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.65));
       box-shadow: 0 0 22px var(--cyan-glow);
       transform: translateY(-1px);
     }
@@ -404,7 +430,9 @@
       transition: color 0.2s ease;
     }
 
-    .footer-link:hover { color: var(--cyan); }
+    .footer-link:hover {
+      color: var(--cyan);
+    }
 
     .footer-dot {
       width: 3px;
@@ -458,7 +486,8 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22" style="object-fit:contain;border-radius:4px;">
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22"
+          style="object-fit:contain;border-radius:4px;">
       </div>
       <div class="brand-title">EUXISS <span>REGISTER</span></div>
     </a>
@@ -471,10 +500,11 @@
 
   <main class="page-container">
     <div class="auth-card">
-      
+
       <div class="logo-wrapper">
         <div class="logo-container">
-          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46"
+            style="object-fit:contain;border-radius:8px;">
         </div>
       </div>
 
@@ -487,11 +517,14 @@
       </div>
 
       <form id="registerForm" onsubmit="handleRegister(event)">
-        
+
         <div class="form-group">
           <label class="form-label" for="username" id="lblUser">Username</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
             <input type="text" id="username" class="glass-input" required placeholder="GamerName" minlength="3">
           </div>
         </div>
@@ -499,7 +532,10 @@
         <div class="form-group">
           <label class="form-label" for="email" id="lblEmail">Email Address</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
             <input type="email" id="email" class="glass-input" required placeholder="you@email.com">
           </div>
         </div>
@@ -507,8 +543,12 @@
         <div class="form-group">
           <label class="form-label" for="password" id="lblPass">Password</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <input type="password" id="password" class="glass-input" required placeholder="••••••••" minlength="4" oninput="checkStrength(this.value)">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" id="password" class="glass-input" required placeholder="••••••••" minlength="4"
+              oninput="checkStrength(this.value)">
           </div>
           <div class="strength-meter">
             <div class="strength-fill" id="strengthFill"></div>
@@ -518,7 +558,10 @@
         <div class="form-group">
           <label class="form-label" for="confirmPassword" id="lblConfirmPass">Confirm Password</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
             <input type="password" id="confirmPassword" class="glass-input" required placeholder="••••••••">
           </div>
         </div>
@@ -526,7 +569,11 @@
         <div class="form-group">
           <label class="form-label" for="accessKey" id="lblKey">Access Key</label>
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4">
+              </path>
+            </svg>
             <input type="text" id="accessKey" class="glass-input" required placeholder="Paste your access key here">
           </div>
         </div>
