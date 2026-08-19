@@ -56,10 +56,10 @@ type FlightLine struct {
 	Time  float32
 }
 
-func JoinMatchRes(result, roomSetting, roomSetting2 uint32, flight *FlightLine) []byte {
+func JoinMatchRes(result uint32, matchID uint64, roomSetting, roomSetting2 uint32, flight *FlightLine) []byte {
 	w := &Writer{}
 	w.U32(result)                    // MBBDNIBDPME  (join result enum)
-	w.U64(1)                         // DGCJANAMDBJ
+	w.U64(matchID)                   // DGCJANAMDBJ  (match/room id)
 	w.U64(0)                         // LKNFCCLNBCO
 	w.U64(0)                         // KLGIHHCLFII
 	w.I32(0)                         // EGOMKONIBMP

@@ -127,7 +127,7 @@ const (
 
 	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
 	brPlaneDur     = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
-	brWaitDur      = 30 * time.Second  // time on Waiting Island before the plane jump (BR only)
+	brWaitDur      = 45 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing
@@ -438,11 +438,14 @@ func (m *Match) admitLater(s *session) {
 // buildJoinMatchRes builds the cmd 100 JoinMatchRes packet, populating the flight path in BR mode.
 func (m *Match) buildJoinMatchRes(result uint32) []byte {
 	var flight *message.FlightLine
-	// Only provide the airplane flight path during the battle phase (in Bermuda scene), NOT on Waiting Island.
-	if m.isBR() && m.phase >= phFight {
+	if m.isBR() {
 		flight = GetBRFlightLine(m.currentMapID(), 0.0)
 	}
-	return message.JoinMatchRes(result, m.settings.roomSetting, m.settings.roomSetting2, flight)
+	mid := uint64(1)
+	if m.s != nil && m.s.player.MatchID != 0 {
+		mid = m.s.player.MatchID
+	}
+	return message.JoinMatchRes(result, mid, m.settings.roomSetting, m.settings.roomSetting2, flight)
 }
 
 // reconnectTakeover wires a scene-switch reconnect onto the RUNNING match loop (called via the
