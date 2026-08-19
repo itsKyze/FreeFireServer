@@ -256,7 +256,7 @@ function leaveExistingGroup(accountId, gateway) {
     // If the captain left, reassign captain role (2) to the next member
     if (Number(group.host_id) === uid) {
       group.members[0].role = ROLE_CAPTAIN;
-      group.members[0].ready = true;
+      group.members[0].ready = false; // Captain is ready=false so START button is shown
       group.host_id = Number(group.members[0].account.uid || group.members[0].account.account_id);
       logger.info(`[group] new captain for id=${groupId} is uid=${group.host_id}`);
     }
