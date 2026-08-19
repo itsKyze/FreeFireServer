@@ -688,7 +688,7 @@ func GetBRFlightLine(mapID uint32, startTime float32) *message.FlightLine {
 	}
 
 	return &message.FlightLine{
-		ID:    0,
+		ID:    1,
 		Start: start,
 		End:   end,
 		Speed: speed,

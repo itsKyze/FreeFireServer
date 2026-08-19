@@ -890,8 +890,8 @@ func (m *Match) enterPrepare(now time.Time) {
 		if m.botEntity == 0 {
 			m.spawnFallbackBot()
 		}
-		// BR gets a 30s Waiting Island phase with countdown banner before the plane jump
-		m.started = false
+		// BR gets a full 30s Waiting Island phase before the plane jump
+		m.started = true
 		m.enter(now, phPrepare, brWaitDur)
 		log.Printf("[mm-br] BR Waiting Island phase: %v before plane jump", brWaitDur)
 		return
@@ -959,6 +959,13 @@ func (m *Match) teamsReady() bool {
 // while cancelling, else NormalStart (no overlay). The waiting countdown reuses the same match-clock deadline
 // second the phase-3 countdown uses (phaseParam), so client and server agree.
 func (m *Match) matchState() (uint16, uint16) {
+	if m.isBR() {
+		// On Waiting Island, always show the top countdown overlay ("Match starts in XXs")
+		if m.phase == phPrepare || m.phase == phSetupWait || m.phase == phSetupBind || m.phase == phSetupGap {
+			return message.CSDrawHalfwayJoin, m.phaseParam()
+		}
+		return message.CSDrawCancelDraw, 0
+	}
 	switch m.phase {
 	case phPrepare:
 		if !m.started { // Prepare held for players -> "Waiting for players" overlay (state 1) + its deadline second
@@ -1062,7 +1069,7 @@ func (m *Match) advancePhase(now time.Time) {
 		}
 		return
 	}
-	if m.phase == phPrepare && !m.started && m.teamsReady() { // players arrived during the waiting hold -> start the buy phase
+	if !m.isBR() && m.phase == phPrepare && !m.started && m.teamsReady() { // players arrived during the waiting hold -> start the buy phase
 		m.startBuyPhase(now)
 		return
 	}
