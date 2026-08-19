@@ -731,9 +731,6 @@
         authorized: 'Access Authorized',
         errorConnection: 'Could not connect to Discord. Please try again.',
         privacy: 'We only read your username and verified email. We cannot read your messages or post on your behalf.',
-        orCreds: 'or with credentials',
-        toggleCreds: 'Sign in with Email / Password',
-        toggleCredsClose: 'Hide form',
         email: 'Email Address',
         pass: 'Password',
         btnSubmit: 'Enter Game Server',
@@ -755,9 +752,6 @@
         authorized: 'تم تفويض الوصول بنجاح',
         errorConnection: 'تعذر الاتصال بـ Discord. حاول مجدداً.',
         privacy: 'نقرأ فقط اسم حسابك والبريد المؤكد. لا يمكننا رؤية رسائلك أو النشر بالنيابة عنك.',
-        orCreds: 'أو بالبيانات المباشرة',
-        toggleCreds: 'تسجيل بالبريد وكلمة المرور',
-        toggleCredsClose: 'إخفاء النموذج',
         email: 'البريد الإلكتروني',
         pass: 'كلمة المرور',
         btnSubmit: 'دخول السيرفر',
@@ -915,7 +909,6 @@
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('error') === 'invalid') {
       showAlert('error', currentLang === 'ar' ? 'بيانات الدخول غير صحيحة.' : 'Invalid credentials.');
-      toggleCredentialsDrawer();
     }
 
     applyLanguage();
