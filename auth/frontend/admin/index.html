@@ -713,10 +713,7 @@
   <div id="login-screen">
     <div class="login-card">
       <div class="login-logo-box">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-          <path d="M18 3L30 9.5V19C30 26.2 24.9 32.8 18 34.5C11.1 32.8 6 26.2 6 19V9.5L18 3Z" fill="#00f8b9" stroke="rgba(0, 248, 185, 0.6)" stroke-width="1.5"/>
-          <path d="M18 10L23.5 15.5L18 25L12.5 15.5L18 10Z" fill="#120e20"/>
-        </svg>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="44" height="44" style="object-fit:contain;border-radius:8px;">
       </div>
 
       <div class="login-brand-tag">PROJECT EUXISS</div>
@@ -748,9 +745,7 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="sidebar-brand-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-          </svg>
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="20" height="20" style="object-fit:contain;border-radius:4px;">
         </div>
         <div class="sidebar-brand-title">
           PROJECT EUXISS
@@ -760,34 +755,34 @@
 
       <nav class="sidebar-nav">
         <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
-          Vista General
+          Overview
         </div>
         <div class="nav-item" data-page="services" onclick="navigate('services')">
-          Servicios
+          Services
         </div>
         <div class="nav-item" data-page="players" onclick="navigate('players')">
-          Jugadores
+          Players
         </div>
         <div class="nav-item" data-page="approvals" onclick="navigate('approvals')">
-          Aprobaciones
+          Keys & Approvals
         </div>
         <div class="nav-item" data-page="logs" onclick="navigate('logs')">
           Logs
         </div>
         <div class="nav-item" data-page="config" onclick="navigate('config')">
-          Configuración
+          Configuration
         </div>
         <div class="nav-item" data-page="audit" onclick="navigate('audit')">
-          Auditoría
+          Audit Logs
         </div>
       </nav>
 
       <div class="sidebar-footer">
         <a class="sidebar-link-btn sidebar-link-purple" href="/login" target="_blank">
-          Abrir login
+          Open Login Portal
         </a>
         <button class="sidebar-link-btn sidebar-link-muted" onclick="logout()">
-          Salir
+          Sign Out
         </button>
       </div>
     </aside>
@@ -796,13 +791,13 @@
       
       <header class="topbar">
         <div>
-          <h1 class="topbar-heading-title" id="page-title">Vista General</h1>
-          <p class="topbar-heading-sub" id="page-subtitle">Estado en tiempo real del VPS y los servicios.</p>
+          <h1 class="topbar-heading-title" id="page-title">Overview</h1>
+          <p class="topbar-heading-sub" id="page-subtitle">Real-time status of VPS and game services.</p>
         </div>
         <div class="topbar-actions" id="topbar-actions">
-          <button class="btn-top-action btn-backup" onclick="createBackup()">Crear backup</button>
-          <button class="btn-top-action btn-stop-all" onclick="controlAll('stop')">Detener todo</button>
-          <button class="btn-top-action btn-restart-all" onclick="controlAll('restart')">Iniciar todo</button>
+          <button class="btn-top-action btn-backup" onclick="createBackup()">Create Backup</button>
+          <button class="btn-top-action btn-stop-all" onclick="controlAll('stop')">Stop All</button>
+          <button class="btn-top-action btn-restart-all" onclick="controlAll('restart')">Restart All</button>
         </div>
       </header>
 
@@ -816,14 +811,14 @@
             <div class="metric-card">
               <div class="metric-label">CPU</div>
               <div class="metric-value" id="val-cpu">13.8%</div>
-              <div class="metric-sub" id="sub-cpu">6 núcleos</div>
+              <div class="metric-sub" id="sub-cpu">6 Cores</div>
               <div class="metric-progress">
                 <div class="metric-progress-fill" id="prog-cpu" style="width: 13.8%;"></div>
               </div>
             </div>
 
             <div class="metric-card">
-              <div class="metric-label">MEMORIA</div>
+              <div class="metric-label">MEMORY</div>
               <div class="metric-value" id="val-mem">8.1%</div>
               <div class="metric-sub" id="sub-mem">989.0 MB / 15.2 GB</div>
               <div class="metric-progress">
@@ -832,9 +827,9 @@
             </div>
 
             <div class="metric-card">
-              <div class="metric-label">DISCO</div>
+              <div class="metric-label">DISK</div>
               <div class="metric-value" id="val-disk">1.5%</div>
-              <div class="metric-sub" id="sub-disk">294.5 GB libres</div>
+              <div class="metric-sub" id="sub-disk">294.5 GB Free</div>
               <div class="metric-progress">
                 <div class="metric-progress-fill" id="prog-disk" style="width: 1.5%;"></div>
               </div>
@@ -843,12 +838,12 @@
             <div class="metric-card">
               <div class="metric-label">REDIS / ONLINE</div>
               <div class="metric-value" id="val-online">165</div>
-              <div class="metric-sub" id="sub-online">Cola: 0 · Claves: 1228</div>
+              <div class="metric-sub" id="sub-online">Queue: 0 · Keys: 1228</div>
             </div>
 
           </div>
 
-          <div class="section-title">Servicios</div>
+          <div class="section-title">Services</div>
           <div class="services-grid" id="services-grid"></div>
 
         </div>
@@ -947,7 +942,7 @@
       "UDP Match Engine": { pid: 1969, port: "10100 UDP", cpu: 1.4, memory: 16.9 * 1024 * 1024, uptime: 480, restarts: 0, status: 'online' },
       "UDP Battle Royale": { pid: 1979, port: "9001 UDP", cpu: 2.4, memory: 31.9 * 1024 * 1024, uptime: 480, restarts: 0, status: 'online' },
       "UDP Training": { pid: 2002, port: "9002 UDP", cpu: 1.6, memory: 30.4 * 1024 * 1024, uptime: 480, restarts: 0, status: 'online' },
-      "UDP Gladiadores": { pid: 2012, port: "9003 UDP", cpu: 0, memory: 25.5 * 1024 * 1024, uptime: 480, restarts: 0, status: 'online' }
+      "UDP Gladiators": { pid: 2012, port: "9003 UDP", cpu: 0, memory: 25.5 * 1024 * 1024, uptime: 480, restarts: 0, status: 'online' }
     };
 
     function headers() {
@@ -1010,13 +1005,13 @@
       });
 
       const titles = {
-        dashboard: ['Vista General', 'Estado en tiempo real del VPS y los servicios.'],
-        services: ['Servicios', 'Gestión individual de procesos y servidores.'],
-        players: ['Jugadores', 'Administración de cuentas registradas y baneos.'],
-        approvals: ['Aprobaciones', 'Gestión de llaves de acceso e invitaciones.'],
-        logs: ['Logs', 'Terminal en tiempo real de los servicios.'],
-        config: ['Configuración', 'Ajustes del servidor y modo mantenimiento.'],
-        audit: ['Auditoría', 'Registro histórico de eventos de seguridad.']
+        dashboard: ['Overview', 'Real-time status of VPS and game services.'],
+        services: ['Services', 'Individual process and server management.'],
+        players: ['Players', 'Registered accounts and player moderation.'],
+        approvals: ['Keys & Approvals', 'Access keys and invitation management.'],
+        logs: ['Logs', 'Live stream service terminal.'],
+        config: ['Configuration', 'Server settings and maintenance mode.'],
+        audit: ['Audit Logs', 'Historical security and administrative events.']
       };
 
       if (titles[page]) {
@@ -1063,7 +1058,7 @@
 
           document.getElementById('val-cpu').textContent = cpu + '%';
           document.getElementById('prog-cpu').style.width = cpu + '%';
-          document.getElementById('sub-cpu').textContent = (s.cpu && s.cpu.cores ? s.cpu.cores + ' núcleos' : '6 núcleos');
+          document.getElementById('sub-cpu').textContent = (s.cpu && s.cpu.cores ? s.cpu.cores + ' Cores' : '6 Cores');
 
           document.getElementById('val-mem').textContent = mem + '%';
           document.getElementById('prog-mem').style.width = mem + '%';
@@ -1108,7 +1103,7 @@
                 <span class="meta-val">${pid}</span>
               </div>
               <div class="service-meta-row">
-                <span class="meta-key">Puerto</span>
+                <span class="meta-key">Port</span>
                 <span class="meta-val">${port}</span>
               </div>
 
@@ -1117,7 +1112,7 @@
                 <span class="meta-val">${cpu}</span>
               </div>
               <div class="service-meta-row">
-                <span class="meta-key">Memoria</span>
+                <span class="meta-key">Memory</span>
                 <span class="meta-val">${mem}</span>
               </div>
 
@@ -1132,9 +1127,9 @@
             </div>
 
             <div class="service-actions-row">
-              <button class="btn-svc-action btn-svc-iniciar" onclick="controlService('${name}','start')">Iniciar</button>
-              <button class="btn-svc-action btn-svc-reiniciar" onclick="controlService('${name}','restart')">Reiniciar</button>
-              <button class="btn-svc-action btn-svc-detener" onclick="controlService('${name}','stop')">Detener</button>
+              <button class="btn-svc-action btn-svc-iniciar" onclick="controlService('${name}','start')">Start</button>
+              <button class="btn-svc-action btn-svc-reiniciar" onclick="controlService('${name}','restart')">Restart</button>
+              <button class="btn-svc-action btn-svc-detener" onclick="controlService('${name}','stop')">Stop</button>
             </div>
           </div>
         `;

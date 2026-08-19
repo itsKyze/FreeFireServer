@@ -149,10 +149,7 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
   <div class="page-wrap">
     <div class="card">
       <div class="logo-box">
-        <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
-          <path d="M18 3L30 9.5V19C30 26.2 24.9 32.8 18 34.5C11.1 32.8 6 26.2 6 19V9.5L18 3Z" fill="#00f8b9" stroke="rgba(0, 248, 185, 0.6)" stroke-width="1.5"/>
-          <path d="M18 10L23.5 15.5L18 25L12.5 15.5L18 10Z" fill="#120e20"/>
-        </svg>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
       </div>
 
       <div class="brand-tag">PROJECT EUXISS</div>

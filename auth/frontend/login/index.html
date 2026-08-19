@@ -467,31 +467,10 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .alt-toggle-btn:hover {
-      background: rgba(0, 248, 185, 0.1);
-      border-color: var(--cyan);
-      color: #fff;
-    }
-
-    .credentials-drawer {
-      max-height: 0;
-      opacity: 0;
-      overflow: hidden;
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    .credentials-direct-wrap {
+      width: 100%;
+      margin-top: 20px;
       text-align: left;
-    }
-
-    html[dir="rtl"] .credentials-drawer { text-align: right; }
-
-    .credentials-drawer.open {
-      max-height: 380px;
-      opacity: 1;
-      margin-top: 18px;
     }
 
     .form-group { margin-bottom: 14px; }
@@ -618,9 +597,7 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link" aria-label="EUXISS Home">
       <div class="brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-        </svg>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22" style="object-fit:contain;border-radius:4px;">
       </div>
       <div class="brand-title">EUXISS <span>SERVER</span></div>
     </a>
@@ -636,21 +613,9 @@
   <main class="page-container" role="main">
     <div class="auth-card" role="region" aria-label="Authentication Card">
       
-      <!-- Logo Emblem -->
       <div class="logo-wrapper">
         <div class="logo-container">
-          <svg class="logo-glyph" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 3L30 9.5V19C30 26.2 24.9 32.8 18 34.5C11.1 32.8 6 26.2 6 19V9.5L18 3Z" fill="url(#shieldGrad)" stroke="rgba(0, 248, 185, 0.6)" stroke-width="1.5"/>
-            <path d="M18 10L23.5 15.5L18 25L12.5 15.5L18 10Z" fill="#ffffff" fill-opacity="0.9"/>
-            <circle cx="18" cy="17.5" r="3" fill="#00f8b9"/>
-            <defs>
-              <linearGradient id="shieldGrad" x1="6" y1="3" x2="30" y2="34.5" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#00f8b9" stop-opacity="0.8"/>
-                <stop offset="0.6" stop-color="#00f8b9" stop-opacity="0.6"/>
-                <stop offset="1" stop-color="#3b0764" stop-opacity="0.9"/>
-              </linearGradient>
-            </defs>
-          </svg>
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
         </div>
       </div>
 
@@ -701,22 +666,7 @@
         We only read your username and verified email. We cannot read your messages or post on your behalf.
       </p>
 
-      <!-- Alternate Credential Form Accordion -->
-      <div class="divider-wrap">
-        <div class="divider-line"></div>
-        <div class="divider-text" id="dividerText">or with credentials</div>
-        <div class="divider-line"></div>
-      </div>
-
-      <button type="button" class="alt-toggle-btn" id="btnToggleDrawer" onclick="toggleCredentialsDrawer()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span id="drawerToggleText">Sign in with Email / Password</span>
-      </button>
-
-      <div class="credentials-drawer" id="credentialsDrawer">
+      <div class="credentials-direct-wrap">
         <form id="credsForm" method="POST" action="/panel/login">
           <input type="hidden" name="pair_id" id="pairIdField" value="">
           
@@ -832,7 +782,7 @@
     function applyLanguage() {
       const data = I18N[currentLang] || I18N.en;
       document.documentElement.lang = currentLang;
-      document.documentElement.dir = data.dir;
+      document.documentElement.dir = 'ltr';
 
       ['en', 'ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l.toUpperCase());
@@ -848,8 +798,6 @@
       document.getElementById('cardDesc').textContent = data.desc;
       document.getElementById('discordBtnText').textContent = data.btnDiscord;
       document.getElementById('privacyNotice').textContent = data.privacy;
-      document.getElementById('dividerText').textContent = data.orCreds;
-      document.getElementById('drawerToggleText').textContent = isDrawerOpen ? data.toggleCredsClose : data.toggleCreds;
       document.getElementById('lblEmail').textContent = data.email;
       document.getElementById('lblPass').textContent = data.pass;
       document.getElementById('btnSubmitCreds').textContent = data.btnSubmit;
@@ -870,14 +818,6 @@
         if (currentLang === 'ar') textEl.textContent = `${free} من ${total} مكان متاح`;
         else textEl.textContent = `${free} of ${total} slots available`;
       }
-    }
-
-    function toggleCredentialsDrawer() {
-      isDrawerOpen = !isDrawerOpen;
-      const drawer = document.getElementById('credentialsDrawer');
-      const data = I18N[currentLang] || I18N.en;
-      drawer.classList.toggle('open', isDrawerOpen);
-      document.getElementById('drawerToggleText').textContent = isDrawerOpen ? data.toggleCredsClose : data.toggleCreds;
     }
 
     function showAlert(type, message) {

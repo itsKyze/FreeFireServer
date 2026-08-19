@@ -458,9 +458,7 @@
   <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-        </svg>
+        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="22" height="22" style="object-fit:contain;border-radius:4px;">
       </div>
       <div class="brand-title">EUXISS <span>REGISTER</span></div>
     </a>
@@ -476,12 +474,7 @@
       
       <div class="logo-wrapper">
         <div class="logo-container">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00f8b9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-            <circle cx="8.5" cy="7.5" r="4"></circle>
-            <line x1="20" y1="8" x2="20" y2="14"></line>
-            <line x1="23" y1="11" x2="17" y2="11"></line>
-          </svg>
+          <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
         </div>
       </div>
 
@@ -606,7 +599,7 @@
     function applyLanguage() {
       const data = I18N[currentLang] || I18N.en;
       document.documentElement.lang = currentLang;
-      document.documentElement.dir = data.dir;
+      document.documentElement.dir = 'ltr';
 
       ['en', 'ar'].forEach(l => {
         const btn = document.getElementById('btnLang' + l.toUpperCase());
