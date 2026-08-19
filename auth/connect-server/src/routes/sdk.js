@@ -213,22 +213,13 @@ module.exports = function registerSdkRoutes(app, { guests, accounts }) {
   const post = (p, h) => app.all(p, rateLimit, asyncHandler(h));
 
   // --- Guest login ---------------------------------------------------------
-  // Guest registration: derives a stable open_id from device_id so the same
-  // device always gets the same account across sessions.
+  // BLOCKED: only Facebook (email/password) login is allowed.
   post('/oauth/guest/register', async (req, res) => {
-    const credential = credentialFromReq(req, 'guest');
-    const openId = deriveOpenId(credential);
-    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
-    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
-    return res.status(200).json(payload);
+    return res.status(200).json({ error: 'invalid_grant', code: 2017 });
   });
 
   post('/oauth/guest/token/grant', async (req, res) => {
-    const credential = credentialFromReq(req, 'guest');
-    const openId = deriveOpenId(credential);
-    const payload = await loginOrRegister(guests, accounts, openId, 'guest', req);
-    if (!payload) return res.status(200).json({ error: 'invalid_grant', code: 2017 });
-    return res.status(200).json(payload);
+    return res.status(200).json({ error: 'invalid_grant', code: 2017 });
   });
 
   // --- Token refresh -------------------------------------------------------
