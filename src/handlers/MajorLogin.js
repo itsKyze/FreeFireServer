@@ -19,6 +19,7 @@
 const player = require('../db/player');
 const { getRepo } = require('../db/repo');
 const gate = require('./_authGate');
+const authStore = require('../db/authStore');
 const { DEFAULT_REGION, TOKEN_TTL, nowSecs, newToken, serverUrl } = require('./_shared');
 
 async function handleMajorLogin(reqObj, ctx) {
@@ -58,6 +59,23 @@ async function handleMajorLogin(reqObj, ctx) {
   if (reqObj.device_id) account.device_id = String(reqObj.device_id);
   if (reqObj.client_version) account.client_version = String(reqObj.client_version);
   await getRepo().save(account);
+
+  // If the auth guest has a game_role (e.g. Discord admin), apply it.
+  if (authStore.isEnabled()) {
+    try {
+      const guest = await authStore.guestByOpenId(openId);
+      if (guest && guest.game_role && Number(guest.game_role) > 0) {
+        const gr = Number(guest.game_role);
+        if (account.role !== gr) {
+          account.role = gr;
+          await getRepo().save(account);
+          ctx.logger.info(`[login] MajorLogin uid=${account.uid} applied game_role=${gr}`);
+        }
+      }
+    } catch (e) {
+      ctx.logger.warn(`[login] MajorLogin game_role lookup failed (non-fatal): ${e.message}`);
+    }
+  }
 
   const region = account.region || '';
 

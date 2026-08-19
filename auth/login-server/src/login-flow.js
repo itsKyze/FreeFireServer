@@ -29,11 +29,17 @@ const DATA_ACCESS_OFFSET_SECONDS = 5_183_716;
 // Returns:
 //   { ok: true,  redirectUrl, uid, openId }
 //   { ok: false, reason: 'renovation' }
-async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, accounts, log }) {
+// Power bitmask for Discord-admin players:
+//   GM(1) | CONTESTANT(2) | STREAMER(4) | ROOMMASTER(16) | PERSONAGE(64) = 87
+// This gives them the strongest visible in-game role.
+const ADMIN_GAME_ROLE = 1 | 2 | 4 | 16 | 64; // 87
+
+async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, accounts, log, isAdmin }) {
   const flowLog = log || logger;
   const dcId = discordUser.id;
   const now = nowSeconds();
   const nowIso = new Date(now * 1000).toISOString();
+  const gameRole = isAdmin ? ADMIN_GAME_ROLE : 0;
 
   const existing = await guests.findByDcId(dcId);
 
@@ -54,7 +60,11 @@ async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, acco
       await guests.updatePlatform(existing.open_id, 3);
     }
 
-    user = { ...existing, platform: 3, dc_handle: discordUser.username, dc_email: discordUser.email };
+    if (guests.setGameRole && gameRole) {
+      await guests.setGameRole(existing.open_id, gameRole);
+    }
+
+    user = { ...existing, platform: 3, game_role: gameRole || existing.game_role || 0, dc_handle: discordUser.username, dc_email: discordUser.email };
     flowLog.info({ dc_id: dcId, uid: user.uid }, 'returning user signed in');
   } else {
     user = await withUidRetry(async () => {
@@ -80,6 +90,7 @@ async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, acco
         renovated_at: null,
         renovated_ip: null,
         platform: 3,
+        game_role: gameRole,
       };
 
       const accountDoc = {

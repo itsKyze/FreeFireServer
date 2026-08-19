@@ -13,7 +13,7 @@
 // The columns exposed to callers (== the Mongo AUTH_PROJECTION).
 const SELECT_COLS =
   'open_id, uid, dc_id, dc_handle, dc_email, access_token, refresh_token, ' +
-  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform';
+  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform, game_role';
 
 function mapGuest(row) {
   if (!row) return null;
@@ -31,6 +31,7 @@ function mapGuest(row) {
     renovation: row.renovation === true,
     password_hash: row.password_hash,
     platform: row.platform == null ? null : Number(row.platform),
+    game_role: row.game_role == null ? 0 : Number(row.game_role),
   };
 }
 
@@ -77,19 +78,19 @@ function createGuestsRepoPg({ pool, schema }) {
   // persist the known columns. A concurrent race on uid/dc_id raises a unique
   // violation (SQLSTATE 23505) which ids.withUidRetry catches and retries.
   async function insertUser(doc) {
-    const d = { renovation: false, password_hash: null, platform: null, ...doc };
+    const d = { renovation: false, password_hash: null, platform: null, game_role: 0, ...doc };
     await pool.query(
       `INSERT INTO ${T}
          (open_id, uid, dc_id, dc_handle, dc_email, renovation,
           access_token, refresh_token, access_expiry, refresh_expiry, create_time,
           last_login, last_ip, registered_at, registered_ip, renovated_at, renovated_ip,
-          password_hash, platform)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19)`,
+          password_hash, platform, game_role)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)`,
       [
         d.open_id, d.uid, d.dc_id, d.dc_handle, d.dc_email, d.renovation === true,
         d.access_token, d.refresh_token, d.access_expiry, d.refresh_expiry, d.create_time,
         d.last_login, d.last_ip, d.registered_at, d.registered_ip, d.renovated_at, d.renovated_ip,
-        d.password_hash, d.platform,
+        d.password_hash, d.platform, d.game_role || 0,
       ]
     );
     return d;
@@ -179,6 +180,13 @@ function createGuestsRepoPg({ pool, schema }) {
     return parseInt(rows[0].total);
   }
 
+  async function setGameRole(openId, gameRole) {
+    await pool.query(
+      `UPDATE ${T} SET game_role = $2 WHERE open_id = $1`,
+      [openId, gameRole]
+    );
+  }
+
   return {
     findByDcId,
     findByEmail,
@@ -196,6 +204,7 @@ function createGuestsRepoPg({ pool, schema }) {
     currentMaxUid,
     search,
     count,
+    setGameRole,
   };
 }
 

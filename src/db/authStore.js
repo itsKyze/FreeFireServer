@@ -69,7 +69,7 @@ async function guestByOpenId(openId) {
   ensure();
   if (!enabled || !openId) return null;
   const { rows } = await runQuery(
-    `SELECT open_id, uid, access_token, renovation, access_expiry
+    `SELECT open_id, uid, access_token, renovation, access_expiry, game_role
        FROM ${schema}.guests WHERE open_id = $1`,
     [openId]
   );

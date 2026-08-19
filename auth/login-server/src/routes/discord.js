@@ -186,6 +186,18 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
 
     // Provision or refresh the local user, apply the renovation gate,
     // and issue our own access + refresh tokens.
+    // Also check if this Discord user holds the admin role for in-game perks.
+    let isAdmin = false;
+    const requiredRole = config.ADMIN_DISCORD_ROLE_ID;
+    if (requiredRole && config.ADMIN_DISCORD_GUILD_ID) {
+      try {
+        const member = await fetchGuildMember(config.ADMIN_DISCORD_GUILD_ID, discordUser.id);
+        isAdmin = !!(member && member.roles && member.roles.includes(requiredRole));
+      } catch (err) {
+        req.log && req.log.warn({ err, dc_id: discordUser.id }, 'game login admin role lookup failed');
+      }
+    }
+
     const flow = await completeDiscordLogin({
       discordUser,
       redirectUri,
@@ -193,6 +205,7 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
       guests,
       accounts,
       log: req.log,
+      isAdmin,
     });
 
     if (!flow.ok && flow.reason === 'renovation') {

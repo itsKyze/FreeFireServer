@@ -21,6 +21,7 @@ const AUTH_PROJECTION = {
   renovation: 1,
   password_hash: 1,
   platform: 1,
+  game_role: 1,
 };
 
 function createGuestsRepoMongo(db) {
@@ -161,6 +162,10 @@ function createGuestsRepoMongo(db) {
     return collection.countDocuments({});
   }
 
+  async function setGameRole(openId, gameRole) {
+    await collection.updateOne({ open_id: openId }, { $set: { game_role: gameRole } });
+  }
+
   return {
     findByDcId,
     findByEmail,
@@ -178,6 +183,7 @@ function createGuestsRepoMongo(db) {
     currentMaxUid,
     search,
     count,
+    setGameRole,
   };
 }
 

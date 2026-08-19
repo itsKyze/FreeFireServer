@@ -10,6 +10,7 @@
 const player = require('../db/player');
 const { getRepo } = require('../db/repo');
 const gate = require('./_authGate');
+const authStore = require('../db/authStore');
 
 async function handleMajorRegister(reqObj, ctx) {
   const openId = player.deriveOpenId(reqObj);
@@ -30,6 +31,21 @@ async function handleMajorRegister(reqObj, ctx) {
   if (banned) return gate.reject(ctx, banned);
 
   const account = await getRepo().createFromLogin(reqObj);
+
+  // If the auth guest has a game_role (e.g. Discord admin), apply it.
+  if (authStore.isEnabled()) {
+    try {
+      const guest = await authStore.guestByOpenId(openId);
+      if (guest && guest.game_role && Number(guest.game_role) > 0) {
+        account.role = Number(guest.game_role);
+        await getRepo().save(account);
+        ctx.logger.info(`[login] MajorRegister uid=${account.uid} applied game_role=${guest.game_role}`);
+      }
+    } catch (e) {
+      ctx.logger.warn(`[login] MajorRegister game_role lookup failed (non-fatal): ${e.message}`);
+    }
+  }
+
   ctx.logger.info(`[login] MajorRegister uid=${account.uid} open_id=${account.open_id}`);
   return {
     account_id: account.uid,

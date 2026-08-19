@@ -91,6 +91,11 @@ async function ensureSchema() {
   // hardcoded value.
   await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS platform INTEGER`);
 
+  // Migrate: add game_role column. Bitmask from the proto Role enum written
+  // by the auth server so the game server can grant Discord-admin players a
+  // powerful in-game role (GM, STREAMER, etc.) at login time.
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS game_role INTEGER DEFAULT 0`);
+
   // accounts: game-facing data + moderation flags. The game server reads
   // `banned`/`authorized` here to gate login (see src/db/authStore.js). `uid` is
   // indexed but NOT unique: it's keyed by open_id everywhere, and the source
