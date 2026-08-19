@@ -1,896 +1,809 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="es" dir="ltr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>EUXISS SERVER — مفاتيح الوصول</title>
-  <meta name="description" content="احصل على مفتاح وصولك الخاص لسيرفر فري فاير">
-  <link
-    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
-    rel="stylesheet">
-  <script src="js/api.js" async defer></script>
+  <title>EUXISS SERVER — Llaves de Acceso</title>
+  <meta name="description" content="Obtén tu llave de acceso para el servidor privado de Free Fire">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
   <style>
     *,
     *::before,
     *::after {
       margin: 0;
       padding: 0;
-      box-sizing: border-box
+      box-sizing: border-box;
     }
 
     :root {
-      --red: #00f8b9;
-      --red-b: #00f8b9;
-      --discord: #5865F2;
-      --discord-h: #6875F3;
-      --bg: #050508;
-      --card: rgba(18, 18, 26, .97);
-      --border: rgba(0, 248, 185, .22);
-      --text: #f0f0f0;
-      --muted: #777;
-      --green: #00e676;
-      --r: 16px
+      --bg: #07060d;
+      --glass-bg: rgba(25, 18, 38, 0.65);
+      --glass-border: rgba(180, 120, 255, 0.22);
+      --glass-border-hover: rgba(200, 150, 255, 0.45);
+
+      --purple-primary: #7c3aed;
+      --purple-light: #a78bfa;
+      --purple-vibrant: #9333ea;
+
+      --discord: #5865f2;
+      --discord-glow: rgba(88, 101, 242, 0.35);
+
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.72);
+      --text-dim: rgba(255, 255, 255, 0.48);
+
+      --success: #6ee7a0;
+      --success-bg: rgba(34, 197, 94, 0.08);
+      --success-border: rgba(34, 197, 94, 0.35);
+
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+      --danger-border: rgba(239, 68, 68, 0.3);
+
+      --radius-card: 22px;
+      --radius-btn: 14px;
     }
 
     html,
     body {
-      height: 100%
-    }
-
-    body {
-      font-family: 'Cairo', sans-serif;
-      background: var(--bg);
+      height: 100%;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background-color: var(--bg);
       color: var(--text);
-      overflow-x: hidden
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* BG */
+    html[lang="ar"],
+    html[dir="rtl"] {
+      font-family: 'Cairo', 'Inter', sans-serif;
+    }
+
+    /* ── Ambient Background Lighting ── */
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.26;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      top: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.8) 0%, rgba(109, 40, 217, 0.4) 60%, transparent 75%);
+    }
+
+    .orb-2 {
+      width: 420px;
+      height: 420px;
+      bottom: -100px;
+      right: 15%;
+      background: radial-gradient(circle, rgba(88, 101, 242, 0.7) 0%, rgba(76, 29, 149, 0.3) 60%, transparent 75%);
+      animation-duration: 22s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(-50%, 0) scale(1); }
+      100% { transform: translate(-55%, -20px) scale(0.95); }
+    }
+
     .bg-grid {
       position: fixed;
       inset: 0;
-      z-index: 0;
-      background-image: linear-gradient(rgba(0, 248, 185, .04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 248, 185, .04) 1px, transparent 1px);
-      background-size: 40px 40px;
-      animation: gm 20s linear infinite
+      z-index: 1;
+      pointer-events: none;
+      background-image: 
+        linear-gradient(rgba(180, 120, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180, 120, 255, 0.035) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
+      -webkit-mask-image: radial-gradient(circle at center, black 40%, transparent 85%);
     }
 
-    @keyframes gm {
-      from {
-        background-position: 0 0
-      }
-
-      to {
-        background-position: 40px 40px
-      }
-    }
-
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background: radial-gradient(ellipse 60% 40% at 50% -10%, rgba(0, 248, 185, .12) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 30% at 20% 110%, rgba(88, 101, 242, .06) 0%, transparent 60%)
-    }
-
-    /* TOPBAR */
-    .topbar {
+    /* ── Top Bar ── */
+    .header-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 100;
-      height: 56px;
-      background: rgba(5, 5, 8, .92);
-      border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(20px);
+      z-index: 50;
+      height: 64px;
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 6, 13, 0.4);
+      border-bottom: 1px solid rgba(180, 120, 255, 0.08);
     }
 
-    .topbar-brand {
+    .brand-link {
       display: flex;
       align-items: center;
-      gap: 10px;
-      text-decoration: none
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
     }
 
-    .topbar-logo {
-      height: 34px
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.4), rgba(76, 29, 149, 0.2));
+      border: 1px solid rgba(180, 120, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 16px rgba(124, 58, 237, 0.2);
     }
 
-    .topbar-name {
-      font-family: 'Orbitron', sans-serif;
+    .brand-icon svg {
+      width: 18px;
+      height: 18px;
+      color: #d8c4ff;
+    }
+
+    .brand-title {
+      font-family: 'Space Grotesk', 'Outfit', sans-serif;
       font-size: 13px;
       font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
       color: #fff;
-      letter-spacing: 2px;
-      text-transform: uppercase
     }
 
-    .topbar-name em {
-      color: var(--red);
-      font-style: normal
+    .brand-title span {
+      color: var(--purple-light);
+      font-weight: 400;
+      opacity: 0.85;
     }
 
-    .lang-toggle {
+    .lang-switcher {
       display: flex;
-      gap: 6px
+      align-items: center;
+      gap: 4px;
+      background: rgba(25, 18, 38, 0.5);
+      border: 1px solid rgba(180, 120, 255, 0.18);
+      border-radius: 10px;
+      padding: 3px;
+      backdrop-filter: blur(12px);
     }
 
     .lang-btn {
-      background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(255, 255, 255, .12);
-      color: var(--muted);
-      padding: 5px 12px;
-      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
       font-size: 11px;
-      font-family: 'Cairo', sans-serif;
-      font-weight: 700;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
       cursor: pointer;
-      transition: all .2s
+      font-family: inherit;
+      transition: all 0.2s ease;
     }
 
     .lang-btn.active {
-      background: var(--red);
-      border-color: transparent;
-      color: #000
+      background: rgba(124, 58, 237, 0.35);
+      color: #fff;
+      border: 1px solid rgba(180, 120, 255, 0.35);
     }
 
-    /* LAYOUT */
-    .page {
+    /* ── Main Layout Container ── */
+    .page-container {
       position: relative;
-      z-index: 1;
-      flex: 1;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 84px 20px 36px;
+    }
+
+    /* ── Glass Card ── */
+    .auth-card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      padding: 34px 34px 30px;
+      box-shadow: 
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 50px rgba(120, 60, 255, 0.08),
+        inset 0 1px 1px rgba(255, 255, 255, 0.15);
+      text-align: center;
+      animation: cardEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), rgba(192, 132, 252, 0.6), rgba(255, 255, 255, 0.45), transparent);
+      box-shadow: 0 0 10px rgba(192, 132, 252, 0.5);
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrapper {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 76px 16px 40px;
-      min-height: 100vh
     }
 
-    .wrap {
-      width: 100%;
-      max-width: 460px
+    .logo-container {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(35, 22, 58, 0.9), rgba(18, 12, 30, 0.95));
+      border: 1px solid rgba(180, 120, 255, 0.3);
+      box-shadow: 
+        0 10px 25px rgba(0, 0, 0, 0.4),
+        0 0 30px rgba(147, 51, 234, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    /* HERO */
-    .hero {
-      text-align: center;
-      margin-bottom: 28px
+    .brand-name {
+      font-family: 'Space Grotesk', 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #c4b5fd;
+      opacity: 0.85;
+      margin-bottom: 8px;
     }
 
-    .hero-logo {
-      width: 90px;
-      height: 90px;
-      object-fit: contain
-    }
-
-    .hero-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 22px;
-      font-weight: 900;
-      background: linear-gradient(135deg, #fff 0%, var(--red) 100%);
+    .main-heading {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      background: linear-gradient(90deg, #ffffff 0%, #f1ebff 45%, #d8c4ff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      margin: 14px 0 6px
     }
 
-    .hero-sub {
-      color: var(--muted);
+    html[dir="rtl"] .main-heading {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .subtitle {
       font-size: 13px;
-      font-weight: 400
+      color: rgba(255, 255, 255, 0.65);
+      font-weight: 400;
+      margin-bottom: 18px;
     }
 
-    /* STATUS BADGE */
-    .status-row {
+    .status-badge-container {
       display: flex;
-      align-items: center;
       justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .capacity-badge {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      margin-top: 10px
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--green);
-      border-radius: 50%;
-      animation: pulse 2s infinite;
-      flex-shrink: 0
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 1;
-        box-shadow: 0 0 0 0 rgba(0, 230, 118, .4)
-      }
-
-      50% {
-        opacity: .8;
-        box-shadow: 0 0 0 6px rgba(0, 230, 118, 0)
-      }
-    }
-
-    .status-text {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      padding: 6px 14px;
+      border-radius: 9999px;
       font-size: 12px;
-      color: var(--green);
-      font-weight: 600
+      font-weight: 500;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.08);
     }
 
-    /* CARD */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      padding: 32px 28px;
-      backdrop-filter: blur(30px);
-      margin-bottom: 12px;
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, .03) inset, 0 24px 60px rgba(0, 0, 0, .65), 0 0 50px rgba(0, 248, 185, .04)
+    .pulse-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
     }
 
-    .card.glow-card {
-      box-shadow: 0 0 0 1px rgba(255, 255, 255, .03) inset, 0 24px 60px rgba(0, 0, 0, .65), 0 0 60px rgba(0, 248, 185, .08), 0 0 0 1px rgba(0, 248, 185, .15)
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.45);
+      animation: livePulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
     }
 
-    /* INFO BOX */
-    .info-box {
-      padding: 14px 16px;
-      background: rgba(0, 248, 185, .1);
-      border: 1px solid rgba(0, 248, 185, .2);
-      border-radius: 12px;
-      font-size: 13px;
-      color: #9ffce8;
-      margin-bottom: 24px;
-      text-align: center;
-      line-height: 1.6
+    @keyframes livePulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
 
-    .info-box strong {
-      color: var(--red)
-    }
-
-    .key-display {
-      margin-top: 12px;
-      padding: 14px;
-      background: rgba(0, 0, 0, .4);
-      border: 1px dashed rgba(0, 248, 185, .4);
-      border-radius: 10px;
-      font-family: 'Orbitron', monospace;
-      font-size: 14px;
-      letter-spacing: 1px;
-      color: #fff;
-      word-break: break-all;
-      line-height: 1.5
-    }
-
-    /* FEATURES GRID */
-    .features {
+    /* Key Claim Info & Features */
+    .features-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 24px
+      gap: 8px;
+      margin-bottom: 22px;
     }
 
-    .feature-item {
-      text-align: center;
-      padding: 14px 8px;
-      background: rgba(0, 0, 0, .3);
-      border: 1px solid rgba(0, 248, 185, .12);
-      border-radius: 12px
+    .feature-card {
+      background: rgba(18, 12, 28, 0.5);
+      border: 1px solid rgba(180, 120, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
 
-    .feature-icon {
-      font-size: 22px;
-      margin-bottom: 6px
+    .feature-card svg {
+      width: 18px;
+      height: 18px;
+      color: var(--purple-light);
     }
 
-    .feature-label {
-      font-size: 10px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: .5px
+    .feature-card span {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
     }
 
-    /* DISCORD BUTTON */
+    /* Primary Discord Action */
     .btn-discord {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 12px;
       width: 100%;
-      padding: 16px 20px;
-      background: linear-gradient(135deg, var(--discord), var(--discord-h));
-      color: #fff;
-      border: none;
-      border-radius: 12px;
+      height: 52px;
+      background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-btn);
+      color: #ffffff;
       font-size: 15px;
-      font-weight: 700;
-      font-family: 'Cairo', sans-serif;
+      font-weight: 600;
+      font-family: inherit;
       text-decoration: none;
       cursor: pointer;
-      transition: all .25s;
-      box-shadow: 0 4px 20px rgba(88, 101, 242, .4);
-      position: relative;
-      overflow: hidden
-    }
-
-    .btn-discord::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(255, 255, 255, .12), transparent);
-      opacity: 0;
-      transition: opacity .25s
-    }
-
-    .btn-discord:hover::before {
-      opacity: 1
+      box-shadow: 
+        0 10px 24px rgba(88, 101, 242, 0.28),
+        0 0 20px rgba(88, 101, 242, 0.15),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .btn-discord:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 30px rgba(88, 101, 242, .55)
+      transform: translateY(-1.5px) scale(1.012);
+      filter: brightness(1.08);
+      box-shadow: 0 14px 30px rgba(88, 101, 242, 0.38);
     }
 
-    .btn-discord:active {
-      transform: translateY(0)
+    .discord-icon {
+      width: 21px;
+      height: 21px;
+      fill: currentColor;
     }
 
-    .btn-discord svg {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0
+    /* Key Display Box (when key is minted) */
+    .key-minted-card {
+      display: none;
+      background: rgba(34, 197, 94, 0.06);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      text-align: center;
     }
 
-    /* SECURITY NOTE */
-    .sec-note {
+    .key-box {
+      background: rgba(10, 8, 16, 0.85);
+      border: 1px solid rgba(180, 120, 255, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--success);
+      margin: 12px 0;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: all;
+    }
+
+    .copy-btn {
+      background: rgba(124, 58, 237, 0.3);
+      border: 1px solid rgba(180, 120, 255, 0.3);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(124, 58, 237, 0.6);
+    }
+
+    .btn-register-now {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 16px;
-      font-size: 11px;
-      color: var(--muted)
-    }
-
-    .sec-note svg {
-      width: 13px;
-      height: 13px;
-      color: var(--green);
-      flex-shrink: 0
-    }
-
-    /* DIVIDER */
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 20px 0;
-      color: var(--muted);
-      font-size: 11px
-    }
-
-    .divider::before,
-    .divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 255, 255, .07)
-    }
-
-    /* ALERTS */
-    .alert {
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 20px;
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      animation: sd .3s ease;
-      line-height: 1.5
-    }
-
-    @keyframes sd {
-      from {
-        opacity: 0;
-        transform: translateY(-6px)
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0)
-      }
-    }
-
-    .alert-error {
-      background: rgba(229, 9, 20, .12);
-      border: 1px solid rgba(229, 9, 20, .3);
-      color: #ff9090
-    }
-
-    .alert-info {
-      background: rgba(88, 101, 242, .1);
-      border: 1px solid rgba(88, 101, 242, .3);
-      color: #a5b4fc
-    }
-
-    .alert-warn {
-      background: rgba(245, 158, 11, .1);
-      border: 1px solid rgba(245, 158, 11, .25);
-      color: #fcd34d
-    }
-
-    .alert svg {
-      width: 16px;
-      height: 16px;
-      flex-shrink: 0;
-      margin-top: 2px
-    }
-
-    /* FORM-BLOCKED */
-    .form-blocked {
-      opacity: .45;
-      pointer-events: none;
-      filter: blur(1px);
-      transition: all .3s
-    }
-
-    /* COOKIE BANNER */
-    .cookie {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 300;
-      background: rgba(10, 10, 15, .97);
-      border-top: 1px solid var(--border);
-      padding: 16px 24px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      backdrop-filter: blur(20px);
-      transition: transform .3s
-    }
-
-    .cookie.hidden {
-      transform: translateY(100%);
-      pointer-events: none
-    }
-
-    .cookie-icon {
-      font-size: 26px;
-      flex-shrink: 0
-    }
-
-    .cookie p {
-      flex: 1;
-      color: #bbb;
-      font-size: 12px;
-      line-height: 1.5
-    }
-
-    .cookie strong {
-      color: var(--red-b)
-    }
-
-    .cookie-ok {
-      padding: 10px 22px;
-      background: linear-gradient(135deg, var(--red-b), var(--red));
+      width: 100%;
+      height: 48px;
+      background: linear-gradient(135deg, #7c3aed 0%, #4c1d95 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
       color: #fff;
-      border: none;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: 'Cairo', sans-serif;
-      cursor: pointer;
-      text-transform: uppercase;
-      flex-shrink: 0
-    }
-
-    /* LOADING */
-    .lo {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, .9);
-      z-index: 400;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      gap: 16px
-    }
-
-    .lo.active {
-      display: flex
-    }
-
-    .lo-spin {
-      width: 50px;
-      height: 50px;
-      border: 4px solid rgba(229, 9, 20, .15);
-      border-top-color: var(--red-b);
-      border-radius: 50%;
-      animation: sp .8s linear infinite
-    }
-
-    @keyframes sp {
-      to {
-        transform: rotate(360deg)
-      }
-    }
-
-    .lo-text {
-      color: var(--muted);
-      font-size: 14px
-    }
-
-    /* FOOTER */
-    .cf {
-      text-align: center;
-      margin-top: 8px
-    }
-
-    .cf a {
-      color: var(--muted);
-      font-size: 11px;
       text-decoration: none;
-      margin: 0 8px;
-      transition: color .2s
+      font-weight: 600;
+      font-size: 14px;
+      margin-top: 10px;
+      transition: all 0.2s ease;
     }
 
-    .cf a:hover {
-      color: var(--red-b)
+    .btn-register-now:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
     }
 
-    .disc {
-      text-align: center;
-      color: rgba(255, 255, 255, .18);
-      font-size: 10px;
+    .privacy-notice {
+      font-size: 11.5px;
       line-height: 1.6;
-      margin-top: 14px
+      color: var(--text-dim);
+      margin-top: 16px;
     }
 
-    .disc strong {
-      color: rgba(255, 255, 255, .3)
+    .card-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 22px;
     }
 
-    @media(max-width:480px) {
-      .card {
-        padding: 24px 18px
-      }
+    .footer-link {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
 
-      .topbar {
-        padding: 0 14px
-      }
+    .footer-link:hover {
+      color: var(--purple-light);
+    }
 
-      .features {
-        grid-template-columns: repeat(3, 1fr)
-      }
+    .footer-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+    }
 
-      .cookie {
-        flex-direction: column;
-        text-align: center
-      }
+    .disclaimer-text {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.35);
+      max-width: 420px;
+    }
 
-      .cookie-ok {
-        width: 100%;
-        padding: 12px
-      }
+    .disclaimer-text strong {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .alert-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    html[dir="rtl"] .alert-banner {
+      text-align: right;
+    }
+
+    .alert-banner.error {
+      display: flex;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
     }
   </style>
-
-  <!-- Crypto Utils (WebCrypto API) -->
-  <script>
-    window.CryptoUtils = (function () {
-      function ab2str(buf) { return String.fromCharCode.apply(null, new Uint8Array(buf)) }
-      function base64D(s) { return atob(s) }
-      async function importKey(k) {
-        const kd = Uint8Array.from(base64D(k), c => c.charCodeAt(0));
-        return crypto.subtle.importKey('raw', kd, { name: 'AES-CBC' }, false, ['encrypt', 'decrypt']);
-      }
-      async function encrypt(data, keyB64) {
-        try {
-          const key = await importKey(keyB64);
-          const iv = crypto.getRandomValues(new Uint8Array(16));
-          const enc = await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, key, new TextEncoder().encode(JSON.stringify(data)));
-          return btoa(ab2str(iv)) + ':' + btoa(ab2str(enc));
-        } catch (e) { console.error('[CRYPTO]', e); return null }
-      }
-      async function decrypt(ed, keyB64) {
-        try {
-          const p = ed.split(':'); if (p.length < 2) throw new Error('Bad format');
-          const iv = Uint8Array.from(base64D(p[0]), c => c.charCodeAt(0));
-          const enc = Uint8Array.from(base64D(p.slice(1).join(':')), c => c.charCodeAt(0));
-          const key = await importKey(keyB64);
-          const dec = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, key, enc);
-          return JSON.parse(new TextDecoder().decode(dec));
-        } catch (e) { console.error('[CRYPTO]', e); return null }
-      }
-      function generateNonce() { const a = new Uint8Array(16); crypto.getRandomValues(a); return Array.from(a, b => b.toString(16).padStart(2, '0')).join('') }
-      function generateFingerprint() {
-        const c = document.createElement('canvas'), ctx = c.getContext('2d');
-        ctx.fillText('fp', 2, 2);
-        const data = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height, screen.colorDepth, new Date().getTimezoneOffset(), c.toDataURL().substring(0, 100)].join('|');
-        let h = 0; for (let i = 0; i < data.length; i++) { h = ((h << 5) - h) + data.charCodeAt(i); h = h & h }
-        return Math.abs(h).toString(16);
-      }
-      return { encrypt, decrypt, generateNonce, generateFingerprint };
-    })();
-
-    window.SecureAPI = (function () {
-      let sId = null, sKey = null, init = false;
-      async function init_fn(action = 'page_load') {
-        try {
-          const r = await fetch('/api/session/init', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fingerprint: CryptoUtils.generateFingerprint(), action }) });
-          if (!r.ok) throw new Error('Session init failed');
-          const d = await r.json(); sId = d.session_id; sKey = d.key; init = true; return true;
-        } catch (e) { console.error('[SECURE]', e); return false }
-      }
-      async function secureRequest(action, data = {}) {
-        if (!init) await init_fn(action);
-        try {
-          const payload = { action, nonce: CryptoUtils.generateNonce(), timestamp: Date.now(), ...data };
-          const encrypted = await CryptoUtils.encrypt(payload, sKey);
-          if (!encrypted) throw new Error('Encrypt failed');
-          const r = await fetch('/api/secure/process', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Session-ID': sId }, body: JSON.stringify({ data: encrypted }) });
-          if (!r.ok) { const ed = await r.json(); throw new Error(ed.error || 'Request failed') }
-          const rd = await r.json();
-          if (rd.encrypted && rd.data) { const dec = await CryptoUtils.decrypt(rd.data, sKey); return dec }
-          return rd;
-        } catch (e) { console.error('[SECURE]', e); throw e }
-      }
-      function isInitialized() { return init }
-      function getSessionId() { return sId }
-      return { init: init_fn, secureRequest, isInitialized, getSessionId };
-    })();
-
-    document.addEventListener('DOMContentLoaded', () => {
-      SecureAPI.init('page_load').then(ok => { if (ok) console.log('[SECURE] Ready') });
-    });
-  </script>
 </head>
 
 <body>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
   <div class="bg-grid" aria-hidden="true"></div>
-  <div class="bg-glow" aria-hidden="true"></div>
 
-  <!-- COOKIE BANNER -->
-  <div id="cookieBanner" class="cookie" role="banner">
-    <span class="cookie-icon" aria-hidden="true">🍪</span>
-    <p id="cookieText">يستخدم هذا الموقع <strong>ملفات تعريف الارتباط الأساسية</strong> للأمان والتحقق والحماية من إساءة
-      الاستخدام.</p>
-    <button class="cookie-ok" id="btnAcceptCookie" onclick="acceptCookies()">موافق</button>
-  </div>
-
-  <!-- LOADING -->
-  <div id="loadingOverlay" class="lo" aria-live="polite">
-    <div class="lo-spin" aria-hidden="true"></div>
-    <p class="lo-text" id="loadingText">جاري بدء جلسة آمنة...</p>
-  </div>
-
-  <header class="topbar" role="banner">
-    <a href="/" class="topbar-brand">
-      <img src="https://euxiss.github.io/resources/euxiss.png" alt="euxiss" class="topbar-logo">
-      <span class="topbar-name">euxiss <em>SERVER</em></span>
+  <!-- Header -->
+  <header class="header-bar">
+    <a href="/" class="brand-link">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+      </div>
+      <div class="brand-title">EUXISS <span>KEYS</span></div>
     </a>
-    <nav class="lang-toggle">
-      <button class="lang-btn active" id="langAR" onclick="setLang('ar')">العربية</button>
-      <button class="lang-btn" id="langEN" onclick="setLang('en')">EN</button>
+
+    <nav class="lang-switcher">
+      <button class="lang-btn active" id="btnLangES" onclick="setLanguage('es')">ES</button>
+      <button class="lang-btn" id="btnLangEN" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" id="btnLangAR" onclick="setLanguage('ar')">العربية</button>
     </nav>
   </header>
 
-  <main class="page" role="main">
-    <div class="wrap">
-      <!-- HERO -->
-      <div class="hero">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="" class="hero-logo">
-        <h1 class="hero-title">EUXISS SERVER</h1>
-        <p class="hero-sub" id="keysSubtitle">استرداد مفاتيح الوصول</p>
-        <div class="status-row">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span class="status-text" id="statusText">السيرفر متصل</span>
-        </div>
-      </div>
-
-      <!-- MAIN CARD -->
-      <div class="card glow-card">
-        <!-- Error Alert -->
-        <div id="errorAlert" class="alert alert-error" style="display:none" role="alert" aria-live="assertive"></div>
-
-        <!-- Info Box -->
-        <div class="info-box" id="infoAlert">
-          <strong>🎁 مفاتيح حصرية</strong><br>
-          سجّل الدخول عبر Discord لاسترداد مفاتيحك الخاصة.
-        </div>
-
-        <!-- Features -->
-        <div class="features" aria-hidden="true">
-          <div class="feature-item">
-            <div class="feature-icon">🔑</div>
-            <div class="feature-label" id="f1">مفتاح فوري</div>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon">🔒</div>
-            <div class="feature-label" id="f2">اتصال آمن</div>
-          </div>
-          <div class="feature-item">
-            <div class="feature-icon">⚡</div>
-            <div class="feature-label" id="f3">عملية سريعة</div>
-          </div>
-        </div>
-
-        <!-- Generated Key (shown after Discord login redirects back) -->
-        <div id="keyResult" style="display:none" class="info-box">
-          <strong>🎁 مفتاحك جاهز!</strong><br>
-          <div id="generatedKey" class="key-display" style="user-select:all"></div>
-          <p style="margin-top:10px;font-size:12px;line-height:1.6">انسخ هذا المفتاح واستخدمه في صفحة
-            <strong>إنشاء حساب</strong> للتحقق.</p>
-          <a href="/register" id="goRegister" class="btn-discord" style="margin-top:12px;justify-content:center;display:flex">
-            الذهاب إلى إنشاء الحساب →
-          </a>
-        </div>
-
-        <!-- Discord Login -->
-        <div id="loginForm" class="form-blocked">
-          <a href="/auth/discord/keys" class="btn-discord" id="discordBtn" role="button">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path
-                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-            </svg>
-            <span id="discordBtnText">تسجيل الدخول عبر Discord</span>
-          </a>
-        </div>
-
-        <div class="sec-note" id="noteText">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+  <main class="page-container">
+    <div class="auth-card">
+      
+      <div class="logo-wrapper">
+        <div class="logo-container">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#d8c4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
           </svg>
-          <span id="secNoteText">سيتم إضافتك تلقائياً إلى خادم Discord الخاص بنا.</span>
         </div>
-        <p style="text-align:center;margin-top:10px;font-size:11px;color:var(--muted)" id="authDesc">
-          مصادقة آمنة عبر Discord OAuth2
-        </p>
       </div>
 
-      <div class="cf">
-        <a href="#" onclick="showPrivacy()" id="linkPriv">الخصوصية</a>
-        <a href="#" onclick="showTerms()" id="linkTerms">الشروط</a>
+      <div class="brand-name" id="brandLabel">PROJECT SAMEL</div>
+      <h1 class="main-heading" id="mainHeading">Llave de Acceso</h1>
+      <p class="subtitle" id="subHeading">Reclama tu llave exclusiva del servidor</p>
+
+      <div class="status-badge-container">
+        <div class="capacity-badge">
+          <span class="pulse-dot"></span>
+          <span id="capacityText">Servidor Online · Llaves Disponibles</span>
+        </div>
       </div>
-      <p class="disc">هذا مشروع مجتمعي مستقل. غير تابع من قِبل <strong>Garena</strong> أو <strong>Free Fire</strong>.
+
+      <!-- Error Notification -->
+      <div class="alert-banner error" id="alertBanner">
+        <span id="alertMessage"></span>
+      </div>
+
+      <!-- Key Result Box -->
+      <div class="key-minted-card" id="keyMintedCard">
+        <strong style="color:var(--success);font-size:14px;" id="keySuccessTitle">🎉 ¡Tu Llave está lista!</strong>
+        <div class="key-box">
+          <span id="generatedKeyValue">XXXX-XXXX-XXXX</span>
+          <button class="copy-btn" id="btnCopyKey" onclick="copyGeneratedKey()">Copiar</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);line-height:1.5" id="keyInstructions">
+          Usa esta llave en la página de registro para activar tu cuenta.
+        </p>
+        <a href="/register" class="btn-register-now" id="btnGoRegister">
+          <span>Ir al Registro</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+
+      <!-- Feature Grid -->
+      <div class="features-grid" id="featuresGrid">
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          <span id="f1">Llave Directa</span>
+        </div>
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          <span id="f2">100% Seguro</span>
+        </div>
+        <div class="feature-card">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          <span id="f3">Instantáneo</span>
+        </div>
+      </div>
+
+      <!-- Discord Claim Action -->
+      <div id="claimContainer">
+        <a href="/auth/discord/keys" class="btn-discord" id="btnClaimDiscord">
+          <svg class="discord-icon" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span id="discordBtnText">Reclamar con Discord</span>
+        </a>
+      </div>
+
+      <p class="privacy-notice" id="privacyNotice">
+        La llave es intransferible y está asociada a tu ID de Discord.
       </p>
+
+      <div class="card-footer-links">
+        <a href="/login" class="footer-link" id="linkLogin">Iniciar Sesión</a>
+        <div class="footer-dot"></div>
+        <a href="/register" class="footer-link" id="linkRegister">Crear Cuenta</a>
+        <div class="footer-dot"></div>
+        <a href="/download" class="footer-link" id="linkDownload">Descargar APK</a>
+      </div>
     </div>
+
+    <p class="disclaimer-text" id="bottomDisclaimer">
+      Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free Fire</strong>.
+    </p>
   </main>
 
   <script>
-    var LANG_DATA = {
-      ar: {
-        subtitle: 'استرداد مفاتيح الوصول إلى خادم euxiss',
-        info: '<strong>🎁 مفاتيح حصرية</strong><br>سجّل الدخول عبر Discord لاسترداد مفاتيحك الخاصة.',
-        discord: 'تسجيل الدخول عبر Discord', status: 'السيرفر متصل',
-        f1: 'مفتاح فوري', f2: 'اتصال آمن', f3: 'عملية سريعة',
-        note: 'سيتم إضافتك تلقائياً إلى خادم Discord الخاص بنا.',
-        authDesc: 'مصادقة آمنة عبر Discord OAuth2',
-        linkPriv: 'الخصوصية', linkTerms: 'الشروط',
-        cookieText: 'يستخدم هذا الموقع <strong>ملفات تعريف الارتباط الأساسية</strong> للأمان والتحقق والحماية من إساءة الاستخدام.',
-        cookieAccept: 'موافق', loading: 'جاري بدء جلسة آمنة...',
-        err_oauth: '❌ فشل في المصادقة. يرجى المحاولة مرة أخرى.',
-        err_session: '❌ خطأ في الجلسة. أعد تحميل الصفحة.',
-        err_rate: '⏳ محاولات كثيرة. انتظر قليلاً.',
-        err_join: '⚠️ يجب الانضمام إلى خادم Discord أولاً!',
-        err_age: '🛡️ حسابك في Discord جديد جداً.',
-        err_email: '🛡️ يجب أن يكون البريد الإلكتروني لحساب Discord مؤكداً.',
-        err_blocked: '🚫 حسابك محظور من قبل المسؤول.',
-        err_denied: '🚫 تم رفض الوصول. تواصل مع الدعم.',
-        prompt_join: 'هل ترغب بالانضمام إلى خادم Discord الآن؟',
-        privacy: '🔒 سياسة الخصوصية\n\nنجمع فقط البيانات الضرورية لتشغيل النظام ومنع الاختراق:\n• معرف Discord للتوثيق\n• ملفات تعريف الارتباط للأمان\n• عنوان IP للحماية\n\nلا نشارك بياناتك مع أي طرف ثالث.',
-        terms: '📜 شروط الاستخدام\n\n• يمنع محاولة استغلال النظام أو التحايل عليه\n• يمنع استخدام البوتات أو السكربتات التلقائية\n• الالتزام بحدود استرداد المفاتيح\n• أي إساءة استخدام ستؤدي لحظر الحساب فوراً'
+    const I18N_KEYS = {
+      es: {
+        dir: 'ltr',
+        brand: 'PROJECT SAMEL',
+        heading: 'Llave de Acceso',
+        sub: 'Reclama tu llave exclusiva del servidor',
+        badge: 'Servidor Online · Llaves Disponibles',
+        f1: 'Llave Directa',
+        f2: '100% Seguro',
+        f3: 'Instantáneo',
+        btnClaim: 'Reclamar con Discord',
+        privacy: 'La llave es de un solo uso y está vinculada a tu cuenta para el registro.',
+        successTitle: '🎉 ¡Tu Llave está lista!',
+        instructions: 'Copia esta llave y úsala en la página de registro para activar tu cuenta.',
+        btnRegister: 'Ir al Registro',
+        copied: '¡Copiado!',
+        login: 'Iniciar Sesión',
+        register: 'Crear Cuenta',
+        download: 'Descargar APK',
+        disclaimer: 'Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free Fire</strong>.'
       },
       en: {
-        subtitle: 'Redeem EUXISS SERVER access keys',
-        info: '<strong>🎁 Exclusive Keys</strong><br>Log in with Discord to redeem your access keys.',
-        discord: 'Sign in with Discord', status: 'Server Online',
-        f1: 'Instant Key', f2: 'Secure Connection', f3: 'Fast Process',
-        note: 'You will be automatically added to our Discord server.',
-        authDesc: 'Secure authentication via Discord OAuth2',
-        linkPriv: 'Privacy Policy', linkTerms: 'Terms of Service',
-        cookieText: 'This site uses <strong>essential cookies</strong> for security, authentication and abuse prevention.',
-        cookieAccept: 'Accept', loading: 'Starting secure session...',
-        err_oauth: '❌ Authentication failed. Please try again.',
-        err_session: '❌ Session error. Please reload.',
-        err_rate: '⏳ Too many attempts. Please wait a moment.',
-        err_join: '⚠️ You must join our Discord server first!',
-        err_age: '🛡️ Your Discord account is too new.',
-        err_email: '🛡️ Your Discord account must have a verified email.',
-        err_blocked: '🚫 Your account has been blocked by the administrator.',
-        err_denied: '🚫 Access denied. Contact support.',
-        prompt_join: 'Do you want to join our Discord server now?',
-        privacy: '🔒 Privacy Policy\n\nWe collect only essential data required for system operation:\n• Discord ID (for authentication)\n• Session cookies (for security)\n• IP address (for anti-abuse protection)\n\nWe do not share your data with third parties.',
-        terms: '📜 Terms of Service\n\n• Do not attempt to bypass system security\n• No automated bots or scraping tools\n• Respect key claim limits\n• Any misuse will result in permanent ban'
+        dir: 'ltr',
+        brand: 'PROJECT SAMEL',
+        heading: 'Access Key',
+        sub: 'Claim your exclusive server access key',
+        badge: 'Server Online · Keys Available',
+        f1: 'Instant Key',
+        f2: '100% Secure',
+        f3: 'Instant Delivery',
+        btnClaim: 'Claim with Discord',
+        privacy: 'The key is single-use and tied to your account for registration.',
+        successTitle: '🎉 Your Key is ready!',
+        instructions: 'Copy this key and use it on the registration page to activate your account.',
+        btnRegister: 'Proceed to Register',
+        copied: 'Copied!',
+        login: 'Sign In',
+        register: 'Create Account',
+        download: 'Download Client',
+        disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
+      },
+      ar: {
+        dir: 'rtl',
+        brand: 'مشروع ساميل',
+        heading: 'مفاتيح الوصول',
+        sub: 'استلم مفتاحك الخاص لدخول السيرفر',
+        badge: 'السيرفر متصل · المفاتيح متاحة',
+        f1: 'مفتاح فوري',
+        f2: 'آمن 100%',
+        f3: 'تسليم سريع',
+        btnClaim: 'استلام المفتاح عبر Discord',
+        privacy: 'المفتاح مخصص لاستخدامك لمرة واحدة فقط لإنشاء الحساب.',
+        successTitle: '🎉 مفتاحك جاهز الآن!',
+        instructions: 'انسخ المفتاح واستخدمه في صفحة إنشاء الحساب لتفعيل عضويتك.',
+        btnRegister: 'الذهاب إلى إنشاء الحساب',
+        copied: 'تم النسخ!',
+        login: 'تسجيل الدخول',
+        register: 'إنشاء حساب',
+        download: 'تحميل اللعبة',
+        disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.'
       }
     };
 
-    function getLang() { return localStorage.getItem('euxiss_lang') || 'ar' }
-    function setLang(v) { localStorage.setItem('euxiss_lang', v); applyLang() }
+    let currentLang = localStorage.getItem('samel_lang') || 'es';
 
-    function applyLang() {
-      var lang = getLang(); var d = LANG_DATA[lang] || LANG_DATA.ar;
-      document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
-      document.documentElement.lang = lang;
-      ['AR', 'EN'].forEach(l => { document.getElementById('lang' + l).classList.toggle('active', lang === l.toLowerCase()) });
-      document.getElementById('keysSubtitle').textContent = d.subtitle;
-      document.getElementById('statusText').textContent = d.status;
-      document.getElementById('infoAlert').innerHTML = d.info;
-      document.getElementById('discordBtnText').textContent = d.discord;
-      document.getElementById('f1').textContent = d.f1;
-      document.getElementById('f2').textContent = d.f2;
-      document.getElementById('f3').textContent = d.f3;
-      document.getElementById('secNoteText').textContent = d.note;
-      document.getElementById('authDesc').textContent = d.authDesc;
-      document.getElementById('linkPriv').textContent = d.linkPriv;
-      document.getElementById('linkTerms').textContent = d.linkTerms;
-      document.getElementById('cookieText').innerHTML = d.cookieText;
-      document.getElementById('btnAcceptCookie').textContent = d.cookieAccept;
-      document.getElementById('loadingText').textContent = d.loading;
+    function setLanguage(lang) {
+      if (!I18N_KEYS[lang]) lang = 'es';
+      currentLang = lang;
+      localStorage.setItem('samel_lang', lang);
+      applyLanguage();
     }
 
-    async function acceptCookies() {
-      try {
-        const r = await fetch('/api/cookies/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-        if (r.ok) {
-          document.getElementById('cookieBanner').classList.add('hidden');
-          document.getElementById('loginForm').classList.remove('form-blocked');
+    function applyLanguage() {
+      const data = I18N_KEYS[currentLang] || I18N_KEYS.es;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = data.dir;
+
+      ['es', 'en', 'ar'].forEach(l => {
+        const btn = document.getElementById('btnLang' + l.toUpperCase());
+        if (btn) {
+          btn.classList.toggle('active', currentLang === l);
+          btn.setAttribute('aria-pressed', currentLang === l ? 'true' : 'false');
         }
-      } catch (e) { console.error('Cookie error:', e) }
+      });
+
+      document.getElementById('brandLabel').textContent = data.brand;
+      document.getElementById('mainHeading').textContent = data.heading;
+      document.getElementById('subHeading').textContent = data.sub;
+      document.getElementById('capacityText').textContent = data.badge;
+      document.getElementById('f1').textContent = data.f1;
+      document.getElementById('f2').textContent = data.f2;
+      document.getElementById('f3').textContent = data.f3;
+      document.getElementById('discordBtnText').textContent = data.btnClaim;
+      document.getElementById('privacyNotice').textContent = data.privacy;
+      document.getElementById('keySuccessTitle').textContent = data.successTitle;
+      document.getElementById('keyInstructions').textContent = data.instructions;
+      document.getElementById('btnGoRegister').querySelector('span').textContent = data.btnRegister;
+      document.getElementById('linkLogin').textContent = data.login;
+      document.getElementById('linkRegister').textContent = data.register;
+      document.getElementById('linkDownload').textContent = data.download;
+      document.getElementById('bottomDisclaimer').innerHTML = data.disclaimer;
     }
 
-    /* Error handling from URL */
-    var urlParams = new URLSearchParams(window.location.search);
-    var err = urlParams.get('err'); var invite = urlParams.get('invite');
-    if (err) {
-      var d = LANG_DATA[getLang()] || LANG_DATA.ar;
-      var msgs = {
-        oauth_failed: d.err_oauth, session_error: d.err_session, rate_limited: d.err_rate,
-        join_server: d.err_join, account_too_new: d.err_age, email_not_verified: d.err_email,
-        account_blocked: d.err_blocked, access_denied: d.err_denied
-      };
-      var ea = document.getElementById('errorAlert');
-      if (msgs[err]) {
-        ea.innerHTML = msgs[err]; ea.style.display = 'flex';
-        if (err === 'join_server' && invite) { if (confirm(d.prompt_join)) window.open(invite, '_blank') }
-      }
-      window.history.replaceState({}, document.title, window.location.pathname);
+    function copyGeneratedKey() {
+      const keyVal = document.getElementById('generatedKeyValue').textContent;
+      const btn = document.getElementById('btnCopyKey');
+      const data = I18N_KEYS[currentLang] || I18N_KEYS.es;
+      navigator.clipboard.writeText(keyVal).then(() => {
+        btn.textContent = data.copied;
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+      });
     }
 
-    function showPrivacy() { alert((LANG_DATA[getLang()] || LANG_DATA.ar).privacy) }
-    function showTerms() { alert((LANG_DATA[getLang()] || LANG_DATA.ar).terms) }
-
-    // Show a freshly generated access key when Discord OAuth redirects back.
-    var uParams = new URLSearchParams(window.location.search);
-    var genKey = uParams.get('key');
-    if (genKey) {
-      var result = document.getElementById('keyResult');
-      document.getElementById('generatedKey').textContent = genKey;
-      result.style.display = 'block';
-      document.getElementById('loginForm').style.display = 'none';
-      document.getElementById('infoAlert').style.display = 'none';
-      var go = document.getElementById('goRegister');
-      go.href = '/register?key=' + encodeURIComponent(genKey);
+    // Check if key returned from Discord redirect
+    const urlParams = new URLSearchParams(window.location.search);
+    const keyParam = urlParams.get('key');
+    if (keyParam) {
+      document.getElementById('generatedKeyValue').textContent = keyParam;
+      document.getElementById('keyMintedCard').style.display = 'block';
+      document.getElementById('claimContainer').style.display = 'none';
+      document.getElementById('featuresGrid').style.display = 'none';
+      document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(keyParam);
     }
 
-    applyLang();
+    const errParam = urlParams.get('err');
+    if (errParam) {
+      const banner = document.getElementById('alertBanner');
+      banner.style.display = 'flex';
+      document.getElementById('alertMessage').textContent = 'Error: ' + errParam;
+    }
+
+    applyLanguage();
   </script>
 </body>
 

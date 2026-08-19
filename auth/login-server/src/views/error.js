@@ -2,85 +2,91 @@
 
 const { escapeHtml } = require('./_util');
 
-// Generic error page rendered by the Discord callback route and by the
-// global error handler. Content is plain-English and never exposes stack
-// traces, request identifiers, or internal state.
 module.exports = function renderErrorPage({ title, message }) {
   const safeTitle = escapeHtml(title);
   const safeMessage = escapeHtml(message);
   return `<!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>${safeTitle}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
   <style>
-    html, body { margin: 0; padding: 0; min-height: 100%; }
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
-      color: #e0e0e0;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #07060d;
+      --glass: rgba(25, 18, 38, 0.65);
+      --glass-border: rgba(180, 120, 255, 0.25);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.72);
+      --text-dim: rgba(255, 255, 255, 0.48);
     }
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .page-wrap {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 20px;
     }
     .card {
-      background: #1a1a1a;
-      border: 1px solid #2a2a2a;
-      border-radius: 12px;
-      padding: 32px;
-      max-width: 460px;
-      width: 100%;
+      width: 100%; max-width: 440px;
+      background: var(--glass);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 36px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 50px rgba(120, 60, 255, 0.08);
       text-align: center;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
     }
-    .badge {
-      display: inline-block;
-      width: 48px;
-      height: 48px;
-      line-height: 48px;
-      border-radius: 50%;
-      background: rgba(244, 67, 54, 0.12);
-      color: #ff6b6b;
-      font-size: 28px;
-      font-weight: 700;
-      margin-bottom: 16px;
+    .icon-box {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: var(--danger-bg); border: 1px solid var(--danger-border);
+      color: var(--danger); font-size: 26px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
     }
     h1 {
-      margin: 0 0 12px 0;
-      font-size: 20px;
-      font-weight: 700;
-      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px; font-weight: 700; margin-bottom: 10px; color: #fff;
     }
     p {
-      color: #999;
-      font-size: 14px;
-      line-height: 1.5;
-      margin: 0 0 16px 0;
+      color: var(--text-muted); font-size: 13.5px; line-height: 1.6; margin-bottom: 20px;
+    }
+    .btn-return {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 12px 24px; border-radius: 12px;
+      background: rgba(124, 58, 237, 0.3); border: 1px solid rgba(180, 120, 255, 0.35);
+      color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .btn-return:hover {
+      background: rgba(124, 58, 237, 0.6);
     }
     .hint {
-      margin-top: 24px;
-      font-size: 12px;
-      color: #666;
+      margin-top: 20px; font-size: 11.5px; color: var(--text-dim);
     }
   </style>
 </head>
 <body>
-  <main>
+  <div class="page-wrap">
     <div class="card">
-      <div class="badge">!</div>
+      <div class="icon-box">!</div>
       <h1>${safeTitle}</h1>
       <p>${safeMessage}</p>
-      <div class="hint">You can safely close this page.</div>
+      <a href="/login" class="btn-return">Volver al Inicio</a>
+      <div class="hint">Puedes cerrar esta ventana de forma segura.</div>
     </div>
-  </main>
+  </div>
 </body>
 </html>`;
 };
