@@ -38,6 +38,24 @@ function getCleanHost(req) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
+  const { extractVerifySessionId, getVerificationSession, markSessionClaimed } = require('../verification-store');
+  const { issueKey } = require('../key-flow');
+
+  const handleKeysComplete = async (req, res) => {
+    const sessionId = extractVerifySessionId(req);
+    const session = getVerificationSession(sessionId);
+
+    if (session && keys) {
+      if (!session.issuedKey) {
+        const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
+        markSessionClaimed(sessionId, key);
+      }
+      return res.redirect(`/keys?key=${encodeURIComponent(session.issuedKey)}`);
+    }
+
+    return res.redirect('/keys');
+  };
+
   // 1) Host-based Domain Router
   app.use((req, res, next) => {
     const host = getCleanHost(req);
@@ -66,6 +84,9 @@ module.exports = function registerFrontendRoutes(app) {
         return res.sendFile(path.join(EUISS_DIR, 'download.html'));
       }
       // Keys / Login / Register are proxied from auth domain
+      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
+        return handleKeysComplete(req, res);
+      }
       if (req.path === '/keys' || req.path === '/keys/' || req.path === '/keys/index.html') {
         return res.sendFile(path.join(KEYS_DIR, 'index.html'));
       }
@@ -92,7 +113,10 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/register' || req.path === '/register/') {
         return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
       }
-      if (req.path === '/keys' || req.path === '/keys/' || req.path === '/keys/verify' || req.path === '/keys/complete') {
+      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
+        return handleKeysComplete(req, res);
+      }
+      if (req.path === '/keys' || req.path === '/keys/') {
         return res.sendFile(path.join(KEYS_DIR, 'index.html'));
       }
       if (req.path === '/download' || req.path === '/download.html') {
@@ -130,12 +154,8 @@ module.exports = function registerFrontendRoutes(app) {
   app.get('/keys', (req, res) => {
     res.sendFile(path.join(KEYS_DIR, 'index.html'));
   });
-  app.get('/keys/verify', (req, res) => {
-    res.sendFile(path.join(KEYS_DIR, 'index.html'));
-  });
-  app.get('/keys/complete', (req, res) => {
-    res.sendFile(path.join(KEYS_DIR, 'index.html'));
-  });
+  app.get('/keys/verify', handleKeysComplete);
+  app.get('/keys/complete', handleKeysComplete);
   app.get('/login', (req, res) => {
     res.sendFile(path.join(LOGIN_DIR, 'index.html'));
   });
