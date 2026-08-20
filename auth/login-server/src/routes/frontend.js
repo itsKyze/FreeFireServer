@@ -37,25 +37,12 @@ function getCleanHost(req) {
   return raw.split(',')[0].trim().split(':')[0].toLowerCase();
 }
 
+// Serve the keys page HTML for any /keys/* path
+function serveKeysPage(req, res) {
+  return res.sendFile(path.join(KEYS_DIR, 'index.html'));
+}
+
 module.exports = function registerFrontendRoutes(app) {
-  const { extractVerifySessionId, getVerificationSession, markSessionClaimed } = require('../verification-store');
-  const { issueKey } = require('../key-flow');
-
-  const handleKeysComplete = async (req, res) => {
-    const sessionId = extractVerifySessionId(req);
-    const session = getVerificationSession(sessionId);
-
-    if (session && keys) {
-      if (!session.issuedKey) {
-        const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
-        markSessionClaimed(sessionId, key);
-      }
-      return res.redirect(`/keys?key=${encodeURIComponent(session.issuedKey)}`);
-    }
-
-    return res.redirect('/keys');
-  };
-
   // 1) Host-based Domain Router
   app.use((req, res, next) => {
     const host = getCleanHost(req);
@@ -83,12 +70,8 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/download' || req.path === '/download.html') {
         return res.sendFile(path.join(EUISS_DIR, 'download.html'));
       }
-      // Keys / Login / Register are proxied from auth domain
-      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
-        return handleKeysComplete(req, res);
-      }
-      if (req.path === '/keys' || req.path === '/keys/' || req.path === '/keys/index.html') {
-        return res.sendFile(path.join(KEYS_DIR, 'index.html'));
+      if (req.path.startsWith('/keys')) {
+        return serveKeysPage(req, res);
       }
       if (req.path === '/login' || req.path === '/login/' || req.path === '/login/index.html') {
         return res.sendFile(path.join(LOGIN_DIR, 'index.html'));
@@ -96,7 +79,6 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/register' || req.path === '/register/' || req.path === '/register/index.html') {
         return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
       }
-      // Serve static assets from euxiss dir for sub-paths
       if (req.path.startsWith('/euxiss/')) {
         return express.static(EUISS_DIR)(req, res, next);
       }
@@ -113,11 +95,8 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/register' || req.path === '/register/') {
         return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
       }
-      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
-        return handleKeysComplete(req, res);
-      }
-      if (req.path === '/keys' || req.path === '/keys/') {
-        return res.sendFile(path.join(KEYS_DIR, 'index.html'));
+      if (req.path.startsWith('/keys')) {
+        return serveKeysPage(req, res);
       }
       if (req.path === '/download' || req.path === '/download.html') {
         return res.sendFile(path.join(EUISS_DIR, 'download.html'));
@@ -132,7 +111,6 @@ module.exports = function registerFrontendRoutes(app) {
 
   // 2) Static Assets & Explicit Routes (for direct paths or localhost testing)
   app.use('/euxiss', express.static(EUISS_DIR, { index: 'index.html' }));
-  app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
   app.use('/login', express.static(LOGIN_DIR, { index: 'index.html' }));
   app.use('/register', express.static(REGISTER_DIR, { index: 'index.html' }));
 
@@ -151,11 +129,13 @@ module.exports = function registerFrontendRoutes(app) {
   app.get('/euxiss/download.html', (req, res) => {
     res.sendFile(path.join(EUISS_DIR, 'download.html'));
   });
-  app.get('/keys', (req, res) => {
-    res.sendFile(path.join(KEYS_DIR, 'index.html'));
-  });
-  app.get('/keys/verify', handleKeysComplete);
-  app.get('/keys/complete', handleKeysComplete);
+
+  // All /keys/* paths serve the same keys SPA — verification is handled via API
+  app.get('/keys', serveKeysPage);
+  app.get('/keys/verify', serveKeysPage);
+  app.get('/keys/complete', serveKeysPage);
+  app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
+
   app.get('/login', (req, res) => {
     res.sendFile(path.join(LOGIN_DIR, 'index.html'));
   });

@@ -26,15 +26,11 @@
       --bg: #07060d;
       --glass-bg: rgba(20, 15, 34, 0.72);
       --glass-border: rgba(0, 248, 185, 0.24);
-      --glass-border-hover: rgba(0, 248, 185, 0.45);
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
       --text: #ffffff;
       --text-muted: rgba(255, 255, 255, 0.72);
       --text-dim: rgba(255, 255, 255, 0.48);
-      --success: #00f8b9;
-      --success-bg: rgba(0, 248, 185, 0.08);
-      --success-border: rgba(0, 248, 185, 0.28);
       --radius-card: 22px;
       --radius-btn: 14px;
     }
@@ -67,7 +63,6 @@
       border-radius: 50%;
       filter: blur(90px);
       opacity: 0.25;
-      animation: floatOrb 18s ease-in-out infinite alternate;
     }
 
     .orb-1 {
@@ -85,16 +80,6 @@
       bottom: -100px;
       right: 15%;
       background: radial-gradient(circle, rgba(0, 248, 185, 0.4) 0%, rgba(0, 248, 185, 0.1) 60%, transparent 75%);
-    }
-
-    @keyframes floatOrb {
-      0% {
-        transform: translate(-50%, 0) scale(1);
-      }
-
-      100% {
-        transform: translate(-55%, -20px) scale(0.95);
-      }
     }
 
     .bg-grid {
@@ -163,7 +148,6 @@
 
     .brand-title span {
       color: var(--cyan);
-      font-weight: 400;
     }
 
     .lang-switcher {
@@ -193,7 +177,6 @@
       background: rgba(0, 248, 185, 0.2);
       color: var(--cyan);
       border: 1px solid rgba(0, 248, 185, 0.4);
-      box-shadow: 0 0 12px rgba(0, 248, 185, 0.2);
     }
 
     .page-container {
@@ -245,7 +228,6 @@
     }
 
     .logo-wrapper {
-      position: relative;
       width: 68px;
       height: 68px;
       margin: 0 auto 16px;
@@ -280,7 +262,6 @@
       letter-spacing: 4px;
       text-transform: uppercase;
       color: var(--cyan);
-      opacity: 0.9;
       margin-bottom: 6px;
     }
 
@@ -312,8 +293,8 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--success-bg);
-      border: 1px solid var(--success-border);
+      background: rgba(0, 248, 185, 0.08);
+      border: 1px solid rgba(0, 248, 185, 0.28);
       color: var(--cyan);
       padding: 6px 14px;
       border-radius: 9999px;
@@ -347,8 +328,8 @@
     }
 
     .user-avatar {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 2px solid var(--cyan);
       object-fit: cover;
@@ -371,7 +352,7 @@
       text-overflow: ellipsis;
     }
 
-    .user-id {
+    .user-tag {
       font-size: 11.5px;
       color: var(--cyan);
       font-weight: 600;
@@ -379,7 +360,7 @@
     }
 
     /* Key Display Card */
-    .key-display-card {
+    .key-card {
       display: none;
       background: rgba(12, 10, 20, 0.85);
       border: 1px solid var(--cyan);
@@ -390,38 +371,54 @@
       box-shadow: 0 0 25px rgba(0, 248, 185, 0.15);
     }
 
-    .key-display-card.active {
+    .key-card.active {
       display: block;
       animation: cardEntrance 0.4s ease;
     }
 
-    .key-code-box {
+    .key-label {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .key-title {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .key-code {
       font-family: 'Space Grotesk', monospace;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--cyan);
-      background: rgba(0, 248, 185, 0.12);
+      background: rgba(0, 248, 185, 0.1);
       border: 1px dashed var(--cyan);
       border-radius: 10px;
       padding: 14px;
-      letter-spacing: 1.5px;
       cursor: pointer;
-      margin: 12px 0;
+      margin: 10px 0;
       transition: all 0.2s ease;
       word-break: break-all;
-      white-space: normal;
-      overflow-wrap: break-word;
       line-height: 1.6;
-      text-align: center;
     }
 
-    .key-code-box:hover {
+    .key-code:hover {
       background: rgba(0, 248, 185, 0.22);
       transform: scale(1.01);
     }
 
+    .key-hint {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 14px;
+    }
+
     /* Steps box */
-    .steps-container {
+    .steps-box {
       background: rgba(14, 10, 24, 0.7);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
@@ -467,7 +464,7 @@
       color: #fff;
     }
 
-    /* Action Buttons */
+    /* Buttons */
     .btn-discord {
       display: flex;
       align-items: center;
@@ -491,7 +488,6 @@
     .btn-discord:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 30px rgba(88, 101, 242, 0.5);
-      background: linear-gradient(135deg, #6d7cf5, #5865F2);
     }
 
     .btn-discord svg {
@@ -499,7 +495,7 @@
       height: 20px;
     }
 
-    .btn-action-primary {
+    .btn-primary {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -516,11 +512,63 @@
       background: linear-gradient(135deg, rgba(0, 248, 185, 0.3), rgba(0, 248, 185, 0.5));
       box-shadow: 0 8px 24px rgba(0, 248, 185, 0.25);
       transition: all 0.2s ease;
+      font-family: inherit;
     }
 
-    .btn-action-primary:hover {
+    .btn-primary:hover {
       background: linear-gradient(135deg, rgba(0, 248, 185, 0.45), rgba(0, 248, 185, 0.7));
       transform: translateY(-1.5px);
+    }
+
+    /* Pending / loading state */
+    .pending-box {
+      display: none;
+      background: rgba(0, 248, 185, 0.06);
+      border: 1px solid rgba(0, 248, 185, 0.25);
+      border-radius: 14px;
+      padding: 20px 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .pending-box.active {
+      display: block;
+    }
+
+    .pending-spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(0, 248, 185, 0.2);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .pending-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .pending-desc {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .countdown-text {
+      font-size: 13px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-top: 8px;
     }
 
     .or-divider {
@@ -618,37 +666,40 @@
         </div>
       </div>
 
-      <!-- User Info (shown when key is issued) -->
+      <!-- Discord user profile -->
       <div class="user-info" id="userInfo">
         <img class="user-avatar" id="userAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png"
           alt="Discord Avatar" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
         <div class="user-details">
           <div class="user-name" id="userName">Discord User</div>
-          <div class="user-id" id="userId">✓ Discord Linked</div>
+          <div class="user-tag" id="userTag">✓ Discord Linked</div>
         </div>
       </div>
 
-      <!-- Key Display Success Card -->
-      <div class="key-display-card" id="keyDisplayCard">
-        <div style="font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:4px"
-          id="keySuccessTag">
-          ✓ VERIFIED SUCCESSFULLY
-        </div>
-        <div style="font-size:11.5px;color:var(--text-dim)" id="keyTitle">YOUR ACCESS KEY</div>
-        <div class="key-code-box" id="keyCodeBox" onclick="copyKey()" title="Click to copy"></div>
-        <p style="font-size:11.5px;color:var(--text-dim);margin-bottom:14px" id="keyHint">
-          Click the code to copy, then proceed to registration.
-        </p>
-        <a href="/register" class="btn-action-primary" id="btnGoRegister">
-          <span id="btnGoRegisterTxt">Proceed to Registration</span>
+      <!-- Pending / loading box (shown while waiting for key) -->
+      <div class="pending-box" id="pendingBox">
+        <div class="pending-spinner"></div>
+        <div class="pending-title" id="pendingTitle">Processing Verification…</div>
+        <div class="pending-desc" id="pendingDesc">Please wait while we verify your session.</div>
+        <div class="countdown-text" id="countdownText"></div>
+      </div>
+
+      <!-- Key Display Card -->
+      <div class="key-card" id="keyCard">
+        <div class="key-label" id="keyLabel">✓ VERIFIED SUCCESSFULLY</div>
+        <div class="key-title" id="keyTitle">YOUR ACCESS KEY</div>
+        <div class="key-code" id="keyCode" onclick="copyKey()" title="Click to copy"></div>
+        <p class="key-hint" id="keyHint">Click the code to copy, then proceed to registration.</p>
+        <a href="/register" class="btn-primary" id="btnRegister">
+          <span id="btnRegisterTxt">Proceed to Registration</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </a>
       </div>
 
-      <!-- Steps Information Box (Initial State) -->
-      <div class="steps-container" id="stepsBox">
+      <!-- Steps (Initial State) -->
+      <div class="steps-box" id="stepsBox">
         <div class="step-item">
           <span class="step-num">1</span>
           <div class="step-text" id="st1"><strong>Link Discord:</strong> Connect your Discord account securely.</div>
@@ -665,8 +716,8 @@
         </div>
       </div>
 
-      <!-- Initial Discord Connect Button -->
-      <div id="claimContainer">
+      <!-- Discord Connect Button -->
+      <div id="claimBox">
         <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path
@@ -674,12 +725,10 @@
           </svg>
           <span id="btnDiscordTxt">Connect with Discord</span>
         </a>
-
         <div class="or-divider" id="orDivider">or</div>
-
-        <p style="font-size:12px;color:var(--text-dim);margin-bottom:8px" id="noAccountHint">
-          Don't have a Discord account? <a href="/register" style="color:var(--cyan);text-decoration:none">Register with
-            email</a>
+        <p style="font-size:12px;color:var(--text-dim);margin-bottom:8px" id="noAccHint">
+          Don't have a Discord account? <a href="/register" style="color:var(--cyan);text-decoration:none"
+            id="regLink">Register with email</a>
         </p>
       </div>
 
@@ -692,52 +741,43 @@
       </div>
     </div>
 
-    <p class="disclaimer-text" id="bottomDisclaimer">
+    <p class="disclaimer-text" id="disclaimer">
       Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
     </p>
   </main>
 
   <script>
+    /* ---- Translations ---- */
     const I18N = {
       en: {
-        dir: 'ltr',
-        brand: 'PROJECT EUXISS',
-        heading: 'Access Keys',
-        sub: 'Free Fire Private Server',
+        dir: 'ltr', brand: 'PROJECT EUXISS', heading: 'Access Keys', sub: 'Free Fire Private Server',
         capacity: 'Free access keys available',
-        keySuccessTag: '✓ VERIFIED SUCCESSFULLY',
-        keyTitle: 'YOUR ACCESS KEY',
+        pendingTitle: 'Processing Verification…', pendingDesc: 'Please wait while we verify your session.',
+        keyLabel: '✓ VERIFIED SUCCESSFULLY', keyTitle: 'YOUR ACCESS KEY',
         keyHint: 'Click the code to copy, then proceed to registration.',
-        btnGoRegisterTxt: 'Proceed to Registration',
-        btnDiscordTxt: 'Connect with Discord',
-        orDivider: 'or',
-        noAccountHint: 'Don\'t have a Discord account? ',
-        registerLink: 'Register with email',
+        btnRegisterTxt: 'Proceed to Registration', btnDiscordTxt: 'Connect with Discord',
+        orDivider: 'or', noAccHint: 'Don\'t have a Discord account? ', regLink: 'Register with email',
         st1: '<strong>Link Discord:</strong> Connect your Discord account securely.',
         st2: '<strong>Complete Verification:</strong> Visit the blog and follow all steps.',
         st3: '<strong>Claim Key:</strong> Return automatically to get your private access key.',
         login: 'Sign In', register: 'Create Account', download: 'Download APK',
-        disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
+        disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',
+        waitSec: (n) => `Please wait ${n}s…`,
       },
       ar: {
-        dir: 'rtl',
-        brand: 'مشروع EUXISS',
-        heading: 'مفاتيح الوصول',
-        sub: 'سيرفر فري فاير الخاص',
+        dir: 'rtl', brand: 'مشروع EUXISS', heading: 'مفاتيح الوصول', sub: 'سيرفر فري فاير الخاص',
         capacity: 'مفاتيح الوصول المجانية متاحة',
-        keySuccessTag: '✓ تم التحقق بنجاح',
-        keyTitle: 'مفتاح الوصول الخاص بك',
+        pendingTitle: '…جارٍ معالجة التحقق', pendingDesc: 'يرجى الانتظار حتى يتم التحقق من جلستك.',
+        keyLabel: '✓ تم التحقق بنجاح', keyTitle: 'مفتاح الوصول الخاص بك',
         keyHint: 'اضغط على الرمز لنسخه، ثم تابع إلى إنشاء الحساب.',
-        btnGoRegisterTxt: 'الانتقال إلى إنشاء الحساب',
-        btnDiscordTxt: 'الربط عبر ديسكور',
-        orDivider: 'أو',
-        noAccountHint: 'ليس لديك حساب ديسكور؟ ',
-        registerLink: 'سجل بالبريد الإلكتروني',
+        btnRegisterTxt: 'الانتقال إلى إنشاء الحساب', btnDiscordTxt: 'الربط عبر ديسكورد',
+        orDivider: 'أو', noAccHint: 'ليس لديك حساب ديسكورد؟ ', regLink: 'سجل بالبريد الإلكتروني',
         st1: '<strong>ربط ديسكورد:</strong> قم بتسجيل الدخول بحساب ديسكورد بأمان.',
         st2: '<strong>إكمال التحقق:</strong> زيارة المدونة وتخطي الرابط حتى النهاية.',
         st3: '<strong>استلام المفتاح:</strong> العودة للموقع للحصول على مفتاح الوصول تلقائياً.',
         login: 'تسجيل الدخول', register: 'إنشاء حساب', download: 'تحميل APK',
-        disclaimer: 'مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.'
+        disclaimer: 'مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.',
+        waitSec: (n) => `…يرجى الانتظار ${n} ثانية`,
       }
     };
 
@@ -751,84 +791,138 @@
     }
 
     function applyLanguage() {
-      const d = I18N[currentLang] || I18N.ar;
+      const d = I18N[currentLang];
       document.documentElement.lang = currentLang;
       document.documentElement.dir = d.dir;
-
-      ['en', 'ar'].forEach(l => {
-        const btn = document.getElementById('btnLang' + l.toUpperCase());
-        if (btn) { btn.classList.toggle('active', currentLang === l); }
+      ['EN', 'AR'].forEach(l => {
+        const btn = document.getElementById('btnLang' + l);
+        if (btn) btn.classList.toggle('active', currentLang === l.toLowerCase());
       });
-
       document.getElementById('brandLabel').textContent = d.brand;
       document.getElementById('mainHeading').textContent = d.heading;
       document.getElementById('subHeading').textContent = d.sub;
       document.getElementById('capacityText').textContent = d.capacity;
-      document.getElementById('keySuccessTag').textContent = d.keySuccessTag;
+      document.getElementById('pendingTitle').textContent = d.pendingTitle;
+      document.getElementById('pendingDesc').textContent = d.pendingDesc;
+      document.getElementById('keyLabel').textContent = d.keyLabel;
       document.getElementById('keyTitle').textContent = d.keyTitle;
       document.getElementById('keyHint').textContent = d.keyHint;
-      document.getElementById('btnGoRegisterTxt').textContent = d.btnGoRegisterTxt;
+      document.getElementById('btnRegisterTxt').textContent = d.btnRegisterTxt;
       document.getElementById('btnDiscordTxt').textContent = d.btnDiscordTxt;
+      document.getElementById('orDivider').textContent = d.orDivider;
+      document.getElementById('regLink').textContent = d.regLink;
+      document.getElementById('noAccHint').childNodes[0].textContent = d.noAccHint;
       document.getElementById('st1').innerHTML = d.st1;
       document.getElementById('st2').innerHTML = d.st2;
       document.getElementById('st3').innerHTML = d.st3;
       document.getElementById('linkLogin').textContent = d.login;
       document.getElementById('linkRegister').textContent = d.register;
       document.getElementById('linkDownload').textContent = d.download;
-      document.getElementById('bottomDisclaimer').innerHTML = d.disclaimer;
-
-      const hintEl = document.getElementById('noAccountHint');
-      if (hintEl) {
-        hintEl.innerHTML = d.noAccountHint + '<a href="/register" style="color:var(--cyan);text-decoration:none">' + d.registerLink + '</a>';
-      }
+      document.getElementById('disclaimer').innerHTML = d.disclaimer;
     }
 
     function copyKey() {
-      const key = document.getElementById('keyCodeBox').textContent.trim();
+      const key = document.getElementById('keyCode').textContent.trim();
       navigator.clipboard.writeText(key).then(() => {
-        const el = document.getElementById('keyCodeBox');
+        const el = document.getElementById('keyCode');
         const orig = el.textContent;
         el.textContent = currentLang === 'ar' ? '!تم النسخ' : 'COPIED!';
         setTimeout(() => { el.textContent = orig; }, 1500);
       });
     }
 
-    function showKey(key, user) {
-      document.getElementById('keyCodeBox').textContent = key;
-      document.getElementById('keyDisplayCard').classList.add('active');
-      document.getElementById('claimContainer').style.display = 'none';
-      document.getElementById('stepsBox').style.display = 'none';
-      document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(key);
+    function showUserInfo(user) {
+      if (!user) return;
+      if (user.username || user.name) {
+        document.getElementById('userName').textContent = user.username || user.name;
+      }
+      if (user.avatar) {
+        document.getElementById('userAvatar').src = user.avatar;
+      }
+      document.getElementById('userInfo').classList.add('active');
+    }
 
-      if (user) {
-        if (user.username || user.name) {
-          document.getElementById('userName').textContent = user.username || user.name;
-        }
-        if (user.avatar) {
-          document.getElementById('userAvatar').src = user.avatar;
-        }
-        document.getElementById('userInfo').classList.add('active');
+    function showKey(key, user) {
+      document.getElementById('keyCode').textContent = key;
+      document.getElementById('keyCard').classList.add('active');
+      document.getElementById('btnRegister').href = '/register?key=' + encodeURIComponent(key);
+      document.getElementById('claimBox').style.display = 'none';
+      document.getElementById('stepsBox').style.display = 'none';
+      document.getElementById('pendingBox').classList.remove('active');
+      showUserInfo(user);
+    }
+
+    function showPending(remaining) {
+      document.getElementById('pendingBox').classList.add('active');
+      document.getElementById('claimBox').style.display = 'none';
+      document.getElementById('stepsBox').style.display = 'none';
+      if (remaining > 0) {
+        document.getElementById('countdownText').textContent = I18N[currentLang].waitSec(remaining);
       }
     }
 
-    // On Page Load: check URL key parameter or active verified session
+    // Poll /api/keys/session until key is issued or session expires
+    let pollTimer = null;
+    function startPolling(intervalMs) {
+      if (pollTimer) return;
+      pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch('/api/keys/session', { credentials: 'same-origin' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!data.authenticated) { clearInterval(pollTimer); return; }
+          if (data.key) {
+            clearInterval(pollTimer);
+            showKey(data.key, data.user);
+          } else {
+            const remaining = Math.max(0, data.minSeconds - data.elapsed);
+            document.getElementById('countdownText').textContent =
+              remaining > 0 ? I18N[currentLang].waitSec(remaining) : '';
+          }
+        } catch (e) { }
+      }, intervalMs);
+    }
+
+    // On Page Load
     (async function init() {
-      const params = new URLSearchParams(window.location.search);
-      const urlKey = params.get('key');
+      const isVerifyPath = window.location.pathname.includes('/verify') ||
+        window.location.pathname.includes('/complete');
 
       try {
         const res = await fetch('/api/keys/session', { credentials: 'same-origin' });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.authenticated && (data.key || urlKey)) {
-            showKey(data.key || urlKey, data.user);
-            return;
-          }
-        }
-      } catch (e) { }
+        if (!res.ok) return; // No session — show default state
 
-      if (urlKey) {
-        showKey(urlKey, null);
+        const data = await res.json();
+        if (!data.authenticated) return; // Not logged in
+
+        // Show user profile
+        showUserInfo(data.user);
+
+        // Key already issued
+        if (data.key) {
+          showKey(data.key, data.user);
+          return;
+        }
+
+        // User came via /keys/verify but time isn't up yet — show pending and poll
+        if (isVerifyPath) {
+          const remaining = Math.max(0, (data.minSeconds || 12) - (data.elapsed || 0));
+          showPending(remaining);
+          // Poll every 2 seconds until key is minted
+          startPolling(2000);
+          return;
+        }
+
+        // User is on /keys normally (session exists but haven't visited shortlink yet)
+        // Hide connect button, show a "go back to link" message
+        document.getElementById('claimBox').innerHTML = `
+          <a href="javascript:history.back()" class="btn-primary" style="margin-bottom:10px">
+            <span>${currentLang === 'ar' ? '← العودة لإكمال الرابط' : '← Return to Complete the Link'}</span>
+          </a>`;
+        document.getElementById('stepsBox').style.display = 'none';
+
+      } catch (e) {
+        // Network error — show default state
       }
     })();
 

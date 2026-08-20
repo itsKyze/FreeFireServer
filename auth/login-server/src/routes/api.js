@@ -402,7 +402,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     markSessionClaimed,
   } = require('../verification-store');
 
-  // Check current session status
+  // Check current session status & auto-issue key if link completed
   app.get('/api/keys/session', asyncHandler(async (req, res) => {
     const sessionId = extractVerifySessionId(req) || req.query.token;
     const session = getVerificationSession(sessionId);
@@ -411,12 +411,19 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(200).json({
         authenticated: false,
         status: 'unauthenticated',
+        key: null,
       });
     }
 
     const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
-    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
-    const remaining = Math.max(0, minSeconds - elapsed);
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
+
+    // If user spent the required time on the shortlink/blog, auto-issue the key now!
+    if (!session.issuedKey && elapsed >= minSeconds && keys) {
+      const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
+      markSessionClaimed(sessionId, key);
+      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key auto-issued after link completion');
+    }
 
     return res.status(200).json({
       authenticated: true,
@@ -429,9 +436,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       },
       elapsed,
       minSeconds,
-      remaining,
-      isVerified: session.status === 'verified' || session.status === 'claimed',
-      blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
+      isVerified: !!session.issuedKey,
       key: session.issuedKey || null,
     });
   }));
