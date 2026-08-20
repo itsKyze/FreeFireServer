@@ -408,44 +408,33 @@
       });
     }
 
-    // On page load: check for ?key= param OR the signed access-key cookie.
-    // The cookie path is used when the key travels through an external link
-    // shortener (alpharede.com) that cannot carry query parameters.
-    const params = new URLSearchParams(window.location.search);
-    let keyParam = params.get('key');
+        // On page load: check for ?key= param OR call /api/keys/redeem with claim cookie.
+    (async function() {
+      const params = new URLSearchParams(window.location.search);
+      let keyParam = params.get('key');
 
-    // Fallback: read from the signed cookie set by the Discord keys callback.
-    if (!keyParam) {
-      const cookieMatch = document.cookie.split(';').map(c => c.trim())
-        .find(c => c.startsWith('euxiss_access_key='));
-      if (cookieMatch) {
+      // Secure path: claim token cookie → server-side verification → key returned.
+      if (!keyParam) {
         try {
-          const encoded = cookieMatch.split('=').slice(1).join('=');
-          const decoded = decodeURIComponent(encoded);
-          const parts = decoded.split(':');
-          if (parts.length === 3) {
-            const [expiryStr, key, sig] = parts;
-            if (Number.isFinite(Number(expiryStr)) && Date.now() <= Number(expiryStr)) {
-              keyParam = key;
-              // One-time: clear the cookie so it can't be replayed.
-              const flags = window.location.protocol === 'https:' ? '; Secure' : '';
-              document.cookie = 'euxiss_access_key=; Path=/; Max-Age=0; SameSite=Lax' + flags;
-            }
+          const res = await fetch('/api/keys/redeem', { method: 'POST', credentials: 'same-origin' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.key) keyParam = data.key;
           }
-        } catch (_) { /* malformed cookie — ignore */ }
+        } catch (_) { /* no claim or expired — show connect button */ }
       }
-    }
 
-    if (keyParam) {
-      document.getElementById('keyCodeBox').textContent = keyParam;
-      document.getElementById('keyDisplayCard').classList.add('active');
-      document.getElementById('claimContainer').style.display = 'none';
-      document.getElementById('featuresGrid').style.display = 'none';
-      document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(keyParam);
+      if (keyParam) {
+        document.getElementById('keyCodeBox').textContent = keyParam;
+        document.getElementById('keyDisplayCard').classList.add('active');
+        document.getElementById('claimContainer').style.display = 'none';
+        document.getElementById('featuresGrid').style.display = 'none';
+        document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(keyParam);
 
-      // Try to fetch Discord user info
-      fetchDiscordUser();
-    }
+        // Try to fetch Discord user info
+        fetchDiscordUser();
+      }
+    })();
 
     async function fetchDiscordUser() {
       // We can try to get user info from the key owner

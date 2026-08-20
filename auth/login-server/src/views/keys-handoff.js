@@ -2,15 +2,11 @@
 
 const { escapeHtml } = require('./_util');
 
-// Handoff page rendered AFTER a /keys Discord OAuth completes. Discord is linked
-// and the key is already minted. The page surfaces the key immediately, sends the
-// user on to the configured blog URL (opens in a new tab so this page stays alive),
-// and provides a "Get my key" action that bounces back to /keys?key=... — the same
-// page the keys frontend already understands.
-module.exports = function renderKeysHandoffPage({ key, blogUrl }) {
-  const safeKey = escapeHtml(key);
+// Handoff page rendered AFTER a /keys Discord OAuth completes.  The key is NOT
+// embedded — it is fetched client-side via /api/keys/redeem with the claim token
+// cookie.  This prevents the key from appearing in the HTML source or URL.
+module.exports = function renderKeysHandoffPage({ blogUrl }) {
   const safeBlogUrl = escapeHtml(blogUrl || 'https://alpharede.com/');
-  const keysUrl = '/keys?key=' + encodeURIComponent(key);
   return `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
@@ -81,7 +77,7 @@ module.exports = function renderKeysHandoffPage({ key, blogUrl }) {
       <p class="desc">Your Discord account has been linked. Your access key is ready below.</p>
 
       <div class="key-label">YOUR ACCESS KEY</div>
-      <div class="key-box" onclick="copyKey()" title="Click to copy">${safeKey}</div>
+      <div class="key-box" id="keyBox" onclick="copyKey()" title="Click to copy">Loading...</div>
 
       <div class="step-row">
         <span class="step-dot">1</span>
@@ -102,10 +98,26 @@ module.exports = function renderKeysHandoffPage({ key, blogUrl }) {
   </div>
 
   <script>
+    async function loadKey() {
+      try {
+        const res = await fetch('/api/keys/redeem', { method: 'POST', credentials: 'same-origin' });
+        if (!res.ok) throw new Error('claim invalid');
+        const data = await res.json();
+        document.getElementById('keyBox').textContent = data.key;
+        document.getElementById('keyBox').dataset.key = data.key;
+      } catch (e) {
+        document.getElementById('keyBox').textContent = 'EXPIRED — reconnect Discord';
+        document.getElementById('keyBox').style.opacity = '0.5';
+        document.getElementById('keyBox').style.cursor = 'default';
+      }
+    }
+    loadKey();
+
     function copyKey() {
-      const key = document.querySelector('.key-box').textContent.trim();
+      const key = document.getElementById('keyBox').dataset.key;
+      if (!key) return;
       navigator.clipboard.writeText(key).then(() => {
-        const el = document.querySelector('.key-box');
+        const el = document.getElementById('keyBox');
         const orig = el.textContent;
         el.textContent = 'COPIED!';
         setTimeout(() => { el.textContent = orig; }, 1500);

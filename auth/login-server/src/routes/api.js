@@ -392,4 +392,34 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
 
   app.post('/panel/login', handlePanelLogin);
   app.post('/api/login', handlePanelLogin);
+
+  // 8. Key Redemption: /api/keys/redeem
+  // POST with claim token in cookie → returns the access key → destroys the
+  // token (single-use).  This is the ONLY endpoint that returns a key; the key
+  // never appears in HTML, cookies, or query parameters.
+  const { redeemClaimToken } = require('../claim-store');
+  app.post('/api/keys/redeem', rateLimit, asyncHandler(async (req, res) => {
+    const claimToken = (req.headers.cookie || '').split(';')
+      .map(c => c.trim())
+      .find(c => c.startsWith('euxiss_claim='))
+      ?.split('=')
+      ?.slice(1)
+      ?.join('=')
+      ?.trim();
+
+    if (!claimToken) {
+      return res.status(401).json({ error: 'no_claim', message: 'No claim token found.' });
+    }
+
+    const claim = redeemClaimToken(claimToken);
+    if (!claim) {
+      return res.status(401).json({ error: 'invalid_claim', message: 'Claim token expired or already used.' });
+    }
+
+    // Clear the claim cookie
+    const clearFlags = `Path=/; Max-Age=0; SameSite=Lax${config.isProduction ? '; Secure' : ''}`;
+    res.setHeader('Set-Cookie', `euxiss_claim=; ${clearFlags}`);
+
+    return res.status(200).json({ key: claim.key });
+  }));
 };
