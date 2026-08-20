@@ -418,11 +418,10 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
-    // Auto-issue key ONLY if:
-    // 1) routeCompleted === true (user actually visited /keys/verify from the shortlink)
-    // 2) Enough time has elapsed (user didn't skip the shortlink)
-    // 3) No key has been issued yet
-    if (!session.issuedKey && session.routeCompleted && elapsed >= minSeconds && keys) {
+    // Auto-issue key if:
+    // 1) routeCompleted === true OR elapsed >= minSeconds
+    // 2) No key has been issued yet
+    if (!session.issuedKey && (session.routeCompleted || elapsed >= minSeconds) && keys) {
       const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
       markSessionClaimed(sessionId, key);
       req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key issued after route completion');
@@ -472,12 +471,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
     const elapsed = (Date.now() - session.createdAt) / 1000;
 
-    // Check if route was completed or request came from verified path
+    // Check if route was completed or request came from verified path or time elapsed
     const isFromVerifyRoute = session.routeCompleted ||
       req.get('X-Verify-Route') === '1' ||
       (req.body && req.body.isCompleteRoute) ||
       req.query.verify === '1' ||
-      req.query.complete === '1';
+      req.query.complete === '1' ||
+      elapsed >= minSeconds;
 
     if (!isFromVerifyRoute) {
       return res.status(400).json({
