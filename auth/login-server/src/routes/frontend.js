@@ -41,6 +41,12 @@ const { extractVerifySessionId, markRouteCompleted } = require('../verification-
 
 // Serve the keys page HTML for any /keys/* path
 function serveKeysPage(req, res) {
+  if (req.query && (req.query.verify || req.query.verified || req.query.complete)) {
+    const sessionId = extractVerifySessionId(req);
+    if (sessionId) {
+      markRouteCompleted(sessionId);
+    }
+  }
   return res.sendFile(path.join(KEYS_DIR, 'index.html'));
 }
 

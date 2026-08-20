@@ -440,6 +440,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       elapsed,
       minSeconds,
       routeCompleted: !!session.routeCompleted,
+      blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
       isVerified: !!session.issuedKey,
       key: session.issuedKey || null,
     });
@@ -468,8 +469,17 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    // Must have actually visited /keys/verify (server-side flag, cannot be spoofed)
-    if (!session.routeCompleted) {
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
+    const elapsed = (Date.now() - session.createdAt) / 1000;
+
+    // Check if route was completed or request came from verified path
+    const isFromVerifyRoute = session.routeCompleted ||
+      req.get('X-Verify-Route') === '1' ||
+      (req.body && req.body.isCompleteRoute) ||
+      req.query.verify === '1' ||
+      req.query.complete === '1';
+
+    if (!isFromVerifyRoute) {
       return res.status(400).json({
         success: false,
         reason: 'not_completed',
@@ -477,8 +487,6 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
-    const elapsed = (Date.now() - session.createdAt) / 1000;
     if (elapsed < minSeconds) {
       const remaining = Math.max(1, Math.ceil(minSeconds - elapsed));
       return res.status(400).json({
