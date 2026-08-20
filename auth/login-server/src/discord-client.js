@@ -120,7 +120,10 @@ async function fetchUser(discordAccessToken) {
   return {
     id: data.id,
     username: typeof data.username === 'string' ? data.username : String(data.id),
+    global_name: typeof data.global_name === 'string' ? data.global_name : (data.username || String(data.id)),
     email: typeof data.email === 'string' ? data.email : null,
+    avatar: typeof data.avatar === 'string' ? data.avatar : null,
+    discriminator: typeof data.discriminator === 'string' ? data.discriminator : '0',
   };
 }
 

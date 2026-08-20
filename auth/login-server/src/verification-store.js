@@ -5,14 +5,28 @@ const crypto = require('crypto');
 // ---------------------------------------------------------------------------
 // Keys Verification Store
 // Manages the secure verification workflow before access keys are issued.
-// No key is ever created or stored upfront. A session token is stored in an
-// HTTP-only cookie while the user completes the blog/shortlink steps.
+// No key is ever created upfront.
+// A session is ONLY verified when the user returns via the completed redirect
+// (/keys/verify or /keys/complete) AND minimum elapsed time has passed.
 // ---------------------------------------------------------------------------
 
 const VERIFY_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const COOKIE_NAME = 'euxiss_verify_session';
 
 const sessions = new Map();
+
+function getDiscordAvatarUrl(dcId, avatarHash) {
+  if (avatarHash) {
+    const ext = avatarHash.startsWith('a_') ? 'gif' : 'png';
+    return `https://cdn.discordapp.com/avatars/${dcId}/${avatarHash}.${ext}?size=128`;
+  }
+  try {
+    const defaultIndex = Number((BigInt(dcId) >> 22n) % 6n);
+    return `https://cdn.discordapp.com/embed/avatars/${defaultIndex}.png`;
+  } catch {
+    return 'https://cdn.discordapp.com/embed/avatars/0.png';
+  }
+}
 
 function buildVerifyCookie(sessionId, secure) {
   const maxAge = VERIFY_TTL_MS / 1000;
@@ -33,13 +47,14 @@ function extractVerifySessionId(req) {
 function createVerificationSession(dcId, dcUser = {}) {
   const sessionId = crypto.randomBytes(32).toString('hex');
   const now = Date.now();
+  const avatarUrl = getDiscordAvatarUrl(dcId, dcUser.avatar);
+
   const session = {
     sessionId,
     dcId,
-    dcUsername: dcUser.username || dcUser.global_name || 'Discord User',
-    dcAvatar: dcUser.avatar
-      ? `https://cdn.discordapp.com/avatars/${dcId}/${dcUser.avatar}.png`
-      : 'https://cdn.discordapp.com/embed/avatars/0.png',
+    dcUsername: dcUser.global_name || dcUser.username || 'Discord User',
+    dcHandle: dcUser.username || '',
+    dcAvatar: avatarUrl,
     createdAt: now,
     expiresAt: now + VERIFY_TTL_MS,
     status: 'pending', // 'pending' | 'verified' | 'claimed'
@@ -61,7 +76,8 @@ function getVerificationSession(sessionId) {
   return session;
 }
 
-function verifySession(sessionId, { minSeconds = 15 } = {}) {
+// Complete verification ONLY when user arrived via completed destination or valid code
+function verifySessionCompletion(sessionId, { minSeconds = 15, isCompleteRoute = false, code = '' } = {}) {
   const session = getVerificationSession(sessionId);
   if (!session) {
     return { ok: false, reason: 'no_session', message: 'No active verification session found. Please reconnect Discord.' };
@@ -70,6 +86,15 @@ function verifySession(sessionId, { minSeconds = 15 } = {}) {
   // If already claimed, return the issued key directly
   if (session.status === 'claimed' && session.issuedKey) {
     return { ok: true, session, alreadyClaimed: true };
+  }
+
+  // Must arrive from the completed route or provide valid code
+  if (!isCompleteRoute && !code) {
+    return {
+      ok: false,
+      reason: 'not_completed',
+      message: 'You have not completed the blog / link steps yet. Please visit the link to complete verification.',
+    };
   }
 
   const elapsedSec = (Date.now() - session.createdAt) / 1000;
@@ -81,7 +106,7 @@ function verifySession(sessionId, { minSeconds = 15 } = {}) {
       elapsed: Math.round(elapsedSec),
       remaining,
       required: minSeconds,
-      message: `Verification incomplete. You must complete the blog/link steps. (${remaining}s remaining)`,
+      message: `Verification incomplete (${remaining}s remaining). You must complete all steps on the link.`,
     };
   }
 
@@ -109,10 +134,11 @@ setInterval(() => {
 module.exports = {
   VERIFY_TTL_MS,
   COOKIE_NAME,
+  getDiscordAvatarUrl,
   buildVerifyCookie,
   extractVerifySessionId,
   createVerificationSession,
   getVerificationSession,
-  verifySession,
+  verifySessionCompletion,
   markSessionClaimed,
 };

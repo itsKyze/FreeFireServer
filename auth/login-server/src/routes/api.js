@@ -398,7 +398,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   const {
     extractVerifySessionId,
     getVerificationSession,
-    verifySession,
+    verifySessionCompletion,
     markSessionClaimed,
   } = require('../verification-store');
 
@@ -424,12 +424,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       user: {
         id: session.dcId,
         username: session.dcUsername,
+        handle: session.dcHandle,
         avatar: session.dcAvatar,
       },
       elapsed,
       minSeconds,
       remaining,
-      canVerify: elapsed >= minSeconds,
+      isVerified: session.status === 'verified' || session.status === 'claimed',
       blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
       key: session.issuedKey || null,
     });
@@ -438,9 +439,16 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // Verify and redeem access key
   const handleKeyVerification = asyncHandler(async (req, res) => {
     const sessionId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
+    const isCompleteRoute = (req.body && req.body.isCompleteRoute) ||
+                            req.query.complete === '1' ||
+                            req.query.verified === '1' ||
+                            req.get('X-Verify-Route') === '1' ||
+                            req.path.includes('/verify') ||
+                            req.path.includes('/complete');
+    const code = (req.body && req.body.code) || req.query.code || '';
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
 
-    const result = verifySession(sessionId, { minSeconds });
+    const result = verifySessionCompletion(sessionId, { minSeconds, isCompleteRoute, code });
 
     if (!result.ok) {
       if (result.reason === 'too_fast') {
@@ -450,6 +458,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
           remaining: result.remaining,
           required: result.required,
           message: result.message,
+        });
+      }
+      if (result.reason === 'not_completed') {
+        return res.status(400).json({
+          success: false,
+          reason: 'not_completed',
+          message: 'You have not completed the blog / link verification yet. Please visit the link to finish.',
         });
       }
       return res.status(401).json({

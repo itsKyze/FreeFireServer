@@ -421,16 +421,16 @@
       color: #fff;
     }
 
-    /* User Info (shown after Discord login) */
+    /* User Info (shown when Discord session is active) */
     .user-info {
       display: none;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       background: rgba(88, 101, 242, 0.12);
-      border: 1px solid rgba(88, 101, 242, 0.3);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 18px;
+      border: 1px solid rgba(88, 101, 242, 0.35);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
       text-align: start;
     }
 
@@ -439,25 +439,35 @@
     }
 
     .user-avatar {
-      width: 34px;
-      height: 34px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       border: 2px solid var(--cyan);
+      object-fit: cover;
+      box-shadow: 0 0 12px var(--cyan-glow);
+      flex-shrink: 0;
+      background: #5865F2;
     }
 
     .user-details {
       flex: 1;
+      min-width: 0;
     }
 
     .user-name {
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .user-id {
-      font-size: 11px;
-      color: var(--text-dim);
+      font-size: 11.5px;
+      color: var(--cyan);
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     /* Key Display Card */
@@ -694,10 +704,11 @@
 
       <!-- User Info (shown when Discord session is active) -->
       <div class="user-info" id="userInfo">
-        <img class="user-avatar" id="userAvatar" src="" alt="Avatar">
+        <img class="user-avatar" id="userAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png"
+          alt="Discord Avatar" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
         <div class="user-details">
-          <div class="user-name" id="userName"></div>
-          <div class="user-id" id="userId">Discord Linked</div>
+          <div class="user-name" id="userName">Discord User</div>
+          <div class="user-id" id="userId">✓ Discord Linked</div>
         </div>
       </div>
 
@@ -718,8 +729,8 @@
         <a href="#" target="_blank" rel="noopener" class="btn-action-primary" id="btnContinueBlog">
           <span id="btnContinueBlogTxt">Continue to Blog / Link ↗</span>
         </a>
-        <button class="btn-action-secondary" id="btnCheckVerify" onclick="checkVerification()">
-          <span id="btnCheckVerifyTxt">🔄 Check & Claim Key</span>
+        <button class="btn-action-secondary" id="btnCheckVerify" onclick="checkVerification(true)">
+          <span id="btnCheckVerifyTxt">🔄 Check Verification</span>
         </button>
       </div>
 
@@ -750,7 +761,7 @@
         </div>
         <div class="step-item">
           <span class="step-num">2</span>
-          <div class="step-text" id="st2"><strong>Complete Verification:</strong> Visit the blog and follow the steps.
+          <div class="step-text" id="st2"><strong>Complete Verification:</strong> Visit the blog and follow all steps.
           </div>
         </div>
         <div class="step-item">
@@ -808,12 +819,12 @@
         btnGoRegisterTxt: 'Proceed to Registration',
         btnDiscordTxt: 'Connect with Discord',
         btnContinueBlogTxt: 'Continue to Blog / Link ↗',
-        btnCheckVerifyTxt: '🔄 Check & Claim Key',
+        btnCheckVerifyTxt: '🔄 Check Verification',
         orDivider: 'or',
         noAccountHint: 'Don\'t have a Discord account? ',
         registerLink: 'Register with email',
         st1: '<strong>Link Discord:</strong> Connect your Discord account securely.',
-        st2: '<strong>Complete Verification:</strong> Visit the blog and follow the steps.',
+        st2: '<strong>Complete Verification:</strong> Visit the blog and follow all steps.',
         st3: '<strong>Claim Key:</strong> Return automatically to get your private access key.',
         login: 'Sign In', register: 'Create Account', download: 'Download APK',
         disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
@@ -909,11 +920,20 @@
       document.getElementById('pendingContainer').style.display = 'none';
       document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(key);
 
-      if (user && user.username) {
-        document.getElementById('userName').textContent = user.username;
-        if (user.avatar) document.getElementById('userAvatar').src = user.avatar;
-        document.getElementById('userInfo').classList.add('active');
+      if (user) {
+        updateUserInfo(user);
       }
+    }
+
+    function updateUserInfo(user) {
+      if (!user) return;
+      if (user.username || user.name) {
+        document.getElementById('userName').textContent = user.username || user.name;
+      }
+      if (user.avatar) {
+        document.getElementById('userAvatar').src = user.avatar;
+      }
+      document.getElementById('userInfo').classList.add('active');
     }
 
     function showPendingVerification(sessionData) {
@@ -926,24 +946,31 @@
         document.getElementById('btnContinueBlog').href = sessionData.blogUrl;
       }
 
-      if (sessionData.user && sessionData.user.username) {
-        document.getElementById('userName').textContent = sessionData.user.username;
-        if (sessionData.user.avatar) document.getElementById('userAvatar').src = sessionData.user.avatar;
-        document.getElementById('userInfo').classList.add('active');
+      if (sessionData.user) {
+        updateUserInfo(sessionData.user);
       }
     }
 
-    async function checkVerification() {
+    async function checkVerification(isFromButton = false) {
       const btn = document.getElementById('btnCheckVerify');
       const origText = btn.innerHTML;
       btn.innerHTML = '<span class="spinner"></span> ' + (currentLang === 'ar' ? 'جارٍ التحقق...' : 'Checking...');
       btn.disabled = true;
 
+      const isVerifyRoute = window.location.pathname.includes('/verify') ||
+        window.location.pathname.includes('/complete') ||
+        window.location.search.includes('verify=1') ||
+        window.location.search.includes('complete=1');
+
       try {
         const res = await fetch('/api/keys/verify', {
           method: 'POST',
           credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' }
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Verify-Route': isVerifyRoute ? '1' : '0'
+          },
+          body: JSON.stringify({ isCompleteRoute: isVerifyRoute })
         });
         const data = await res.json();
 
@@ -954,47 +981,58 @@
           banner.classList.add('active');
           if (data.reason === 'too_fast') {
             document.getElementById('warnDesc').textContent = currentLang === 'ar'
-              ? `لم يكتمل الوقت المطلوب بعد (${data.remaining} ثانية متبقية). يرجى إكمال الرابط.`
+              ? `لم يكتمل الوقت المطلوب بعد (${data.remaining} ثانية متبقية). يرجى إنهاء الرابط.`
               : `Verification incomplete (${data.remaining}s remaining). Please finish all steps on the link.`;
+          } else if (data.reason === 'not_completed') {
+            document.getElementById('warnDesc').textContent = currentLang === 'ar'
+              ? 'يجب إكمال جميع خطوات الرابط أو المدونة حتى النهاية للحصول على المفتاح.'
+              : 'You must complete the blog / link steps to receive your key.';
           } else {
             document.getElementById('warnDesc').textContent = data.message || (currentLang === 'ar' ? 'لم يكتمل التحقق بعد.' : 'Verification incomplete.');
           }
         }
       } catch (err) {
-        // Network or fetch error
+        // Network error
       } finally {
         btn.innerHTML = origText;
         btn.disabled = false;
       }
     }
 
-    // On Page Load: Check session and verify if arrived from verify endpoint
+    // On Page Load: Check session
     (async function init() {
       const isVerifyRoute = window.location.pathname.includes('/verify') ||
         window.location.pathname.includes('/complete') ||
-        window.location.search.includes('verify=1');
+        window.location.search.includes('verify=1') ||
+        window.location.search.includes('complete=1');
 
       try {
-        // Check session status
         const res = await fetch('/api/keys/session', { credentials: 'same-origin' });
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated) {
+            // Update user profile card with avatar
+            if (data.user) {
+              updateUserInfo(data.user);
+            }
+
+            // If already claimed or verified, show key immediately
             if (data.key) {
               showKey(data.key, data.user);
               return;
             }
 
-            if (isVerifyRoute || data.canVerify) {
-              // Attempt automated verification
+            // ONLY auto-verify if the user actually arrived via the completed redirect route (/verify or /complete)
+            if (isVerifyRoute) {
               await checkVerification();
             } else {
+              // Otherwise show pending: do NOT auto-mint key on refresh!
               showPendingVerification(data);
             }
           }
         }
       } catch (e) {
-        // Leave default state
+        // Default state
       }
     })();
 
