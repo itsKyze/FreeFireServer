@@ -10,23 +10,10 @@ const {
 
 const { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
-const { issueKey } = require('../key-flow');
-const { createClaimToken, CLAIM_TTL_MS } = require('../claim-store');
+const { createVerificationSession, buildVerifyCookie } = require('../verification-store');
 const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
-const renderKeysHandoffPage = require('../views/keys-handoff');
-
-// ---------------------------------------------------------------------------
-// Access-key claim cookie helpers.  The browser only ever sees an opaque
-// claim token — the key itself stays server-side in the claim store.
-// ---------------------------------------------------------------------------
-const CLAIM_COOKIE_NAME = 'euxiss_claim';
-
-function buildClaimCookie(token, secure) {
-  const flags = `Path=/; Max-Age=${CLAIM_TTL_MS / 1000}; SameSite=Lax${secure ? '; Secure' : ''}`;
-  return `${CLAIM_COOKIE_NAME}=${token}; ${flags}`;
-}
 
 module.exports = function registerDiscordRoute(app, { guests, accounts, pairings, keys }) {
   const rateLimit = createRateLimiter({
@@ -87,10 +74,11 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
     const redirectUri = stateResult.redirect_uri;
     const pairId = stateResult.pair_id;
 
-    // ---- /keys purpose: mint an access key after Discord login ----------
-    // No pairing row is involved. We exchange the code, identify the Discord
-    // user, mint + store a key, and redirect the browser back to /keys with
-    // the key so the page can surface it and guide the user to /register.
+    // ---- /keys purpose: start access key verification flow after Discord login ----
+    // We identify the Discord user and initialize a secure verification session in
+    // a tamper-proof cookie. NO key is issued yet. The user is redirected to the
+    // blog / shortlink. Only upon completing the verification will /api/keys/verify
+    // generate the access key.
     if (stateResult.purpose === 'keys') {
       let discordUser;
       try {
@@ -104,32 +92,27 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
         }
         return res.status(502).type('html').send(renderErrorPage({
           title: 'Sign-in temporarily unavailable',
-          message: 'We could not reach Discord to generate your key. Please try again in a moment.',
+          message: 'We could not reach Discord to verify your account. Please try again in a moment.',
         }));
       }
 
-      const key = await issueKey(keys, { dcId: discordUser.id, log: req.log });
-      req.log && req.log.info({ dc_id: discordUser.id }, 'access key generated after discord login');
+      // Create a verification session (no key created upfront)
+      const verifySession = createVerificationSession(discordUser.id, discordUser);
+      const verifyCookie = buildVerifyCookie(verifySession.sessionId, config.isProduction);
+      req.log && req.log.info({ dc_id: discordUser.id, session_id: verifySession.sessionId.slice(0, 8) }, 'access key verification session created');
 
-      // Mint a single-use claim token. The key stays server-side; only the
-      // opaque token goes into the cookie.  /keys calls /api/keys/redeem
-      // with this token to get the key — the token is destroyed after use.
-      const claimToken = createClaimToken(key, discordUser.id);
-      const claimCookie = buildClaimCookie(claimToken, config.isProduction);
+      res.setHeader('Set-Cookie', verifyCookie);
 
-      // If an alpharede.com shortened link is configured, redirect through it.
+      // Redirect through the configured monetized link shortener or blog
       if (config.KEYS_ALPHAREDE_LINK) {
-        res.setHeader('Set-Cookie', claimCookie);
         return res.redirect(config.KEYS_ALPHAREDE_LINK);
       }
+      if (config.KEYS_BLOG_URL) {
+        return res.redirect(config.KEYS_BLOG_URL);
+      }
 
-      // Fallback: show the handoff page (claim token cookie is set so the
-      // page can call /api/keys/redeem).
-      res.setHeader('Set-Cookie', claimCookie);
-      return res.status(200).type('html').send(renderKeysHandoffPage({
-        key,
-        blogUrl: config.KEYS_BLOG_URL,
-      }));
+      // Fallback if neither is configured
+      return res.redirect('/keys?verify=1');
     }
 
     // ---- /admin purpose: sign in to the admin panel -----------------------

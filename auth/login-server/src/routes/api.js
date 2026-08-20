@@ -393,33 +393,104 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   app.post('/panel/login', handlePanelLogin);
   app.post('/api/login', handlePanelLogin);
 
-  // 8. Key Redemption: /api/keys/redeem
-  // POST with claim token in cookie → returns the access key → destroys the
-  // token (single-use).  This is the ONLY endpoint that returns a key; the key
-  // never appears in HTML, cookies, or query parameters.
-  const { redeemClaimToken } = require('../claim-store');
-  app.post('/api/keys/redeem', rateLimit, asyncHandler(async (req, res) => {
-    const claimToken = (req.headers.cookie || '').split(';')
-      .map(c => c.trim())
-      .find(c => c.startsWith('euxiss_claim='))
-      ?.split('=')
-      ?.slice(1)
-      ?.join('=')
-      ?.trim();
+  // 8. Key Verification & Status API
+  const { issueKey } = require('../key-flow');
+  const {
+    extractVerifySessionId,
+    getVerificationSession,
+    verifySession,
+    markSessionClaimed,
+  } = require('../verification-store');
 
-    if (!claimToken) {
-      return res.status(401).json({ error: 'no_claim', message: 'No claim token found.' });
+  // Check current session status
+  app.get('/api/keys/session', asyncHandler(async (req, res) => {
+    const sessionId = extractVerifySessionId(req) || req.query.token;
+    const session = getVerificationSession(sessionId);
+
+    if (!session) {
+      return res.status(200).json({
+        authenticated: false,
+        status: 'unauthenticated',
+      });
     }
 
-    const claim = redeemClaimToken(claimToken);
-    if (!claim) {
-      return res.status(401).json({ error: 'invalid_claim', message: 'Claim token expired or already used.' });
-    }
+    const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
+    const remaining = Math.max(0, minSeconds - elapsed);
 
-    // Clear the claim cookie
-    const clearFlags = `Path=/; Max-Age=0; SameSite=Lax${config.isProduction ? '; Secure' : ''}`;
-    res.setHeader('Set-Cookie', `euxiss_claim=; ${clearFlags}`);
-
-    return res.status(200).json({ key: claim.key });
+    return res.status(200).json({
+      authenticated: true,
+      status: session.status,
+      user: {
+        id: session.dcId,
+        username: session.dcUsername,
+        avatar: session.dcAvatar,
+      },
+      elapsed,
+      minSeconds,
+      remaining,
+      canVerify: elapsed >= minSeconds,
+      blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
+      key: session.issuedKey || null,
+    });
   }));
+
+  // Verify and redeem access key
+  const handleKeyVerification = asyncHandler(async (req, res) => {
+    const sessionId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
+
+    const result = verifySession(sessionId, { minSeconds });
+
+    if (!result.ok) {
+      if (result.reason === 'too_fast') {
+        return res.status(400).json({
+          success: false,
+          reason: 'too_fast',
+          remaining: result.remaining,
+          required: result.required,
+          message: result.message,
+        });
+      }
+      return res.status(401).json({
+        success: false,
+        reason: result.reason || 'invalid_session',
+        message: result.message || 'Verification session invalid or expired.',
+      });
+    }
+
+    const session = result.session;
+
+    // If key already issued for this session, return it
+    if (session.issuedKey) {
+      return res.status(200).json({
+        success: true,
+        key: session.issuedKey,
+        alreadyClaimed: true,
+        user: {
+          username: session.dcUsername,
+          avatar: session.dcAvatar,
+        },
+      });
+    }
+
+    // First time valid verification: mint the key in the database now!
+    const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
+    markSessionClaimed(sessionId, key);
+
+    req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key verified and issued');
+
+    return res.status(200).json({
+      success: true,
+      key,
+      user: {
+        username: session.dcUsername,
+        avatar: session.dcAvatar,
+      },
+    });
+  });
+
+  app.post('/api/keys/verify', rateLimit, handleKeyVerification);
+  app.post('/api/keys/redeem', rateLimit, handleKeyVerification);
+  app.get('/api/keys/verify', rateLimit, handleKeyVerification);
 };

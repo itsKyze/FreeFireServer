@@ -117,6 +117,8 @@ const config = Object.freeze({
   // destination must point to the /keys page on this auth domain; the key itself
   // travels in a signed cookie so it survives the redirect hop.
   KEYS_ALPHAREDE_LINK: process.env.KEYS_ALPHAREDE_LINK || '',
+  // Minimum duration (seconds) required before verifying the completion of the blog/shortener
+  KEYS_MIN_VERIFY_SECONDS: readNumber('KEYS_MIN_VERIFY_SECONDS', 15),
 
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
 });

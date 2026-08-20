@@ -92,7 +92,7 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/register' || req.path === '/register/') {
         return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
       }
-      if (req.path === '/keys' || req.path === '/keys/') {
+      if (req.path === '/keys' || req.path === '/keys/' || req.path === '/keys/verify' || req.path === '/keys/complete') {
         return res.sendFile(path.join(KEYS_DIR, 'index.html'));
       }
       if (req.path === '/download' || req.path === '/download.html') {
@@ -128,6 +128,12 @@ module.exports = function registerFrontendRoutes(app) {
     res.sendFile(path.join(EUISS_DIR, 'download.html'));
   });
   app.get('/keys', (req, res) => {
+    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+  });
+  app.get('/keys/verify', (req, res) => {
+    res.sendFile(path.join(KEYS_DIR, 'index.html'));
+  });
+  app.get('/keys/complete', (req, res) => {
     res.sendFile(path.join(KEYS_DIR, 'index.html'));
   });
   app.get('/login', (req, res) => {

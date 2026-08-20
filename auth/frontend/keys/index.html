@@ -29,6 +29,11 @@
       --success: #00f8b9;
       --success-bg: rgba(0, 248, 185, 0.08);
       --success-border: rgba(0, 248, 185, 0.28);
+      --warning: #fbbf24;
+      --warning-bg: rgba(251, 191, 36, 0.1);
+      --warning-border: rgba(251, 191, 36, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.1);
       --radius-card: 22px;
       --radius-btn: 14px;
     }
@@ -86,10 +91,10 @@
       padding: 84px 20px 36px;
     }
 
-    .auth-card { position: relative; width: 100%; max-width: 440px;
+    .auth-card { position: relative; width: 100%; max-width: 460px;
       background: var(--glass-bg); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--glass-border); border-radius: var(--radius-card);
-      padding: 34px 34px 30px; text-align: center;
+      padding: 34px 30px 30px; text-align: center;
       box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0,248,185,0.08), inset 0 1px 1px rgba(255,255,255,0.15);
       animation: cardEntrance 0.6s cubic-bezier(0.16,1,0.3,1) forwards;
     }
@@ -98,28 +103,28 @@
     }
     @keyframes cardEntrance { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-    .logo-wrapper { position: relative; width: 70px; height: 70px; margin: 0 auto 16px;
+    .logo-wrapper { position: relative; width: 68px; height: 68px; margin: 0 auto 16px;
       display: flex; align-items: center; justify-content: center;
     }
-    .logo-container { width: 68px; height: 68px; border-radius: 20px;
+    .logo-container { width: 66px; height: 66px; border-radius: 18px;
       background: linear-gradient(135deg, rgba(25,18,42,0.95), rgba(12,10,22,0.95));
       border: 1px solid var(--glass-border);
       box-shadow: 0 10px 25px rgba(0,0,0,0.4), 0 0 30px rgba(0,248,185,0.2);
       display: flex; align-items: center; justify-content: center;
     }
-    .logo-container img { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; }
+    .logo-container img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; }
 
     .brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700;
-      letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); opacity: 0.9; margin-bottom: 8px;
+      letter-spacing: 4px; text-transform: uppercase; color: var(--cyan); opacity: 0.9; margin-bottom: 6px;
     }
-    .main-heading { font-family: 'Outfit', sans-serif; font-size: 27px; font-weight: 700;
+    .main-heading { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 700;
       letter-spacing: -0.5px; line-height: 1.25; margin-bottom: 6px;
       background: linear-gradient(90deg, #fff 0%, #d8fbf2 50%, var(--cyan) 100%);
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .subtitle { font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 18px; }
 
-    .status-badge-container { display: flex; justify-content: center; margin-bottom: 22px; }
+    .status-badge-container { display: flex; justify-content: center; margin-bottom: 20px; }
     .capacity-badge { display: inline-flex; align-items: center; gap: 8px;
       background: var(--success-bg); border: 1px solid var(--success-border);
       color: var(--cyan); padding: 6px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600;
@@ -128,65 +133,77 @@
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    .card-description { font-size: 13.5px; line-height: 1.65; color: var(--text-muted); margin-bottom: 24px; }
+    /* Verification Warning / Status Box */
+    .status-banner { display: none; border-radius: 14px; padding: 14px 16px; margin-bottom: 20px; text-align: start; }
+    .status-banner.active { display: block; }
+    .status-banner.warning { background: var(--warning-bg); border: 1px solid var(--warning-border); color: #fde68a; }
+    .status-banner.success { background: var(--success-bg); border: 1px solid var(--success-border); color: var(--cyan); }
+    .status-banner-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .status-banner-desc { font-size: 12px; line-height: 1.5; opacity: 0.9; }
 
-    /* Key Display */
-    .key-display-card { display: none; background: rgba(12,10,20,0.85);
-      border: 1px solid var(--glass-border); border-radius: 16px; padding: 20px;
-      margin-bottom: 22px; text-align: center;
+    /* Steps box */
+    .steps-container { background: rgba(14,10,24,0.7); border: 1px solid var(--glass-border); border-radius: 14px; padding: 16px; margin-bottom: 22px; text-align: start; }
+    .step-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .step-item:last-child { margin-bottom: 0; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; background: rgba(0,248,185,0.15); border: 1px solid var(--cyan); color: var(--cyan); font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .step-text { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; }
+    .step-text strong { color: #fff; }
+
+    /* User Info (shown after Discord login) */
+    .user-info { display: none; align-items: center; gap: 12px; background: rgba(88,101,242,0.12);
+      border: 1px solid rgba(88,101,242,0.3); border-radius: 12px; padding: 10px 14px; margin-bottom: 18px; text-align: start;
     }
-    .key-display-card.active { display: block; }
+    .user-info.active { display: flex; }
+    .user-avatar { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cyan); }
+    .user-details { flex: 1; }
+    .user-name { font-size: 13px; font-weight: 700; color: #fff; }
+    .user-id { font-size: 11px; color: var(--text-dim); }
+
+    /* Key Display Card */
+    .key-display-card { display: none; background: rgba(12,10,20,0.85);
+      border: 1px solid var(--cyan); border-radius: 16px; padding: 22px 18px;
+      margin-bottom: 22px; text-align: center; box-shadow: 0 0 25px rgba(0,248,185,0.15);
+    }
+    .key-display-card.active { display: block; animation: cardEntrance 0.4s ease; }
 
     .key-code-box { font-family: 'Space Grotesk', monospace; font-size: 15px; font-weight: 700;
-      color: var(--cyan); background: rgba(0,248,185,0.1); border: 1px dashed var(--glass-border);
-      border-radius: 10px; padding: 12px 14px; letter-spacing: 1.5px; cursor: pointer;
+      color: var(--cyan); background: rgba(0,248,185,0.12); border: 1px dashed var(--cyan);
+      border-radius: 10px; padding: 14px; letter-spacing: 1.5px; cursor: pointer;
       margin: 12px 0; transition: all 0.2s ease; word-break: break-all; white-space: normal;
       overflow-wrap: break-word; line-height: 1.6; text-align: center;
     }
-    .key-code-box:hover { background: rgba(0,248,185,0.18); border-color: var(--cyan); }
+    .key-code-box:hover { background: rgba(0,248,185,0.22); transform: scale(1.01); }
 
-    .btn-register-now { display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; height: 48px;
-      background: linear-gradient(135deg, rgba(0,248,185,0.25), rgba(0,248,185,0.45));
-      border: 1px solid var(--glass-border); border-radius: var(--radius-btn);
-      color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
-      margin-top: 14px; transition: all 0.2s ease; box-shadow: 0 8px 20px rgba(0,248,185,0.2);
-    }
-    .btn-register-now:hover { background: linear-gradient(135deg, rgba(0,248,185,0.45), rgba(0,248,185,0.65));
-      box-shadow: 0 14px 32px rgba(0,248,185,0.4); transform: translateY(-1.5px);
-    }
-
-    /* Features */
-    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 24px; }
-    .feature-card { background: rgba(14,10,24,0.6); border: 1px solid var(--glass-border);
-      border-radius: 12px; padding: 12px 8px; display: flex; flex-direction: column;
-      align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); font-weight: 600;
-    }
-    .feature-card svg { width: 18px; height: 18px; color: var(--cyan); }
-
-    /* Discord Connect Button */
+    /* Action Buttons */
     .btn-discord { display: flex; align-items: center; justify-content: center; gap: 10px;
       width: 100%; height: 50px; border-radius: var(--radius-btn); cursor: pointer;
-      font-size: 15px; font-weight: 700; text-decoration: none; transition: all 0.25s ease;
+      font-size: 14.5px; font-weight: 700; text-decoration: none; transition: all 0.25s ease;
       border: none; font-family: inherit; color: #fff;
       background: linear-gradient(135deg, #5865F2, #4752C4);
       box-shadow: 0 6px 20px rgba(88,101,242,0.35);
     }
     .btn-discord:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(88,101,242,0.5); background: linear-gradient(135deg, #6d7cf5, #5865F2); }
-    .btn-discord svg { width: 22px; height: 22px; }
+    .btn-discord svg { width: 20px; height: 20px; }
+
+    .btn-action-primary { display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; height: 48px; border-radius: var(--radius-btn); color: #fff;
+      font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(135deg, rgba(0,248,185,0.3), rgba(0,248,185,0.5));
+      box-shadow: 0 8px 24px rgba(0,248,185,0.25); transition: all 0.2s ease;
+    }
+    .btn-action-primary:hover { background: linear-gradient(135deg, rgba(0,248,185,0.45), rgba(0,248,185,0.7)); transform: translateY(-1.5px); }
+
+    .btn-action-secondary { display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; height: 44px; border-radius: var(--radius-btn); color: #fff;
+      font-size: 13.5px; font-weight: 600; text-decoration: none; cursor: pointer;
+      border: 1px solid rgba(88,101,242,0.4);
+      background: rgba(88,101,242,0.2); transition: all 0.2s ease; margin-top: 10px;
+    }
+    .btn-action-secondary:hover { background: rgba(88,101,242,0.35); }
 
     .or-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--text-dim); font-size: 11px; font-weight: 600; }
     .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
-
-    /* User Info after login */
-    .user-info { display: none; align-items: center; gap: 12px; background: rgba(88,101,242,0.1);
-      border: 1px solid rgba(88,101,242,0.25); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
-    }
-    .user-info.active { display: flex; }
-    .user-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--cyan); }
-    .user-details { flex: 1; text-align: left; }
-    .user-name { font-size: 14px; font-weight: 700; color: #fff; }
-    .user-id { font-size: 11px; color: var(--text-dim); }
 
     .card-footer-links { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; }
     .footer-link { font-size: 11.5px; color: var(--text-dim); text-decoration: none; transition: color 0.2s ease; }
@@ -196,6 +213,9 @@
     .disclaimer-text { text-align: center; margin-top: 24px; font-size: 11px; line-height: 1.6;
       color: rgba(255,255,255,0.35); max-width: 420px;
     }
+
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 
@@ -239,23 +259,47 @@
         </div>
       </div>
 
-      <!-- User Info (shown after Discord login) -->
+      <!-- User Info (shown when Discord session is active) -->
       <div class="user-info" id="userInfo">
         <img class="user-avatar" id="userAvatar" src="" alt="Avatar">
         <div class="user-details">
           <div class="user-name" id="userName"></div>
-          <div class="user-id" id="userId"></div>
+          <div class="user-id" id="userId">Discord Linked</div>
         </div>
       </div>
 
-      <!-- Key Display -->
+      <!-- Verification Incomplete Alert Banner -->
+      <div class="status-banner warning" id="bannerWarning">
+        <div class="status-banner-header">
+          <span>⚠️</span>
+          <span id="warnTitle">Verification Incomplete</span>
+        </div>
+        <div class="status-banner-desc" id="warnDesc">
+          You must complete all steps on the blog / shortlink to receive your key. If you pressed back too early, please continue to the link.
+        </div>
+      </div>
+
+      <!-- Verification In Progress / Pending Container -->
+      <div id="pendingContainer" style="display:none; margin-bottom:18px;">
+        <a href="#" target="_blank" rel="noopener" class="btn-action-primary" id="btnContinueBlog">
+          <span id="btnContinueBlogTxt">Continue to Blog / Link ↗</span>
+        </a>
+        <button class="btn-action-secondary" id="btnCheckVerify" onclick="checkVerification()">
+          <span id="btnCheckVerifyTxt">🔄 Check & Claim Key</span>
+        </button>
+      </div>
+
+      <!-- Key Display Success Card -->
       <div class="key-display-card" id="keyDisplayCard">
-        <div style="font-size:12px;color:var(--text-dim)" id="keyTitle">YOUR ACCESS KEY</div>
+        <div style="font-size:12px;color:var(--cyan);font-weight:700;letter-spacing:1px;margin-bottom:4px" id="keySuccessTag">
+          ✓ VERIFIED SUCCESSFULLY
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim)" id="keyTitle">YOUR ACCESS KEY</div>
         <div class="key-code-box" id="keyCodeBox" onclick="copyKey()" title="Click to copy"></div>
-        <p style="font-size:11.5px;color:var(--text-dim)" id="keyHint">
+        <p style="font-size:11.5px;color:var(--text-dim);margin-bottom:14px" id="keyHint">
           Click the code to copy, then proceed to registration.
         </p>
-        <a href="/register" class="btn-register-now" id="btnGoRegister">
+        <a href="/register" class="btn-action-primary" id="btnGoRegister">
           <span id="btnGoRegisterTxt">Proceed to Registration</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M5 12h14M12 5l7 7-7 7" />
@@ -263,35 +307,24 @@
         </a>
       </div>
 
-      <!-- Features -->
-      <div class="features-grid" id="featuresGrid">
-        <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
-          </svg>
-          <span id="f1">Instant Key</span>
+      <!-- Steps Information Box (Initial State) -->
+      <div class="steps-container" id="stepsBox">
+        <div class="step-item">
+          <span class="step-num">1</span>
+          <div class="step-text" id="st1"><strong>Link Discord:</strong> Connect your Discord account securely.</div>
         </div>
-        <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-          <span id="f2">100% Secure</span>
+        <div class="step-item">
+          <span class="step-num">2</span>
+          <div class="step-text" id="st2"><strong>Complete Verification:</strong> Visit the blog and follow the steps.</div>
         </div>
-        <div class="feature-card">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-          </svg>
-          <span id="f3">Free Access</span>
+        <div class="step-item">
+          <span class="step-num">3</span>
+          <div class="step-text" id="st3"><strong>Claim Key:</strong> Return automatically to get your private access key.</div>
         </div>
       </div>
 
-      <!-- Discord Connect Button -->
+      <!-- Initial Discord Connect Button -->
       <div id="claimContainer">
-        <p class="card-description" id="cardDesc">
-          Connect your Discord account to generate your unique private server access key.
-        </p>
-
         <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"/></svg>
           <span id="btnDiscordTxt">Connect with Discord</span>
@@ -326,15 +359,21 @@
         heading: 'Access Keys',
         sub: 'Free Fire Private Server',
         capacity: 'Free access keys available',
-        desc: 'Connect your Discord account to generate your unique private server access key.',
+        warnTitle: 'Verification Incomplete',
+        warnDesc: 'You must complete the verification steps on the blog / link before claiming your key.',
+        keySuccessTag: '✓ VERIFIED SUCCESSFULLY',
         keyTitle: 'YOUR ACCESS KEY',
         keyHint: 'Click the code to copy, then proceed to registration.',
         btnGoRegisterTxt: 'Proceed to Registration',
         btnDiscordTxt: 'Connect with Discord',
+        btnContinueBlogTxt: 'Continue to Blog / Link ↗',
+        btnCheckVerifyTxt: '🔄 Check & Claim Key',
         orDivider: 'or',
         noAccountHint: 'Don\'t have a Discord account? ',
         registerLink: 'Register with email',
-        f1: 'Instant Key', f2: '100% Secure', f3: 'Free Access',
+        st1: '<strong>Link Discord:</strong> Connect your Discord account securely.',
+        st2: '<strong>Complete Verification:</strong> Visit the blog and follow the steps.',
+        st3: '<strong>Claim Key:</strong> Return automatically to get your private access key.',
         login: 'Sign In', register: 'Create Account', download: 'Download APK',
         disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.'
       },
@@ -344,31 +383,37 @@
         heading: 'مفاتيح الوصول',
         sub: 'سيرفر فري فاير الخاص',
         capacity: 'مفاتيح الوصول المجانية متاحة',
-        desc: 'قم بربط حسابك على ديسكور لتوليد مفتاح الوصول الخاص بك.',
+        warnTitle: 'لم يكتمل التحقق بعد',
+        warnDesc: 'يجب إكمال جميع خطوات المدونة أو الرابط حتى النهاية قبل استلام المفتاح.',
+        keySuccessTag: '✓ تم التحقق بنجاح',
         keyTitle: 'مفتاح الوصول الخاص بك',
         keyHint: 'اضغط على الرمز لنسخه، ثم تابع إلى إنشاء الحساب.',
         btnGoRegisterTxt: 'الانتقال إلى إنشاء الحساب',
         btnDiscordTxt: 'الربط عبر ديسكور',
+        btnContinueBlogTxt: 'متابعة إلى المدونة / الرابط لإكمال التحقق ↗',
+        btnCheckVerifyTxt: '🔄 فحص التحقق وتوليد المفتاح',
         orDivider: 'أو',
         noAccountHint: 'ليس لديك حساب ديسكور؟ ',
         registerLink: 'سجل بالبريد الإلكتروني',
-        f1: 'مفتاح فوري', f2: 'آمن 100%', f3: 'وصول مجاني',
+        st1: '<strong>ربط ديسكورد:</strong> قم بتسجيل الدخول بحساب ديسكورد بأمان.',
+        st2: '<strong>إكمال التحقق:</strong> زيارة المدونة وتخطي الرابط حتى النهاية.',
+        st3: '<strong>استلام المفتاح:</strong> العودة للموقع للحصول على مفتاح الوصول تلقائياً.',
         login: 'تسجيل الدخول', register: 'إنشاء حساب', download: 'تحميل APK',
         disclaimer: 'مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.'
       }
     };
 
-    let currentLang = localStorage.getItem('euxiss_lang') || 'en';
+    let currentLang = localStorage.getItem('euxiss_lang') || 'ar';
 
     function setLanguage(lang) {
-      if (!I18N[lang]) lang = 'en';
+      if (!I18N[lang]) lang = 'ar';
       currentLang = lang;
       localStorage.setItem('euxiss_lang', lang);
       applyLanguage();
     }
 
     function applyLanguage() {
-      const d = I18N[currentLang] || I18N.en;
+      const d = I18N[currentLang] || I18N.ar;
       document.documentElement.lang = currentLang;
       document.documentElement.dir = d.dir;
 
@@ -380,22 +425,28 @@
       document.getElementById('brandLabel').textContent = d.brand;
       document.getElementById('mainHeading').textContent = d.heading;
       document.getElementById('subHeading').textContent = d.sub;
-      document.getElementById('cardDesc').textContent = d.desc;
+      document.getElementById('capacityText').textContent = d.capacity;
+      document.getElementById('warnTitle').textContent = d.warnTitle;
+      document.getElementById('warnDesc').textContent = d.warnDesc;
+      document.getElementById('keySuccessTag').textContent = d.keySuccessTag;
       document.getElementById('keyTitle').textContent = d.keyTitle;
       document.getElementById('keyHint').textContent = d.keyHint;
       document.getElementById('btnGoRegisterTxt').textContent = d.btnGoRegisterTxt;
       document.getElementById('btnDiscordTxt').textContent = d.btnDiscordTxt;
-      document.getElementById('capacityText').textContent = d.capacity;
-      document.getElementById('f1').textContent = d.f1;
-      document.getElementById('f2').textContent = d.f2;
-      document.getElementById('f3').textContent = d.f3;
+      document.getElementById('btnContinueBlogTxt').textContent = d.btnContinueBlogTxt;
+      document.getElementById('btnCheckVerifyTxt').textContent = d.btnCheckVerifyTxt;
+      document.getElementById('st1').innerHTML = d.st1;
+      document.getElementById('st2').innerHTML = d.st2;
+      document.getElementById('st3').innerHTML = d.st3;
       document.getElementById('linkLogin').textContent = d.login;
       document.getElementById('linkRegister').textContent = d.register;
       document.getElementById('linkDownload').textContent = d.download;
       document.getElementById('bottomDisclaimer').innerHTML = d.disclaimer;
 
       const hintEl = document.getElementById('noAccountHint');
-      hintEl.innerHTML = d.noAccountHint + '<a href="/register" style="color:var(--cyan);text-decoration:none">' + d.registerLink + '</a>';
+      if (hintEl) {
+        hintEl.innerHTML = d.noAccountHint + '<a href="/register" style="color:var(--cyan);text-decoration:none">' + d.registerLink + '</a>';
+      }
     }
 
     function copyKey() {
@@ -408,38 +459,103 @@
       });
     }
 
-        // On page load: check for ?key= param OR call /api/keys/redeem with claim cookie.
-    (async function() {
-      const params = new URLSearchParams(window.location.search);
-      let keyParam = params.get('key');
+    function showKey(key, user) {
+      document.getElementById('keyCodeBox').textContent = key;
+      document.getElementById('keyDisplayCard').classList.add('active');
+      document.getElementById('claimContainer').style.display = 'none';
+      document.getElementById('stepsBox').style.display = 'none';
+      document.getElementById('bannerWarning').classList.remove('active');
+      document.getElementById('pendingContainer').style.display = 'none';
+      document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(key);
 
-      // Secure path: claim token cookie → server-side verification → key returned.
-      if (!keyParam) {
-        try {
-          const res = await fetch('/api/keys/redeem', { method: 'POST', credentials: 'same-origin' });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.key) keyParam = data.key;
-          }
-        } catch (_) { /* no claim or expired — show connect button */ }
+      if (user && user.username) {
+        document.getElementById('userName').textContent = user.username;
+        if (user.avatar) document.getElementById('userAvatar').src = user.avatar;
+        document.getElementById('userInfo').classList.add('active');
+      }
+    }
+
+    function showPendingVerification(sessionData) {
+      document.getElementById('stepsBox').style.display = 'none';
+      document.getElementById('claimContainer').style.display = 'none';
+      document.getElementById('bannerWarning').classList.add('active');
+      document.getElementById('pendingContainer').style.display = 'block';
+
+      if (sessionData.blogUrl) {
+        document.getElementById('btnContinueBlog').href = sessionData.blogUrl;
       }
 
-      if (keyParam) {
-        document.getElementById('keyCodeBox').textContent = keyParam;
-        document.getElementById('keyDisplayCard').classList.add('active');
-        document.getElementById('claimContainer').style.display = 'none';
-        document.getElementById('featuresGrid').style.display = 'none';
-        document.getElementById('btnGoRegister').href = '/register?key=' + encodeURIComponent(keyParam);
+      if (sessionData.user && sessionData.user.username) {
+        document.getElementById('userName').textContent = sessionData.user.username;
+        if (sessionData.user.avatar) document.getElementById('userAvatar').src = sessionData.user.avatar;
+        document.getElementById('userInfo').classList.add('active');
+      }
+    }
 
-        // Try to fetch Discord user info
-        fetchDiscordUser();
+    async function checkVerification() {
+      const btn = document.getElementById('btnCheckVerify');
+      const origText = btn.innerHTML;
+      btn.innerHTML = '<span class="spinner"></span> ' + (currentLang === 'ar' ? 'جارٍ التحقق...' : 'Checking...');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/api/keys/verify', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+
+        if (res.ok && data.key) {
+          showKey(data.key, data.user);
+        } else {
+          const banner = document.getElementById('bannerWarning');
+          banner.classList.add('active');
+          if (data.reason === 'too_fast') {
+            document.getElementById('warnDesc').textContent = currentLang === 'ar'
+              ? `لم يكتمل الوقت المطلوب بعد (${data.remaining} ثانية متبقية). يرجى إكمال الرابط.`
+              : `Verification incomplete (${data.remaining}s remaining). Please finish all steps on the link.`;
+          } else {
+            document.getElementById('warnDesc').textContent = data.message || (currentLang === 'ar' ? 'لم يكتمل التحقق بعد.' : 'Verification incomplete.');
+          }
+        }
+      } catch (err) {
+        // Network or fetch error
+      } finally {
+        btn.innerHTML = origText;
+        btn.disabled = false;
+      }
+    }
+
+    // On Page Load: Check session and verify if arrived from verify endpoint
+    (async function init() {
+      const isVerifyRoute = window.location.pathname.includes('/verify') ||
+                            window.location.pathname.includes('/complete') ||
+                            window.location.search.includes('verify=1');
+
+      try {
+        // Check session status
+        const res = await fetch('/api/keys/session', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated) {
+            if (data.key) {
+              showKey(data.key, data.user);
+              return;
+            }
+
+            if (isVerifyRoute || data.canVerify) {
+              // Attempt automated verification
+              await checkVerification();
+            } else {
+              showPendingVerification(data);
+            }
+          }
+        }
+      } catch (e) {
+        // Leave default state
       }
     })();
-
-    async function fetchDiscordUser() {
-      // We can try to get user info from the key owner
-      // For now just show the key flow
-    }
 
     applyLanguage();
   </script>
