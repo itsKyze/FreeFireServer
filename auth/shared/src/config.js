@@ -109,6 +109,10 @@ const config = Object.freeze({
 
   OAUTH_STATE_SECRET: process.env.OAUTH_STATE_SECRET,
 
+  // After a /keys Discord OAuth completes, the handoff page sends the user to
+  // this blog URL first; they then return to /keys?key=... to collect the key.
+  KEYS_BLOG_URL: process.env.KEYS_BLOG_URL || 'https://alpharede.com/',
+
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
 });
 

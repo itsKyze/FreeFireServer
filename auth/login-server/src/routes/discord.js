@@ -13,6 +13,7 @@ const { issueKey } = require('../key-flow');
 const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
+const renderKeysHandoffPage = require('../views/keys-handoff');
 
 module.exports = function registerDiscordRoute(app, { guests, accounts, pairings, keys }) {
   const rateLimit = createRateLimiter({
@@ -96,7 +97,12 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
 
       const key = await issueKey(keys, { dcId: discordUser.id, log: req.log });
       req.log && req.log.info({ dc_id: discordUser.id }, 'access key generated after discord login');
-      return res.redirect(`/keys?key=${encodeURIComponent(key)}`);
+      // Hand the user off: show the minted key, send them to the blog first, then
+      // they return to /keys?key=... to collect it. See views/keys-handoff.js.
+      return res.status(200).type('html').send(renderKeysHandoffPage({
+        key,
+        blogUrl: config.KEYS_BLOG_URL,
+      }));
     }
 
     // ---- /admin purpose: sign in to the admin panel -----------------------
