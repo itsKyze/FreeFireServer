@@ -418,11 +418,14 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
-    // If user spent the required time on the shortlink/blog, auto-issue the key now!
-    if (!session.issuedKey && elapsed >= minSeconds && keys) {
+    // Auto-issue key ONLY if:
+    // 1) routeCompleted === true (user actually visited /keys/verify from the shortlink)
+    // 2) Enough time has elapsed (user didn't skip the shortlink)
+    // 3) No key has been issued yet
+    if (!session.issuedKey && session.routeCompleted && elapsed >= minSeconds && keys) {
       const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
       markSessionClaimed(sessionId, key);
-      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key auto-issued after link completion');
+      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key issued after route completion');
     }
 
     return res.status(200).json({
@@ -436,6 +439,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       },
       elapsed,
       minSeconds,
+      routeCompleted: !!session.routeCompleted,
       isVerified: !!session.issuedKey,
       key: session.issuedKey || null,
     });
@@ -444,69 +448,56 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // Verify and redeem access key
   const handleKeyVerification = asyncHandler(async (req, res) => {
     const sessionId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
-    const isCompleteRoute = (req.body && req.body.isCompleteRoute) ||
-                            req.query.complete === '1' ||
-                            req.query.verified === '1' ||
-                            req.get('X-Verify-Route') === '1' ||
-                            req.path.includes('/verify') ||
-                            req.path.includes('/complete');
-    const code = (req.body && req.body.code) || req.query.code || '';
-    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
+    const session = getVerificationSession(sessionId);
 
-    const result = verifySessionCompletion(sessionId, { minSeconds, isCompleteRoute, code });
-
-    if (!result.ok) {
-      if (result.reason === 'too_fast') {
-        return res.status(400).json({
-          success: false,
-          reason: 'too_fast',
-          remaining: result.remaining,
-          required: result.required,
-          message: result.message,
-        });
-      }
-      if (result.reason === 'not_completed') {
-        return res.status(400).json({
-          success: false,
-          reason: 'not_completed',
-          message: 'You have not completed the blog / link verification yet. Please visit the link to finish.',
-        });
-      }
+    if (!session) {
       return res.status(401).json({
         success: false,
-        reason: result.reason || 'invalid_session',
-        message: result.message || 'Verification session invalid or expired.',
+        reason: 'no_session',
+        message: 'No active verification session found. Please reconnect Discord.',
       });
     }
 
-    const session = result.session;
-
-    // If key already issued for this session, return it
+    // If key already issued, return it
     if (session.issuedKey) {
       return res.status(200).json({
         success: true,
         key: session.issuedKey,
         alreadyClaimed: true,
-        user: {
-          username: session.dcUsername,
-          avatar: session.dcAvatar,
-        },
+        user: { username: session.dcUsername, avatar: session.dcAvatar },
       });
     }
 
-    // First time valid verification: mint the key in the database now!
+    // Must have actually visited /keys/verify (server-side flag, cannot be spoofed)
+    if (!session.routeCompleted) {
+      return res.status(400).json({
+        success: false,
+        reason: 'not_completed',
+        message: 'You have not completed the blog / link verification yet.',
+      });
+    }
+
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
+    const elapsed = (Date.now() - session.createdAt) / 1000;
+    if (elapsed < minSeconds) {
+      const remaining = Math.max(1, Math.ceil(minSeconds - elapsed));
+      return res.status(400).json({
+        success: false,
+        reason: 'too_fast',
+        remaining,
+        message: `Verification incomplete (${remaining}s remaining).`,
+      });
+    }
+
+    // Mint the key
     const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
     markSessionClaimed(sessionId, key);
-
     req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key verified and issued');
 
     return res.status(200).json({
       success: true,
       key,
-      user: {
-        username: session.dcUsername,
-        avatar: session.dcAvatar,
-      },
+      user: { username: session.dcUsername, avatar: session.dcAvatar },
     });
   });
 

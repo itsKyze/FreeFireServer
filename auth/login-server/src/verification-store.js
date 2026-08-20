@@ -60,6 +60,7 @@ function createVerificationSession(dcId, dcUser = {}) {
     status: 'pending', // 'pending' | 'verified' | 'claimed'
     issuedKey: null,
     verifiedAt: null,
+    routeCompleted: false, // set to true ONLY when user hits /keys/verify
   };
   sessions.set(sessionId, session);
   return session;
@@ -115,6 +116,14 @@ function verifySessionCompletion(sessionId, { minSeconds = 15, isCompleteRoute =
   return { ok: true, session };
 }
 
+// Mark the session as having completed the verify route (user arrived at /keys/verify)
+function markRouteCompleted(sessionId) {
+  const session = getVerificationSession(sessionId);
+  if (!session) return null;
+  session.routeCompleted = true;
+  return session;
+}
+
 function markSessionClaimed(sessionId, key) {
   const session = getVerificationSession(sessionId);
   if (!session) return null;
@@ -140,5 +149,6 @@ module.exports = {
   createVerificationSession,
   getVerificationSession,
   verifySessionCompletion,
+  markRouteCompleted,
   markSessionClaimed,
 };

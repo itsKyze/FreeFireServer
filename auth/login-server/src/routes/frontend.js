@@ -37,8 +37,19 @@ function getCleanHost(req) {
   return raw.split(',')[0].trim().split(':')[0].toLowerCase();
 }
 
+const { extractVerifySessionId, markRouteCompleted } = require('../verification-store');
+
 // Serve the keys page HTML for any /keys/* path
 function serveKeysPage(req, res) {
+  return res.sendFile(path.join(KEYS_DIR, 'index.html'));
+}
+
+// Serve /keys/verify — mark session as route-completed, THEN serve HTML
+function serveKeysVerify(req, res) {
+  const sessionId = extractVerifySessionId(req);
+  if (sessionId) {
+    markRouteCompleted(sessionId);
+  }
   return res.sendFile(path.join(KEYS_DIR, 'index.html'));
 }
 
@@ -70,6 +81,9 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === '/download' || req.path === '/download.html') {
         return res.sendFile(path.join(EUISS_DIR, 'download.html'));
       }
+      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
+        return serveKeysVerify(req, res);
+      }
       if (req.path.startsWith('/keys')) {
         return serveKeysPage(req, res);
       }
@@ -94,6 +108,9 @@ module.exports = function registerFrontendRoutes(app) {
       }
       if (req.path === '/register' || req.path === '/register/') {
         return res.sendFile(path.join(REGISTER_DIR, 'index.html'));
+      }
+      if (req.path === '/keys/verify' || req.path === '/keys/complete') {
+        return serveKeysVerify(req, res);
       }
       if (req.path.startsWith('/keys')) {
         return serveKeysPage(req, res);
@@ -132,8 +149,8 @@ module.exports = function registerFrontendRoutes(app) {
 
   // All /keys/* paths serve the same keys SPA — verification is handled via API
   app.get('/keys', serveKeysPage);
-  app.get('/keys/verify', serveKeysPage);
-  app.get('/keys/complete', serveKeysPage);
+  app.get('/keys/verify', serveKeysVerify);  // marks routeCompleted!
+  app.get('/keys/complete', serveKeysVerify); // marks routeCompleted!
   app.use('/keys', express.static(KEYS_DIR, { index: 'index.html' }));
 
   app.get('/login', (req, res) => {

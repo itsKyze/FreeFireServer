@@ -77,7 +77,7 @@ function createApp({ guests, accounts, pairings, keys }) {
 
   // Frontend API & Static Pages
   registerApiRoutes(app, { guests, accounts, keys, pairings });
-  registerFrontendRoutes(app, { keys });
+  registerFrontendRoutes(app);
 
   // Admin Panel
   registerAdminRoutes(app, { guests, accounts, keys, pairings });
