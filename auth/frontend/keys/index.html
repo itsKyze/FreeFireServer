@@ -996,6 +996,7 @@
             // If key already issued, display directly
             if (data.key) {
               localStorage.setItem('euxiss_cached_state', 'verified');
+              sessionStorage.removeItem('euxiss_blog_redirected');
               renderState('verified', data);
               return;
             }
@@ -1006,7 +1007,15 @@
               return;
             }
 
-            // Otherwise render linked state
+            // Session exists but blog not completed yet → redirect to blog automatically
+            // Use sessionStorage flag to prevent infinite redirect loop
+            if (data.blogUrl && !sessionStorage.getItem('euxiss_blog_redirected')) {
+              sessionStorage.setItem('euxiss_blog_redirected', '1');
+              window.location.href = data.blogUrl;
+              return;
+            }
+
+            // Fallback: show linked state if no blog URL configured
             localStorage.setItem('euxiss_cached_state', 'linked');
             renderState('linked', data);
           } else {
