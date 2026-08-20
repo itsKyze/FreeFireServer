@@ -13,6 +13,17 @@
     href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
     rel="stylesheet">
 
+  <script>
+    // Synchronous cache check to prevent FOUC / flicker on page load
+    (function () {
+      try {
+        const savedLang = localStorage.getItem('euxiss_lang') || 'ar';
+        document.documentElement.lang = savedLang;
+        document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr';
+      } catch (e) { }
+    })();
+  </script>
+
   <style>
     *,
     *::before,
@@ -24,7 +35,7 @@
 
     :root {
       --bg: #07060d;
-      --glass-bg: rgba(20, 15, 34, 0.75);
+      --glass-bg: rgba(20, 15, 34, 0.78);
       --glass-border: rgba(0, 248, 185, 0.24);
       --cyan: #00f8b9;
       --cyan-glow: rgba(0, 248, 185, 0.35);
@@ -201,7 +212,7 @@
       padding: 34px 28px 28px;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(0, 248, 185, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.15);
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
     }
 
     .auth-card::before {
@@ -297,7 +308,6 @@
       box-shadow: 0 0 8px var(--cyan);
     }
 
-    /* User Profile Box */
     .user-info {
       display: none;
       align-items: center;
@@ -346,7 +356,6 @@
       margin-top: 2px;
     }
 
-    /* Key Display Card */
     .key-card {
       display: none;
       background: rgba(12, 10, 20, 0.85);
@@ -360,7 +369,6 @@
 
     .key-card.active {
       display: block;
-      animation: fadeIn 0.3s ease;
     }
 
     .key-label {
@@ -404,14 +412,18 @@
       margin-bottom: 14px;
     }
 
-    /* Steps box */
     .steps-box {
+      display: none;
       background: rgba(14, 10, 24, 0.7);
       border: 1px solid var(--glass-border);
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 18px;
       text-align: start;
+    }
+
+    .steps-box.active {
+      display: block;
     }
 
     .step-item {
@@ -451,7 +463,6 @@
       color: #fff;
     }
 
-    /* Buttons */
     .btn-discord {
       display: flex;
       align-items: center;
@@ -531,13 +542,12 @@
       background: rgba(88, 101, 242, 0.35);
     }
 
-    /* Pending / in-progress info box */
     .pending-box {
       display: none;
       background: rgba(0, 248, 185, 0.05);
       border: 1px solid rgba(0, 248, 185, 0.25);
       border-radius: 14px;
-      padding: 16px 14px;
+      padding: 14px;
       margin-bottom: 14px;
       text-align: center;
     }
@@ -571,18 +581,6 @@
     @keyframes spin {
       to {
         transform: rotate(360deg);
-      }
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
       }
     }
 
@@ -638,6 +636,11 @@
       color: rgba(255, 255, 255, 0.35);
       max-width: 420px;
     }
+
+    #initialConnectBox,
+    #linkedActionBox {
+      display: none;
+    }
   </style>
 </head>
 
@@ -681,7 +684,6 @@
         </div>
       </div>
 
-      <!-- Discord user profile -->
       <div class="user-info" id="userInfo">
         <img class="user-avatar" id="userAvatar" src="https://cdn.discordapp.com/embed/avatars/0.png"
           alt="Discord Avatar" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
@@ -691,12 +693,10 @@
         </div>
       </div>
 
-      <!-- In-Progress Notice Box -->
       <div class="pending-box" id="pendingBox">
         <div class="status-msg" id="statusMsg"></div>
       </div>
 
-      <!-- Key Display Card (Success) -->
       <div class="key-card" id="keyCard">
         <div class="key-label" id="keyLabel">✓ تم التحقق بنجاح</div>
         <div class="key-title" id="keyTitle">مفتاح الوصول الخاص بك</div>
@@ -710,7 +710,6 @@
         </a>
       </div>
 
-      <!-- Steps Info Box -->
       <div class="steps-box" id="stepsBox">
         <div class="step-item">
           <span class="step-num">1</span>
@@ -727,7 +726,6 @@
         </div>
       </div>
 
-      <!-- Action Box (Connect with Discord OR Continue to Blog / Claim) -->
       <div id="actionBox">
         <div id="initialConnectBox">
           <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
@@ -744,7 +742,7 @@
           </p>
         </div>
 
-        <div id="linkedActionBox" style="display:none">
+        <div id="linkedActionBox">
           <a href="#" target="_blank" rel="noopener" class="btn-primary" id="btnContinueLink">
             <span id="btnContinueLinkTxt">متابعة إلى الرابط / المدونة ↗</span>
           </a>
@@ -823,7 +821,6 @@
     };
 
     let currentLang = localStorage.getItem('euxiss_lang') || 'ar';
-    let currentSessionData = null;
 
     function setLanguage(lang) {
       if (!I18N[lang]) lang = 'ar';
@@ -887,31 +884,51 @@
       document.getElementById('userInfo').classList.add('active');
     }
 
-    function showKey(key, user) {
-      document.getElementById('keyCode').textContent = key;
-      document.getElementById('keyCard').classList.add('active');
-      document.getElementById('btnRegister').href = '/register?key=' + encodeURIComponent(key);
+    // Single State Manager: prevents any visual jump / flicker
+    function renderState(state, data) {
+      const userBox = document.getElementById('userInfo');
+      const stepsBox = document.getElementById('stepsBox');
+      const initialConnectBox = document.getElementById('initialConnectBox');
+      const linkedActionBox = document.getElementById('linkedActionBox');
+      const keyCard = document.getElementById('keyCard');
+      const pendingBox = document.getElementById('pendingBox');
 
-      document.getElementById('initialConnectBox').style.display = 'none';
-      document.getElementById('linkedActionBox').style.display = 'none';
-      document.getElementById('stepsBox').style.display = 'none';
-      document.getElementById('pendingBox').classList.remove('active');
-
-      showUserInfo(user);
-    }
-
-    function showLinkedState(data) {
-      currentSessionData = data;
-      showUserInfo(data.user);
-
-      document.getElementById('initialConnectBox').style.display = 'none';
-      document.getElementById('linkedActionBox').style.display = 'block';
-      document.getElementById('stepsBox').style.display = 'none';
-
-      if (data.blogUrl) {
-        document.getElementById('btnContinueLink').href = data.blogUrl;
+      if (state === 'unauthenticated') {
+        userBox.classList.remove('active');
+        stepsBox.classList.add('active');
+        initialConnectBox.style.display = 'block';
+        linkedActionBox.style.display = 'none';
+        keyCard.classList.remove('active');
+        pendingBox.classList.remove('active');
+      } else if (state === 'linked') {
+        showUserInfo(data.user);
+        stepsBox.classList.remove('active');
+        initialConnectBox.style.display = 'none';
+        linkedActionBox.style.display = 'block';
+        keyCard.classList.remove('active');
+        if (data.blogUrl) {
+          document.getElementById('btnContinueLink').href = data.blogUrl;
+        }
+      } else if (state === 'verified') {
+        showUserInfo(data.user);
+        document.getElementById('keyCode').textContent = data.key;
+        document.getElementById('btnRegister').href = '/register?key=' + encodeURIComponent(data.key);
+        stepsBox.classList.remove('active');
+        initialConnectBox.style.display = 'none';
+        linkedActionBox.style.display = 'none';
+        pendingBox.classList.remove('active');
+        keyCard.classList.add('active');
       }
     }
+
+    // Synchronous Pre-render from localStorage cache to guarantee 0ms flicker on F5
+    try {
+      const cachedState = localStorage.getItem('euxiss_cached_state');
+      const cachedUserData = JSON.parse(localStorage.getItem('euxiss_cached_user') || 'null');
+      if (cachedUserData) {
+        renderState(cachedState || 'linked', { user: cachedUserData });
+      }
+    } catch (e) { }
 
     async function checkKeyManually() {
       const btn = document.getElementById('btnCheckKey');
@@ -937,7 +954,8 @@
         const data = await res.json();
 
         if (res.ok && data.key) {
-          showKey(data.key, data.user);
+          localStorage.setItem('euxiss_cached_state', 'verified');
+          renderState('verified', { key: data.key, user: data.user });
         } else {
           const pendingBox = document.getElementById('pendingBox');
           const statusMsg = document.getElementById('statusMsg');
@@ -955,14 +973,13 @@
           }
         }
       } catch (err) {
-        // Network error
       } finally {
         btn.innerHTML = origText;
         btn.disabled = false;
       }
     }
 
-    // On Page Load: Smooth session detection
+    // On Page Load: Authoritative session check
     (async function init() {
       const isVerifyRoute = window.location.pathname.includes('/verify') ||
         window.location.pathname.includes('/complete') ||
@@ -974,9 +991,12 @@
         if (res.ok) {
           const data = await res.json();
           if (data.authenticated) {
+            localStorage.setItem('euxiss_cached_user', JSON.stringify(data.user));
+
             // If key already issued, display directly
             if (data.key) {
-              showKey(data.key, data.user);
+              localStorage.setItem('euxiss_cached_state', 'verified');
+              renderState('verified', data);
               return;
             }
 
@@ -986,12 +1006,19 @@
               return;
             }
 
-            // Otherwise show linked state with direct link to complete
-            showLinkedState(data);
+            // Otherwise render linked state
+            localStorage.setItem('euxiss_cached_state', 'linked');
+            renderState('linked', data);
+          } else {
+            localStorage.removeItem('euxiss_cached_user');
+            localStorage.removeItem('euxiss_cached_state');
+            renderState('unauthenticated', {});
           }
+        } else {
+          renderState('unauthenticated', {});
         }
       } catch (e) {
-        // Leave default state
+        // Leave current state
       }
     })();
 
