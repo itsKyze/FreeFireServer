@@ -19,13 +19,24 @@ const slotNone byte = 0xFF
 
 // weaponAmmo maps a weapon DataID to the ammo DataID it consumes, derived from the
 // compound ids in protocol/shop.csv (201=rifle, 202=pistol, 203=sniper, 204=shotgun,
-// 205=SMG). Presence in this map is what identifies a DataID as a weapon.
+// 205=SMG). Presence in this map is what identifies a DataID as a weapon. Full table
+// extracted from protocol/WeaponTable.csv (ammo_id column) so ground-loot / airdrop
+// weapons always pair with the correct ammo stack.
 var weaponAmmo = map[uint32]uint32{
-	3: 202, 10: 202, 25: 202, 9: 202, // pistols (USP, G18, M500, Desert Eagle)
-	8: 205, 7: 205, 32: 205, 15: 205, 88: 205, 43: 205, // SMGs (MP5, UMP, P90, MP40)
-	33: 201, 24: 201, 6: 201, 12: 201, // rifles (AN94, Famas, AK, SCAR)
-	21: 203, 4: 203, // snipers (Kar98k, AWM)
-	5: 204, 41: 204, // shotguns (M1014, M1887)
+	3: 202, 10: 202, 25: 202, 9: 202, 55: 202, 56: 202, 68: 202, // pistols (USP, G18, M500, Desert Eagle, ...)
+	2: 201, 6: 201, 11: 201, 12: 201, 14: 201, 18: 201, 19: 201, // rifles / LMGs / marksman (M4A1, AK, SCAR, M249, SVD, ...)
+	24: 201, 26: 201, 28: 201, 30: 201, 33: 201, 46: 201, 47: 201,
+	48: 201, 54: 201, 57: 201, 61: 201, 63: 201, 67: 201, 70: 201,
+	71: 201, 72: 201, 80: 201, 81: 201, 82: 201, 89: 201, 92: 201,
+	99: 201, 122: 201, 123: 201, 126: 201, 127: 201, 130: 201, 131: 201,
+	7: 205, 8: 205, 13: 205, 15: 205, 32: 205, 35: 205, 43: 205, // SMGs (MP5, UMP, P90, MP40, ...)
+	49: 205, 58: 205, 60: 205, 62: 205, 69: 205, 73: 205, 74: 205,
+	88: 205, 98: 205, 120: 205, 121: 205, 124: 205, 125: 205,
+	4: 203, 21: 203, 45: 203, 64: 203, 65: 203, 94: 203, 128: 203, 129: 203, // snipers (AWM, Kar98k, ...)
+	5: 204, 20: 204, 29: 204, 41: 204, 50: 204, 86: 204, 87: 204, 119: 204, // shotguns (M1014, M1887, ...)
+	22: 206, 23: 207, 31: 207, 36: 207, 90: 207, 91: 207, 95: 207, // launchers / special
+	37: 210, 38: 209, 39: 211, 44: 209, 66: 211, 93: 208, 97: 212, // crossbows / special ammo
+	100: 214, 75: 215, 76: 215, 77: 215, 78: 215, 79: 216, 132: 211, 133: 211,
 }
 
 // armorSlot maps an armour DataID to its equipment slot. Covers every CS armour tier so a custom

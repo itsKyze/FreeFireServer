@@ -662,7 +662,8 @@ func (m *Match) spawnBRInitialMapLoot() {
 		locations = bermudaAirDropSpawns
 	}
 
-	lootWeapons := []uint32{1, 2, 4, 5, 6, 7, 8, 11, 13, 14, 16, 27}
+	// Valid combat weapons only (weapon 1 = fists, no ammo / not lootable).
+	lootWeapons := []uint32{2, 4, 5, 6, 7, 8, 11, 13, 14, 16, 21, 27}
 	for i, loc := range locations {
 		boxID := m.allocContainerID()
 		box := &container{

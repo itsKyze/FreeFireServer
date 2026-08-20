@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"math"
 	"time"
 
 	"libmadoka/match-server/message"
@@ -89,6 +88,7 @@ type Match struct {
 	// brLandDur then get force-landed to valid ground positions on the actual map.
 	brLandDeadline time.Time // when to force-land everyone (zero = not in plane phase)
 	brLanded       bool      // true after the forced landing has fired
+	brFightStart   time.Time // when the BR Fight/plane phase began — anchors FlightLine.Time
 }
 
 // csPhase is a state in the match loop. Each maps to a client GRI phase (griPhase) and has a
@@ -438,8 +438,16 @@ func (m *Match) admitLater(s *session) {
 // buildJoinMatchRes builds the cmd 100 JoinMatchRes packet, populating the flight path in BR mode.
 func (m *Match) buildJoinMatchRes(result uint32) []byte {
 	var flight *message.FlightLine
-	if m.isBR() {
-		flight = GetBRFlightLine(m.currentMapID(), 0.0)
+	// Only provide the airplane route during the plane/battle phase (NOT on Waiting Island).
+	// FlightLine.Time is the match-second the flight starts; anchor it to the plane-phase
+	// start so the plane is at the START of its route when the client boards (after cmd 110),
+	// instead of having already flown off the map.
+	if m.isBR() && m.phase >= phFight {
+		var start float32
+		if !m.brFightStart.IsZero() {
+			start = float32(time.Since(m.brFightStart).Seconds())
+		}
+		flight = GetBRFlightLine(m.currentMapID(), start)
 	}
 	mid := uint64(1)
 	if m.s != nil && m.s.player.MatchID != 0 {
@@ -468,19 +476,16 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 	log.Printf("[mm-udp] reconnectTakeover: re-routed ent=%#x to conn %v (mid=%d, phase=%v)",
 		old.entityID, old.remote, old.player.MatchID, m.phase)
 
-	// BR: set spawn position to match the airplane flight start point so the pawn binds to the plane.
+	// BR: do NOT pin the pawn to a fixed world position in the plane phase. Sending an explicit
+	// flight-start position makes the client spawn the pawn there and drop it in free-fall. Zero the
+	// spawn so cmd 101 reports (0,0,0) and the client instead boards the airplane via the FlightLine
+	// carried in cmd 100 (buildJoinMatchRes). After the plane phase the force-land repins everyone.
 	if m.isBR() {
 		old.brLanded = false
-		flight := GetBRFlightLine(m.currentMapID(), 0.0)
-		old.player.SpawnPos = flight.Start
-		old.playerPos = flight.Start
-		dx := flight.End.X - flight.Start.X
-		dz := flight.End.Z - flight.Start.Z
-		length := math.Sqrt(dx*dx + dz*dz)
-		if length > 0 {
-			old.player.SpawnFace = message.Vec3{X: dx / length, Y: 0, Z: dz / length}
-		}
-		log.Printf("[mm-br] reconnectTakeover -> flight start (%.1f,%.1f,%.1f) ent=%#x", flight.Start.X, flight.Start.Y, flight.Start.Z, old.entityID)
+		old.player.SpawnPos = message.Vec3{}
+		old.player.SpawnFace = message.Vec3{}
+		old.playerPos = message.Vec3{}
+		log.Printf("[mm-br] reconnectTakeover -> plane phase, SpawnPos zeroed for FlightLine boarding ent=%#x", old.entityID)
 	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
@@ -524,6 +529,8 @@ func (m *Match) reissueJoin(s *session) {
 }
 
 // prepareBRSpawn sets the player's spawn for Battle Royale.
+// During the plane phase SpawnPos is zeroed so cmd 101 lets the client board the airplane via the
+// FlightLine; after the land deadline it force-lands the player to a ground position.
 func (m *Match) prepareBRSpawn(s *session) {
 	landing := !m.brLandDeadline.IsZero() && !time.Now().Before(m.brLandDeadline) // plane phase over?
 	if landing {
@@ -533,16 +540,11 @@ func (m *Match) prepareBRSpawn(s *session) {
 		s.playerPos = pos
 		log.Printf("[mm-br] prepareBRSpawn -> ground (%.1f,%.1f,%.1f) ent=%#x", pos.X, pos.Y, pos.Z, s.entityID)
 	} else {
-		flight := GetBRFlightLine(m.currentMapID(), 0.0)
-		s.player.SpawnPos = flight.Start
-		s.playerPos = flight.Start
-		dx := flight.End.X - flight.Start.X
-		dz := flight.End.Z - flight.Start.Z
-		length := math.Sqrt(dx*dx + dz*dz)
-		if length > 0 {
-			s.player.SpawnFace = message.Vec3{X: dx / length, Y: 0, Z: dz / length}
-		}
-		log.Printf("[mm-br] prepareBRSpawn -> flight start (%.1f,%.1f,%.1f) ent=%#x", flight.Start.X, flight.Start.Y, flight.Start.Z, s.entityID)
+		// Plane phase: report (0,0,0) so the client positions the pawn on the airplane.
+		s.player.SpawnPos = message.Vec3{}
+		s.player.SpawnFace = message.Vec3{}
+		s.playerPos = message.Vec3{}
+		log.Printf("[mm-br] prepareBRSpawn -> plane phase (SpawnPos zeroed for FlightLine boarding) ent=%#x", s.entityID)
 	}
 }
 
@@ -621,6 +623,7 @@ func (m *Match) run() {
 				p.stepHeal(now)        // medkit heal-over-time, per player (run()-driven)
 				p.stepEP(now)          // mushroom EP -> HP regen, per player
 				p.stepHealChannel(now) // stop a stuck medkit cure animation on interrupt/timeout
+				p.stepSkill(now)       // active-skill HoT + StopEffecting + cooldown RefreshCD (skill.go)
 			}
 			if now.Sub(lastClock) >= clockTick {
 				m.streamClock()
@@ -935,6 +938,7 @@ func (m *Match) startFight(now time.Time) {
 		m.arena.City = ""
 		m.reviveAll() // Reset all HP, life states, and knocks from Waiting Island combat
 		m.spawnBRInitialMapLoot() // Spawn loot crates and weapon supply boxes across the whole map
+		m.brFightStart = now      // anchor FlightLine.Time to the plane-phase start
 		m.brLandDeadline = now.Add(brPlaneDur)
 		m.brLanded = false
 		log.Printf("[mm-br] BR BattleStart sent — waiting for client scene reconnect (plane flight active) map=%d (land deadline in %v)", m.currentMapID(), brPlaneDur)
@@ -1031,15 +1035,33 @@ func (m *Match) advancePhase(now time.Time) {
 	if m.phase == phFight { // condition-based, not a deadline
 		if m.isBR() {
 			// In Battle Royale mode: NO round transitions (it is a single continuous match).
-			// The match ends only when the local squad or all human players are eliminated.
+			// The match ends when there is a single surviving side:
+			//   * every human dead                       -> defeat (enemy team wins)
+			//   * the enemy bot (last opponent) dead and ≥1 human alive -> victory
 			aliveHumans := 0
 			for _, p := range m.players {
 				if m.lifeOf(p.entityID) == lifeAlive {
 					aliveHumans++
 				}
 			}
-			if aliveHumans == 0 {
+			botAlive := m.botEntity != 0 && m.lifeOf(m.botEntity) == lifeAlive
+			switch {
+			case aliveHumans == 0:
 				m.matchWon = false
+				m.winnerTeam = enemyTeamID // the last standing side is the enemy -> humans LOSE
+				m.enter(now, phMatchEndPause, matchEndPause)
+			case m.botEntity != 0 && !botAlive:
+				// All opponents eliminated and at least one human survives -> BOOYAH.
+				m.matchWon = true
+				for _, p := range m.players {
+					if m.lifeOf(p.entityID) == lifeAlive {
+						m.winnerTeam = p.team
+						break
+					}
+				}
+				if m.winnerTeam == 0 {
+					m.winnerTeam = localTeamID
+				}
 				m.enter(now, phMatchEndPause, matchEndPause)
 			}
 		} else if m.teamAlive(localTeamID) == 0 || m.teamAlive(enemyTeamID) == 0 {
