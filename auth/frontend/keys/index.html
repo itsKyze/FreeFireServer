@@ -408,9 +408,34 @@
       });
     }
 
-    // On page load: check for ?key= param (comes back from Discord OAuth)
+    // On page load: check for ?key= param OR the signed access-key cookie.
+    // The cookie path is used when the key travels through an external link
+    // shortener (alpharede.com) that cannot carry query parameters.
     const params = new URLSearchParams(window.location.search);
-    const keyParam = params.get('key');
+    let keyParam = params.get('key');
+
+    // Fallback: read from the signed cookie set by the Discord keys callback.
+    if (!keyParam) {
+      const cookieMatch = document.cookie.split(';').map(c => c.trim())
+        .find(c => c.startsWith('euxiss_access_key='));
+      if (cookieMatch) {
+        try {
+          const encoded = cookieMatch.split('=').slice(1).join('=');
+          const decoded = decodeURIComponent(encoded);
+          const parts = decoded.split(':');
+          if (parts.length === 3) {
+            const [expiryStr, key, sig] = parts;
+            if (Number.isFinite(Number(expiryStr)) && Date.now() <= Number(expiryStr)) {
+              keyParam = key;
+              // One-time: clear the cookie so it can't be replayed.
+              const flags = window.location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = 'euxiss_access_key=; Path=/; Max-Age=0; SameSite=Lax' + flags;
+            }
+          }
+        } catch (_) { /* malformed cookie — ignore */ }
+      }
+    }
+
     if (keyParam) {
       document.getElementById('keyCodeBox').textContent = keyParam;
       document.getElementById('keyDisplayCard').classList.add('active');

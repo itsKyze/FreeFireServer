@@ -112,6 +112,11 @@ const config = Object.freeze({
   // After a /keys Discord OAuth completes, the handoff page sends the user to
   // this blog URL first; they then return to /keys?key=... to collect the key.
   KEYS_BLOG_URL: process.env.KEYS_BLOG_URL || 'https://alpharede.com/',
+  // If set, the keys Discord callback redirects through this monetised shortened
+  // link (e.g. an alpharede.com link) instead of the handoff page. The link's
+  // destination must point to the /keys page on this auth domain; the key itself
+  // travels in a signed cookie so it survives the redirect hop.
+  KEYS_ALPHAREDE_LINK: process.env.KEYS_ALPHAREDE_LINK || '',
 
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
 });

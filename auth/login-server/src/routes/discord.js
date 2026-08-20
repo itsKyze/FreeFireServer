@@ -1,5 +1,6 @@
 'use strict';
 
+const crypto = require('crypto');
 const {
   config,
   createRateLimiter,
@@ -14,6 +15,43 @@ const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
 const renderKeysHandoffPage = require('../views/keys-handoff');
+
+// ---------------------------------------------------------------------------
+// Access-key cookie helpers.  The key travels in a signed cookie so it survives
+// the hop through an external link shortener (alpharede.com).  Cookie value:
+//   <expiry_ms>:<key>:<hex_signature>
+// ---------------------------------------------------------------------------
+const KEY_COOKIE_NAME = 'euxiss_access_key';
+const KEY_COOKIE_MAX_AGE_SEC = 600; // 10 minutes — enough time for link-shortener hops
+
+function signKeyPayload(key, expiryMs, secret) {
+  const data = `${expiryMs}:${key}`;
+  return crypto.createHmac('sha256', secret).update(data).digest('hex');
+}
+
+function buildKeyCookie(key, secret, secure) {
+  const expiryMs = Date.now() + KEY_COOKIE_MAX_AGE_SEC * 1000;
+  const sig = signKeyPayload(key, expiryMs, secret);
+  const value = `${expiryMs}:${key}:${sig}`;
+  const flags = `Path=/; Max-Age=${KEY_COOKIE_MAX_AGE_SEC}; SameSite=Lax${secure ? '; Secure' : ''}`;
+  return `${KEY_COOKIE_NAME}=${encodeURIComponent(value)}; ${flags}`;
+}
+
+function readKeyFromCookie(cookieHeader, secret) {
+  if (!cookieHeader) return null;
+  const raw = cookieHeader.split(';').map(c => c.trim()).find(c => c.startsWith(KEY_COOKIE_NAME + '='));
+  if (!raw) return null;
+  const encoded = raw.slice(KEY_COOKIE_NAME.length + 1);
+  const decoded = decodeURIComponent(encoded);
+  const parts = decoded.split(':');
+  if (parts.length !== 3) return null;
+  const [expiryStr, key, sig] = parts;
+  const expiryMs = Number(expiryStr);
+  if (!Number.isFinite(expiryMs) || Date.now() > expiryMs) return null; // expired
+  const expected = signKeyPayload(key, expiryMs, secret);
+  if (!crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expected, 'hex'))) return null; // tampered
+  return key;
+}
 
 module.exports = function registerDiscordRoute(app, { guests, accounts, pairings, keys }) {
   const rateLimit = createRateLimiter({
@@ -97,8 +135,20 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
 
       const key = await issueKey(keys, { dcId: discordUser.id, log: req.log });
       req.log && req.log.info({ dc_id: discordUser.id }, 'access key generated after discord login');
-      // Hand the user off: show the minted key, send them to the blog first, then
-      // they return to /keys?key=... to collect it. See views/keys-handoff.js.
+
+      // Store the key in a signed cookie so it survives the hop through an
+      // external link shortener (alpharede.com).
+      const keyCookie = buildKeyCookie(key, config.OAUTH_STATE_SECRET, config.isProduction);
+
+      // If an alpharede.com shortened link is configured, redirect through it.
+      // The link's destination must point to our /keys page — the cookie carries
+      // the key across the redirect so the page can surface it.
+      if (config.KEYS_ALPHAREDE_LINK) {
+        res.setHeader('Set-Cookie', keyCookie);
+        return res.redirect(config.KEYS_ALPHAREDE_LINK);
+      }
+
+      // Fallback: show the handoff page directly (no external hop needed).
       return res.status(200).type('html').send(renderKeysHandoffPage({
         key,
         blogUrl: config.KEYS_BLOG_URL,
