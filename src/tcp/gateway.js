@@ -103,6 +103,7 @@ function handleConnection(socket) {
   let queue = Promise.resolve();
 
   socket.on('data', (chunk) => {
+    logger.info(`[tcp] data from ${peer}: ${chunk.length} bytes: ${chunk.slice(0, 32).toString('hex')}`);
     queue = queue
       .then(async () => {
         buf = Buffer.concat([buf, chunk]);
@@ -117,6 +118,7 @@ function handleConnection(socket) {
         buf = parsed.rest;
         for (const f of parsed.frames) {
           try {
+            logger.info(`[tcp] frame from ${peer}: cmd=${f.cmd} region=${f.region} payload=${f.payload ? f.payload.length : 0}B`);
             entry = (await handleFrame(socket, f, entry, peer)) || entry;
           } catch (err) {
             logger.error(`[tcp] handler error (cmd=${f.cmd}) from ${peer}: ${err.stack || err}`);
