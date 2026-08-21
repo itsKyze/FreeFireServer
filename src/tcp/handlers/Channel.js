@@ -142,20 +142,22 @@ async function handleJoin(reqObj, ctx) {
     if (!getSecret(WORLD_CHANNEL_KEY, uid)) {
       setSecret(WORLD_CHANNEL_KEY, uid, secret);
     }
-    // Push a JOIN_WORLD_CHAN_NTF (cmd=5) so the world-chat controller on the
-    // chat socket unlocks its text input (it listens for cmd=5, not cmd=3).
+    // Push a JOIN_WORLD_CHAN_NTF (cmd=5) with JoinWorldChanNtf so the world-chat
+    // controller unlocks its text input bar (enable_custom_msg=true, left_talk_times_default=999).
     if (ctx.gateway && ctx.gateway.notifyRaw) {
-      const T = lookup('tcp.ChannelIDReq');
+      const T = lookup('tcp.JoinWorldChanNtf');
       if (T) {
         const worldNtf = {
           channel_id: 0,
-          channel_type: 5,
-          channel_lang: channel_lang || '',
-          channel_secret: getSecret(WORLD_CHANNEL_KEY, uid)
+          left_talk_times_default: 999,
+          left_talk_times_fast: 999,
+          daily_msg_limit_default: 999,
+          daily_msg_limit_fast: 999,
+          enable_custom_msg: true
         };
         const content = Buffer.from(T.encode(T.fromObject(worldNtf)).finish());
         ctx.gateway.notifyRaw(uid, EProtocol.CHANNEL, EChannel.JOIN_WORLD_CHAN_NTF, content, 0);
-        ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF for world channel`);
+        ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF (enable_custom_msg=true)`);
       }
     }
   }
@@ -175,20 +177,20 @@ async function handleJoin(reqObj, ctx) {
 async function handleJoinWorld(reqObj, ctx) {
   const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(WORLD_CHANNEL_KEY, uid);
-  // Same stability rule as handleJoin: client-echoed secret wins, then the
-  // stored one, mint only as a last resort.
-  const secret = (reqObj.channel_secret && reqObj.channel_secret.length >= 8)
+  const secret = (reqObj && reqObj.channel_secret && reqObj.channel_secret.length >= 8)
     ? reqObj.channel_secret
     : (getSecret(WORLD_CHANNEL_KEY, uid) || newSecret());
   setSecret(WORLD_CHANNEL_KEY, uid, secret);
   ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
   pushUnmuted(ctx.gateway, uid);
-  // Reply with the world channel info (channel_id=0, type=5)
+  // Reply with the world channel info unlocking custom text messaging
   return {
-    channel_id: reqObj.channel_id || 0,
-    channel_type: 5,
-    channel_lang: reqObj.channel_lang || '',
-    channel_secret: secret
+    channel_id: 0,
+    left_talk_times_default: 999,
+    left_talk_times_fast: 999,
+    daily_msg_limit_default: 999,
+    daily_msg_limit_fast: 999,
+    enable_custom_msg: true
   };
 }
 
@@ -344,9 +346,9 @@ module.exports = [
     protocol: EProtocol.CHANNEL,
     subcmd:   EChannel.JOIN_WORLD_CHAN_NTF,  // 5
     reqType:  'tcp.ChannelIDReq',
-    resType:  'tcp.ChannelIDReq',
+    resType:  'tcp.JoinWorldChanNtf',
     resCmd:   EChannel.JOIN_WORLD_CHAN_NTF,
-    handler:  handleJoinWorld  // FIX: was a passthrough; now registers the player in the world channel
+    handler:  handleJoinWorld
   },
   // ── EProtocol.CHAT = 30 ─────────────────────────────────────────────────
   {

@@ -226,12 +226,24 @@ async function handleFrame(socket, f, entry, peer) {
     markOnline(account.uid); // publish cross-layer presence
     socket.write(INIT_ACK); // server init ack
 
-    // Unlock chat send immediately upon TCP connection authentication
+    // Unlock chat send and enable custom messages immediately upon TCP connection authentication
     try {
       const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
       if (ChatMutedTTLNtf) {
         const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
         notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
+      }
+      const JoinWorldChanNtf = lookup('tcp.JoinWorldChanNtf');
+      if (JoinWorldChanNtf) {
+        const worldNtfBytes = Buffer.from(JoinWorldChanNtf.encode(JoinWorldChanNtf.fromObject({
+          channel_id: 0,
+          left_talk_times_default: 999,
+          left_talk_times_fast: 999,
+          daily_msg_limit_default: 999,
+          daily_msg_limit_fast: 999,
+          enable_custom_msg: true
+        })).finish());
+        notifyRaw(account.uid, 18, 5, worldNtfBytes, 0);
       }
     } catch (_) {}
 

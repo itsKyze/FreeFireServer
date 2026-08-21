@@ -1,24 +1,57 @@
 ---
 name: ui-ux-pro-max
-description: UI/UX design intelligence and implementation guidance for building polished, modern, and engaging interfaces. Use when designing UI concepts, layouts, design tokens, responsive animations, and modern frontend styling.
+description: |
+  Catalog-only UI/UX Pro Max entry. The full upstream templates, data, and search workflow are not bundled in OpenDesign.
+triggers:
+  - "ui ux patterns"
+  - "design patterns"
+  - "ux heuristics"
+  - "usability"
+od:
+  mode: design-system
+  category: design-systems
+  upstream: "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
 ---
 
-# UI/UX Pro Max Best Practices & Design Intelligence
+# ui-ux-pro-max
 
-Follow these steps to deliver high-quality, modern, and polished UI/UX output.
+> Curated from @nextlevelbuilder.
 
-## 1. Triage & Goals
-- Platform: Web / Mobile / Desktop
-- Core Aesthetic: Modern Dark/Vibrant, Glassmorphism, Clean Minimal, Cyberpunk/Gamer theme when appropriate.
-- Accessibility & Responsiveness: WCAG AA contrast, touch-friendly targets, mobile-friendly layouts.
+## What it does
 
-## 2. Visual Excellence Standards
-- **Typography**: Modern font pairings (Inter, Outfit, Poppins, Roboto).
-- **Color Palette**: Harmonious HSL/Hex palettes with primary accents, subtle borders (`rgba(255,255,255,0.08)`), glowing highlights, and soft background gradients.
-- **Glassmorphism & Depth**: Multi-layer drop shadows, subtle backdrop blur (`backdrop-filter: blur(12px)`), card borders.
-- **Micro-interactions**: Hover transforms, active state button ripples, smooth state transitions (`cubic-bezier(0.4, 0, 0.2, 1)`).
-- **States Coverage**: Always design loading skeletons/spinners, empty states with helpful illustrations/actions, and clear inline error messages.
+Catalog-only UI/UX Pro Max entry. The full upstream templates, data, and search workflow are not bundled in OpenDesign.
 
-## 3. Concrete Implementation
-- Define centralized CSS variables / design tokens for colors, spacing, border-radius, and shadows.
-- Avoid cluttered layouts by maintaining consistent whitespace and padding.
+## Current OpenDesign scope
+
+OpenDesign currently ships this entry as discovery metadata only. If this `SKILL.md`
+is the only file under `skills/ui-ux-pro-max/`, the upstream UI/UX Pro Max
+workflow is not available locally.
+
+The full upstream workflow expects additional assets such as the searchable
+`data` CSVs, the `scripts/search.py` helper, reference material, templates, and
+related upstream skill instructions. Without those files, do not tell users that
+the full UI/UX Pro Max pattern library or template search is active.
+
+## Source
+
+- Upstream: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- Category: `design-systems`
+
+## How to use
+
+This catalogue entry advertises the skill in OpenDesign so the agent
+discovers it during planning. To run the full upstream workflow with
+its original assets, scripts, and references, install the upstream
+bundle into your active agent's skills directory:
+
+```bash
+# Inspect the upstream README for exact paths
+open https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+```
+
+Then ask the agent to invoke this skill by name (`ui-ux-pro-max`) or with
+one of the trigger phrases listed in this skill's frontmatter.
+
+If those upstream files are not installed, explain that OpenDesign only has the
+catalog entry for this skill and ask whether to continue with OpenDesign's
+default design-system guidance instead.

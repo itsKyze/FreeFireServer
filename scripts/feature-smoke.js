@@ -126,8 +126,8 @@ async function main() {
   await check('JOIN_CHANNEL(world) returns a non-empty channel_secret', () => assert.ok(join1.channel_secret && join1.channel_secret.length >= 8));
   const worldNtf1 = gw1.raws.find((r) => r.uid === uid && r.protocol === EProtocol.CHANNEL && r.cmd === EChannel.JOIN_WORLD_CHAN_NTF);
   await check('JOIN_WORLD_CHAN_NTF(5) pushed', () => assert.ok(worldNtf1));
-  await check('world NTF secret == join reply secret (no desync)', () => {
-    assert.strictEqual(decodeRaw(worldNtf1, 'tcp.ChannelIDReq').channel_secret, join1.channel_secret);
+  await check('world NTF has enable_custom_msg=true (input bar unlocked)', () => {
+    assert.strictEqual(decodeRaw(worldNtf1, 'tcp.JoinWorldChanNtf').enable_custom_msg, true);
   });
   await check('ChatMutedTTLNtf(6) pushed (unmuted)', () =>
     assert.ok(gw1.raws.some((r) => r.uid === uid && r.protocol === EProtocol.CHANNEL && r.cmd === 6)));
