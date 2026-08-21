@@ -226,47 +226,49 @@ async function handleFrame(socket, f, entry, peer) {
     markOnline(account.uid); // publish cross-layer presence
     socket.write(INIT_ACK); // server init ack
 
-    // Enable custom messages and world chat limits immediately upon TCP connection authentication
-    try {
-      const ChannelIDReq = lookup('tcp.ChannelIDReq');
-      const JoinWorldChanNtf = lookup('tcp.JoinWorldChanNtf');
-      const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
+    // Enable custom messages and world chat limits shortly after TCP connection authentication (after client processes INIT_ACK)
+    setTimeout(() => {
+      try {
+        const ChannelIDReq = lookup('tcp.ChannelIDReq');
+        const JoinWorldChanNtf = lookup('tcp.JoinWorldChanNtf');
+        const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
 
-      // 1. Auto-join WORLD channel (type=5, id=0) with a valid secret
-      if (ChannelIDReq) {
-        const Channel = require('./handlers/Channel');
-        const worldKey = '5:0';
-        const secret = Channel.newSecret ? Channel.newSecret(account.uid) : '0123456789abcdef';
-        if (Channel.setSecret) Channel.setSecret(worldKey, account.uid, secret);
-        if (Channel.joinChannel) Channel.joinChannel(worldKey, account.uid);
-        const joinBytes = Buffer.from(ChannelIDReq.encode(ChannelIDReq.fromObject({
-          channel_id: 0,
-          channel_type: 5,
-          channel_lang: 'en',
-          channel_secret: secret
-        })).finish());
-        notifyRaw(account.uid, 18, 3, joinBytes, 0);
-      }
+        // 1. Auto-join WORLD channel (type=5, id=0) with a valid secret
+        if (ChannelIDReq) {
+          const Channel = require('./handlers/Channel');
+          const worldKey = '5:0';
+          const secret = Channel.newSecret ? Channel.newSecret(account.uid) : '0123456789abcdef';
+          if (Channel.setSecret) Channel.setSecret(worldKey, account.uid, secret);
+          if (Channel.joinChannel) Channel.joinChannel(worldKey, account.uid);
+          const joinBytes = Buffer.from(ChannelIDReq.encode(ChannelIDReq.fromObject({
+            channel_id: 0,
+            channel_type: 5,
+            channel_lang: 'ar',
+            channel_secret: secret
+          })).finish());
+          notifyRaw(account.uid, 18, 3, joinBytes, 0);
+        }
 
-      // 2. Push world limits / custom msg enable
-      if (JoinWorldChanNtf) {
-        const worldNtfBytes = Buffer.from(JoinWorldChanNtf.encode(JoinWorldChanNtf.fromObject({
-          channel_id: 0,
-          left_talk_times_default: 999,
-          left_talk_times_fast: 999,
-          daily_msg_limit_default: 999,
-          daily_msg_limit_fast: 999,
-          enable_custom_msg: true
-        })).finish());
-        notifyRaw(account.uid, 18, 5, worldNtfBytes, 0);
-      }
+        // 2. Push world limits / custom msg enable
+        if (JoinWorldChanNtf) {
+          const worldNtfBytes = Buffer.from(JoinWorldChanNtf.encode(JoinWorldChanNtf.fromObject({
+            channel_id: 0,
+            left_talk_times_default: 999,
+            left_talk_times_fast: 999,
+            daily_msg_limit_default: 999,
+            daily_msg_limit_fast: 999,
+            enable_custom_msg: true
+          })).finish());
+          notifyRaw(account.uid, 18, 5, worldNtfBytes, 0);
+        }
 
-      // 3. Explicitly tell the client the player is NOT chat-muted (ttl=0)
-      if (ChatMutedTTLNtf) {
-        const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
-        notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
-      }
-    } catch (_) {}
+        // 3. Explicitly tell the client the player is NOT chat-muted (ttl=0)
+        if (ChatMutedTTLNtf) {
+          const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
+          notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
+        }
+      } catch (_) {}
+    }, 100);
 
     if (isReconnect) {
       logger.info(`[tcp] reconnected uid=${account.uid} (downtime ${downtimeSec}s) (${peer})`);
