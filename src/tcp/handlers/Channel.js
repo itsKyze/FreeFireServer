@@ -209,21 +209,24 @@ async function handleTextMsg(reqObj, ctx) {
   }
   const secret = getSecret(key, uid);
 
-  const sendAt = reqObj.send_at || Math.floor(Date.now() / 1000);
+  const sendAt = (reqObj && reqObj.send_at != null && Number(reqObj.send_at) > 0)
+    ? Number(reqObj.send_at)
+    : Math.floor(Date.now() / 1000);
 
   // Build sender BriefProfile matching tcp.proto BriefProfile exactly
   const sel = ctx.account.selected_items || {};
+  const p = (reqObj && reqObj.profile) || {};
   const profile = {
-    nickname: String(ctx.account.nickname || 'Player'),
-    head_pic: Number(sel.head_pic || ctx.account.head_pic || 902000074),
-    banner_id: Number(sel.banner_id || ctx.account.banner_id || 901000029),
-    rank: Number(ctx.account.rank || 1),
-    pin_id: Number(sel.pin_id || ctx.account.pin_id || 0),
-    role: 0
+    nickname: String(p.nickname || ctx.account.nickname || 'Player'),
+    head_pic: Number(p.head_pic || sel.head_pic || ctx.account.head_pic || 902000074),
+    banner_id: Number(p.banner_id || sel.banner_id || ctx.account.banner_id || 901000029),
+    rank: Number(p.rank || ctx.account.rank || 1),
+    pin_id: Number(p.pin_id || sel.pin_id || ctx.account.pin_id || 0),
+    role: Number(p.role || 0)
   };
 
   const ntfObj = {
-    sender_id: Number(uid),
+    sender_id: Number(reqObj && reqObj.sender_id ? reqObj.sender_id : uid),
     channel_id: Number(channel_id),
     channel_type: Number(channel_type),
     content: String(content),
