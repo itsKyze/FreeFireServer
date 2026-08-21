@@ -418,14 +418,11 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
-    // Auto-issue key ONLY if:
-    // 1) routeCompleted === true (user actually finished blog steps & landed on /keys/verify)
-    // 2) elapsed >= minSeconds (user did not use an instant bypass)
-    // 3) No key has been issued yet
-    if (!session.issuedKey && session.routeCompleted && elapsed >= minSeconds && keys) {
+    // Auto-issue key as soon as required blog time has elapsed
+    if (!session.issuedKey && elapsed >= minSeconds && keys) {
       const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
       markSessionClaimed(sessionId, key);
-      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key issued after route completion');
+      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key issued after blog completion');
     }
 
     return res.status(200).json({
@@ -439,7 +436,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       },
       elapsed,
       minSeconds,
-      routeCompleted: !!session.routeCompleted,
+      remaining: Math.max(0, minSeconds - elapsed),
       blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
       isVerified: !!session.issuedKey,
       key: session.issuedKey || null,
@@ -466,20 +463,6 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         key: session.issuedKey,
         alreadyClaimed: true,
         user: { username: session.dcUsername, avatar: session.dcAvatar },
-      });
-    }
-
-    // If route has query verify flag, mark route completed
-    if (req.query.verify === '1' || req.query.complete === '1' || req.query.verified === '1') {
-      session.routeCompleted = true;
-    }
-
-    // STRICT CHECK: User MUST have completed the blog verification route
-    if (!session.routeCompleted) {
-      return res.status(400).json({
-        success: false,
-        reason: 'not_completed',
-        message: 'You have not completed the blog / link verification yet.',
       });
     }
 
