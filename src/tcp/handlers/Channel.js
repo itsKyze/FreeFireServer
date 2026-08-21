@@ -139,8 +139,8 @@ async function handleJoin(reqObj, ctx) {
 
   ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
   return {
-    channel_id: channel_id || 0,
-    channel_type: channel_type || 0,
+    channel_id: (channel_id != null) ? channel_id : 0,
+    channel_type: (channel_type != null) ? channel_type : 0,
     channel_lang: channel_lang || '',
     channel_secret: secret
   };
