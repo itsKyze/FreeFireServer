@@ -21,6 +21,16 @@ async function handler(reqObj, ctx) {
   if (group && ctx.gateway) {
     setTimeout(() => {
       groups.broadcastGroupInfo(group, ctx.gateway);
+      if (ctx.gateway.notify) {
+        ctx.gateway.notify(uid, 18, 5, 'tcp.JoinWorldChanNtf', {
+          channel_id: 0,
+          left_talk_times_default: 999,
+          left_talk_times_fast: 999,
+          daily_msg_limit_default: 999,
+          daily_msg_limit_fast: 999,
+          enable_custom_msg: true
+        }, 0);
+      }
     }, 100);
   }
 

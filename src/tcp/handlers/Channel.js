@@ -131,34 +131,27 @@ async function handleJoin(reqObj, ctx) {
   setSecret(key, uid, secret);
 
   // Auto-join the World channel too so WORLD senders reach this player immediately
-  if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
-    joinChannel(WORLD_CHANNEL_KEY, uid);
-    // Keep the world-channel secret STABLE across joins: only mint one when the
-    // player holds none. Rotating it on every join desyncs the client (the join
-    // reply carries secret S1 while the stored/NTF secret is a different S2, and
-    // a client caching either never converges), so the world-chat controller
-    // keeps the send button LOCKED — which also locks the recruitment composer
-    // riding this channel. Reuse the secret issued above so reply == stored == NTF.
-    if (!getSecret(WORLD_CHANNEL_KEY, uid)) {
-      setSecret(WORLD_CHANNEL_KEY, uid, secret);
-    }
-    // Push a JOIN_WORLD_CHAN_NTF (cmd=5) with JoinWorldChanNtf so the world-chat
-    // controller unlocks its text input bar (enable_custom_msg=true, left_talk_times_default=999).
-    if (ctx.gateway && ctx.gateway.notifyRaw) {
-      const T = lookup('tcp.JoinWorldChanNtf');
-      if (T) {
-        const worldNtf = {
-          channel_id: 0,
-          left_talk_times_default: 999,
-          left_talk_times_fast: 999,
-          daily_msg_limit_default: 999,
-          daily_msg_limit_fast: 999,
-          enable_custom_msg: true
-        };
-        const content = Buffer.from(T.encode(T.fromObject(worldNtf)).finish());
-        ctx.gateway.notifyRaw(uid, EProtocol.CHANNEL, EChannel.JOIN_WORLD_CHAN_NTF, content, 0);
-        ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF (enable_custom_msg=true)`);
-      }
+  joinChannel(WORLD_CHANNEL_KEY, uid);
+  if (!getSecret(WORLD_CHANNEL_KEY, uid)) {
+    setSecret(WORLD_CHANNEL_KEY, uid, secret);
+  }
+
+  // Push JOIN_WORLD_CHAN_NTF (cmd=5) with JoinWorldChanNtf on every join so the
+  // world-chat text composer and fast team recruitment checkbox are ALWAYS active
+  if (ctx.gateway && ctx.gateway.notifyRaw) {
+    const T = lookup('tcp.JoinWorldChanNtf');
+    if (T) {
+      const worldNtf = {
+        channel_id: 0,
+        left_talk_times_default: 999,
+        left_talk_times_fast: 999,
+        daily_msg_limit_default: 999,
+        daily_msg_limit_fast: 999,
+        enable_custom_msg: true
+      };
+      const content = Buffer.from(T.encode(T.fromObject(worldNtf)).finish());
+      ctx.gateway.notifyRaw(uid, EProtocol.CHANNEL, EChannel.JOIN_WORLD_CHAN_NTF, content, 0);
+      ctx.logger.info(`[channel] uid=${uid} pushed JOIN_WORLD_CHAN_NTF (enable_custom_msg=true, left_fast=999)`);
     }
   }
 
