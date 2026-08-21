@@ -748,7 +748,7 @@
         background: rgba(255, 255, 255, 0.1);
       }
 
-      .card-footer-links {
+      .card-footer {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -759,7 +759,7 @@
         border-top: 1px solid rgba(255, 255, 255, 0.08);
       }
 
-      .footer-link {
+      .card-footer a {
         font-size: 12px;
         font-weight: 500;
         color: var(--text-dim);
@@ -767,7 +767,7 @@
         transition: all 0.2s;
       }
 
-      .footer-link:hover {
+      .card-footer a:hover {
         color: var(--cyan);
         text-shadow: 0 0 10px var(--cyan-glow);
       }
@@ -816,9 +816,9 @@
             style="object-fit: contain; border-radius: 6px"
           />
         </div>
-        <div class="brand-title">EUXISS <span>KEYS</span></div>
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
       </a>
-      <nav class="lang-switcher" aria-label="Language">
+      <nav class="lang-switcher" aria-label="Language Selector">
         <button class="lang-btn" id="btnLangEN" onclick="setLanguage('en')">
           EN
         </button>
@@ -961,17 +961,19 @@
           </div>
         </div>
 
-        <div class="card-footer-links">
-          <a href="/login" class="footer-link" id="linkLogin">تسجيل الدخول</a>
+        <div class="card-footer">
+          <a href="/login" id="linkLogin">تسجيل الدخول</a>
           <div class="footer-dot"></div>
-          <a href="/register" class="footer-link" id="linkRegister">إنشاء حساب</a>
+          <a href="/register" id="linkRegister">إنشاء حساب</a>
           <div class="footer-dot"></div>
-          <a href="/download" class="footer-link" id="linkDownload">تحميل APK</a>
+          <a href="/keys" id="linkKeys">طلب مفتاح وصول</a>
+          <div class="footer-dot"></div>
+          <a href="https://download.11-eleven.xyz/" id="linkDownload">تحميل APK</a>
         </div>
       </div>
 
-      <p class="disclaimer-text" id="disclaimer">
-        مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.
+      <p class="disclaimer-text" id="bottomDisclaimer">
+        مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.
       </p>
     </main>
 
@@ -997,7 +999,8 @@
           st3: "<strong>Claim Key:</strong> Receive your private access key automatically.",
           login: "Sign In",
           register: "Create Account",
-          download: "Download APK",
+          keys: "Get Access Key",
+          download: "Download Client",
           disclaimer:
             "Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.",
           verifying: "Verifying your key...",
@@ -1023,9 +1026,10 @@
           st3: "<strong>استلام المفتاح:</strong> استلام مفتاح الوصول تلقائياً بعد إنهاء الخطوات.",
           login: "تسجيل الدخول",
           register: "إنشاء حساب",
+          keys: "طلب مفتاح وصول",
           download: "تحميل APK",
           disclaimer:
-            "مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.",
+            "مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.",
           verifying: "جارٍ التحقق من المفتاح...",
           waitingForLink: "يرجى إكمال رابط التحقق لاستلام مفتاح الوصول.",
         },
@@ -1039,6 +1043,7 @@
         localStorage.setItem("euxiss_lang", lang);
         applyLanguage();
       }
+      window.setLang = setLanguage;
 
       function applyLanguage() {
         const d = I18N[currentLang];
@@ -1070,8 +1075,9 @@
         document.getElementById("st3").innerHTML = d.st3;
         document.getElementById("linkLogin").textContent = d.login;
         document.getElementById("linkRegister").textContent = d.register;
+        document.getElementById("linkKeys").textContent = d.keys;
         document.getElementById("linkDownload").textContent = d.download;
-        document.getElementById("disclaimer").innerHTML = d.disclaimer;
+        document.getElementById("bottomDisclaimer").innerHTML = d.disclaimer;
       }
 
       function copyKey() {

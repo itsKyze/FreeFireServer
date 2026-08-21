@@ -174,6 +174,7 @@
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
+      color: #fff;
     }
 
     .brand-title span {
@@ -233,7 +234,7 @@
       -webkit-backdrop-filter: blur(28px);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-card);
-      padding: 38px 34px 32px;
+      padding: 38px 32px 30px;
       text-align: center;
       box-shadow:
         0 28px 65px rgba(0, 0, 0, 0.65),
@@ -558,7 +559,7 @@
       to { transform: rotate(360deg); }
     }
 
-    .card-footer-links {
+    .card-footer {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -569,7 +570,7 @@
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .footer-link {
+    .card-footer a {
       font-size: 12px;
       font-weight: 500;
       color: var(--text-dim);
@@ -577,7 +578,7 @@
       transition: all 0.2s;
     }
 
-    .footer-link:hover {
+    .card-footer a:hover {
       color: var(--cyan);
       text-shadow: 0 0 10px var(--cyan-glow);
     }
@@ -617,7 +618,7 @@
         <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="24" height="24"
           style="object-fit:contain;border-radius:6px;">
       </div>
-      <div class="brand-title">EUXISS <span>REGISTER</span></div>
+      <div class="brand-title">EUXISS <span>SERVER</span></div>
     </a>
 
     <nav class="lang-switcher" aria-label="Language Selector">
@@ -728,12 +729,14 @@
         </button>
       </form>
 
-      <div class="card-footer-links">
-        <a href="/login" class="footer-link" id="linkLogin">Already registered? Sign In</a>
+      <div class="card-footer">
+        <a href="/login" id="linkLogin">Sign In</a>
         <div class="footer-dot"></div>
-        <a href="/keys" class="footer-link" id="linkKeys">Get Key</a>
+        <a href="/register" id="linkRegister">Create Account</a>
         <div class="footer-dot"></div>
-        <a href="https://download.11-eleven.xyz/" class="footer-link" id="linkDownload">Download Client</a>
+        <a href="/keys" id="linkKeys">Get Access Key</a>
+        <div class="footer-dot"></div>
+        <a href="https://download.11-eleven.xyz/" id="linkDownload">Download Client</a>
       </div>
 
     </div>
@@ -755,8 +758,9 @@
         lblConfirmPass: 'Confirm Password',
         lblKey: 'Access Key',
         btnSubmit: 'Create Account',
-        login: 'Already registered? Sign In',
-        keys: 'Get Key',
+        login: 'Sign In',
+        register: 'Create Account',
+        keys: 'Get Access Key',
         download: 'Download Client',
         disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',
         passMismatch: 'Passwords do not match.',
@@ -766,7 +770,7 @@
         strStrong: 'Strong'
       },
       ar: {
-        brand: 'مشروع يوكسيس',
+        brand: 'مشروع EUXISS',
         heading: 'إنشاء حساب جديد',
         sub: 'أدخل بياناتك ومفتاح الوصول لتسجيل الحساب',
         lblUser: 'اسم المستخدم',
@@ -775,7 +779,8 @@
         lblConfirmPass: 'تأكيد كلمة المرور',
         lblKey: 'مفتاح الوصول (Access Key)',
         btnSubmit: 'إنشاء الحساب الآن',
-        login: 'لديك حساب بالفعل؟ تسجيل الدخول',
+        login: 'تسجيل الدخول',
+        register: 'إنشاء حساب جديد',
         keys: 'طلب مفتاح وصول',
         download: 'تحميل اللعبة APK',
         disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.',
@@ -795,6 +800,7 @@
       localStorage.setItem('euxiss_lang', lang);
       applyLanguage();
     }
+    window.setLang = setLanguage;
 
     function applyLanguage() {
       const data = I18N[currentLang] || I18N.en;
@@ -819,6 +825,7 @@
       document.getElementById('lblKey').textContent = data.lblKey;
       document.getElementById('btnSubmitText').textContent = data.btnSubmit;
       document.getElementById('linkLogin').textContent = data.login;
+      document.getElementById('linkRegister').textContent = data.register;
       document.getElementById('linkKeys').textContent = data.keys;
       document.getElementById('linkDownload').textContent = data.download;
       document.getElementById('bottomDisclaimer').innerHTML = data.disclaimer;

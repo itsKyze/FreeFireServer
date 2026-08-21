@@ -170,6 +170,7 @@
       font-weight: 700;
       letter-spacing: 2px;
       text-transform: uppercase;
+      color: #fff;
     }
 
     .brand-title span {
@@ -223,13 +224,13 @@
     .auth-card {
       position: relative;
       width: 100%;
-      max-width: 430px;
+      max-width: 460px;
       background: var(--bg-card);
       backdrop-filter: blur(28px);
       -webkit-backdrop-filter: blur(28px);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-card);
-      padding: 38px 34px 32px;
+      padding: 38px 32px 30px;
       text-align: center;
       box-shadow:
         0 28px 65px rgba(0, 0, 0, 0.65),
@@ -349,7 +350,7 @@
     .subtitle {
       font-size: 13.5px;
       color: var(--text-muted);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .alert-banner {
@@ -572,7 +573,7 @@
   </div>
   <div class="bg-grid" aria-hidden="true"></div>
 
-  <header class="header-bar">
+  <header class="header-bar" role="banner">
     <a href="/" class="brand-link">
       <div class="brand-icon-wrapper">
         <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="24" height="24"
@@ -580,9 +581,9 @@
       </div>
       <div class="brand-title">EUXISS <span>SERVER</span></div>
     </a>
-    <nav class="lang-switcher">
-      <button class="lang-btn active" id="btnLangEN" onclick="setLang('en')">EN</button>
-      <button class="lang-btn" id="btnLangAR" onclick="setLang('ar')">العربية</button>
+    <nav class="lang-switcher" aria-label="Language Selector">
+      <button class="lang-btn active" id="btnLangEN" onclick="setLanguage('en')">EN</button>
+      <button class="lang-btn" id="btnLangAR" onclick="setLanguage('ar')">العربية</button>
     </nav>
   </header>
 
@@ -649,9 +650,11 @@
       </form>
 
       <div class="card-footer">
-        <a href="/keys" id="linkKeys">Get Access Key</a>
+        <a href="/login" id="linkLogin">Sign In</a>
         <div class="footer-dot"></div>
         <a href="/register" id="linkRegister">Create Account</a>
+        <div class="footer-dot"></div>
+        <a href="/keys" id="linkKeys">Get Access Key</a>
         <div class="footer-dot"></div>
         <a href="https://download.11-eleven.xyz/" id="linkDownload">Download Client</a>
       </div>
@@ -665,53 +668,64 @@
   <script>
     const I18N = {
       en: {
+        brand: 'PROJECT EUXISS',
         heading: 'Welcome Back',
         sub: 'Sign in to your account',
         email: 'Email Address',
         pass: 'Password',
         btnSubmit: 'Enter Game Server',
-        keys: 'Get Access Key',
+        login: 'Sign In',
         register: 'Create Account',
+        keys: 'Get Access Key',
         download: 'Download Client',
         disclaimer: 'Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.',
         invalidCreds: 'Invalid email or password.'
       },
       ar: {
+        brand: 'مشروع EUXISS',
         heading: 'مرحباً بعودتك',
         sub: 'سجّل الدخول إلى حسابك للبدء',
         email: 'البريد الإلكتروني',
         pass: 'كلمة المرور',
         btnSubmit: 'دخول السيرفر',
-        keys: 'طلب مفتاح وصول',
+        login: 'تسجيل الدخول',
         register: 'إنشاء حساب جديد',
+        keys: 'طلب مفتاح وصول',
         download: 'تحميل اللعبة APK',
         disclaimer: 'مشروع مجتمعي مستقل تماماً. غير تابع لشركة <strong>Garena</strong> أو لعبة <strong>Free Fire</strong>.',
         invalidCreds: 'بيانات الدخول غير صحيحة.'
       }
     };
 
-    let curLang = localStorage.getItem('euxiss_lang') || 'en';
+    let currentLang = localStorage.getItem('euxiss_lang') || 'en';
 
-    function setLang(lang) {
+    function setLanguage(lang) {
       if (!I18N[lang]) lang = 'en';
-      curLang = lang;
+      currentLang = lang;
       localStorage.setItem('euxiss_lang', lang);
-      apply();
+      applyLanguage();
     }
+    window.setLang = setLanguage;
 
-    function apply() {
-      const d = I18N[curLang] || I18N.en;
-      document.documentElement.lang = curLang;
-      document.documentElement.dir = curLang === 'ar' ? 'rtl' : 'ltr';
-      document.getElementById('btnLangEN').classList.toggle('active', curLang === 'en');
-      document.getElementById('btnLangAR').classList.toggle('active', curLang === 'ar');
+    function applyLanguage() {
+      const d = I18N[currentLang] || I18N.en;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+
+      ['en', 'ar'].forEach(l => {
+        const btn = document.getElementById('btnLang' + l.toUpperCase());
+        if (btn) btn.classList.toggle('active', currentLang === l);
+      });
+
+      document.getElementById('brandLabel').textContent = d.brand;
       document.getElementById('mainHeading').textContent = d.heading;
       document.getElementById('subHeading').textContent = d.sub;
       document.getElementById('lblEmail').textContent = d.email;
       document.getElementById('lblPass').textContent = d.pass;
       document.getElementById('btnSubmitText').textContent = d.btnSubmit;
-      document.getElementById('linkKeys').textContent = d.keys;
+      document.getElementById('linkLogin').textContent = d.login;
       document.getElementById('linkRegister').textContent = d.register;
+      document.getElementById('linkKeys').textContent = d.keys;
       document.getElementById('linkDownload').textContent = d.download;
       document.getElementById('bottomDisclaimer').innerHTML = d.disclaimer;
     }
@@ -737,7 +751,7 @@
     if (params.get('error') === 'invalid') {
       const b = document.getElementById('alertBanner');
       b.className = 'alert-banner error';
-      document.getElementById('alertMessage').textContent = I18N[curLang].invalidCreds;
+      document.getElementById('alertMessage').textContent = I18N[currentLang].invalidCreds;
     }
 
     const oauthAttr = document.body.getAttribute('data-oauth');
@@ -748,7 +762,7 @@
       } catch (e) { }
     }
 
-    apply();
+    applyLanguage();
   </script>
 </body>
 
