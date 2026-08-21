@@ -129,8 +129,7 @@ async function main() {
   await check('world NTF has enable_custom_msg=true (input bar unlocked)', () => {
     assert.strictEqual(decodeRaw(worldNtf1, 'tcp.JoinWorldChanNtf').enable_custom_msg, true);
   });
-  await check('ChatMutedTTLNtf(6) pushed (unmuted)', () =>
-    assert.ok(gw1.raws.some((r) => r.uid === uid && r.protocol === EProtocol.CHANNEL && r.cmd === 6)));
+
   // Rejoin WITH the cached secret (client reopening the chat tab).
   const join2 = await handleJoin({ channel_id: 0, channel_type: 5, channel_lang: 'ar', channel_secret: join1.channel_secret }, ctxFor({ uid }, gw1));
   await check('rejoin with cached secret keeps the same secret', () => assert.strictEqual(join2.channel_secret, join1.channel_secret));

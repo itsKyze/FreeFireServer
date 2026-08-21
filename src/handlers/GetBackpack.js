@@ -26,9 +26,11 @@ function handleGetBackpack(reqObj, ctx) {
     }
 
     const wallet = account.wallet || {
-        coins: account.coins || 0,
-        gems: account.gems || 0
+        coins: account.coins || 999999,
+        gems: account.gems || 999999
     };
+    if (!wallet.coins) wallet.coins = 999999;
+    if (!wallet.gems) wallet.gems = 999999;
 
     let items = GLOBAL_ITEMS;
 

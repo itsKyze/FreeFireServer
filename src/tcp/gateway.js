@@ -226,13 +226,8 @@ async function handleFrame(socket, f, entry, peer) {
     markOnline(account.uid); // publish cross-layer presence
     socket.write(INIT_ACK); // server init ack
 
-    // Unlock chat send and enable custom messages immediately upon TCP connection authentication
+    // Enable custom messages and world chat limits immediately upon TCP connection authentication
     try {
-      const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
-      if (ChatMutedTTLNtf) {
-        const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
-        notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
-      }
       const JoinWorldChanNtf = lookup('tcp.JoinWorldChanNtf');
       if (JoinWorldChanNtf) {
         const worldNtfBytes = Buffer.from(JoinWorldChanNtf.encode(JoinWorldChanNtf.fromObject({

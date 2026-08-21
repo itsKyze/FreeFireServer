@@ -16,8 +16,8 @@ function handleGetWallet(reqObj, ctx) {
   return {
     account_id: account.uid,
     wallet: {
-      coins: wallet.coins != null ? wallet.coins : account.coins || 0,
-      gems: wallet.gems != null ? wallet.gems : account.gems || 0,
+      coins: wallet.coins != null && wallet.coins > 0 ? wallet.coins : (account.coins || 999999),
+      gems: wallet.gems != null && wallet.gems > 0 ? wallet.gems : (account.gems || 999999),
       gop_gems: 0,
       total_topup: 0,
       last_topup_time: 0

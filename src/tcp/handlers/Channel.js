@@ -100,18 +100,7 @@ function getMembers(key) {
   return channelMembers.get(key) || new Set();
 }
 
-// Push ChatMutedTTLNtf(ttl=0) to tell the client the player is NOT muted.
-  // Without this signal the client keeps the chat send button locked even after
-  // a successful JOIN_CHANNEL, so text messages, quick-chat and emojis
-  // never get dispatched.
-  function pushUnmuted(gateway, uid) {
-    if (!gateway || !gateway.notifyRaw) return;
-    const T = lookup('tcp.ChatMutedTTLNtf');
-    if (!T) return;
-    const payload = Buffer.from(T.encode(T.fromObject({ ttl: 0 })).finish());
-    // Subcmd 6 on CHANNEL protocol = ChatMutedTTLNtf in the 1.70.x client
-    gateway.notifyRaw(uid, EProtocol.CHANNEL, 6, payload, 0);
-  }
+
 
 // ── JOIN_CHANNEL (subcmd = 3) ─────────────────────────────────────────────────
 async function handleJoin(reqObj, ctx) {
@@ -120,11 +109,7 @@ async function handleJoin(reqObj, ctx) {
   const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(key, uid);
 
-  // Issue a channel_secret if the client didn't bring a valid one — the send
-  // button stays disabled until this is returned non-empty. Prefer the secret we
-  // ALREADY hold for this player+channel over minting a new one: rotating it
-  // invalidates the copy cached by the client's other socket (the chat-socket
-  // world controller), which then re-locks the send button.
+  // Issue a channel_secret if the client didn't bring a valid one
   const secret = (channel_secret && channel_secret.length >= 8)
     ? channel_secret
     : (getSecret(key, uid) || newSecret());
@@ -142,7 +127,7 @@ async function handleJoin(reqObj, ctx) {
     const T = lookup('tcp.JoinWorldChanNtf');
     if (T) {
       const worldNtf = {
-        channel_id: 0,
+        channel_id: channel_id || 0,
         left_talk_times_default: 999,
         left_talk_times_fast: 999,
         daily_msg_limit_default: 999,
@@ -156,8 +141,6 @@ async function handleJoin(reqObj, ctx) {
   }
 
   ctx.logger.info(`[channel] uid=${uid} joined channel key=${key} secret=${secret.length}B`);
-  // Push unmuted signal (ChatMutedTTLNtf with ttl=0) so the send button is unlocked
-  pushUnmuted(ctx.gateway, uid);
   return {
     channel_id: channel_id || 0,
     channel_type: channel_type || 0,
@@ -175,7 +158,6 @@ async function handleJoinWorld(reqObj, ctx) {
     : (getSecret(WORLD_CHANNEL_KEY, uid) || newSecret());
   setSecret(WORLD_CHANNEL_KEY, uid, secret);
   ctx.logger.info(`[channel] uid=${uid} joined WORLD channel (subcmd=5)`);
-  pushUnmuted(ctx.gateway, uid);
   // Reply with the world channel info unlocking custom text messaging
   return {
     channel_id: 0,
