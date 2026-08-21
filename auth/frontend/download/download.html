@@ -11,8 +11,10 @@
       name="description"
       content="Download the EUXISS Free Fire private server APK and start playing"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Cairo:wght@400;600;700;900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -25,16 +27,32 @@
       }
 
       :root {
+        --paper: #fafafa;
+        --paper-warm: #f5f5f5;
+        --paper-dark: #f0f0f0;
+        --ink: #262626;
+        --ink-soft: #434343;
+        --ink-mute: #595959;
+        --ink-faint: #8c8c8c;
         --accent: #00f8b9;
-        --accent-dim: rgba(0, 248, 185, 0.16);
+        --accent-tint: color-mix(in oklab, var(--bone), var(--accent) 10%);
+        --bone: #ffffff;
+        --line: #d9d9d9;
+        --line-hover: #bfbfbf;
+        --line-soft: #f0f0f0;
+        --line-faint: rgba(38, 38, 38, 0.1);
+        --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+        --sans: "Albert Sans", "Cairo", sans-serif;
+        --r: 18px;
+        --topbar-h: 68px;
+        /* legacy aliases kept so existing markup below still resolves */
+        --accent-dim: var(--accent-tint);
         --accent-glow: rgba(0, 248, 185, 0.35);
-        --bg: #07060d;
-        --card: rgba(20, 15, 34, 0.72);
-        --border: rgba(0, 248, 185, 0.24);
-        --text: #ffffff;
-        --muted: rgba(255, 255, 255, 0.72);
-        --r: 20px;
-        --topbar-h: 64px;
+        --bg: var(--paper);
+        --card: var(--bone);
+        --border: var(--line);
+        --text: var(--ink);
+        --muted: var(--ink-faint);
       }
 
       html,
@@ -43,11 +61,36 @@
       }
 
       body {
-        font-family: "Inter", "Cairo", sans-serif;
-        background: var(--bg);
-        color: var(--text);
+        font-family: var(--sans);
+        background: var(--paper);
+        color: var(--ink);
         overflow-x: hidden;
         min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* subtle paper-grain texture, matching the euxiss portal */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 3;
+        background-image: radial-gradient(
+            circle at 12% 18%,
+            rgba(217, 217, 217, 0.45) 0,
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at 88% 72%,
+            rgba(240, 240, 240, 0.72) 0,
+            transparent 32%
+          ),
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.15  0 0 0 0 0.15  0 0 0 0.035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        background-size: auto, auto, 240px 240px;
+        mix-blend-mode: multiply;
+        opacity: 0.5;
       }
 
       .bg-grid {
@@ -56,8 +99,8 @@
         z-index: 0;
         pointer-events: none;
         background-image:
-          linear-gradient(rgba(0, 248, 185, 0.035) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(0, 248, 185, 0.035) 1px, transparent 1px);
+          linear-gradient(rgba(38, 38, 38, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(38, 38, 38, 0.035) 1px, transparent 1px);
         background-size: 52px 52px;
         mask-image: radial-gradient(
           circle at center,
@@ -79,17 +122,17 @@
         background:
           radial-gradient(
             ellipse 70% 55% at 50% -5%,
-            rgba(0, 248, 185, 0.18) 0%,
+            rgba(0, 248, 185, 0.1) 0%,
             transparent 70%
           ),
           radial-gradient(
             ellipse 45% 35% at 85% 95%,
-            rgba(0, 248, 185, 0.12) 0%,
+            rgba(0, 248, 185, 0.07) 0%,
             transparent 60%
           ),
           radial-gradient(
             ellipse 30% 25% at 10% 80%,
-            rgba(0, 248, 185, 0.08) 0%,
+            rgba(0, 248, 185, 0.05) 0%,
             transparent 60%
           );
       }
@@ -101,10 +144,10 @@
         right: 0;
         z-index: 200;
         height: var(--topbar-h);
-        background: rgba(7, 6, 13, 0.7);
-        border-bottom: 1px solid var(--border);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
+        background: rgba(250, 250, 250, 0.82);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -123,17 +166,18 @@
       }
 
       .topbar-name {
-        font-family: "Orbitron", sans-serif;
+        font-family: var(--sans);
         font-size: 13px;
-        font-weight: 700;
-        color: #fff;
+        font-weight: 800;
+        color: var(--ink);
         letter-spacing: 2.5px;
         text-transform: uppercase;
       }
 
       .topbar-name em {
-        color: var(--accent);
+        color: var(--accent-ink, #00a37e);
         font-style: normal;
+        font-weight: 600;
       }
 
       .topbar-nav {
@@ -147,33 +191,33 @@
         align-items: center;
         gap: 6px;
         padding: 7px 14px;
-        border-radius: 10px;
+        border-radius: 999px;
         border: 1px solid transparent;
-        color: var(--muted);
+        color: var(--ink-faint);
         font-size: 12px;
-        font-weight: 700;
+        font-weight: 600;
         text-decoration: none;
         letter-spacing: 0.5px;
-        transition: all 0.22s;
+        transition: all 0.2s ease;
       }
 
       .nav-link:hover {
-        color: #fff;
-        border-color: var(--border);
-        background: var(--accent-dim);
+        color: var(--ink);
+        border-color: var(--line);
+        background: rgba(38, 38, 38, 0.04);
       }
 
       .nav-link.accent {
-        background: var(--accent);
-        color: #000;
+        background: var(--ink);
+        color: #fff;
         border-color: transparent;
-        box-shadow: 0 4px 18px var(--accent-glow);
+        box-shadow: 0 0 0 1px var(--ink), 3px 3px 0 var(--accent);
       }
 
       .nav-link.accent:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 28px var(--accent-glow);
-        background: #00ffc3;
+        transform: translate(-1px, -1px);
+        box-shadow: 0 0 0 1px var(--ink), 4px 4px 0 var(--accent);
+        background: var(--ink-soft);
       }
 
       .nav-link svg {
@@ -185,16 +229,16 @@
       .hamburger {
         display: none;
         background: none;
-        border: 1px solid var(--border);
+        border: 1px solid var(--line);
         border-radius: 8px;
         padding: 7px;
-        color: var(--muted);
+        color: var(--ink-faint);
         cursor: pointer;
         transition: all 0.2s;
       }
 
       .hamburger:hover {
-        color: #fff;
+        color: var(--ink);
         border-color: var(--accent);
       }
 
@@ -211,11 +255,11 @@
       }
 
       .lang-btn {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink-faint);
         padding: 5px 11px;
-        border-radius: 8px;
+        border-radius: 999px;
         font-size: 11px;
         font-weight: 700;
         cursor: pointer;
@@ -223,14 +267,14 @@
       }
 
       .lang-btn:hover {
-        border-color: var(--border);
-        color: #fff;
+        border-color: var(--line-hover);
+        color: var(--ink);
       }
 
       .lang-btn.active {
-        background: var(--accent);
+        background: var(--ink);
         border-color: transparent;
-        color: #000;
+        color: #fff;
       }
 
       .mobile-nav {
@@ -240,9 +284,9 @@
         left: 0;
         right: 0;
         z-index: 190;
-        background: rgba(5, 5, 8, 0.97);
-        border-bottom: 1px solid var(--border);
-        backdrop-filter: blur(24px);
+        background: rgba(250, 250, 250, 0.98);
+        border-bottom: 1px solid var(--line);
+        backdrop-filter: blur(20px);
         padding: 16px 20px;
         flex-direction: column;
         gap: 8px;
@@ -275,33 +319,36 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: var(--accent-dim);
-        border: 1px solid var(--border);
-        border-radius: 99px;
-        padding: 4px 14px;
+        background: var(--accent-tint);
+        border: 1px solid var(--line-faint);
+        border-radius: 999px;
+        padding: 5px 14px;
         font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        color: var(--accent);
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        color: #00a37e;
         text-transform: uppercase;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
       }
 
       .page-title {
-        font-family: "Orbitron", sans-serif;
+        font-family: var(--sans);
         font-size: clamp(1.8rem, 5vw, 2.8rem);
-        font-weight: 900;
-        background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-        letter-spacing: 2px;
-        margin-bottom: 10px;
+        font-weight: 800;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+        text-wrap: balance;
+      }
+
+      .page-title em {
+        color: var(--accent-ink, #00a37e);
+        font-style: normal;
       }
 
       .page-desc {
-        color: var(--muted);
-        font-size: 14px;
+        color: var(--ink-soft);
+        font-size: 15px;
         max-width: 540px;
         margin: 0 auto;
         line-height: 1.7;
@@ -321,15 +368,10 @@
       }
 
       .card {
-        background: var(--card);
-        border: 1px solid var(--border);
+        background: var(--bone);
         border-radius: var(--r);
         padding: 32px 28px;
-        backdrop-filter: blur(30px);
-        box-shadow:
-          0 0 0 1px rgba(255, 255, 255, 0.03) inset,
-          0 24px 60px rgba(0, 0, 0, 0.6),
-          0 0 40px rgba(0, 248, 185, 0.06);
+        box-shadow: var(--shadow), inset 0 0 0 1px var(--line-faint);
       }
 
       .meta-bar {
@@ -338,7 +380,7 @@
         gap: 12px;
         padding-bottom: 20px;
         margin-bottom: 24px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 1px solid var(--line-soft);
       }
 
       .meta-item {
@@ -349,59 +391,64 @@
       }
 
       .meta-lbl {
-        font-size: 11px;
-        color: var(--muted);
+        font-size: 10.5px;
+        color: var(--ink-faint);
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.14em;
       }
 
       .meta-val {
         font-size: 14px;
         font-weight: 700;
-        color: #fff;
-        font-family: "Orbitron", sans-serif;
+        color: var(--ink);
+        font-family: var(--sans);
       }
 
       .btn-dl {
         width: 100%;
-        padding: 16px 24px;
-        border-radius: 12px;
+        padding: 15px 24px;
+        border-radius: 999px;
+        font-family: var(--sans);
         font-size: 15px;
-        font-weight: 700;
+        font-weight: 600;
+        letter-spacing: -0.005em;
         text-decoration: none;
         cursor: pointer;
-        border: none;
+        border: 1px solid transparent;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 10px;
-        transition: all 0.25s;
+        transition: transform 0.18s ease, background 0.18s ease,
+          box-shadow 0.18s ease;
         margin-bottom: 12px;
         color: inherit;
       }
 
       .btn-dl-main {
-        background: var(--accent);
-        color: #000;
-        box-shadow: 0 4px 20px var(--accent-glow);
+        background: var(--ink);
+        color: #fff;
+        box-shadow: 0 0 0 1px var(--ink), 5px 5px 0 var(--accent),
+          0 18px 30px -19px rgba(38, 38, 38, 0.5);
       }
 
       .btn-dl-main:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 30px var(--accent-glow);
-        background: #00ffc3;
+        transform: translate(-2px, -2px);
+        box-shadow: 0 0 0 1px var(--ink), 7px 7px 0 var(--accent),
+          0 20px 32px -18px rgba(38, 38, 38, 0.55);
+        background: var(--ink-soft);
       }
 
       .btn-dl-mirror {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid var(--border);
-        color: #fff;
+        background: transparent;
+        border-color: var(--line);
+        color: var(--ink);
       }
 
       .btn-dl-mirror:hover {
-        background: rgba(0, 248, 185, 0.08);
-        border-color: var(--accent);
-        transform: translateY(-2px);
+        background: rgba(38, 38, 38, 0.04);
+        border-color: var(--line-hover);
+        transform: translateY(-1px);
       }
 
       .btn-dl svg {
@@ -428,10 +475,10 @@
         width: 28px;
         height: 28px;
         border-radius: 50%;
-        background: var(--accent-dim);
-        border: 1px solid var(--border);
-        color: var(--accent);
-        font-family: "Orbitron", sans-serif;
+        background: var(--accent-tint);
+        border: 1px solid var(--line-faint);
+        color: #00a37e;
+        font-family: var(--sans);
         font-weight: 700;
         font-size: 12px;
         display: flex;
@@ -441,34 +488,34 @@
       }
 
       .step-text {
-        font-size: 13px;
-        color: #ccc;
+        font-size: 13.5px;
+        color: var(--ink-soft);
         line-height: 1.6;
       }
 
       .step-text strong {
-        color: #fff;
+        color: var(--ink);
       }
 
       .notes-box {
         margin-top: 24px;
         padding: 16px 20px;
-        border-radius: 12px;
-        background: rgba(0, 248, 185, 0.04);
-        border: 1px solid var(--border);
+        border-radius: 14px;
+        background: var(--paper-warm);
+        border: 1px solid var(--line-faint);
         font-size: 12px;
-        color: var(--muted);
+        color: var(--ink-mute);
         line-height: 1.7;
       }
 
       .notes-box strong {
-        color: var(--accent);
+        color: #00a37e;
       }
 
       footer {
         position: relative;
         z-index: 1;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--line);
         padding: 32px 28px;
         display: flex;
         flex-wrap: wrap;
@@ -489,17 +536,18 @@
       }
 
       .footer-name {
-        font-family: "Orbitron", sans-serif;
+        font-family: var(--sans);
         font-size: 11px;
-        font-weight: 700;
-        color: var(--muted);
+        font-weight: 800;
+        color: var(--ink);
         letter-spacing: 2px;
         text-transform: uppercase;
       }
 
       .footer-name em {
-        color: var(--accent);
+        color: #00a37e;
         font-style: normal;
+        font-weight: 600;
       }
 
       .footer-links {
@@ -509,26 +557,26 @@
       }
 
       .footer-links a {
-        color: var(--muted);
+        color: var(--ink-faint);
         font-size: 12px;
         text-decoration: none;
         transition: color 0.2s;
       }
 
       .footer-links a:hover {
-        color: var(--accent);
+        color: #00a37e;
       }
 
       .footer-disc {
         width: 100%;
         text-align: center;
-        color: rgba(255, 255, 255, 0.2);
+        color: var(--ink-faint);
         font-size: 10px;
         line-height: 1.7;
       }
 
       .footer-disc strong {
-        color: rgba(255, 255, 255, 0.35);
+        color: var(--ink-mute);
       }
 
       @media (max-width: 768px) {
@@ -778,7 +826,7 @@
               font-size: 16px;
               font-weight: 700;
               margin-bottom: 16px;
-              color: #fff;
+              color: var(--ink);
             "
             id="dlOptionsTitle"
           >
@@ -860,7 +908,7 @@
               font-size: 16px;
               font-weight: 700;
               margin-bottom: 12px;
-              color: #fff;
+              color: var(--ink);
             "
             id="stepsTitle"
           >
