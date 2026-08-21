@@ -194,9 +194,11 @@ async function handleJoinWorld(reqObj, ctx) {
 
 // ── TEXT_MSG (subcmd = 1) ─────────────────────────────────────────────────────
 async function handleTextMsg(reqObj, ctx) {
-  const { channel_id, channel_type, content } = reqObj;
+  const channel_id = Number((reqObj && reqObj.channel_id) || 0);
+  const channel_type = Number((reqObj && reqObj.channel_type != null) ? reqObj.channel_type : 5);
+  const content = (reqObj && reqObj.content) || '';
   const key = channelKey(channel_id, channel_type);
-  const uid = ctx.account.uid || ctx.account.account_id;
+  const uid = Number(ctx.account.uid || ctx.account.account_id);
 
   // Ensure sender is registered in this channel (and holds a secret)
   joinChannel(key, uid);
@@ -220,15 +222,15 @@ async function handleTextMsg(reqObj, ctx) {
 
   const ntfObj = {
     sender_id: Number(uid),
-    channel_id: Number(channel_id || 0),
-    channel_type: Number(channel_type || 0),
-    content: String(content || ''),
+    channel_id: Number(channel_id),
+    channel_type: Number(channel_type),
+    content: String(content),
     send_at: Number(sendAt),
     group_id: Number(reqObj.group_id || 0),
     msg_type: Number(reqObj.msg_type || 0),
     extra_info: String(reqObj.extra_info || ''),
     profile,
-    channel_lang: String(reqObj.channel_lang || '')
+    channel_lang: String(reqObj.channel_lang || 'ar')
   };
 
   // Collect delivery targets
@@ -236,16 +238,17 @@ async function handleTextMsg(reqObj, ctx) {
   targets.add(uid); // always include sender
 
   // For World Chat (type=5) and Clan Chat (type=1): fan out to ALL online gateway sessions
-  if (channel_type === 5 || channel_type === 1) {
+  if (channel_type === 5 || channel_type === 1 || key === WORLD_CHANNEL_KEY) {
     if (ctx.gateway && ctx.gateway.sessions && ctx.gateway.sessions.size > 0) {
       for (const memberUid of ctx.gateway.sessions.keys()) {
-        if (memberUid && Number(memberUid) > 0) {
-          targets.add(memberUid);
+        const nUid = Number(memberUid);
+        if (nUid > 0) {
+          targets.add(nUid);
           // Register them so future world messages reach them
-          if (channel_type === 5) {
-            joinChannel(WORLD_CHANNEL_KEY, memberUid);
-            if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(memberUid)) {
-              setSecret(WORLD_CHANNEL_KEY, memberUid, newSecret());
+          if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
+            joinChannel(WORLD_CHANNEL_KEY, nUid);
+            if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(nUid)) {
+              setSecret(WORLD_CHANNEL_KEY, nUid, newSecret());
             }
           }
         }

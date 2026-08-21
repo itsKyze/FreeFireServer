@@ -44,9 +44,9 @@ module.exports = {
   subcmd: EGroup.INVITE,            // 2
   reqType: 'tcp.GroupInviteReq',
   resType: 'tcp.GroupInfo',
-  // Reply as CREATE (1) so the inviter's client lobby immediately transitions
-  // from Solo to Squad-Team mode and shows the captain crown + START button.
-  resCmd: EGroup.CREATE,            // 1
+  // Reply as INVITE (2) so the client's invite/recruitment RPC callback receives
+  // the matching subcmd response and resolves successfully.
+  resCmd: EGroup.INVITE,            // 2
   handler
 };
 

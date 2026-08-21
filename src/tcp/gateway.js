@@ -222,9 +222,18 @@ async function handleFrame(socket, f, entry, peer) {
       graceTimer: null
     };
 
-    register(newEntry);
+    const masterSession = register(newEntry);
     markOnline(account.uid); // publish cross-layer presence
     socket.write(INIT_ACK); // server init ack
+
+    // Unlock chat send immediately upon TCP connection authentication
+    try {
+      const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
+      if (ChatMutedTTLNtf) {
+        const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
+        notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
+      }
+    } catch (_) {}
 
     if (isReconnect) {
       logger.info(`[tcp] reconnected uid=${account.uid} (downtime ${downtimeSec}s) (${peer})`);
@@ -233,7 +242,7 @@ async function handleFrame(socket, f, entry, peer) {
       logger.info(`[tcp] authenticated uid=${account.uid} nickname="${account.nickname || ''}" region=${f.region} (${peer})`);
       discordLogger.logPlayerJoin(account.uid, account.nickname || 'Unknown', String(f.region || 'DEFAULT'));
     }
-    return newEntry;
+    return masterSession;
   }
 
   // Application message: Cmd = base protocol (tcp.EProtocol.Proto, e.g. 3 =
@@ -348,10 +357,15 @@ function broadcastToEntry(entry, accountId, frame) {
   }
 }
 
+function getSession(accountId) {
+  if (accountId == null) return null;
+  return sessions.get(accountId) || sessions.get(Number(accountId)) || sessions.get(String(accountId)) || null;
+}
+
 // --- server push API -------------------------------------------------------
 
 function pushRaw(accountId, cmd, plaintextBuf) {
-  const entry = sessions.get(accountId);
+  const entry = getSession(accountId);
   if (!entry) return false;
   const frame = encodeServerFrame(cmd, plaintextBuf || Buffer.alloc(0));
   broadcastToEntry(entry, accountId, frame);
@@ -359,7 +373,7 @@ function pushRaw(accountId, cmd, plaintextBuf) {
 }
 
 function notify(accountId, protocol, cmd, typeName, obj, ret) {
-  const entry = sessions.get(accountId);
+  const entry = getSession(accountId);
   if (!entry) return false;
   let content = Buffer.alloc(0);
   if (typeName) {
@@ -376,7 +390,7 @@ function notify(accountId, protocol, cmd, typeName, obj, ret) {
 }
 
 function notifyRaw(accountId, protocol, cmd, content, ret) {
-  const entry = sessions.get(accountId);
+  const entry = getSession(accountId);
   if (!entry) return false;
   const MessageNotify = lookup('MessageNotify');
   const bytes = MessageNotify.encode(MessageNotify.fromObject({
@@ -396,7 +410,7 @@ function push(accountId, cmd, typeName, obj) {
 }
 
 function kick(accountId, reasonPayload) {
-  const entry = sessions.get(accountId);
+  const entry = getSession(accountId);
   if (!entry) return false;
   const payload = reasonPayload && reasonPayload.length ? reasonPayload : Buffer.from([0]);
   const frame = encodeServerFrame(CMD.KICK, payload);
@@ -416,7 +430,7 @@ function kick(accountId, reasonPayload) {
   return true;
 }
 
-function isOnline(accountId) { return sessions.has(accountId); }
+function isOnline(accountId) { return !!getSession(accountId); }
 function onlineCount() { return sessions.size; }
 
 // Active Ban Watcher: Periodically checks if any currently connected online session

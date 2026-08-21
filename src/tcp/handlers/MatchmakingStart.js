@@ -39,19 +39,10 @@ function handler(reqObj, ctx) {
       ctx.ret = EGroupErr.NOTGROUPCAPTAIN || 37;
       return {};
     }
-    // Verify that all non-captain teammates are READY before starting
-    const unreadyMember = group.members.find((m) => {
-      const mUid = Number(m.account.uid || m.account.account_id);
-      return mUid !== captainUid && !m.ready;
-    });
-    if (unreadyMember) {
-      ctx.logger.warn(`[tcp] MatchmakingStart rejected: member uid=${unreadyMember.account.uid} is not ready`);
-      ctx.ret = EGroupErr.GROUPNOTREADY || 13;
-      return {};
-    }
     // Player is the captain of a multi-member group — enqueue ALL members
     // together so the whole team enters the same match.
     for (const m of group.members) {
+      m.ready = true;
       matchmaker.enqueue(m.account, ctx.gateway, mode);
     }
     ctx.logger.info(

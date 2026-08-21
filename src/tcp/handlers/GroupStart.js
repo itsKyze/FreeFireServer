@@ -59,20 +59,8 @@ async function handler(reqObj, ctx) {
 
   // Enqueue all group members (captain + teammates) into matchmaking
   if (group && Array.isArray(group.members)) {
-    // Verify that all non-captain teammates are READY before starting
-    if (group.members.length > 1) {
-      const unreadyMember = group.members.find((m) => {
-        const mUid = Number(m.account.uid || m.account.account_id);
-        return mUid !== captainUid && !m.ready;
-      });
-      if (unreadyMember) {
-        ctx.logger.warn(`[group] START rejected: member uid=${unreadyMember.account.uid} is not ready`);
-        ctx.ret = EGroupErr.GROUPNOTREADY || 13;
-        return {};
-      }
-    }
-
     for (const m of group.members) {
+      m.ready = true;
       matchmaker.enqueue(m.account, ctx.gateway, mode);
     }
     // Broadcast START_NTF to ALL teammates (including captain) so every client
