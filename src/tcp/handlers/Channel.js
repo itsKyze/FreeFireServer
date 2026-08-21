@@ -345,3 +345,6 @@ module.exports = [
 ];
 
 module.exports.leaveAll = leaveAll;
+module.exports.newSecret = newSecret;
+module.exports.setSecret = setSecret;
+module.exports.joinChannel = joinChannel;
