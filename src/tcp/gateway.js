@@ -240,6 +240,12 @@ async function handleFrame(socket, f, entry, peer) {
         })).finish());
         notifyRaw(account.uid, 18, 5, worldNtfBytes, 0);
       }
+      // Explicitly tell the client the player is NOT chat-muted (ttl=0)
+      const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
+      if (ChatMutedTTLNtf) {
+        const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
+        notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
+      }
     } catch (_) {}
 
     if (isReconnect) {
