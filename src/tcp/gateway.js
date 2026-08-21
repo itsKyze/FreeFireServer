@@ -292,18 +292,28 @@ async function handleApp(socket, entry, protocol, payload) {
 
   const subcmd = preq.cmd;
 
-  // DEBUG: capture ALL app requests so we can see what the client sends
-  // for emotes, quick-chat, voice, etc. (previously only protocol 18).
+  // Detailed debug log for all incoming app messages
   {
     let inner = null;
     try {
-      const Inner = (protocol === 18 && subcmd === 1) ? lookup('tcp.TextMsgReq') : null;
+      let type = null;
+      if (protocol === 18) {
+        if (subcmd === 1) type = 'tcp.TextMsgReq';
+        else if (subcmd === 3 || subcmd === 4 || subcmd === 5) type = 'tcp.ChannelIDReq';
+      } else if (protocol === 5) {
+        if (subcmd === 1) type = 'tcp.GroupCreateReq';
+        else if (subcmd === 2) type = 'tcp.GroupInviteReq';
+        else if (subcmd === 4) type = 'tcp.GroupAcceptReq';
+        else if (subcmd === 33) type = 'tcp.GroupJoinReq';
+        else if (subcmd === 38) type = 'tcp.GroupAcceptJoinReq';
+      }
+      const Inner = type ? lookup(type) : null;
       if (Inner && preq.data && preq.data.length) {
         inner = Inner.toObject(Inner.decode(preq.data), { longs: Number, enums: Number, bytes: Buffer, defaults: true });
       } else if (preq.data && preq.data.length) {
         inner = `<${preq.data.length}B>`;
       }
-    } catch (e) { inner = 'decode-fail'; }
+    } catch (e) { inner = `decode-fail: ${e.message}`; }
     logger.info(`[tcp][APP_DEBUG] uid=${entry.account.uid} proto=${protocol} subcmd=${subcmd} req=${JSON.stringify(inner)}`);
   }
 
