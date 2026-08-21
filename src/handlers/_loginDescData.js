@@ -56,8 +56,17 @@ module.exports = {
             arr.push({ id: 25, is_open: true, content: "5" });
           } else if (i === 26) {
             arr.push({ id: 26, is_open: true, content: "1" }); // SwitchFunc_CHAT_WORLD_CHANNEL
+          } else if (i === 44 || i === 45 || i === 46) {
+            // HIDE switches (Lottery entrance hide, share hide, signature hide) -> set to false
+            arr.push({ id: i, is_open: false });
           } else if (i === 47) {
             arr.push({ id: 47, is_open: true, content: "1" }); // SwitchFunc_NEW_TEAM_UI
+          } else if (i === 55) {
+            arr.push({ id: 55, is_open: true, content: "1" }); // SwitchFunc_CHAT_CAN_REPORT
+          } else if (i === 70) {
+            arr.push({ id: 70, is_open: true, content: "1" }); // SwitchFunc_WORLD_CHANNEL_REJOIN
+          } else if (i === 81) {
+            arr.push({ id: 81, is_open: true, content: "1" }); // SwitchFunc_INGAME_CHAT
           } else {
             arr.push({ id: i, is_open: true });
           }
