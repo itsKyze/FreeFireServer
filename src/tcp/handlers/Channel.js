@@ -32,19 +32,28 @@ const memberChannels = new Map();
 
 // channelKey -> uid -> channel_secret. The client keeps the send button LOCKED until
 // JOIN_CHANNEL returns a non-empty channel_secret it can echo back on every TEXT_MSG.
+// channelKey -> uid -> channel_secret
 const channelSecrets = new Map();
-
-function newSecret() {
-  return crypto.randomBytes(8).toString('hex');
-}
+// uid -> permanent secret
+const playerSecrets = new Map();
 
 function getSecret(key, uid) {
-  return (channelSecrets.get(key) || new Map()).get(uid) || '';
+  const composite = (channelSecrets.get(key) || new Map()).get(uid);
+  if (composite) return composite;
+  return playerSecrets.get(uid) || '';
 }
 
 function setSecret(key, uid, secret) {
   if (!channelSecrets.has(key)) channelSecrets.set(key, new Map());
   channelSecrets.get(key).set(uid, secret);
+  if (secret) playerSecrets.set(uid, secret);
+}
+
+function newSecret(uid) {
+  if (uid && playerSecrets.has(uid)) return playerSecrets.get(uid);
+  const sec = crypto.randomBytes(8).toString('hex');
+  if (uid) playerSecrets.set(uid, sec);
+  return sec;
 }
 
 // WORLD channel key — always channel_id=0, channel_type=5
@@ -73,25 +82,15 @@ function leaveChannel(key, uid) {
     r.delete(key);
     if (r.size === 0) memberChannels.delete(uid);
   }
-  const sec = channelSecrets.get(key);
-  if (sec) {
-    sec.delete(uid);
-    if (sec.size === 0) channelSecrets.delete(key);
-  }
 }
 
-/** Remove a player from ALL channels on disconnect */
+/** Remove a player from active channel rosters on disconnect, but KEEP secrets persistent */
 function leaveAll(uid) {
   const keys = memberChannels.get(uid);
   if (!keys) return;
   for (const key of keys) {
     const s = channelMembers.get(key);
     if (s) { s.delete(uid); if (s.size === 0) channelMembers.delete(key); }
-    const sec = channelSecrets.get(key);
-    if (sec) {
-      sec.delete(uid);
-      if (sec.size === 0) channelSecrets.delete(key);
-    }
   }
   memberChannels.delete(uid);
 }
@@ -100,8 +99,6 @@ function getMembers(key) {
   return channelMembers.get(key) || new Set();
 }
 
-
-
 // ── JOIN_CHANNEL (subcmd = 3) ─────────────────────────────────────────────────
 async function handleJoin(reqObj, ctx) {
   const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
@@ -109,10 +106,10 @@ async function handleJoin(reqObj, ctx) {
   const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(key, uid);
 
-  // Issue a channel_secret if the client didn't bring a valid one
+  // Issue a channel_secret if the client didn't bring a valid one (keep it 100% stable)
   const secret = (channel_secret && channel_secret.length >= 8)
     ? channel_secret
-    : (getSecret(key, uid) || newSecret());
+    : (getSecret(key, uid) || newSecret(uid));
   setSecret(key, uid, secret);
 
   // Auto-join the World channel too so WORLD senders reach this player immediately
@@ -127,7 +124,7 @@ async function handleJoin(reqObj, ctx) {
     const T = lookup('tcp.JoinWorldChanNtf');
     if (T) {
       const worldNtf = {
-        channel_id: channel_id || 0,
+        channel_id: 0, // World channel ID is ALWAYS 0
         left_talk_times_default: 999,
         left_talk_times_fast: 999,
         daily_msg_limit_default: 999,
