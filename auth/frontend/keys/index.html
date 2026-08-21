@@ -800,14 +800,17 @@
           </div>
         </div>
 
-        <div class="pending-box" id="pendingBox">
-          <div class="pending-spinner-wrap" id="pendingSpinner">
-            <div class="pending-spinner"></div>
-          </div>
-          <div class="status-msg" id="statusMsg">
-            جارٍ التحقق واستلام المفتاح تلقائياً...
-          </div>
+      <div class="pending-box" id="pendingBox">
+        <div class="pending-spinner-wrap" id="pendingSpinner">
+          <div class="pending-spinner"></div>
         </div>
+        <div class="status-msg" id="statusMsg">
+          جارٍ التحقق واستلام المفتاح تلقائياً...
+        </div>
+        <a href="#" id="btnGoBlog" class="btn-primary" style="display: none; margin-top: 14px; text-decoration: none;">
+          <span id="btnGoBlogTxt">المتابعة إلى المدونة لإكمال المهام ↗</span>
+        </a>
+      </div>
 
         <div class="key-card" id="keyCard">
           <div class="key-label" id="keyLabel">✓ تم التحقق بنجاح</div>
@@ -922,6 +925,7 @@
           keyHint: "Click the code to copy, then proceed to registration.",
           btnRegisterTxt: "Proceed to Registration",
           btnDiscordTxt: "Connect with Discord",
+          btnGoBlogTxt: "Continue to Blog to complete tasks ↗",
           orDivider: "or",
           noAccHint: "Don't have a Discord account? ",
           regLink: "Register with email",
@@ -939,7 +943,7 @@
           preparingKey: (n) =>
             `Please wait, preparing your key (${n}s remaining)...`,
           notComplete:
-            "Please complete all steps on the blog / link to receive your key.",
+            "You haven't completed the blog / link tasks yet. Please finish the steps to claim your key.",
         },
         ar: {
           dir: "rtl",
@@ -952,6 +956,7 @@
           keyHint: "اضغط على الرمز لنسخه، ثم تابع إلى إنشاء الحساب.",
           btnRegisterTxt: "الانتقال إلى إنشاء الحساب",
           btnDiscordTxt: "الربط عبر ديسكورد",
+          btnGoBlogTxt: "المتابعة إلى المدونة لإكمال المهام ↗",
           orDivider: "أو",
           noAccHint: "ليس لديك حساب ديسكورد؟ ",
           regLink: "سجل بالبريد الإلكتروني",
@@ -968,13 +973,12 @@
           preparingKey: (n) =>
             `يرجى الانتظار، جارٍ تجهيز المفتاح (متبقي ${n} ثانية)...`,
           notComplete:
-            "يرجى إكمال جميع خطوات المدونة / الرابط لاستلام المفتاح.",
+            "لم تقم بإكمال خطوات المدونة بعد. يرجى إكمال المهام للحصول على المفتاح.",
         },
       };
 
       let currentLang = localStorage.getItem("euxiss_lang") || "ar";
       let countdownTimer = null;
-      let pollTimer = null;
 
       function setLanguage(lang) {
         if (!I18N[lang]) lang = "ar";
@@ -1004,6 +1008,8 @@
         document.getElementById("btnRegisterTxt").textContent =
           d.btnRegisterTxt;
         document.getElementById("btnDiscordTxt").textContent = d.btnDiscordTxt;
+        const btnGoBlogTxt = document.getElementById("btnGoBlogTxt");
+        if (btnGoBlogTxt) btnGoBlogTxt.textContent = d.btnGoBlogTxt;
         document.getElementById("orDivider").textContent = d.orDivider;
         document.getElementById("regLink").textContent = d.regLink;
         document.getElementById("noAccHint").childNodes[0].textContent =
@@ -1051,7 +1057,6 @@
         const pendingBox = document.getElementById("pendingBox");
 
         if (countdownTimer) clearInterval(countdownTimer);
-        if (pollTimer) clearTimeout(pollTimer);
 
         if (state === "unauthenticated") {
           userBox.classList.remove("active");
@@ -1089,28 +1094,31 @@
       } catch (e) {}
 
       // Automatic Key Claim & Verification Handler
-      async function autoClaimKey() {
-        const isVerifyRoute =
+      async function autoClaimKey(isRouteCompleted = false) {
+        const isVerifyRoute = isRouteCompleted ||
           window.location.pathname.includes("/verify") ||
           window.location.pathname.includes("/complete") ||
           window.location.search.includes("verify") ||
           window.location.search.includes("complete");
 
         const statusMsg = document.getElementById("statusMsg");
+        const btnGoBlog = document.getElementById("btnGoBlog");
+        const pendingSpinner = document.getElementById("pendingSpinner");
+
         if (statusMsg) {
           statusMsg.textContent = I18N[currentLang].verifying;
           statusMsg.className = "status-msg";
         }
+        if (btnGoBlog) btnGoBlog.style.display = "none";
+        if (pendingSpinner) pendingSpinner.style.display = "flex";
 
         try {
-          const res = await fetch("/api/keys/verify", {
+          const res = await fetch("/api/keys/verify" + (isVerifyRoute ? "?verify=1" : ""), {
             method: "POST",
             credentials: "same-origin",
             headers: {
               "Content-Type": "application/json",
-              "X-Verify-Route": isVerifyRoute ? "1" : "0",
             },
-            body: JSON.stringify({ isCompleteRoute: isVerifyRoute }),
           });
           const data = await res.json();
 
@@ -1132,28 +1140,34 @@
                     I18N[currentLang].preparingKey(remaining);
                 } else {
                   clearInterval(countdownTimer);
-                  autoClaimKey(); // Auto-claim immediately once timer finishes
+                  autoClaimKey(true); // Auto-claim immediately once timer finishes
                 }
               }, 1000);
             } else if (data.reason === "not_completed") {
+              // User did not finish the blog route!
+              if (pendingSpinner) pendingSpinner.style.display = "none";
               statusMsg.textContent = I18N[currentLang].notComplete;
               statusMsg.className = "status-msg error";
-              // Auto retry in background after 3.5 seconds
-              pollTimer = setTimeout(autoClaimKey, 3500);
+              if (btnGoBlog) btnGoBlog.style.display = "inline-flex";
             } else {
               statusMsg.textContent =
                 data.message || I18N[currentLang].verifying;
               statusMsg.className = "status-msg";
-              pollTimer = setTimeout(autoClaimKey, 4000);
             }
           }
         } catch (err) {
-          pollTimer = setTimeout(autoClaimKey, 4000);
+          // network error
         }
       }
 
       // On Page Load: Authoritative session check
       (async function init() {
+        const isVerifyRoute =
+          window.location.pathname.includes("/verify") ||
+          window.location.pathname.includes("/complete") ||
+          window.location.search.includes("verify") ||
+          window.location.search.includes("complete");
+
         try {
           const res = await fetch("/api/keys/session", {
             credentials: "same-origin",
@@ -1165,6 +1179,12 @@
                 "euxiss_cached_user",
                 JSON.stringify(data.user),
               );
+
+              // Set blog button href if exists
+              const btnGoBlog = document.getElementById("btnGoBlog");
+              if (btnGoBlog && data.blogUrl) {
+                btnGoBlog.href = data.blogUrl;
+              }
 
               // 1. If key already issued, display directly!
               if (data.key) {
@@ -1178,16 +1198,30 @@
               if (
                 data.blogUrl &&
                 !sessionStorage.getItem("euxiss_blog_redirected") &&
-                !data.routeCompleted
+                !data.routeCompleted &&
+                !isVerifyRoute
               ) {
                 sessionStorage.setItem("euxiss_blog_redirected", "1");
                 window.location.href = data.blogUrl;
                 return;
               }
 
-              // 3. User returned from blog or already redirected: automatically claim key!
+              // 3. User returned from blog or is on verify route:
               renderState("pending", data);
-              await autoClaimKey();
+
+              if (data.routeCompleted || isVerifyRoute) {
+                await autoClaimKey(true);
+              } else {
+                // Not completed yet - show prompt to complete tasks
+                const pendingSpinner = document.getElementById("pendingSpinner");
+                const statusMsg = document.getElementById("statusMsg");
+                if (pendingSpinner) pendingSpinner.style.display = "none";
+                if (statusMsg) {
+                  statusMsg.textContent = I18N[currentLang].notComplete;
+                  statusMsg.className = "status-msg error";
+                }
+                if (btnGoBlog) btnGoBlog.style.display = "inline-flex";
+              }
             } else {
               localStorage.removeItem("euxiss_cached_user");
               localStorage.removeItem("euxiss_cached_state");
