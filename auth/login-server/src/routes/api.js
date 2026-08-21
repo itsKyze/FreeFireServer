@@ -400,9 +400,10 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     getVerificationSession,
     verifySessionCompletion,
     markSessionClaimed,
+    markRouteCompleted,
   } = require('../verification-store');
 
-  // Check current session status & auto-issue key if link completed
+  // Check current session status — NO auto-issue here, key only via /api/keys/verify
   app.get('/api/keys/session', asyncHandler(async (req, res) => {
     const sessionId = extractVerifySessionId(req) || req.query.token;
     const session = getVerificationSession(sessionId);
@@ -418,16 +419,10 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
-    // Auto-issue key as soon as required blog time has elapsed
-    if (!session.issuedKey && elapsed >= minSeconds && keys) {
-      const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
-      markSessionClaimed(sessionId, key);
-      req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key issued after blog completion');
-    }
-
     return res.status(200).json({
       authenticated: true,
       status: session.status,
+      routeCompleted: !!session.routeCompleted,
       user: {
         id: session.dcId,
         username: session.dcUsername,
@@ -443,7 +438,19 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     });
   }));
 
-  // Verify and redeem access key
+  // Mark route as completed (user returned from alpharede/blog)
+  app.post('/api/keys/mark-complete', asyncHandler(async (req, res) => {
+    const sessionId = extractVerifySessionId(req);
+    const session = getVerificationSession(sessionId);
+    if (!session) {
+      return res.status(401).json({ success: false, reason: 'no_session' });
+    }
+    markRouteCompleted(sessionId);
+    req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'verification route completed');
+    return res.status(200).json({ success: true });
+  }));
+
+  // Verify and redeem access key — requires routeCompleted
   const handleKeyVerification = asyncHandler(async (req, res) => {
     const sessionId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
     const session = getVerificationSession(sessionId);
@@ -463,6 +470,15 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         key: session.issuedKey,
         alreadyClaimed: true,
         user: { username: session.dcUsername, avatar: session.dcAvatar },
+      });
+    }
+
+    // Must have completed the verification route (alpharede/blog)
+    if (!session.routeCompleted) {
+      return res.status(403).json({
+        success: false,
+        reason: 'not_completed',
+        message: 'You must complete the verification link before claiming your key.',
       });
     }
 

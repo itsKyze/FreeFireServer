@@ -926,9 +926,8 @@
         download: "Download APK",
         disclaimer:
           "Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.",
-        verifying: "Preparing your access key...",
-        preparingKey: (n) =>
-          `Please wait, preparing your key (${n}s remaining)...`,
+        verifying: "Verifying your key...",
+        waitingForLink: "Please complete the verification link to claim your key.",
       },
       ar: {
         dir: "rtl",
@@ -953,14 +952,12 @@
         download: "تحميل APK",
         disclaimer:
           "مشروع مجتمعي مستقل. غير تابع لـ <strong>Garena</strong> أو <strong>Free Fire</strong>.",
-        verifying: "جارٍ تجهيز مفتاح الوصول الخاص بك...",
-        preparingKey: (n) =>
-          `يرجى الانتظار، جارٍ تجهيز المفتاح (متبقي ${n} ثانية)...`,
+        verifying: "جارٍ التحقق من المفتاح...",
+        waitingForLink: "يرجى إكمال رابط التحقق لاستلام مفتاح الوصول.",
       },
     };
 
     let currentLang = localStorage.getItem("euxiss_lang") || "ar";
-    let countdownTimer = null;
 
     function setLanguage(lang) {
       if (!I18N[lang]) lang = "ar";
@@ -1027,15 +1024,12 @@
       document.getElementById("userInfo").classList.add("active");
     }
 
-    // Single State Manager: prevents any visual jump / flicker
     function renderState(state, data = {}) {
       const userBox = document.getElementById("userInfo");
       const stepsBox = document.getElementById("stepsBox");
       const initialConnectBox = document.getElementById("initialConnectBox");
       const keyCard = document.getElementById("keyCard");
       const pendingBox = document.getElementById("pendingBox");
-
-      if (countdownTimer) clearInterval(countdownTimer);
 
       if (state === "unauthenticated") {
         userBox.classList.remove("active");
@@ -1061,7 +1055,6 @@
       }
     }
 
-    // Synchronous Pre-render from localStorage cache to guarantee 0ms flicker on F5
     try {
       const cachedState = localStorage.getItem("euxiss_cached_state");
       const cachedUserData = JSON.parse(
@@ -1072,8 +1065,7 @@
       }
     } catch (e) {}
 
-    // Automatic Key Claim & Verification Handler
-    async function autoClaimKey() {
+    async function claimKey() {
       const statusMsg = document.getElementById("statusMsg");
       if (statusMsg) {
         statusMsg.textContent = I18N[currentLang].verifying;
@@ -1084,9 +1076,7 @@
         const res = await fetch("/api/keys/verify", {
           method: "POST",
           credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-          },
+          headers: { "Content-Type": "application/json" },
         });
         const data = await res.json();
 
@@ -1094,34 +1084,20 @@
           localStorage.setItem("euxiss_cached_state", "verified");
           sessionStorage.removeItem("euxiss_blog_redirected");
           renderState("verified", { key: data.key, user: data.user });
+        } else if (data.reason === "too_fast" && data.remaining > 0) {
+          setTimeout(claimKey, (data.remaining + 1) * 1000);
         } else {
-          if (data.reason === "too_fast") {
-            let remaining = data.remaining || 5;
-            statusMsg.textContent = I18N[currentLang].preparingKey(remaining);
-            statusMsg.className = "status-msg";
-
-            if (countdownTimer) clearInterval(countdownTimer);
-            countdownTimer = setInterval(() => {
-              remaining--;
-              if (remaining > 0) {
-                statusMsg.textContent =
-                  I18N[currentLang].preparingKey(remaining);
-              } else {
-                clearInterval(countdownTimer);
-                autoClaimKey(); // Auto-claim immediately once timer finishes
-              }
-            }, 1000);
-          } else {
-            statusMsg.textContent = I18N[currentLang].verifying;
-            setTimeout(autoClaimKey, 2000);
+          if (statusMsg) {
+            statusMsg.textContent = data.message || I18N[currentLang].waitingForLink;
           }
         }
       } catch (err) {
-        setTimeout(autoClaimKey, 3000);
+        if (statusMsg) {
+          statusMsg.textContent = I18N[currentLang].waitingForLink;
+        }
       }
     }
 
-    // On Page Load: Authoritative session check
     (async function init() {
       try {
         const res = await fetch("/api/keys/session", {
@@ -1135,7 +1111,7 @@
               JSON.stringify(data.user),
             );
 
-            // 1. If key already issued, display directly!
+            // 1. If key already issued, display directly
             if (data.key) {
               localStorage.setItem("euxiss_cached_state", "verified");
               sessionStorage.removeItem("euxiss_blog_redirected");
@@ -1143,9 +1119,10 @@
               return;
             }
 
-            // 2. If first time linking and blog URL exists, redirect to blog once
+            // 2. If first time linking and blog URL exists, redirect to alpharede once
             if (
               data.blogUrl &&
+              !data.routeCompleted &&
               !sessionStorage.getItem("euxiss_blog_redirected")
             ) {
               sessionStorage.setItem("euxiss_blog_redirected", "1");
@@ -1153,29 +1130,27 @@
               return;
             }
 
-            // 3. User returned from blog: automatically claim key!
+            // 3. User returned from alpharede: mark route complete, then claim
             renderState("pending", data);
 
-            if (data.remaining && data.remaining > 0) {
-              let remaining = data.remaining;
+            if (!data.routeCompleted) {
+              try {
+                const markRes = await fetch("/api/keys/mark-complete", {
+                  method: "POST",
+                  credentials: "same-origin",
+                  headers: { "Content-Type": "application/json" },
+                });
+                if (markRes.ok) {
+                  await claimKey();
+                  return;
+                }
+              } catch (e) {}
               const statusMsg = document.getElementById("statusMsg");
               if (statusMsg) {
-                statusMsg.textContent = I18N[currentLang].preparingKey(remaining);
+                statusMsg.textContent = I18N[currentLang].waitingForLink;
               }
-              if (countdownTimer) clearInterval(countdownTimer);
-              countdownTimer = setInterval(() => {
-                remaining--;
-                if (remaining > 0) {
-                  if (statusMsg) {
-                    statusMsg.textContent = I18N[currentLang].preparingKey(remaining);
-                  }
-                } else {
-                  clearInterval(countdownTimer);
-                  autoClaimKey();
-                }
-              }, 1000);
             } else {
-              await autoClaimKey();
+              await claimKey();
             }
           } else {
             localStorage.removeItem("euxiss_cached_user");
