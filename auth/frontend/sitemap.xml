@@ -11,6 +11,14 @@
       <image:loc>https://cdn.11-eleven.xyz/assets/branding/banner-main.png</image:loc>
       <image:title>EUXISS SERVER — Official Portal</image:title>
     </image:image>
+    <image:image>
+      <image:loc>https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png</image:loc>
+      <image:title>EUXISS SERVER — Secondary Banner</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cdn.11-eleven.xyz/assets/branding/euxiss_baner2.png</image:loc>
+      <image:title>EUXISS SERVER — Euxiss Banner 3</image:title>
+    </image:image>
   </url>
   <url>
     <loc>https://download.11-eleven.xyz/</loc>
