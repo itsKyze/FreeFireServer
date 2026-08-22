@@ -19,6 +19,9 @@ module.exports = function createLiveApp() {
   app.use('/cdn', express.static(cdnPath));
   app.use(express.static(cdnPath));
 
+  // CDN root — return a simple 200 so health checks and browsers don't hit the 404 fallback
+  app.get('/', (req, res) => res.type('text/plain').send('EUXISS CDN'));
+
   // Serve the version/update endpoint on BOTH paths: the client requests the
   // bare /ver.php on the live server, and /live/ver.php stays for compatibility.
   app.use('/live', versionRouter);
