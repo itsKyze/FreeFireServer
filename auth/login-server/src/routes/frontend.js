@@ -11,6 +11,10 @@ const ADMIN_DIR = path.join(FRONTEND_DIR, "admin");
 const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
 const LOGIN_DIR = path.join(FRONTEND_DIR, "login");
 const REGISTER_DIR = path.join(FRONTEND_DIR, "register");
+const DOWNLOAD_DIR = path.join(FRONTEND_DIR, "download");
+const DASH_DIR = path.join(FRONTEND_DIR, "dash");
+const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
+const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
 
 function buildDiscordAuthorizeUrl(pairId, purpose) {
   const state = signState(
@@ -67,6 +71,14 @@ function serveKeysVerify(req, res) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
+  // SEO Routes
+  app.get("/robots.txt", (req, res) => {
+    res.type("text/plain").sendFile(ROBOTS_PATH);
+  });
+  app.get("/sitemap.xml", (req, res) => {
+    res.type("application/xml").sendFile(SITEMAP_PATH);
+  });
+
   // 1) Host-based Domain Router
   app.use((req, res, next) => {
     const host = getCleanHost(req);
@@ -81,12 +93,12 @@ module.exports = function registerFrontendRoutes(app) {
         req.path === "/download" ||
         req.path === "/download.html"
       ) {
-        return res.sendFile(path.join(EUISS_DIR, "download.html"));
+        return res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
       }
       if (req.path === "/euxiss" || req.path === "/euxiss/index.html") {
         return res.sendFile(path.join(EUISS_DIR, "index.html"));
       }
-      return express.static(EUISS_DIR)(req, res, next);
+      return express.static(DOWNLOAD_DIR)(req, res, next);
     }
 
     // ==========================================
@@ -101,7 +113,7 @@ module.exports = function registerFrontendRoutes(app) {
         return res.sendFile(path.join(EUISS_DIR, "index.html"));
       }
       if (req.path === "/download" || req.path === "/download.html") {
-        return res.sendFile(path.join(EUISS_DIR, "download.html"));
+        return res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
       }
       if (req.path === "/keys/verify" || req.path === "/keys/complete") {
         return serveKeysVerify(req, res);
@@ -122,6 +134,9 @@ module.exports = function registerFrontendRoutes(app) {
         req.path === "/register/index.html"
       ) {
         return res.sendFile(path.join(REGISTER_DIR, "index.html"));
+      }
+      if (req.path.startsWith("/dash")) {
+        return res.sendFile(path.join(DASH_DIR, "index.html"));
       }
       if (req.path.startsWith("/euxiss/")) {
         return express.static(EUISS_DIR)(req, res, next);
@@ -154,7 +169,10 @@ module.exports = function registerFrontendRoutes(app) {
         return serveKeysPage(req, res);
       }
       if (req.path === "/download" || req.path === "/download.html") {
-        return res.sendFile(path.join(EUISS_DIR, "download.html"));
+        return res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
+      }
+      if (req.path.startsWith("/dash")) {
+        return res.sendFile(path.join(DASH_DIR, "index.html"));
       }
       if (req.path === "/euxiss" || req.path === "/euxiss/") {
         return res.sendFile(path.join(EUISS_DIR, "index.html"));
@@ -168,21 +186,29 @@ module.exports = function registerFrontendRoutes(app) {
   app.use("/euxiss", express.static(EUISS_DIR, { index: "index.html" }));
   app.use("/login", express.static(LOGIN_DIR, { index: "index.html" }));
   app.use("/register", express.static(REGISTER_DIR, { index: "index.html" }));
+  app.use("/dash", express.static(DASH_DIR, { index: "index.html" }));
+  app.use("/download", express.static(DOWNLOAD_DIR, { index: "download.html" }));
 
   app.get("/download", (req, res) => {
-    res.sendFile(path.join(EUISS_DIR, "download.html"));
+    res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
   });
   app.get("/download.html", (req, res) => {
-    res.sendFile(path.join(EUISS_DIR, "download.html"));
+    res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
+  });
+  app.get("/download/download", (req, res) => {
+    res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
+  });
+  app.get("/download/download.html", (req, res) => {
+    res.sendFile(path.join(DOWNLOAD_DIR, "download.html"));
+  });
+  app.get("/dash", (req, res) => {
+    res.sendFile(path.join(DASH_DIR, "index.html"));
+  });
+  app.get("/dash/index.html", (req, res) => {
+    res.sendFile(path.join(DASH_DIR, "index.html"));
   });
   app.get("/euxiss", (req, res) => {
     res.sendFile(path.join(EUISS_DIR, "index.html"));
-  });
-  app.get("/download/download", (req, res) => {
-    res.sendFile(path.join(EUISS_DIR, "download.html"));
-  });
-  app.get("/download/download.html", (req, res) => {
-    res.sendFile(path.join(EUISS_DIR, "download.html"));
   });
 
   // All /keys/* paths serve the same keys SPA — verification is handled via API
