@@ -134,17 +134,26 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
       - --entrypoints.websecure.address=:443
       - --entrypoints.websecure.http.tls=true
+      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
       # Gateway listens on TCP_PORT (the notification-channel port handed to the
       # client in GetLoginData); keep it in sync with the published port below.
       - --entrypoints.gateway.address=:${TCP_PORT:-10300}
+      # Let's Encrypt ACME (HTTP-01 challenge)
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
+      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
+      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
+      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
     ports:
       - "80:80"
       - "443:443"
       - "${TCP_PORT:-10300}:${TCP_PORT:-10300}"   # TCP gateway (raw AES passthrough)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
 
   redis:
     image: redis:7-alpine
@@ -202,7 +211,9 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-localhost}`) || Host(`${CDN_DOMAIN:-cdn.11-eleven.xyz}`)
-      - traefik.http.routers.live.entrypoints=web,websecure
+      - traefik.http.routers.live.entrypoints=websecure
+      - traefik.http.routers.live.tls=true
+      - traefik.http.routers.live.tls.certresolver=letsencrypt
       - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
 
   login:
@@ -396,3 +407,4 @@ volumes:
   pgdata:
   redisdata:
   mongodata:
+  letsencrypt:
