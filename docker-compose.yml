@@ -205,6 +205,9 @@ services:
     ports:
       - "${LIVE_PORT:-19134}:${LIVE_PORT:-19134}"
     volumes:
+      - ./src:/app/src:ro
+      - ./protocol:/app/protocol:ro
+      - ./cdn:/app/cdn:ro
       - ./src/routes/version.js:/app/src/routes/version.js
     deploy:
       replicas: ${LIVE_REPLICAS:-1}
