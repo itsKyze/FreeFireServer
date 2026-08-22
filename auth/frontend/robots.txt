@@ -9,6 +9,6 @@ Allow: /dash
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://auth.11-eleven.xyz/sitemap.xml
 Sitemap: https://euxiss.11-eleven.xyz/sitemap.xml
+Sitemap: https://auth.11-eleven.xyz/sitemap.xml
 Sitemap: https://download.11-eleven.xyz/sitemap.xml

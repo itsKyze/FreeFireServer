@@ -14,6 +14,7 @@ const DOWNLOAD_DIR = path.join(FRONTEND_DIR, "download");
 const DASH_DIR = path.join(FRONTEND_DIR, "dash");
 const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
+const EUXISS_SITEMAP_PATH = path.join(FRONTEND_DIR, "euxiss-sitemap.xml");
 
 function resolvePage(fallbackPath) {
   return fallbackPath;
@@ -75,11 +76,16 @@ function serveKeysVerify(req, res) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
-  // SEO Routes
+  // SEO Routes — domain-aware sitemap
   app.get("/robots.txt", (req, res) => {
     res.type("text/plain").sendFile(ROBOTS_PATH);
   });
   app.get("/sitemap.xml", (req, res) => {
+    const host = getCleanHost(req);
+    // Serve domain-specific sitemap for euxiss.11-eleven.xyz
+    if (host === "euxiss.11-eleven.xyz" || host.startsWith("euxiss.")) {
+      return res.type("application/xml").sendFile(EUXISS_SITEMAP_PATH);
+    }
     res.type("application/xml").sendFile(SITEMAP_PATH);
   });
 
