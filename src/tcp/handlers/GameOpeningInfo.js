@@ -118,11 +118,11 @@ const RANKING_LEVEL_LIMITS = [
 // Game mode names translation list
 const GAME_MODE_NAMES = [
   { mode_id: 1, language: "en", translation: "BR Ranked" },
-  { mode_id: 1, language: "ar", translation: "باتل رويال - مصنف" },
+  { mode_id: 1, language: "ar", translation: "Battle Royale - Classified" },
   { mode_id: 15, language: "en", translation: "CS Ranked" },
-  { mode_id: 15, language: "ar", translation: "كلاش سكواد - مصنف" },
+  { mode_id: 15, language: "ar", translation: "Clash Squad - Classified" },
   { mode_id: 23, language: "en", translation: "Training Grounds" },
-  { mode_id: 23, language: "ar", translation: "منطقة التدريب" },
+  { mode_id: 23, language: "ar", translation: "Training area" },
 ];
 
 function handler(reqObj, ctx) {
