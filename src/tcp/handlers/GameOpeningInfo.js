@@ -19,7 +19,7 @@ const CDN = (config.domains && config.domains.cdn) || "https://cdn.11-eleven.xyz
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
 // NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
 // confirmed spawn coordinates. Visual banners are set via visual_map independently.
-// Currently open game modes strictly restricted to BR Ranked and CS Ranked
+// Currently open game modes strictly restricted to BR Ranked, CS Ranked and Training Grounds
 const OPEN_MODES = [
   // BR Ranked - Bermuda (1001)
   {
@@ -39,7 +39,7 @@ const OPEN_MODES = [
     language: "en",
     limited_count: 0,
     tag: 1,
-    difficulty: "1",
+    difficulty: "0",
     player_count_limit: "1;2;4",
     visual_map: `${CDN}/assets/maps/br_ranked.png`,
   },
@@ -61,7 +61,7 @@ const OPEN_MODES = [
     language: "en",
     limited_count: 0,
     tag: 2,
-    difficulty: "1",
+    difficulty: "0",
     player_count_limit: "1;2;4",
     visual_map: `${CDN}/assets/maps/cs_ranked.png`,
   },
@@ -83,8 +83,8 @@ const OPEN_MODES = [
     language: "en",
     limited_count: 0,
     tag: 4,
-    difficulty: "1",
-    player_count_limit: "1",
+    difficulty: "0",
+    player_count_limit: "1;2;4",
     visual_map: `${CDN}/assets/maps/lone_wolf.png`,
   },
 ];

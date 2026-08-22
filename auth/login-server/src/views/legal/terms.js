@@ -140,7 +140,7 @@ const HTML = `<!doctype html>
     </div>
   </div>
 </body>
-</html>\`;
+</html>`;
 
 module.exports = function renderTerms() {
   return HTML;

@@ -144,7 +144,7 @@ const HTML = `<!doctype html>
     </div>
   </div>
 </body>
-</html>\`;
+</html>`;
 
 module.exports = function renderPrivacy() {
   return HTML;
