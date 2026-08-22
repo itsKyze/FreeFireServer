@@ -1,15 +1,63 @@
 'use strict';
 
-// Verbatim copy of the fake unavailability page from the original Flask
-// server. Returned by /dialog/oauth when the caller does not provide the
-// expected client_id or redirect_uri, hiding the endpoint from casual
-// scans.
+// Restyled 503 error page matching EUXISS light design system
 const HTML = `<!DOCTYPE html>
-<html>
-<head><title>503 Service Unavailable</title></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>SERVICE UNAVAILABLE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --paper: #fafafa;
+      --ink: #262626;
+      --ink-mute: #595959;
+      --bone: #ffffff;
+      --line: #d9d9d9;
+      --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+    }
+    html, body {
+      min-height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .page-wrap {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 20px;
+    }
+    .card {
+      width: 100%; max-width: 440px;
+      background: var(--bone);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 48px 32px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    h1 {
+      font-size: 32px; font-weight: 700; color: var(--ink);
+      margin-bottom: 12px;
+    }
+    p {
+      font-size: 14px; line-height: 1.65;
+      color: var(--ink-mute); margin-bottom: 0;
+    }
+  </style>
+</head>
 <body>
-<h1>503 Service Unavailable</h1>
-<p>No server is available to handle this request.</p>
+  <div class="page-wrap">
+    <div class="card">
+      <h1>503 Service Unavailable</h1>
+      <p>No server is available to handle this request.</p>
+    </div>
+  </div>
 </body>
 </html>`;
 

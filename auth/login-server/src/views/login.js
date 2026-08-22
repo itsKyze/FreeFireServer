@@ -13,139 +13,117 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
   <title>EUXISS SERVER — Access Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --bg: #07060d;
-      --glass: rgba(20, 15, 34, 0.72);
-      --glass-border: rgba(0, 248, 185, 0.24);
-      --cyan: #00f8b9;
-      --success: #00f8b9;
-      --text: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.72);
-      --text-dim: rgba(255, 255, 255, 0.48);
+      --paper: #fafafa;
+      --paper-warm: #f5f5f5;
+      --paper-dark: #f0f0f0;
+      --ink: #262626;
+      --ink-soft: #434343;
+      --ink-mute: #595959;
+      --ink-faint: #8c8c8c;
+      --coral: #00f8b9;
+      --coral-soft: #4effcb;
+      --bone: #ffffff;
+      --line: #d9d9d9;
+      --line-soft: #f0f0f0;
+      --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+      --success: #22c55e;
     }
     html, body {
       min-height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
       overflow-x: hidden;
-    }
-    .ambient-canvas {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-    }
-    .orb {
-      position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.25;
-    }
-    .orb-1 {
-      width: 500px; height: 500px; top: -100px; left: 50%; transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(0, 248, 185, 0.6) 0%, rgba(124, 58, 237, 0.3) 60%, transparent 75%);
-    }
-    .orb-2 {
-      width: 400px; height: 400px; bottom: -80px; right: 10%;
-      background: radial-gradient(circle, rgba(124, 58, 237, 0.7) 0%, rgba(0, 248, 185, 0.2) 60%, transparent 75%);
-    }
-    .bg-grid {
-      position: fixed; inset: 0; z-index: 1; pointer-events: none;
-      background-image: 
-        linear-gradient(rgba(0, 248, 185, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 248, 185, 0.035) 1px, transparent 1px);
-      background-size: 52px 52px;
+      -webkit-font-smoothing: antialiased;
     }
     .page-wrap {
       position: relative; z-index: 10; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 32px 20px;
+      padding: 40px 20px;
     }
     .card {
       width: 100%; max-width: 440px;
-      background: var(--glass);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--glass-border);
-      border-radius: 22px;
-      padding: 34px 34px 30px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 40px rgba(0, 248, 185, 0.1);
+      background: var(--bone);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 40px 32px;
+      box-shadow: var(--shadow);
       text-align: center;
     }
     .logo-box {
-      width: 68px; height: 68px; border-radius: 20px;
-      background: linear-gradient(135deg, rgba(25, 18, 42, 0.95), rgba(12, 10, 22, 0.95));
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4), 0 0 30px rgba(0, 248, 185, 0.2);
+      width: 68px; height: 68px; border-radius: 12px;
+      background: var(--paper-dark);
+      border: 1px solid var(--line);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
       display: flex; align-items: center; justify-content: center;
       margin: 0 auto 16px;
     }
     .brand-tag {
       font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px; font-weight: 700; letter-spacing: 4px;
-      text-transform: uppercase; color: var(--cyan); margin-bottom: 8px;
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--coral); margin-bottom: 8px;
     }
     .title {
       font-family: 'Outfit', sans-serif;
-      font-size: 26px; font-weight: 700; letter-spacing: -0.5px;
-      background: linear-gradient(90deg, #ffffff 0%, #d8fbf2 45%, var(--cyan) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 6px;
+      font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+      color: var(--ink); margin-bottom: 4px;
     }
     .sub {
-      font-size: 13px; color: rgba(255,255,255,0.65); margin-bottom: 18px;
+      font-size: 14px; color: var(--ink-mute); margin-bottom: 20px;
     }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.3);
       color: var(--success); padding: 6px 14px; border-radius: 999px;
-      font-size: 12px; font-weight: 500; margin-bottom: 20px;
+      font-size: 12px; font-weight: 500; margin-bottom: 24px;
     }
     .pulse-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+      box-shadow: 0 0 8px var(--success);
     }
     .desc {
-      font-size: 13.5px; line-height: 1.65; color: var(--text-muted); margin-bottom: 22px;
+      font-size: 14px; line-height: 1.65; color: var(--ink-mute); margin-bottom: 24px;
     }
     .btn-discord {
       display: flex; align-items: center; justify-content: center; gap: 12px;
       width: 100%; height: 52px;
       background: linear-gradient(135deg, #5865f2 0%, #4752c4 100%);
-      border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 14px;
+      border: none; border-radius: 10px;
       color: #fff; font-size: 15px; font-weight: 600; text-decoration: none;
       box-shadow: 0 10px 24px rgba(88, 101, 242, 0.28);
       transition: all 0.25s ease;
+      cursor: pointer;
     }
     .btn-discord:hover {
-      transform: translateY(-1.5px); filter: brightness(1.08);
+      transform: translateY(-2px); filter: brightness(1.08);
       box-shadow: 0 14px 30px rgba(88, 101, 242, 0.38);
     }
     .waiting {
-      margin-top: 16px; display: flex; align-items: center; justify-content: center;
-      gap: 10px; color: var(--text-dim); font-size: 13px;
+      margin-top: 18px; display: flex; align-items: center; justify-content: center;
+      gap: 10px; color: var(--ink-mute); font-size: 13px;
     }
     #spinner {
       width: 14px; height: 14px; border-radius: 50%;
-      border: 2px solid rgba(0, 248, 185, 0.2); border-top-color: var(--cyan);
+      border: 2px solid var(--line); border-top-color: var(--coral);
       animation: spin 0.9s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .status.error { color: #f87171; }
+    .status.error { color: #ef4444; }
     .privacy {
-      font-size: 11.5px; line-height: 1.6; color: var(--text-dim); margin-top: 18px;
+      font-size: 12px; line-height: 1.6; color: var(--ink-faint); margin-top: 20px;
     }
     .disc {
-      text-align: center; margin-top: 22px; font-size: 11px; color: rgba(255, 255, 255, 0.35);
+      text-align: center; margin-top: 24px; font-size: 12px; color: var(--ink-faint);
       max-width: 420px;
     }
-    .disc strong { color: rgba(255, 255, 255, 0.55); }
+    .disc strong { color: var(--ink-mute); }
   </style>
 </head>
 <body data-pair-id="${pair}">
-  <div class="ambient-canvas" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
-  <div class="bg-grid" aria-hidden="true"></div>
-
   <div class="page-wrap">
     <div class="card">
       <div class="logo-box">
