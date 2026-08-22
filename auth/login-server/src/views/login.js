@@ -6,11 +6,11 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
   const href = escapeHtml(discordAuthorizeUrl);
   const pair = escapeHtml(pairId);
   return `<!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>EUXISS SERVER — Portal de Acceso</title>
+  <title>EUXISS SERVER — Access Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -174,16 +174,16 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
 
       <div class="waiting">
         <div id="spinner"></div>
-        <div id="status" class="status">Esperando inicio de sesión&hellip;</div>
+        <div id="status" class="status">Waiting for login&hellip;</div>
       </div>
 
       <p class="privacy">
-        Solo leemos tu nombre y si tu correo está confirmado. No podemos ver tus mensajes ni escribir por ti.
+        We only read your username and whether your email is verified. We cannot see your messages or post on your behalf.
       </p>
     </div>
 
     <p class="disc">
-      Este es un proyecto comunitario independiente. No está afiliado a <strong>Garena</strong> ni a <strong>Free Fire</strong>.
+      This is an independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
     </p>
   </div>
 

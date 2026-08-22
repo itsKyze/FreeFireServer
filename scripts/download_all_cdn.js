@@ -115,7 +115,7 @@ async function downloadBundleAssets(baseRelPath, fileinfoText) {
     tasks.push(filename);
   }
 
-  console.log(`  📦 وجدنا ${tasks.length} ملف داخل ${baseRelPath} ... جاري التحميل`);
+  console.log(`  📦 Found ${tasks.length} files in ${baseRelPath} ... Downloading`);
 
   let completed = 0;
   await runWithPool(tasks, CONCURRENCY, async (filename) => {
@@ -124,16 +124,16 @@ async function downloadBundleAssets(baseRelPath, fileinfoText) {
     const res = await downloadFile(fileUrl, dest);
     completed++;
     if (completed % 10 === 0 || completed === tasks.length) {
-      process.stdout.write(`\r  ⏳ تقدم التحميل: ${completed}/${tasks.length} (${Math.round((completed/tasks.length)*100)}%)`);
+      process.stdout.write(`\r  ⏳ Download progress: ${completed}/${tasks.length} (${Math.round((completed/tasks.length)*100)}%)`);
     }
   });
-  console.log('\n  ✅ اكتملت هذه الحزمة.');
+  console.log('\n  ✅ Bundle complete.');
 }
 
 // Scan and download main game versions (e.g. 1.50.0 to 1.99.9)
 async function scanAndDownloadGameVersions(majorMin = 50, majorMax = 95) {
   console.log('\n========================================');
-  console.log('🔍 البحث عن جميع نسخ اللعبة (Main Versions)');
+  console.log('🔍 Scanning for Game Versions (Main Versions)');
   console.log('========================================');
 
   for (let major = majorMin; major <= majorMax; major++) {
@@ -144,7 +144,7 @@ async function scanAndDownloadGameVersions(majorMin = 50, majorMax = 95) {
 
       const check = await httpFetch(fileinfoUrl);
       if (check.status === 200 && check.body && check.body.length > 0) {
-        console.log(`\n🎉 تم العثور على النسخة: [ ${ver} ]!`);
+        console.log(`\n🎉 Found version: [ ${ver} ]!`);
         // Save fileinfo locally
         const infoDest = path.join(LOCAL_ROOT, relPath, 'fileinfo');
         fs.mkdirSync(path.dirname(infoDest), { recursive: true });
@@ -166,18 +166,18 @@ async function scanAndDownloadGameVersions(majorMin = 50, majorMax = 95) {
 // Scan and download optional resource packages
 async function scanAndDownloadOptionalPackages(maxVersionNumber = 350) {
   console.log('\n========================================');
-  console.log('🔍 البحث عن حزم الموارد الاختيارية (Optional Packages)');
+  console.log('🔍 Scanning for Optional Resource Packages');
   console.log('========================================');
 
   for (const pkg of OPTIONAL_PACKAGES) {
-    console.log(`\n🔎 جاري فحص الحزمة: ${pkg}...`);
+    console.log(`\n🔎 Checking package: ${pkg}...`);
     for (let v = 1; v <= maxVersionNumber; v++) {
       const relPath = `android/optional/${pkg}/${v}`;
       const fileinfoUrl = `${CDN_BASE}${relPath}/fileinfo`;
 
       const check = await httpFetch(fileinfoUrl);
       if (check.status === 200 && check.body && check.body.length > 0) {
-        console.log(`  ✨ متوفرة: ${pkg} (إصدار ${v})`);
+        console.log(`  ✨ Available: ${pkg} (version ${v})`);
         const infoDest = path.join(LOCAL_ROOT, relPath, 'fileinfo');
         fs.mkdirSync(path.dirname(infoDest), { recursive: true });
         fs.writeFileSync(infoDest, check.body);
@@ -191,19 +191,19 @@ async function scanAndDownloadOptionalPackages(maxVersionNumber = 350) {
 async function main() {
   console.log('==============================================');
   console.log('🌐 Free Fire Comprehensive CDN Downloader Tool');
-  console.log(`📡 CDN المصدر: ${CDN_BASE}`);
-  console.log(`📂 مسار الحفظ المحلي: ${LOCAL_ROOT}`);
+  console.log(`📡 CDN Source: ${CDN_BASE}`);
+  console.log(`📂 Local Target Path: ${LOCAL_ROOT}`);
   console.log('==============================================');
 
-  // 1. Scan game versions (يمكنك تغيير مدى النسخ من هنا)
-  // نبحث في النطاق من 1.60.0 إلى 1.80.9 (أشهر نسخ السيرفرات الخاصة)
+  // 1. Scan game versions (customizable range)
+  // Scans in the range of 1.60.0 to 1.80.9 (most popular versions for private servers)
   await scanAndDownloadGameVersions(60, 80);
 
   // 2. Scan optional packages
   await scanAndDownloadOptionalPackages(300);
 
   console.log('\n==============================================');
-  console.log('🎊 اكتمل فحص وتحميل جميع النسخ بنجاح!');
+  console.log('🎊 Scan and download of all versions completed successfully!');
   console.log('==============================================');
 }
 
