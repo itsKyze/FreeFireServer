@@ -3624,55 +3624,125 @@
 
       .cap-visual {
         position: relative;
-        aspect-ratio: 1500 / 928;
+        aspect-ratio: 16 / 10;
         overflow: hidden;
-        transform: scale(1.1);
-        transform-origin: center;
+        border-radius: 24px;
+        background: transparent;
       }
 
       .cap-frame {
         position: absolute;
         inset: 0;
         transform: translateY(100%);
-        transition: transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+        transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
         will-change: transform;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4px;
       }
 
       .cap-frame.is-active {
         transform: translateY(0);
       }
 
-      .cap-frame img {
+      .cap-frame-card {
         width: 100%;
         height: 100%;
-        object-fit: contain;
-        display: block;
+        background: radial-gradient(circle at 80% 20%, #152b21 0%, #0d1612 60%, #060908 100%);
+        border: 1px solid rgba(0, 248, 185, 0.25);
+        border-radius: 20px;
+        padding: clamp(20px, 2.5vw, 36px);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 30px rgba(0, 248, 185, 0.06);
+        position: relative;
+        overflow: hidden;
       }
 
-      .cap-frame[data-cap-frame="3"] img {
-        transform: translate(5px);
-      }
-
-      .cap-frame-caption {
+      .cap-frame-card:before {
+        content: "";
         position: absolute;
-        top: 11.4%;
-        left: 20.5%;
-        right: 5%;
-        transform: translateY(-50%);
-        z-index: 2;
-        color: var(--ink);
-        font-weight: 600;
-        font-size: clamp(11px, 1.15vw, 18px);
-        line-height: 1.35;
-        letter-spacing: -0.01em;
+        inset: 0;
+        background: radial-gradient(circle at 10% 90%, rgba(0, 248, 185, 0.12), transparent 50%);
         pointer-events: none;
       }
 
-      .cap-frame-text {
+      .cap-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .cap-card-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(0, 248, 185, 0.12);
+        border: 1px solid rgba(0, 248, 185, 0.3);
+        color: var(--coral, #00f8b9);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .cap-card-step-num {
+        font-family: var(--mono);
+        font-size: 26px;
+        font-weight: 900;
+        color: rgba(255, 255, 255, 0.2);
+      }
+
+      .cap-card-title {
+        font-family: var(--sans);
+        font-size: clamp(20px, 2.3vw, 28px);
+        font-weight: 800;
+        color: #ffffff;
+        margin: 10px 0 6px;
+        line-height: 1.15;
+      }
+
+      .cap-card-desc {
+        font-size: 14.5px;
+        color: rgba(255, 255, 255, 0.72);
+        line-height: 1.45;
+        margin: 0;
+      }
+
+      .cap-card-mockup {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-top: 12px;
         display: flex;
         flex-direction: column;
-        justify-content: center;
-        gap: 14px;
+        gap: 8px;
+      }
+
+      .cap-mockup-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+      }
+
+      .cap-mockup-label {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      .cap-mockup-val {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
+      .cap-mockup-val.highlight {
+        color: var(--coral, #00f8b9);
+        font-family: var(--mono);
+      }
         height: 100%;
         padding: clamp(28px, 4vw, 64px);
       }
@@ -9742,19 +9812,8 @@
                     <h2 class="display">
                       Get started on EUXISS server in 4 simple steps
                     </h2>
-                    <img
-                      class="cap-head-icon"
-                      src="/hero-icon-drag.svg"
-                      alt="Done 👌"
-                      width="252"
-                      height="300"
-                      draggable="false"
-                      data-drag-icon="true"
-                      decoding="async"
-                    />
                     <p class="lead lead-pipeline">
-                      Register Account → Generate Key → Download Game → Connect
-                      & Battle
+                      Register Account → Generate Key → Download Game → Connect &amp; Battle
                     </p>
                   </div>
                   <div class="cap-row">
@@ -9824,53 +9883,76 @@
                       </div>
                     </div>
                     <div class="cap-visual">
+                      <!-- Frame 0: Register -->
                       <div class="cap-frame is-active" data-cap-frame="0">
-                        <img
-                          src="/step-cards/step-1.webp?v=8"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="cap-frame-caption"
-                          >Sign up for a free player account in seconds with
-                          your email and password.</span
-                        >
+                        <div class="cap-frame-card" style="padding: 12px; display: flex; flex-direction: column;">
+                          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="display: flex; gap: 6px;">
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ffbd2e; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #27c93f; display: inline-block;"></span>
+                            </div>
+                            <span style="font-family: var(--mono); font-size: 11px; color: var(--coral, #00f8b9); background: rgba(0,248,185,0.1); padding: 2px 10px; border-radius: 999px;">auth.11-eleven.xyz/register</span>
+                            <span style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);">Step 01 · Register</span>
+                          </div>
+                          <div style="flex: 1; border-radius: 10px; overflow: hidden; margin-top: 8px;">
+                            <img src="steps/step1.png" alt="Register Page Screenshot" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;" />
+                          </div>
+                        </div>
                       </div>
+
+                      <!-- Frame 1: Access Keys -->
                       <div class="cap-frame" data-cap-frame="1">
-                        <img
-                          src="/step-cards/step-2.webp?v=8"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="cap-frame-caption"
-                          >Generate or redeem your individual server access key
-                          to authenticate your client.</span
-                        >
+                        <div class="cap-frame-card" style="padding: 12px; display: flex; flex-direction: column;">
+                          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="display: flex; gap: 6px;">
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ffbd2e; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #27c93f; display: inline-block;"></span>
+                            </div>
+                            <span style="font-family: var(--mono); font-size: 11px; color: var(--coral, #00f8b9); background: rgba(0,248,185,0.1); padding: 2px 10px; border-radius: 999px;">auth.11-eleven.xyz/keys</span>
+                            <span style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);">Step 02 · Generate Key</span>
+                          </div>
+                          <div style="flex: 1; border-radius: 10px; overflow: hidden; margin-top: 8px;">
+                            <img src="steps/step2.png" alt="Keys Portal Screenshot" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;" />
+                          </div>
+                        </div>
                       </div>
+
+                      <!-- Frame 2: Download APK -->
                       <div class="cap-frame" data-cap-frame="2">
-                        <img
-                          src="/step-cards/step-3.webp?v=7"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="cap-frame-caption"
-                          >Download the high-speed APK file directly to your
-                          Android device or PC emulator.</span
-                        >
+                        <div class="cap-frame-card" style="padding: 12px; display: flex; flex-direction: column;">
+                          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="display: flex; gap: 6px;">
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ffbd2e; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #27c93f; display: inline-block;"></span>
+                            </div>
+                            <span style="font-family: var(--mono); font-size: 11px; color: var(--coral, #00f8b9); background: rgba(0,248,185,0.1); padding: 2px 10px; border-radius: 999px;">download.11-eleven.xyz</span>
+                            <span style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);">Step 03 · Download</span>
+                          </div>
+                          <div style="flex: 1; border-radius: 10px; overflow: hidden; margin-top: 8px;">
+                            <img src="steps/step3.png" alt="Download APK Screenshot" style="width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;" />
+                          </div>
+                        </div>
                       </div>
+
+                      <!-- Frame 3: Launch & Battle -->
                       <div class="cap-frame" data-cap-frame="3">
-                        <img
-                          src="/step-cards/step-4.webp?v=9"
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span class="cap-frame-caption"
-                          >Connect to the EUXISS private server, join custom
-                          rooms, and dominate the battle!</span
-                        >
+                        <div class="cap-frame-card" style="padding: 12px; display: flex; flex-direction: column;">
+                          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="display: flex; gap: 6px;">
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ff5f56; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #ffbd2e; display: inline-block;"></span>
+                              <span style="width: 10px; height: 10px; border-radius: 50%; background: #27c93f; display: inline-block;"></span>
+                            </div>
+                            <span style="font-family: var(--mono); font-size: 11px; color: var(--coral, #00f8b9); background: rgba(0,248,185,0.1); padding: 2px 10px; border-radius: 999px;">EUXISS Game Server Live</span>
+                            <span style="font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.6);">Step 04 · Battle</span>
+                          </div>
+                          <div style="flex: 1; border-radius: 10px; overflow: hidden; margin-top: 8px; position: relative;">
+                            <img src="https://euxiss.github.io/resources/euxiss_baner.png" alt="EUXISS Server Banner" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
