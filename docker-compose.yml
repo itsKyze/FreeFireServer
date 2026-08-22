@@ -178,6 +178,13 @@ services:
             def do_HEAD(self): self.do_GET()
             def log_message(self, format, *args): pass
         HTTPServer(('', 8080), H).serve_forever()
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.notfound.rule=Host(`${TCP_PUBLIC_HOST:-gateway.11-eleven.xyz}`) || Host(`${MATCH_PUBLIC_HOST:-match.11-eleven.xyz}`)
+      - traefik.http.routers.notfound.entrypoints=web,websecure
+      - traefik.http.routers.notfound.tls=true
+      - traefik.http.routers.notfound.tls.certresolver=letsencrypt
+      - traefik.http.services.notfound.loadbalancer.server.port=8080
 
   redis:
 
