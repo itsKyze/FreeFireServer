@@ -59,7 +59,7 @@ async function handleGetLoginData(reqObj, ctx) {
     clan_id: (account.clan && account.clan.id) || 0,
     server_time: nowSecs(),
     noti_region: region,
-    role: account.role || 2, // 2 = Captain / Lobby Owner (shows Start button instead of Ready)
+    role: (account.role != null && account.role <= 1) ? account.role : 0,
     is_emulator: false,
     queue_position: 0,
     need_waiting_secs: 0,
