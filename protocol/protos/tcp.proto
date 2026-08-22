@@ -1424,6 +1424,14 @@ message GroupInfo {
   string region = 2;  // has default
   bool auto_group = 3;
   uint32 group_mode = 4;
+  // Field 5 is the team CAPTAIN / host account id. The reverse-engineered proto
+  // originally left this gap (every sibling team container — e.g. ClanWarMatchInfo
+  // team_id=1/captain_id=2/member_ids=3 — carries a top-level captain id, GroupInfo
+  // was the sole exception). The client identifies "am I the leader?" by comparing
+  // this id to its own account_id, NOT by GroupMemberInfo.role; without it every
+  // client renders the MEMBER view (READY button, no crown, mode-select locked),
+  // which is why cycling role 0/1/2/3 never produced the START/INICIAR lobby.
+  uint64 host_id = 5;
   repeated GroupMemberInfo members = 6;
   repeated uint32 map_ids = 7;
   uint32 game_mode = 8;
