@@ -5265,159 +5265,113 @@
       .work-stats-title {
         font-family: var(--sans);
         font-weight: 800;
-        font-size: 38px;
+        font-size: clamp(30px, 4vw, 42px);
         line-height: 1.1;
         letter-spacing: -0.02em;
         color: var(--ink);
-        margin: 0 238px 28px;
-      }
-
-      @media (max-width: 1024px) {
-        .work-stats-title {
-          margin: 0 clamp(20px, 9vw, 120px) 24px;
-        }
+        margin: 0 0 28px;
+        text-align: left;
       }
 
       .work-stats-grid {
         position: relative;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(3, 1fr);
         gap: 22px;
       }
 
-      .work-stat-card {
-        min-height: 208px;
-        padding: 28px;
-        border-radius: 18px;
-        background: var(--paper);
-        color: var(--ink);
-        text-decoration: none;
-        display: flex;
-        align-items: flex-end;
-        transform: rotate(var(--tilt, 0deg));
-        box-shadow: 0 28px 60px -42px #000000b8;
-        transition: transform 0.26s ease, box-shadow 0.26s ease;
+      @media (max-width: 960px) {
+        .work-stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
       }
 
-      .work-stat-card:hover {
-        transform: rotate(var(--tilt, 0deg)) translateY(-4px);
-        box-shadow: 0 36px 76px -42px #000000db;
+      @media (max-width: 600px) {
+        .work-stats-grid {
+          grid-template-columns: 1fr;
+        }
       }
 
-      .work-stat-card h3 {
-        margin: 0;
-        font-family: var(--sans);
-        font-size: clamp(34px, 4vw, 58px);
-        font-weight: 800;
-        line-height: 0.96;
-        letter-spacing: -0.028em;
-      }
-
-      .work-stat-card h3 span,
-      .work-stat-card h3 em {
-        display: block;
-      }
-
-      .work-stat-card h3 span {
-        color: var(--coral);
-        margin-bottom: 10px;
-        font-style: normal;
-      }
-
-      .work-stat-card h3 em {
-        color: var(--ink);
-        font-style: normal;
-      }
-
-      .work-stat-card-cta {
-        background: var(--coral);
-      }
-
-      .work-stat-card-cta h3 span,
-      .work-stat-card-cta h3 em {
-        color: var(--ink);
-      }
-
-      .work-stats-grid .work-img-card {
-        position: relative;
-        min-height: 0;
-        padding: 0;
-        overflow: hidden;
-        aspect-ratio: 1400 / 948;
-        align-items: stretch;
-        background: #141414;
-      }
-
-      .work-img-card img {
-        position: absolute;
-        inset: 0;
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      .work-img-card .work-stat-overlay {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 2;
-        margin: 0;
-        padding: clamp(18px, 1.9vw, 28px);
+      .stat-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 20px;
+        padding: 34px 28px;
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        justify-content: center;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+        position: relative;
+        text-decoration: none;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+        border-color: rgba(0, 248, 185, 0.5);
+      }
+
+      .stat-card .stat-num {
         font-family: var(--sans);
-        font-weight: 800;
-        line-height: 0.98;
-        letter-spacing: -0.028em;
-        background: linear-gradient(180deg, #0f0f0f00 34%, #0f0f0fc2);
+        font-size: clamp(32px, 3.5vw, 44px);
+        font-weight: 900;
+        color: var(--coral, #00f8b9);
+        text-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
       }
 
-      .work-img-card .work-stat-overlay span {
-        display: block;
-        font-size: clamp(34px, 4vw, 58px);
-        color: var(--coral);
-        text-shadow: 0 2px 16px rgba(0, 0, 0, 0.5);
+      .stat-card .stat-label {
+        font-family: var(--sans);
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink-soft, #555);
+        margin-top: 10px;
+        line-height: 1.4;
       }
 
-      .work-img-card .work-stat-overlay em {
-        display: block;
-        font-style: normal;
-        font-size: clamp(18px, 1.9vw, 26px);
-        color: var(--paper);
-        text-shadow: 0 1px 12px rgba(0, 0, 0, 0.62);
+      .stat-card-cta {
+        background: #0f1714;
+        border: 1px solid rgba(0, 248, 185, 0.35);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15), 0 0 20px rgba(0, 248, 185, 0.08);
       }
 
-      .work-img-card .work-card-arrow {
+      .stat-card-cta:hover {
+        background: #14201c;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22), 0 0 30px rgba(0, 248, 185, 0.2);
+        border-color: var(--coral, #00f8b9);
+      }
+
+      .stat-card-cta .stat-num {
+        color: var(--coral, #00f8b9);
+      }
+
+      .stat-card-cta .stat-label {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .stat-card-cta .stat-arrow {
         position: absolute;
-        top: 14px;
-        right: 14px;
-        z-index: 3;
-        width: 30px;
-        height: 30px;
+        top: 20px;
+        right: 20px;
+        width: 32px;
+        height: 32px;
         border-radius: 50%;
-        display: inline-flex;
+        background: var(--coral, #00f8b9);
+        color: #0f1714;
+        display: flex;
         align-items: center;
         justify-content: center;
-        background: #ffffffeb;
-        border: 1px solid rgba(21, 20, 15, 0.12);
-        color: var(--ink);
-        box-shadow: 0 4px 12px -4px #0006;
-        transition: background 0.18s ease, border-color 0.18s ease,
-          color 0.18s ease;
-        pointer-events: none;
+        transition: transform 0.2s ease;
       }
 
-      .work-img-card:hover .work-card-arrow {
-        background: var(--coral);
-        border-color: var(--coral);
-        color: #fff;
+      .stat-card-cta:hover .stat-arrow {
+        transform: translate(2px, -2px);
       }
 
-      .work-img-card .work-card-arrow svg {
-        width: 12px;
+      .stat-card-cta .stat-arrow svg {
+        width: 14px;
         height: 12px;
         stroke: currentColor;
         fill: none;
@@ -5930,48 +5884,31 @@
         width: 100%;
         max-width: 1080px;
         margin: clamp(28px, 4vw, 56px) auto 0;
-        border-radius: 24px;
+        padding: clamp(48px, 6vw, 72px) clamp(24px, 4vw, 56px);
+        border-radius: 28px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         align-items: center;
+        text-align: center;
+        background: radial-gradient(ellipse at 50% 0%, #152b21 0%, #0d1612 55%, #070908 100%);
+        border: 1px solid rgba(0, 248, 185, 0.28);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25), 0 0 50px rgba(0, 248, 185, 0.1);
       }
 
       .cta-dance:before {
         content: "";
         position: absolute;
         inset: 0;
-        background: center / cover no-repeat;
-        z-index: 0;
-      }
-
-      .cta-dance.precise-bg-in:before {
-        background-image: url(/cta-bg.webp?v=3);
-      }
-
-      .cta-window {
-        position: relative;
-        z-index: 1;
-        order: 1;
-        margin-top: clamp(20px, 3.5vw, 52px);
-        width: 82.4%;
-        height: auto;
-        aspect-ratio: 2.47;
-        object-fit: cover;
-        object-position: top center;
-        border-radius: 14px 14px 0 0;
-        box-shadow: 0 36px 70px -30px #14141480;
+        background: radial-gradient(circle at 50% 0%, rgba(0, 248, 185, 0.15), transparent 60%);
         pointer-events: none;
-      }
-
-      .cta-window[data-reveal] {
-        translate: 0 96px;
+        z-index: 0;
       }
 
       .cta-dance-inner {
         position: relative;
         z-index: 2;
-        padding: clamp(14px, 2.4vw, 32px) clamp(28px, 5vw, 64px) 0;
+        max-width: 720px;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -5980,25 +5917,65 @@
 
       .cta-dance-inner .display {
         margin-top: 0;
+        color: #ffffff;
+        font-size: clamp(30px, 4.2vw, 44px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
       }
 
-      .cta-dance-inner .display,
       .cta-dance-inner .lead {
-        color: #fff;
+        color: rgba(255, 255, 255, 0.72);
+        font-size: 17px;
+        font-weight: 500;
+        margin: 12px 0 28px;
       }
 
-      .cta-dance-inner .lead {
-        font-size: 19px;
+      .cta-dance-inner .cta-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 0;
+      }
+
+      .cta-dance-inner .btn-primary {
+        background: var(--coral, #00f8b9);
+        color: #0d1612;
+        border: 1px solid var(--coral, #00f8b9);
+        font-weight: 700;
+        box-shadow: 0 0 20px rgba(0, 248, 185, 0.25);
+      }
+
+      .cta-dance-inner .btn-primary:hover {
+        background: #33ffcc;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 24px rgba(0, 248, 185, 0.4);
+      }
+
+      .cta-dance-inner .btn-secondary {
+        background: #ffffff;
+        color: #0d1612;
+        border: 1px solid #ffffff;
         font-weight: 700;
       }
 
+      .cta-dance-inner .btn-secondary:hover {
+        background: #f0f0f0;
+        transform: translateY(-2px);
+      }
+
       .cta-dance-inner .btn-ghost {
-        color: #fff;
-        border-color: #fff9;
+        color: #ffffff;
+        border-color: rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.08);
       }
 
       .cta-dance-inner .btn-ghost:hover {
-        background: #ffffff1f;
+        background: rgba(255, 255, 255, 0.18);
+        border-color: #ffffff;
+        transform: translateY(-2px);
       }
 
       .official-strip {
@@ -9475,23 +9452,7 @@
         </header>
       </div>
       <section class="hero" id="top" data-od-id="hero">
-        <img
-          class="hero-bg"
-          src="/hero-home-1440.webp?v=3"
-          srcset="
-            /hero-home-960.webp?v=3   960w,
-            /hero-home-1440.webp?v=3 1440w,
-            /hero-home-1920.webp?v=3 1920w,
-            /hero-home-2880.webp?v=3 2880w
-          "
-          sizes="100vw"
-          width="2880"
-          height="2608"
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          decoding="async"
-        />
+
         <div class="container hero-grid">
           <div class="hero-copy">
             <h1 class="hero-title" data-reveal="true">
@@ -9919,364 +9880,8 @@
           </div>
         </div>
       </section>
-      <section class="labs" id="labs" data-od-id="labs">
-        <div class="container">
-          <div class="labs-head">
-            <div data-reveal="true">
-              <h2 class="display">Access Portals &amp; <em>Services</em></h2>
-              <p class="labs-lead">
-                Everything you need in one unified ecosystem — download the game
-                client, manage access keys, authenticate, and connect with
-                players seamlessly.
-              </p>
-              <div
-                class="cta-pair"
-                style="justify-content: center; margin-top: 20px"
-              >
-                <a
-                  class="btn btn-ghost"
-                  href="https://auth.11-eleven.xyz/keys"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Access Keys Portal
-                  <span class="arrow"
-                    ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span
-                  >
-                </a>
-                <a
-                  class="btn btn-primary"
-                  href="https://download.11-eleven.xyz"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <span class="arrow"
-                    ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span
-                  >
-                  Download Game
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="lab-stage" data-reveal="true" data-precise-bg="true">
-            <img
-              class="lab-artifact"
-              data-lab-artifact="true"
-              alt=""
-              decoding="async"
-            />
-            <video
-              class="lab-artifact lab-artifact-video"
-              data-lab-video="true"
-              muted=""
-              loop=""
-              playsinline=""
-              preload="metadata"
-              aria-hidden="true"
-            ></video>
-            <div class="lab-dock" data-lab-dock="true" data-reveal="true">
-              <a
-                class="lab-dock-item"
-                href="/plugins/templates/prototype/"
-                data-dock-item="true"
-                data-preview-src="/lab-cards/prototype.webp?v=5"
-                data-preview-title="Prototype"
-                aria-label="Prototype"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">Prototype</span>
-              </a>
-              <a
-                class="lab-dock-item"
-                href="/plugins/templates/live-artifact/"
-                data-dock-item="true"
-                data-preview-src="/lab-cards/live-artifact.webp?v=3"
-                data-preview-title="Live Artifact"
-                aria-label="Live Artifact"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">Live Artifact</span>
-              </a>
-              <a
-                class="lab-dock-item"
-                href="/plugins/templates/deck/"
-                data-dock-item="true"
-                data-preview-src="/lab-cards/slides.png?v=5"
-                data-preview-title="Slides"
-                aria-label="Slides"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">Slides</span>
-              </a>
-              <a
-                class="lab-dock-item active"
-                href="/plugins/templates/image/"
-                data-dock-item="true"
-                data-preview-src="/lab-cards/quest.webp?v=1"
-                data-preview-wide=""
-                data-preview-title="Image"
-                aria-label="Image"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">Image</span>
-              </a>
-              <a
-                class="lab-dock-item"
-                href="/plugins/templates/hyperframes/"
-                data-dock-item="true"
-                data-preview-video="/lab-hyperframes.mp4"
-                data-preview-title="HyperFrames"
-                aria-label="HyperFrames"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">HyperFrames</span>
-              </a>
-              <a
-                class="lab-dock-item"
-                href="/plugins/templates/video/"
-                data-dock-item="true"
-                data-preview-video="/lab-video.mp4"
-                data-preview-title="Video"
-                aria-label="Video"
-              >
-                <span class="lab-dock-icon" aria-hidden="true"></span>
-                <span class="lab-dock-label">Video</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="method" data-od-id="method">
-        <div class="container">
-          <div class="method-head">
-            <div data-reveal="true">
-              <h2 class="display" style="margin-top: 0">
-                Plug in 21+ coding agents, zero config
-              </h2>
-            </div>
-            <div class="right" data-reveal="right">
-              <p>
-                Every stage is iterative, visual, and research-driven —
-                composable files, not opaque prompts.
-              </p>
-            </div>
-            <a
-              class="btn btn-ghost method-link"
-              href="/agents/"
-              style="margin-top: 16px"
-              data-reveal="true"
-            >
-              Browse all 21+ agents
-              <span class="arrow">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </span>
-            </a>
-          </div>
-          <div
-            class="falling-text"
-            data-falling-text="true"
-            data-trigger="scroll"
-            data-gravity="0.9"
-            data-stiffness="0.9"
-          >
-            <div class="falling-text-target">
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/claude.svg"
-                  alt="Claude"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/codex.svg"
-                  alt="Codex"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/gemini.svg"
-                  alt="Gemini"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/cursor-agent.svg"
-                  alt="Cursor"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/copilot.svg"
-                  alt="GitHub Copilot"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/opencode.svg"
-                  alt="OpenCode"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/devin.png"
-                  alt="Devin"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/hermes.svg"
-                  alt="Hermes"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/pi.svg"
-                  alt="Pi"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/kimi.svg"
-                  alt="Kimi"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/kiro.svg"
-                  alt="Kiro"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/qwen.svg"
-                  alt="Qwen"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/grok-build.svg"
-                  alt="Grok"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/deepseek.svg"
-                  alt="DeepSeek"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/qoder.svg"
-                  alt="Qoder"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/amr.svg"
-                  alt="AMR"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/kilo.svg"
-                  alt="Kilo"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/aider.png"
-                  alt="Aider"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/trae-cli.png"
-                  alt="Trae"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/vibe.svg"
-                  alt="Mistral Vibe"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/mimo.svg"
-                  alt="MiMo"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/antigravity.svg"
-                  alt="Antigravity"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-              <span class="falling-word falling-chip">
-                <img
-                  src="/agent-icons/reasonix.svg"
-                  alt="Reasonix"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </span>
-            </div>
-            <div class="falling-text-canvas" aria-hidden="true"></div>
-            <img
-              class="falling-text-reveal"
-              src="/method-coding-agent.png"
-              alt="21+ Coding Agent"
-              data-falling-reveal="true"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        </div>
-      </section>
+
+
       <section class="testimonial" data-od-id="testimonial">
         <div class="container">
           <div class="testimonial-grid with-globe">
@@ -10333,326 +9938,48 @@
           </div>
         </div>
       </section>
-      <section class="tight" data-od-id="work">
-        <h2 class="work-stats-title" data-reveal="true">
-          EUXISS Server in Numbers
-        </h2>
-        <div class="work">
+      <section class="tight" data-od-id="work" style="padding: 50px 0;">
+        <div class="container">
+          <h2 class="work-stats-title" data-reveal="true">
+            EUXISS Server in Numbers
+          </h2>
           <div class="work-stats-grid" data-reveal="true">
-            <div
-              class="work-stat-card work-img-card"
-              style="
-                --tilt: -1.2deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 12px;
-              "
-            >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.8rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >10K+</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink-mute);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Active Players</em
-                >
-              </h3>
+            <div class="stat-card">
+              <span class="stat-num">10K+</span>
+              <span class="stat-label">Active Players</span>
             </div>
-            <div
-              class="work-stat-card work-img-card"
-              style="
-                --tilt: 1.4deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 12px;
-              "
-            >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.8rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >99.9%</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink-mute);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Server Uptime</em
-                >
-              </h3>
+            <div class="stat-card">
+              <span class="stat-num">99.9%</span>
+              <span class="stat-label">Server Uptime</span>
             </div>
-            <div
-              class="work-stat-card work-img-card"
-              style="
-                --tilt: -0.6deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 12px;
-              "
-            >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.8rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >0$</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink-mute);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Subscription Fee (100% Free)</em
-                >
-              </h3>
+            <div class="stat-card">
+              <span class="stat-num">0$</span>
+              <span class="stat-label">Subscription Fee (100% Free)</span>
             </div>
-            <div
-              class="work-stat-card work-img-card"
-              style="
-                --tilt: 0.9deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 12px;
-              "
-            >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.8rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >24/7</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink-mute);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Live Server Support</em
-                >
-              </h3>
+            <div class="stat-card">
+              <span class="stat-num">24/7</span>
+              <span class="stat-label">Live Server Support</span>
             </div>
-            <div
-              class="work-stat-card work-img-card"
-              style="
-                --tilt: -1deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--line);
-                border-radius: 12px;
-              "
-            >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.8rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >Android/PC</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink-mute);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Multi-Platform Compatibility</em
-                >
-              </h3>
+            <div class="stat-card">
+              <span class="stat-num">Android / PC</span>
+              <span class="stat-label">Multi-Platform Compatibility</span>
             </div>
             <a
-              class="work-stat-card work-img-card work-stat-card-cta"
+              class="stat-card stat-card-cta"
               href="https://download.11-eleven.xyz"
-              style="
-                --tilt: 1.1deg;
-                padding: 32px;
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                background: var(--card);
-                border: 1px solid var(--coral);
-                border-radius: 12px;
-                text-decoration: none;
-              "
               target="_blank"
               rel="noopener"
             >
-              <span class="work-card-arrow" aria-hidden="true"
-                ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span
-              >
-              <h3
-                class="work-stat-overlay"
-                style="
-                  position: static;
-                  transform: none;
-                  opacity: 1;
-                  color: var(--ink);
-                "
-              >
-                <span
-                  style="
-                    font-size: 2.2rem;
-                    color: var(--coral);
-                    font-weight: 900;
-                  "
-                  >Play Now</span
-                >
-                <em
-                  style="
-                    font-style: normal;
-                    font-size: 14px;
-                    color: var(--ink);
-                    display: block;
-                    margin-top: 6px;
-                  "
-                  >Download APK →</em
-                >
-              </h3>
+              <span class="stat-arrow" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </span>
+              <span class="stat-num">Play Now</span>
+              <span class="stat-label">Download APK →</span>
             </a>
           </div>
         </div>
       </section>
-      <section class="cta" id="contact" data-od-id="cta">
-        <div class="container">
-          <div class="cta-dance" data-precise-bg="true">
-            <img
-              class="cta-window"
-              src="/cta-window.webp"
-              alt="EUXISS 桌面端首页"
-              width="2996"
-              height="1870"
-              decoding="async"
-              loading="lazy"
-              data-reveal="true"
-            />
-            <div class="cta-dance-inner">
-              <h2 class="display">Ready to Play on EUXISS Private Server?</h2>
-              <p class="lead">Free · Secure · High Performance · 24/7 Online</p>
-              <div class="cta-actions">
-                <a
-                  class="btn btn-primary"
-                  href="https://download.11-eleven.xyz"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <span class="arrow"
-                    ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span
-                  >
-                  Download Game Free
-                </a>
-                <a
-                  class="btn btn-primary"
-                  href="https://auth.11-eleven.xyz/keys"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  <span class="arrow"
-                    ><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span
-                  >
-                  Get Access Key
-                </a>
-                <a
-                  class="btn btn-ghost"
-                  href="https://auth.11-eleven.xyz/login"
-                  target="_blank"
-                  rel="noopener"
-                >
-                  Sign In
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+
       <section class="newsletter" id="newsletter" data-od-id="newsletter">
         <div class="container">
           <div class="newsletter-grid">
