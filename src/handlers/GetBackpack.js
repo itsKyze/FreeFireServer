@@ -53,6 +53,25 @@ function handleGetBackpack(reqObj, ctx) {
         });
     }
 
+    const megaphoneItemIds = [1001000001, 1001000002, 1001000003, 907000010];
+    for (const mId of megaphoneItemIds) {
+        const found = items.find(it => it.id === mId);
+        if (found) {
+            found.cnt = 999;
+            found.history_owned_cnt = 999;
+            found.item_status = 1;
+        } else {
+            items.push({
+                id: mId,
+                cnt: 999,
+                expire_time: 0,
+                left_use_times: -1,
+                history_owned_cnt: 999,
+                item_status: 1
+            });
+        }
+    }
+
     ctx.logger.info(`[backpack] GetBackpack uid=${account.uid} final size=${items.length}`);
     return {
         wallet: {

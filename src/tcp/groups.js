@@ -12,15 +12,11 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14).
-//
-// `0` is protobuf's omitted/default value, not the leader role understood by
-// the 1.70 client.  Sending 0 makes the creator look like a regular member:
-// the lobby then exposes READY instead of START and disables mode changes.
-// Group lobby roles are NOT the Room.PlayerRole values.  GroupMemberInfo has
-// its own wire convention in the 1.70.4 client: CAPTAIN=1, MEMBER=2.  Using
-// Room's CAPTAIN=2 makes the client treat the host as a member/searcher.
-const ROLE_CAPTAIN = 1;
-const ROLE_MEMBER = 2;
+// In Free Fire 1.70 wire protocol:
+// ROLE_CAPTAIN = 2 (Captain/Leader — gives crown, enables START button and unlocks mode changes)
+// ROLE_MEMBER  = 1 (Team Member — shows READY button)
+const ROLE_MEMBER = 1;
+const ROLE_CAPTAIN = 2;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group

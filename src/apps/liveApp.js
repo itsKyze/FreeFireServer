@@ -1,17 +1,33 @@
 const path = require('path');
 const express = require('express');
+const https = require('https');
+const fs = require('fs');
+const crypto = require('crypto');
 const { createBaseApp, finalizeApp } = require('./base');
 
-// live server (port 3000): only the /live version endpoint (ver.php). Its
-// server_url response redirects the client to the login server (port 3001).
+function send404Xml(reqPath, res) {
+  const key = reqPath.replace(/^\//, '');
+  const requestId = crypto.randomBytes(16).toString('hex').toUpperCase();
+  const hostId = crypto.randomBytes(48).toString('base64').replace(/[+/=]/g, '').slice(0, 64);
+  res.status(404).type('application/xml').send(
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<Error>\n' +
+    '  <Code>NoSuchKey</Code>\n' +
+    '  <Message>The specified key does not exist.</Message>\n' +
+    `  <RequestId>${requestId}</RequestId>\n` +
+    `  <HostId>${hostId}</HostId>\n` +
+    `  <Key>${key}</Key>\n` +
+    '</Error>\n'
+  );
+}
+
+// live server (port 3000): serves version info (ver.php) and static asset bundles
 module.exports = function createLiveApp() {
   const app = createBaseApp();
   const versionRouter = require('../routes/version');
-
-  // Serve static CDN files locally and under cdn.11-eleven.xyz
   const cdnPath = path.resolve(__dirname, '../../cdn');
-  const fs = require('fs');
 
+  // 1. Static mounts for local files
   app.use('/assets', express.static(path.join(cdnPath, 'assets')));
   app.use('/downloads', express.static(path.join(cdnPath, 'downloads')));
   app.use('/resources', express.static(path.join(cdnPath, 'downloads')));
@@ -21,7 +37,7 @@ module.exports = function createLiveApp() {
   app.use('/cdn', express.static(cdnPath));
   app.use(express.static(cdnPath));
 
-  // Smart fallback lookup for static assets inside cdn/ (handles hyphens, underscores, etc.)
+  // 2. Smart local file lookup with hyphen/underscore variants
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
 
@@ -36,18 +52,13 @@ module.exports = function createLiveApp() {
       path.join(cdnPath, 'downloads', cleanPath.replace(/^downloads[\\/]/, ''))
     ];
 
-    // Add hyphen <-> underscore variants
     const variants = [];
     for (const sp of searchPaths) {
       variants.push(sp);
       const dir = path.dirname(sp);
       const file = path.basename(sp);
-      if (file.includes('-')) {
-        variants.push(path.join(dir, file.replace(/-/g, '_')));
-      }
-      if (file.includes('_')) {
-        variants.push(path.join(dir, file.replace(/_/g, '-')));
-      }
+      if (file.includes('-')) variants.push(path.join(dir, file.replace(/-/g, '_')));
+      if (file.includes('_')) variants.push(path.join(dir, file.replace(/_/g, '-')));
     }
 
     for (const vPath of variants) {
@@ -61,27 +72,82 @@ module.exports = function createLiveApp() {
     next();
   });
 
-  // Serve the version/update endpoint on BOTH paths: the client requests the
-  // bare /ver.php on the live server, and /live/ver.php stays for compatibility.
+  // 3. Version / update endpoint (ver.php)
   app.use('/live', versionRouter);
   app.use(versionRouter);
 
-  // CDN 404 — return S3-style XML error for missing assets
-  app.use((req, res) => {
-    const key = req.path.replace(/^\//, '');
-    const requestId = require('crypto').randomBytes(16).toString('hex').toUpperCase();
-    const hostId   = require('crypto').randomBytes(48).toString('base64').replace(/[+/=]/g, '').slice(0, 64);
-    res.status(404).type('application/xml').send(
-      '<?xml version="1.0" encoding="UTF-8"?>\n' +
-      '<Error>\n' +
-      '  <Code>NoSuchKey</Code>\n' +
-      '  <Message>The specified key does not exist.</Message>\n' +
-      `  <RequestId>${requestId}</RequestId>\n` +
-      `  <HostId>${hostId}</HostId>\n` +
-      `  <Key>${key}</Key>\n` +
-      '</Error>\n'
-    );
+  // 4. On-demand proxy & cache for ABHotUpdates / optional resource bundles
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+    const rawPath = decodeURIComponent(req.path);
+    if (rawPath.startsWith('/live/ABHotUpdates/') || rawPath.startsWith('/ABHotUpdates/') || rawPath.includes('optional') || rawPath.includes('gameassetbundles') || rawPath.includes('fileinfo')) {
+      let relativePath = rawPath;
+      if (relativePath.startsWith('/live/ABHotUpdates/')) {
+        relativePath = relativePath.slice('/live/ABHotUpdates/'.length);
+      } else if (relativePath.startsWith('/ABHotUpdates/')) {
+        relativePath = relativePath.slice('/ABHotUpdates/'.length);
+      } else {
+        relativePath = relativePath.replace(/^\/+/, '');
+      }
+
+      const upstreamUrl = `https://dl.cdn.freefiremobile.com/live/ABHotUpdates/${relativePath}`;
+      const localSavePath = path.join(cdnPath, 'live', 'ABHotUpdates', relativePath);
+
+      const parsed = new URL(upstreamUrl);
+      const forwardHeaders = {};
+      if (req.headers['range']) forwardHeaders['range'] = req.headers['range'];
+      if (req.headers['if-none-match']) forwardHeaders['if-none-match'] = req.headers['if-none-match'];
+
+      const options = {
+        hostname: parsed.hostname,
+        port: 443,
+        path: parsed.pathname + (parsed.search || ''),
+        method: req.method,
+        headers: {
+          'User-Agent': 'UnityPlayer/2019.4.24f1 (UnityWebRequest/1.0, libcurl/7.75.0-DEV)',
+          ...forwardHeaders
+        },
+        timeout: 15000
+      };
+
+      const proxyReq = https.request(options, (upstreamRes) => {
+        if (upstreamRes.statusCode === 200 || upstreamRes.statusCode === 206 || upstreamRes.statusCode === 304) {
+          res.status(upstreamRes.statusCode);
+          for (const [k, v] of Object.entries(upstreamRes.headers)) {
+            res.setHeader(k, v);
+          }
+
+          if (upstreamRes.statusCode === 200 && req.method === 'GET') {
+            try {
+              fs.mkdirSync(path.dirname(localSavePath), { recursive: true });
+              const fileStream = fs.createWriteStream(localSavePath);
+              upstreamRes.pipe(fileStream);
+            } catch (_) {}
+          }
+
+          upstreamRes.pipe(res);
+        } else {
+          send404Xml(req.path, res);
+        }
+      });
+
+      proxyReq.on('error', () => send404Xml(req.path, res));
+      proxyReq.on('timeout', () => {
+        proxyReq.destroy();
+        send404Xml(req.path, res);
+      });
+      proxyReq.end();
+      return;
+    }
+
+    next();
   });
+
+  // 5. CDN 404 — S3-style XML error for missing assets
+  app.use((req, res) => {
+    send404Xml(req.path, res);
+  });
+
   return finalizeApp(app, 'live');
 };
-
