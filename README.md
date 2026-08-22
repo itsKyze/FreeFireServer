@@ -32,6 +32,7 @@
 - [🧩 Microservices Breakdown](#-microservices-breakdown)
 - [🎮 Game Modes & Battle Engine](#-game-modes--battle-engine)
 - [🏠 Custom Rooms & Advanced Settings](#-custom-rooms--advanced-settings)
+- [🌐 Dedicated CDN & Asset Pipeline](#-dedicated-cdn--asset-pipeline)
 - [💾 Data Storage & State Architecture](#-data-storage--state-architecture)
 - [🤖 Discord Administration Bot](#-discord-administration-bot)
 - [🛡️ Security, Anti-Cheat & Auth Guard](#️-security-anti-cheat--auth-guard)
@@ -158,11 +159,11 @@ The server implements full opcode support for standard and custom competitive ga
 ┌────────────────────────┬────────────┬────────────┬─────────────────────────────┐
 │ Mode Name              │ Game Mode  │ Match Mode │ Map Visual / Asset Card     │
 ├────────────────────────┼────────────┼────────────┼─────────────────────────────┤
-│ Battle Royale Ranked   │ Mode 1     │ Mode 1     │ assets/maps/br-ranked.png   │
-│ Battle Royale Classic  │ Mode 2     │ Mode 1     │ assets/maps/br-ranked.png   │
-│ Clash Squad Classic    │ Mode 7     │ Mode 1     │ assets/maps/cs-ranked.png   │
-│ Clash Squad Ranked     │ Mode 15    │ Mode 6     │ assets/maps/cs-ranked.png   │
-│ Training Grounds       │ Mode 23    │ Mode 5     │ assets/maps/training.png    │
+│ Battle Royale Ranked   │ Mode 1     │ Mode 2     │ assets/maps/br_ranked.png   │
+│ Battle Royale Classic  │ Mode 2     │ Mode 1     │ assets/maps/br_ranked.png   │
+│ Clash Squad Classic    │ Mode 7     │ Mode 1     │ assets/maps/cs_ranked.png   │
+│ Clash Squad Ranked     │ Mode 15    │ Mode 6     │ assets/maps/cs_ranked.png   │
+│ Training Grounds       │ Mode 23    │ Mode 5     │ assets/maps/lone_wolf.png   │
 │ Lone Wolf 1v1 / 2v2    │ Mode 49    │ Mode 1     │ assets/maps/lone_wolf.png   │
 └────────────────────────┴────────────┴────────────┴─────────────────────────────┘
 ```
@@ -195,6 +196,40 @@ The EUXISS engine includes comprehensive support for custom user-created rooms w
 
 ---
 
+## 🌐 Dedicated CDN & Asset Pipeline
+
+The server includes a self-hosted, highly optimized CDN pipeline for client binary and asset distribution:
+
+```text
+cdn/
+├── assets/
+│   ├── branding/             # Server logos, main banners, and promo cards
+│   │   ├── banner-main.png
+│   │   ├── banner-secondary.png
+│   │   ├── euxiss_baner2.png
+│   │   └── logo.png
+│   ├── maps/                 # Game mode selection preview cards
+│   │   ├── br_ranked.png
+│   │   ├── cs_ranked.png
+│   │   └── lone_wolf.png
+│   └── web/                  # Web portal screenshots and guide visual assets
+│       ├── about-latency.png
+│       ├── about-secure.png
+│       ├── gameplay.png
+│       └── tutorials/        # Step-by-step setup illustrations
+├── common/                   # Shared in-game event assets (OB42, FFC, test)
+├── downloads/                # Client installers (EuxissServer2022.xapk)
+└── live/ABHotUpdates/        # Hot-update bundles and optional packages
+    └── android/
+        ├── 1.70.4/           # Core patch bundles (gameassetbundles, fileinfo)
+        └── optional/         # Optional expansion packages (maps, audio, voices)
+```
+
+- **Smart Dynamic Resolution:** Express static fallback middleware automatically serves assets seamlessly across `/assets/`, `/downloads/`, `/live/`, and `/cdn/`.
+- **Direct Clean Downloads:** Client installer served cleanly under `/downloads/EuxissServer2022.xapk`.
+
+---
+
 ## 💾 Data Storage & State Architecture
 
 ### 1. PostgreSQL Relational Schemas
@@ -221,7 +256,7 @@ The EUXISS engine includes comprehensive support for custom user-created rooms w
 
 ## 🤖 Discord Administration Bot
 
-A integrated Discord Bot (`discord-bot/`) allows server managers to administer the game stack directly from a private Discord moderation channel:
+An integrated Discord Bot (`discord-bot/`) allows server managers to administer the game stack directly from a private Discord moderation channel:
 
 | Command        | Arguments                 | Description                                                                       |
 | :------------- | :------------------------ | :-------------------------------------------------------------------------------- |
@@ -261,16 +296,13 @@ A integrated Discord Bot (`discord-bot/`) allows server managers to administer t
 FreeFireServer/
 ├── auth/                         # Authentication & Web Subsystem
 │   ├── connect-server/           # Garena SDK / OAuth compatibility bridge (:5000)
-│   ├── frontend/                 # Web portal (login, register, keys, admin, download)
+│   ├── frontend/                 # Web portal (login, register, keys, download)
 │   ├── login-server/             # Discord OAuth & session token manager (:25565)
 │   └── shared/                   # Shared auth database models and utilities
 ├── cdn/                          # Self-hosted CDN distribution root
 │   ├── assets/                   # Public UI assets, branding, and visual maps
-│   │   ├── branding/             # Server logos and hero banners
-│   │   ├── maps/                 # Game mode visual preview cards
-│   │   └── web/                  # Portal screenshots and tutorials
 │   ├── common/                   # Shared game event assets (OB42, FFC, test)
-│   ├── downloads/                # Client installers (Euxiss Server XAPK)
+│   ├── downloads/                # Client installers (EuxissServer2022.xapk)
 │   └── live/ABHotUpdates/        # Hot-update bundles and optional packages
 ├── config/                       # Static game tables, items, and server presets
 ├── discord-bot/                  # Discord slash command administration bot
@@ -325,7 +357,7 @@ cd FreeFireServer
 cp .env.example .env
 ```
 
-Edit `.env` and set your server domain, public IP, and secure tokens:
+Edit `.env` and set your server domains, public IP, and secure tokens:
 
 ```env
 # ==========================================
@@ -335,9 +367,11 @@ PUBLIC_IP=YOUR_SERVER_PUBLIC_IP
 LIVE_DOMAIN=live.yourdomain.com
 LOGIN_DOMAIN=login.yourdomain.com
 MAIN_DOMAIN=main.yourdomain.com
-CDN_DOMAIN=cdn.yourdomain.com
+CDN_DOMAIN=https://cdn.yourdomain.com
 AUTH_LOGIN_DOMAIN=auth.yourdomain.com
 AUTH_CONNECT_DOMAIN=connect.yourdomain.com
+EUXISS_DOMAIN=euxiss.yourdomain.com
+DOWNLOAD_DOMAIN=download.yourdomain.com
 TCP_PUBLIC_HOST=gateway.yourdomain.com
 MATCH_PUBLIC_HOST=match.yourdomain.com
 
@@ -347,7 +381,7 @@ MATCH_PUBLIC_HOST=match.yourdomain.com
 CDN_URL=https://cdn.yourdomain.com/live/ABHotUpdates/
 
 # ==========================================
-# 🔐 Database & Secret Keys (CHANGE THESE!)
+# 🔐 Database & Secret Keys
 # ==========================================
 POSTGRES_USER=ff_admin
 POSTGRES_PASSWORD=YOUR_STRONG_DATABASE_PASSWORD_HERE
@@ -445,23 +479,25 @@ docker compose ps
 > [!IMPORTANT]
 > Because **`gateway`** (TCP) and **`match`** (UDP) use raw binary sockets, they **must NOT** be proxied by Cloudflare HTTP proxy (Orange Cloud). Set them to **DNS Only (Gray Cloud)**.
 
-| Record Type | Subdomain | Value / Target          | Cloudflare Proxy Status       | Purpose                       |
-| :---------- | :-------- | :---------------------- | :---------------------------- | :---------------------------- |
-| **`A`**     | `cdn`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | CDN Assets & Client Downloads |
-| **`A`**     | `live`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Version checks & HotUpdates   |
-| **`A`**     | `login`   | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Authentication handshakes     |
-| **`A`**     | `main`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | In-game API transactions      |
-| **`A`**     | `auth`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Web Portal & Key Redemption   |
-| **`A`**     | `connect` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Garena SDK / OAuth Bridge     |
-| **`A`**     | `gateway` | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct AES TCP Push Socket    |
-| **`A`**     | `match`   | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct Real-time Combat UDP   |
+| Record Type | Subdomain  | Value / Target          | Cloudflare Proxy Status       | Purpose                       |
+| :---------- | :--------- | :---------------------- | :---------------------------- | :---------------------------- |
+| **`A`**     | `cdn`      | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | CDN Assets & Static Files     |
+| **`A`**     | `download` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Direct Client Downloads       |
+| **`A`**     | `euxiss`   | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Landing Portal & Guides       |
+| **`A`**     | `live`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Version checks & HotUpdates   |
+| **`A`**     | `login`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Authentication handshakes     |
+| **`A`**     | `main`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | In-game API transactions      |
+| **`A`**     | `auth`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Web Portal & Key Redemption   |
+| **`A`**     | `connect`  | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Garena SDK / OAuth Bridge     |
+| **`A`**     | `gateway`  | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct AES TCP Push Socket    |
+| **`A`**     | `match`    | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct Real-time Combat UDP   |
 
 ---
 
 ## 📱 Client Configuration & APK Patching
 
-1. Use an Android emulator (**BlueStacks 5**, **LDPlayer 9**, or a rooted Android device).
-2. Download the compatible client APK/XAPK package.
+1. Use an Android emulator (**BlueStacks 5**, **LDPlayer 9**, or a compatible Android device).
+2. Download the client installer from `https://download.yourdomain.com/downloads/EuxissServer2022.xapk`.
 3. Configure the client target endpoint inside `localConfig.json` or through APK asset patching:
    ```json
    {
