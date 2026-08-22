@@ -50,10 +50,12 @@ function setSecret(key, uid, secret) {
 }
 
 function newSecret(uid) {
-  if (uid && playerSecrets.has(uid)) return playerSecrets.get(uid);
-  // The client accepts the join response but keeps SEND visually disabled when
-  // the secret is shorter than its 128-bit (32 hexadecimal characters) check.
-  const sec = crypto.randomBytes(16).toString('hex');
+  // Always generate a fresh 32-char hex secret (128-bit random).
+  // Do NOT reuse the clan_channel_secret sent by the client (it's only 16 chars)
+  // because the client's send button stays locked when secret length < 32.
+  const existing = uid ? playerSecrets.get(uid) : null;
+  if (existing && existing.length >= 32) return existing;
+  const sec = crypto.randomBytes(16).toString('hex'); // 32 hex chars
   if (uid) playerSecrets.set(uid, sec);
   return sec;
 }
@@ -123,8 +125,8 @@ async function handleJoin(reqObj, ctx) {
   const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(key, uid);
 
-  // Issue a channel_secret if the client didn't bring a valid one (keep it 100% stable)
-  const secret = (channel_secret && channel_secret.length >= 8)
+  // Issue a fresh 32-char secret if the client didn't bring a valid one
+  const secret = (channel_secret && channel_secret.length >= 32)
     ? channel_secret
     : (getSecret(key, uid) || newSecret(uid));
   setSecret(key, uid, secret);

@@ -12,11 +12,11 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14).
-// In Free Fire 1.70 wire protocol (matches PlayerRole):
-// ROLE_CAPTAIN = 0 (Captain / Normal active player — never spectator)
-// ROLE_MEMBER  = 1 (Team Member — shows READY button)
-// ROLE_SPECTATOR = 2 (Spectator — cannot start, only spectate)
-const ROLE_CAPTAIN = 0;
+// From COW.proto MemberType enum (line 5665):
+//   MemberType_UNSPECIFIED = 0
+//   MemberType_Normal      = 1  (shows READY button)
+//   MemberType_Captain     = 2  (shows crown + START button, unlocks mode switching)
+const ROLE_CAPTAIN = 2;
 const ROLE_MEMBER = 1;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
