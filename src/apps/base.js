@@ -1,16 +1,16 @@
-const express = require('express');
-require('express-async-errors');
+const express = require("express");
+require("express-async-errors");
 
-const applyRequestLogger = require('../middleware/requestLogger');
-const errorHandler = require('../middleware/errorHandler');
+const applyRequestLogger = require("../middleware/requestLogger");
+const errorHandler = require("../middleware/errorHandler");
 
 // Common setup shared by all three split apps. The game client is a plain-HTTP
 // binary protocol client, not a browser, so strip Express niceties that only
 // confuse it / waste bytes.
 function createBaseApp() {
   const app = express();
-  app.disable('x-powered-by');
-  app.set('etag', false);
+  app.disable("x-powered-by");
+  app.set("etag", false);
   // Logging (registers a res.on('finish') listener; must run before the routes).
   applyRequestLogger(app);
   return app;
@@ -19,14 +19,17 @@ function createBaseApp() {
 // Register a liveness route, then the 404 + error handler. Call AFTER routes are
 // mounted so the 404 is the last matcher and errorHandler is truly last.
 function finalizeApp(app, name) {
-  app.get('/health', (req, res) => res.json({ status: 'ok', server: name }));
+  app.get("/health", (req, res) => res.json({ status: "ok", server: name }));
   app.use((req, res) => {
-    res.type('text/plain');
-    res.status(404).send('Not implemented!!');
+    res.status(404).type("text/html").send(
+      "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 3.2 Final//EN\">\n" +
+      "<title>404 Not Found</title>\n" +
+      "<h1>Not Found</h1>\n" +
+      "<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n"
+    );
   });
   app.use(errorHandler);
   return app;
 }
-
 
 module.exports = { createBaseApp, finalizeApp };
