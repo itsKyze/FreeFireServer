@@ -1,0 +1,61 @@
+/* Site Footer Component Styles */
+footer[role="contentinfo"],
+.site-footer {
+  margin-top: auto;
+  padding: 40px 24px 30px;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  margin-bottom: 16px;
+}
+
+.footer-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.footer-name {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-main, #ffffff);
+}
+
+.footer-name em {
+  font-style: normal;
+  color: var(--primary, #00f8b9);
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.footer-links a {
+  color: var(--text-muted, #8c9ba8);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: #ffffff;
+}
+
+.footer-disc {
+  font-size: 12px;
+  color: var(--text-subtle, #5a6875);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.5;
+}

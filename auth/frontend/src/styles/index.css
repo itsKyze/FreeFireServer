@@ -1,0 +1,15 @@
+/* Global, app-shell-level styles only. Each page brings its own full
+   stylesheet (styles/pages/*.css) copied verbatim from the original static
+   markup to guarantee zero visual deviation — this file intentionally does
+   NOT define shared component classes, to avoid any specificity conflicts
+   with those per-page styles. */
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}

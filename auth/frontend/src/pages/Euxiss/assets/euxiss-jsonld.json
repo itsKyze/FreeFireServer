@@ -1,0 +1,19 @@
+{
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://auth.11-eleven.xyz/#website",
+            "name": "EUXISS SERVER",
+            "alternateName": ["EUXISS", "Euxiss Server", "EUXISS Free Fire"],
+            "url": "https://auth.11-eleven.xyz/",
+            "inLanguage": "en",
+            "publisher": {
+              "@type": "Organization",
+              "name": "EUXISS SERVER",
+              "url": "https://auth.11-eleven.xyz/",
+              "logo": "https://cdn.11-eleven.xyz/assets/branding/logo.png"
+            }
+          }
+        ]
+      }

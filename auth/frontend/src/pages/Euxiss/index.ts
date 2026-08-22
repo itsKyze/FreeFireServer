@@ -1,0 +1,1 @@
+export { EuxissPortalPage } from './EuxissPortalPage';

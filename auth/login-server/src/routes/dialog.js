@@ -55,7 +55,10 @@ module.exports = function registerDialogRoutes(app, { pairings }) {
     const clientId = req.query.client_id;
     const redirectUriRaw = req.query.redirect_uri;
 
-    const FRONTEND_LOGIN = path.resolve(__dirname, '..', '..', '..', 'frontend', 'login', 'index.html');
+    const DIST_INDEX = path.resolve(__dirname, '..', '..', '..', 'frontend', 'dist', 'index.html');
+    const FRONTEND_LOGIN = fs.existsSync(DIST_INDEX)
+      ? DIST_INDEX
+      : path.resolve(__dirname, '..', '..', '..', 'frontend', 'login', 'index.html');
 
     // If accessed directly without OAuth query params, render the frontend login page
     if (!clientId || !redirectUriRaw) {

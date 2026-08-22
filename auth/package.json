@@ -6,13 +6,18 @@
   "workspaces": [
     "shared",
     "connect-server",
-    "login-server"
+    "login-server",
+    "frontend"
   ],
   "scripts": {
-    "dev": "run-p dev:connect dev:login",
+    "dev": "run-p dev:connect dev:login dev:frontend",
+    "dev:backend": "run-p dev:connect dev:login",
+    "dev:frontend": "npm --prefix frontend run dev",
     "dev:connect": "nodemon --watch connect-server/src --watch shared/src connect-server/src/index.js",
     "dev:login": "nodemon --watch login-server/src --watch shared/src login-server/src/index.js",
+    "build:frontend": "npm --prefix frontend run build",
     "start": "run-p start:connect start:login",
+    "start:all": "npm run build:frontend && run-p start:connect start:login",
     "start:connect": "node connect-server/src/index.js",
     "start:login": "node login-server/src/index.js",
     "migrate:pg": "node scripts/migrate-mongo-to-pg.js"
