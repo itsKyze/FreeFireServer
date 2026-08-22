@@ -147,6 +147,8 @@ services:
       - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
       - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
       - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
+      # Custom 404 page via inline provider
+      - --providers.file.filename=/etc/traefik/dynamic.yml
     ports:
       - "80:80"
       - "443:443"
@@ -154,8 +156,23 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
+      - ./docker/traefik-dynamic.yml:/etc/traefik/dynamic.yml:ro
+
+  # Tiny 404 fallback — returns the same HTML "Not Found" page as base.js.
+  # Traefik's errors middleware rewrites Traefik-level 404s to this service.
+  not-found:
+    image: python:3-alpine
+    restart: unless-stopped
+    command: >
+      sh -c "mkdir -p /srv &&
+      echo '<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 3.2 Final//EN\">
+      <title>404 Not Found</title>
+      <h1>Not Found</h1>
+      <p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>' > /srv/index.html &&
+      cd /srv && python3 -m http.server 8080"
 
   redis:
+
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
