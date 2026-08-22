@@ -286,11 +286,18 @@ function leaveExistingGroup(accountId, gateway) {
   }
 }
 
-function create(account, reqObj = {}, gateway = null) {
+function nextGroupCode(groupId) {
+  const base = 1000000 + (Number(groupId || 10000) % 900000);
+  return String(base);
+}
+
+function create(account, reqObj = {}, gateway) {
   const uid = Number(account.uid || account.account_id);
-  leaveExistingGroup(uid, gateway);
+  // Leave any existing group first
+  leave(account, gateway);
 
   const groupId = nextGroupId();
+  const groupCode = nextGroupCode(groupId);
   const group = {
     group_id: groupId,
     host_id: uid,
@@ -300,8 +307,8 @@ function create(account, reqObj = {}, gateway = null) {
     map_ids: Array.isArray(reqObj.map_ids) && reqObj.map_ids.length ? reqObj.map_ids : [1],
     difficulty: reqObj.difficulty != null ? Number(reqObj.difficulty) : 0,
     is_public: true,
-    auto_group: Boolean(reqObj.auto_group),
-    group_code: '',
+    auto_group: true,
+    group_code: groupCode,
     secret_code: reqObj.secret_code || '',
     required_rank: reqObj.required_rank || 0,
     group_tag: reqObj.group_tag || '',
@@ -315,9 +322,10 @@ function create(account, reqObj = {}, gateway = null) {
 
   groupsMap.set(groupId, group);
   playerGroupMap.set(uid, groupId);
+  groupCodeMap.set(groupCode, groupId);
 
   const info = toGroupInfo(group);
-  logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
+  logger.info(`[group] CREATE id=${groupId} code=${groupCode} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
   return info;
 }
 
