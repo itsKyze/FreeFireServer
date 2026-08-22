@@ -3,7 +3,6 @@
 <p align="center">
   <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=800&size=28&pause=1000&color=00F8B9&center=true&vCenter=true&width=800&lines=🎮+FreeFireServer+(EUXISS+Engine);⚡+Distributed+Microservices+Architecture;🚀+High-Throughput+Go+UDP+Match+Server;🔐+Enterprise+Auth+%2B+Discord+OAuth;🌐+Dedicated+CDN+Asset+Pipeline;&repeat=true" alt="Typing SVG"/>
 </p>
-
 # 🎮 FreeFireServer (EUXISS Engine)
 
 **Enterprise-grade, distributed, high-performance server emulator for Free Fire (OB32 / 1.70.x & newer builds).**
@@ -30,15 +29,29 @@
 - [📖 Architecture Overview](#-architecture-overview)
 - [🏗️ System Topology & Flowchart](#️-system-topology--flowchart)
 - [🧩 Microservices Breakdown](#-microservices-breakdown)
-- [🎮 Game Modes & Battle Engine](#-game-modes--battle-engine)
-- [🏠 Custom Rooms & Advanced Settings](#-custom-rooms--advanced-settings)
+- [⚔️ Realtime UDP Combat Engine (Go Match Server)](#️-realtime-udp-combat-engine-go-match-server)
+  - [Actor-Per-Match Concurrency Model](#actor-per-match-concurrency-model)
+  - [Multiplayer Synchronization & Opcodes](#multiplayer-synchronization--opcodes)
+  - [Movement Batch Relay (Cmd 1001)](#movement-batch-relay-cmd-1001)
+  - [Damage, Headshots & Combat Authoritativeness](#damage-headshots--combat-authoritativeness)
+- [🎮 Game Modes & Battle Mechanics](#-game-modes--battle-mechanics)
+- [🏠 Custom Room System & Advanced CS Shop](#-custom-room-system--advanced-cs-shop)
+  - [Room Protocol Lifecycle (Proto 14)](#room-protocol-lifecycle-proto-14)
+  - [Clash Squad Advanced Economy Customization](#clash-squad-advanced-economy-customization)
 - [🌐 Dedicated CDN & Asset Pipeline](#-dedicated-cdn--asset-pipeline)
 - [💾 Data Storage & State Architecture](#-data-storage--state-architecture)
+  - [PostgreSQL Relational Schema & JSONB State](#postgresql-relational-schema--jsonb-state)
+  - [Redis In-Memory Event Bus & Streams](#redis-in-memory-event-bus--streams)
+  - [Database Migration & Cutover Guide](#database-migration--cutover-guide)
+- [🎖️ Player Roles, V-Badges & Admin SQL Guide](#️-player-roles-v-badges--admin-sql-guide)
+  - [Bitmask Role System](#bitmask-role-system)
+  - [Database Administration Commands](#database-administration-commands)
+  - [Color Nickname Formatting](#color-nickname-formatting)
 - [🤖 Discord Administration Bot](#-discord-administration-bot)
 - [🛡️ Security, Anti-Cheat & Auth Guard](#️-security-anti-cheat--auth-guard)
 - [📂 Repository Structure](#-repository-structure)
 - [⚙️ Prerequisites & Environment](#️-prerequisites--environment)
-- [🚀 Production Deployment (Docker Compose)](#-production-deployment-docker-compose)
+- [🚀 Production Deployment (Docker Compose & Edge)](#-production-deployment-docker-compose--edge)
 - [💻 Local Development Setup (Windows / Linux)](#-local-development-setup-windows--linux)
 - [🌐 Network, Ports & Cloudflare DNS Matrix](#-network-ports--cloudflare-dns-matrix)
 - [📱 Client Configuration & APK Patching](#-client-configuration--apk-patching)
@@ -55,10 +68,11 @@
 ### Core Architectural Principles:
 
 1. **Fault-Tolerant Microservices:** Independent failure domains for Live, Login, Main, Gateway, Matchmaker, Match Combat, Settlement, and Auth services.
-2. **Zero-Downtime Rolling Updates:** Stateful match drain ensures existing combat instances conclude before containers swap.
-3. **Dedicated Asset CDN Pipeline:** Localized CDN delivery for client downloads, hot updates (`ABHotUpdates`), and optional resource packages.
-4. **Dual Auth & Key Gateway:** Discord OAuth2 role-gated access with programmatic key verification and token exchange.
-5. **Real-time Event Settlement:** Non-blocking combat event processing with idempotent rewards and rating settlement via Redis Streams.
+2. **Actor-Per-Match Realtime Architecture:** Single-owner goroutine per match loop with lock-free message passing, eliminating mutex contention under high tick rates.
+3. **Zero-Downtime Rolling Updates:** Stateful match drain ensures existing combat instances conclude before containers swap.
+4. **Dedicated Asset CDN Pipeline:** Localized CDN delivery for client downloads, hot updates (`ABHotUpdates`), and optional resource packages.
+5. **Dual Auth & Key Gateway:** Discord OAuth2 role-gated access with programmatic key verification and token exchange.
+6. **Real-time Event Settlement:** Non-blocking combat event processing with idempotent rewards and rating settlement via Redis Streams.
 
 ---
 
@@ -151,7 +165,62 @@ flowchart TD
 
 ---
 
-## 🎮 Game Modes & Battle Engine
+## ⚔️ Realtime UDP Combat Engine (Go Match Server)
+
+The combat subsystem (`match-server/`) is implemented as an ultra-low-latency Go binary handling up to 100+ concurrent match instances per core with sub-millisecond tick dispatch.
+
+### Actor-Per-Match Concurrency Model
+
+Instead of traditional shared-memory locking with complex mutex hierarchies (`mu`, `invMu`, `hpMu`), each match runs as an isolated actor goroutine:
+
+- **Mailbox Dispatch:** All external packets (join, damage, movement, purchase, quit) are parsed by network reader goroutines and submitted into a buffered channel mailbox (`chan event`).
+- **Dedicated Connection Writers:** Every connected player has an isolated `Writer` goroutine owning its monotonic sequence numbers, packet compression, and reliable retry logic.
+- **Lock-Free State Loops:** Match state (rounds, health, safe zone, gloo walls, buy menu) is mutated exclusively by the single match goroutine, guaranteeing 0% data races.
+
+### Multiplayer Synchronization & Opcodes
+
+| Stream / Opcode | Frequency | Protocol Mechanism | Description |
+| :--- | :---: | :--- | :--- |
+| **`Cmd 1001` (UDP_PLAYER_STATE_SYNC)** | **~16 Hz (60ms)** | Batch VAR Broadcast (`CEJMAIHOFMM`) | Synchronizes remote positions, direction vectors, velocities, and animation states. |
+| **`Cmd 900` (PRI Sync)** | **~5 Hz (200ms)** | Replicated Entity Payload (`SyncPRI`) | Replicates HP, Max HP, coins, awards, and team scores per RepID block. |
+| **`Cmd 901` (GRI Sync)** | **~5 Hz (200ms)** | Game Runtime Info | Global match state, active round, game phase, and timer countdowns. |
+| **`Cmd 1000` (SyncServerTime)** | **~4 Hz (250ms)** | 30Hz Server Time Sync | Synchronizes client render clocks and weapon cooldown countdowns. |
+| **`Cmd 101` (PlayerJoin)** | On-Demand | Reliable S2C Event | Dynamic spawn injection for players entering matches and custom rooms. |
+| **`Cmd 106` / `Cmd 107`** | Instant | Authoritative Combat | Weapon damage reports, hit body parts, armor calculations, and death events. |
+| **`Cmd 117` (SafeZone)** | On-Change | Zone Geometry Sync | Dynamic circle center, radius, shrinking speeds, and out-of-zone damage ticks. |
+| **`Cmd 388` (NotifyRevive)** | Round-Start | Entity Revive Stream | Respawns players at round boundaries without resetting faction assignments. |
+| **`Cmd 407` / `Cmd 408`** | Buy-Phase | Shop & Economy | Purchases weapons, armor, gloo walls, and grenades during the preparation phase. |
+| **`Cmd 409` (RoundResult)** | Round-End | Victory / Defeat Sequence | Broadcasts round MVP, team points, coins awarded, and triggers fade transitions. |
+| **`Cmd 145` (ForceTeleport)** | Discrete | Position Override | Authoritative server teleportation for round spawns and boundary enforcement. |
+
+### Movement Batch Relay (Cmd 1001)
+
+The retail client uses quantized vector interpolation (`LookRotation` on direction vectors):
+
+```text
+[CEJMAIHOFMM Batch Header]
+  ├── bool skipOwn (skips echoing state to source client)
+  ├── int32 matchTime
+  ├── uint32 tickSeq (monotonic sequence filter)
+  └── List<CIBBLFMOMLK> PlayerStates
+        ├── uint8 slot
+        ├── int32[3] quantizedPos
+        ├── int16[3] moveDirection
+        ├── int16[3] velocity
+        ├── uint8 moveState
+        ├── uint8 flags
+        └── int16[3] aimDirection
+```
+
+### Damage, Headshots & Combat Authoritativeness
+
+1. The client sends a hit report via `Cmd 106` containing `attackerEID`, `victimEID`, `weaponID`, and `hitBodyPart` (Byte 9: `0 = Body`, `1 = Headshot`, `2 = Limb`).
+2. The match server validates line-of-sight, weapon range falloff, and calculates headshot multipliers server-side.
+3. Upon HP subtraction, an immediate out-of-band `Cmd 900` PRI update is dispatched to all clients, allowing the victim and spectators to render damage effects and blood animations without desync.
+
+---
+
+## 🎮 Game Modes & Battle Mechanics
 
 The server implements full opcode support for standard and custom competitive game modes:
 
@@ -175,24 +244,45 @@ The server implements full opcode support for standard and custom competitive ga
 
 ---
 
-## 🏠 Custom Rooms & Advanced Settings
+## 🏠 Custom Room System & Advanced CS Shop
 
-The EUXISS engine includes comprehensive support for custom user-created rooms with full parameter customization:
+### Room Protocol Lifecycle (Proto 14)
 
-- **Configurable Match Rules:**
-  - `HP` pool scaling (100 HP, 200 HP, 500 HP).
-  - Movement speed multipliers (100%, 150%, 200%).
-  - Jump height scaling and fall damage toggles.
-  - Unlimited Ammo / Limited Ammo modes.
-  - Limited Gloo Wall counts / Unlimited Gloo Walls.
-  - Gun Property (Skin attributes) enable/disable.
-  - Environment settings (Day / Night / Weather).
-- **Clash Squad Advanced Store:**
-  - Round coin balance overrides.
-  - Custom buy menu price lists per round.
-  - Custom weapon loadout availability.
-- **Spectator Slots & Observer Controls:**
-  - Dedicated spectator slots with real-time kill feed and player camera switching.
+Custom rooms ride **`EProtocol::Proto::ROOM = 14`** across the TCP gateway:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Host as Room Host
+    actor Guest as Player / Spectator
+    participant TCP as TCP Gateway (:10300)
+    participant Redis as Redis Bus
+    participant Match as Go Match Server (:10100)
+
+    Host->>TCP: RoomCreateReq (Name, Mode, Settings, CS Advanced)
+    TCP-->>Host: RoomInfo (Room ID, Slot Matrix, Code)
+    Guest->>TCP: RoomJoinReq (Room ID, Password)
+    TCP-->>Guest: RoomInfo
+    TCP-->>Host: RoomJoinNtf (New member seated)
+    Host->>TCP: RoomChangeReq / RoomSwitchSeatReq
+    TCP-->>Host: RoomInfo / SwitchSeatNtf
+    TCP-->>Guest: RoomInfo / SwitchSeatNtf
+    Host->>TCP: RoomStartReq (Launch match)
+    TCP->>Redis: Allocate Match Instance
+    Redis-->>TCP: Match Assigned (Port :10100, Prepare Token)
+    TCP-->>Host: MatchmakingSussNtf (server_addr, prepare_token)
+    TCP-->>Guest: MatchmakingSussNtf (server_addr, prepare_token)
+    Host->>Match: Cmd 440 Connect with Prepare Token
+    Guest->>Match: Cmd 440 Connect with Prepare Token
+```
+
+### Clash Squad Advanced Economy Customization
+
+The server parses packed configuration bitmasks (`room_setting`, `room_setting2`, `cs_advanced_setting`) allowing full customization:
+
+- **Round Economy Overrides:** Base coins per round (Round 1: 500-1500, Subsequent: 1000-9999).
+- **Custom Weapon Loadouts:** Per-round dynamic weapon pricing, removing or enabling restricted weapons (AWM, M1887, Desert Eagle).
+- **Match Properties:** HP (100-500), Movement Speed (100%-200%), Jump Height, Infinite Ammo, Infinite Gloo Walls, Fall Damage toggle, Gun Properties (Skin buffs) toggle.
 
 ---
 
@@ -232,25 +322,110 @@ cdn/
 
 ## 💾 Data Storage & State Architecture
 
-### 1. PostgreSQL Relational Schemas
+### PostgreSQL Relational Schema & JSONB State
 
-- **`public` Schema:**
-  - `accounts`: User profile, player nickname, EXP, Level, Gold, Diamonds, Badges, Avatar, Banner.
-  - `items` & `inventory`: Owned weapon skins, character outfits, emotes, bundles, pets, loot boxes.
-  - `ranks`: BR (Battle Royale) and CS (Clash Squad) ratings, tiers, stars, win rates, kill counts.
-  - `friends` & `friend_requests`: Social graph, presence state, pending invitations.
-  - `match_results`: Idempotent ledger recording completed match IDs to prevent duplicate rewards.
-- **`auth` Schema:**
-  - `users`: Web accounts, Discord UID mapping (`dc_id`, `dc_email`), hashed passwords, roles (`admin`, `user`).
-  - `access_keys`: Generated server license keys, expiry timestamps, redemption status, hardware lock.
-  - `sessions` & `tokens`: Active session tokens, refresh tokens, hardware UUIDs, ban records.
+The database uses a hybrid relational + document architecture for high query flexibility:
 
-### 2. Redis In-Memory Bus
+- **`public.accounts` Table:**
+  - `account_id` (BIGINT PRIMARY KEY)
+  - `nickname` (VARCHAR with `pg_trgm` fuzzy search index)
+  - `level`, `exp`, `gold`, `diamonds`
+  - `token` (INDEXED for fast TCP/HTTP session resumption)
+  - `state` (JSONB containing deep inventory, equipped weapons, outfits, skill trees, and badges)
+- **`public.match_results` Table:**
+  - `match_id` (PRIMARY KEY)
+  - `mode_id`, `winner_team`, `scores`
+  - `settled_at` (Idempotent ledger ensuring no match grants double rewards)
+- **`auth` Schema (`auth.guests`, `auth.keys`, `auth.users`):**
+  - Discord OAuth account binding, hardware UUID locks, generated license keys.
 
+### Redis In-Memory Event Bus & Streams
+
+- **`proto/bus/envelope.proto`:** Unified cross-language binary contract shared between Go and Node.js.
 - **Streams (`stream:match.result`):** High-throughput durable match event log consumed idempotently by the settlement worker.
-- **PubSub Channels:** Cross-node player presence, direct messages, and real-time party push notifications across gateway replicas.
+- **PubSub Channels (`ps:<type>`):** Cross-node player presence, direct messages, and real-time party push notifications across gateway replicas.
 - **Leader Leases (`mm:leader`):** Distributed lock guaranteeing single-active matchmaker leadership with automatic failover.
 - **Queues:** Matchmaking search tickets grouped by mode, map, and region.
+
+### Database Migration & Cutover Guide
+
+To initialize or migrate data from legacy SQLite:
+
+```bash
+# 1. Apply PostgreSQL schema migrations
+npm run migrate
+
+# 2. Idempotently copy accounts.db into PostgreSQL
+npm run migrate-data
+
+# 3. Verify repository integrity with smoke tests
+npm run repo-smoke
+```
+
+---
+
+## 🎖️ Player Roles, V-Badges & Admin SQL Guide
+
+### Bitmask Role System
+
+The Unity client and server protocol interpret player roles through bitwise masks. Multiple roles can be combined by summing their values:
+
+| Bit Value | Role Name | In-Game Visual & Behavioral Effect |
+| :---: | :--- | :--- |
+| **`1`** | 🎮 **GM (Game Master)** | Game master status, bypasses standard matchmaking constraints, match management tags. |
+| **`2`** | 🏆 **Contestant** | Official verified Esports Tournament badge displayed on profile and banners. |
+| **`4`** | 🔴 **Streamer (V-Badge)** | Grants the **Golden V-Badge (Verified)** on profile, in friend list, and room lobbies. |
+| **`8`** | 📹 **Replay Master** | Unlocks advanced match replay recording and inspection features. |
+| **`16`** | 🚪 **Room Master** | Custom Room host privileges and room moderation badge. |
+| **`32`** | 🤝 **Room Partner** | Official event host badge with priority entry into full rooms. |
+| **`64`** | ⭐ **Personage** | Official influencer and celebrity badge. |
+| **`128`** | 🏢 **Company / Staff** | Official Garena / Server Staff identification. |
+| **`256`** | 🛠️ **Dev / Test** | Developer sandbox testing permissions. |
+| **`512`** | 🎨 **UGC Master** | Advanced Craftland map creation and sharing privileges. |
+| **`87`** | 🛡️ **Admin Combo** | Standard Admin badge pack (GM + Contestant + Streamer + Room Master + Personage). |
+| **`1023`** | 👑 **Master Owner** | **Highest Role:** Unlocks all 10 badges, Golden V-Badge, and full Root privileges. |
+
+### Database Administration Commands
+
+Execute these direct SQL commands via Docker to modify account roles and balances instantly:
+
+```bash
+# Assign Master Owner Role (1023)
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1023'::jsonb) WHERE account_id = 10000001;"
+
+# Assign V-Badge & Streamer Role (4)
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '4'::jsonb) WHERE account_id = 10000001;"
+
+# Add 999,999 Diamonds
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gems}', '999999'::jsonb) WHERE account_id = 10000001;"
+
+# Add 999,999 Gold Coins
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gold}', '999999'::jsonb) WHERE account_id = 10000001;"
+
+# Set Account Level to 80
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET level = 80, state = jsonb_set(COALESCE(state, '{}'::jsonb), '{level}', '80'::jsonb) WHERE account_id = 10000001;"
+
+# Ban Player Account
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'true'::jsonb) WHERE account_id = 10000001;"
+
+# Unban Player Account
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'false'::jsonb) WHERE account_id = 10000001;"
+```
+
+### Color Nickname Formatting
+
+The client parses standard rich-text hexadecimal color codes in nicknames:
+
+```bash
+# OWNER (Red [FF0000] Tag + Blue [0000FF] Name)
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET nickname = '[b][FF0000]OWNER [0000FF]EUXISS', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FF0000]OWNER [0000FF]EUXISS\"') WHERE account_id = 10000001;"
+
+# ADMIN (Yellow [FFFF00] Tag + Neon Green [00F8B9] Name)
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET nickname = '[b][FFFF00]ADMIN [00F8B9]MALEK', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FFFF00]ADMIN [00F8B9]MALEK\"') WHERE account_id = 10000001;"
+
+# DEV (Purple [800080] Tag + Cyan [00FFFF] Name)
+docker compose exec -T postgres psql -U ff_admin -d freefire -c "UPDATE accounts SET nickname = '[b][800080]DEV [00FFFF]PLAYER', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][800080]DEV [00FFFF]PLAYER\"') WHERE account_id = 10000001;"
+```
 
 ---
 
@@ -342,7 +517,7 @@ FreeFireServer/
 
 ---
 
-## 🚀 Production Deployment (Docker Compose)
+## 🚀 Production Deployment (Docker Compose & Edge)
 
 ### 1. Clone the Codebase
 
@@ -482,7 +657,7 @@ docker compose ps
 | Record Type | Subdomain  | Value / Target          | Cloudflare Proxy Status       | Purpose                       |
 | :---------- | :--------- | :---------------------- | :---------------------------- | :---------------------------- |
 | **`A`**     | `cdn`      | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | CDN Assets & Static Files     |
-| **`A`**     | `download` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Direct Client Downloads       |
+| **`download`** | `download` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Direct Client Downloads       |
 | **`A`**     | `euxiss`   | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Landing Portal & Guides       |
 | **`A`**     | `live`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Version checks & HotUpdates   |
 | **`A`**     | `login`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Authentication handshakes     |
