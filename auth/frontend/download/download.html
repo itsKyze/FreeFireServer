@@ -129,47 +129,8 @@
         -moz-osx-font-smoothing: grayscale;
       }
 
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 3;
-        background-image: radial-gradient(
-            circle at 12% 18%,
-            rgba(217, 217, 217, 0.45) 0,
-            transparent 28%
-          ),
-          radial-gradient(
-            circle at 88% 72%,
-            rgba(240, 240, 240, 0.72) 0,
-            transparent 32%
-          ),
-          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15  0 0 0 0 0.15  0 0 0 0 0.15  0 0 0 0.035 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-        background-size: auto, auto, 240px 240px;
-        mix-blend-mode: multiply;
-        opacity: 0.5;
-      }
-
       .bg-grid {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        background-image:
-          linear-gradient(rgba(38, 38, 38, 0.035) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(38, 38, 38, 0.035) 1px, transparent 1px);
-        background-size: 52px 52px;
-        mask-image: radial-gradient(
-          circle at center,
-          black 40%,
-          transparent 85%
-        );
-        -webkit-mask-image: radial-gradient(
-          circle at center,
-          black 40%,
-          transparent 85%
-        );
+        display: none;
       }
 
       .bg-glow {
