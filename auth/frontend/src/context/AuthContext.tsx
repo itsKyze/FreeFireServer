@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import type { UserProfile, AuthSessionState } from '@/types/auth';
+import type { UserProfile } from '@/types/auth';
 
 interface AuthContextType {
   user: UserProfile | null;
