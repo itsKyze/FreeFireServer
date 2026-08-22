@@ -3133,26 +3133,16 @@
           color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
       }
 
-      .about-tab:before {
-        font-family: Remix Icon;
-        font-weight: 400;
-        font-style: normal;
-        font-size: 18px;
-        line-height: 1;
-        color: var(--coral);
-        -webkit-font-smoothing: antialiased;
+      .about-tab .tab-icon {
+        width: 17px;
+        height: 17px;
+        color: var(--coral, #00f8b9);
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
       }
 
-      .about-tablist label:nth-of-type(1):before {
-        content: "";
-      }
-
-      .about-tablist label:nth-of-type(2):before {
-        content: "";
-      }
-
-      .about-tablist label:nth-of-type(3):before {
-        content: "";
+      .about-tab:hover .tab-icon {
+        transform: scale(1.1);
       }
 
       .about-tab:hover {
@@ -9699,15 +9689,18 @@
                       class="about-tab-radio"
                     />
                     <div class="about-tablist" role="tablist">
-                      <label class="about-tab" for="about-tab-1"
-                        >Ultra-Low Latency</label
-                      >
-                      <label class="about-tab" for="about-tab-2"
-                        >Multi-Platform (Android & PC)</label
-                      >
-                      <label class="about-tab" for="about-tab-3"
-                        >Encrypted & Secure</label
-                      >
+                      <label class="about-tab" for="about-tab-1">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-3 6.5h5L8 22"/><path d="M5 12H3"/><path d="M21 12h-2"/><path d="M12 3V1"/><path d="M12 23v-2"/></svg>
+                        Ultra-Low Latency
+                      </label>
+                      <label class="about-tab" for="about-tab-2">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+                        Multi-Platform (Android &amp; PC)
+                      </label>
+                      <label class="about-tab" for="about-tab-3">
+                        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                        Encrypted &amp; Secure
+                      </label>
                     </div>
                     <div class="about-panels">
                       <div class="about-track">
