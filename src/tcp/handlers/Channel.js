@@ -63,6 +63,20 @@ function channelKey(channelId, channelType) {
   return `${channelType}:${channelId}`;
 }
 
+// Some 1.70 clients omit channel_type for messages typed in the World tab.
+// Protobuf decodes that omission as 0 (GROUP), which used to put the message
+// into a private "0:0" channel: it appeared locally as a dim/yellow pending
+// line but was never delivered globally.  Channel id 0 has no valid group,
+// so treat that wire-default combination as the World channel.
+function normalizeChannel(channelId, channelType) {
+  const id = Number(channelId || 0);
+  const type = Number(channelType != null ? channelType : 5);
+  return id === 0 && type === 0 ? { channel_id: 0, channel_type: 5 } : {
+    channel_id: id,
+    channel_type: type
+  };
+}
+
 function joinChannel(key, uid) {
   if (!channelMembers.has(key)) channelMembers.set(key, new Set());
   channelMembers.get(key).add(uid);
@@ -101,7 +115,8 @@ function getMembers(key) {
 
 // ── JOIN_CHANNEL (subcmd = 3) ─────────────────────────────────────────────────
 async function handleJoin(reqObj, ctx) {
-  const { channel_id, channel_type, channel_lang, channel_secret } = reqObj;
+  const { channel_lang, channel_secret } = reqObj;
+  const { channel_id, channel_type } = normalizeChannel(reqObj.channel_id, reqObj.channel_type);
   const key = channelKey(channel_id, channel_type);
   const uid = ctx.account.uid || ctx.account.account_id;
   joinChannel(key, uid);
@@ -168,8 +183,12 @@ async function handleJoinWorld(reqObj, ctx) {
 
 // ── TEXT_MSG (subcmd = 1) ─────────────────────────────────────────────────────
 async function handleTextMsg(reqObj, ctx) {
-  const channel_id = Number((reqObj && reqObj.channel_id) || 0);
-  const channel_type = Number((reqObj && reqObj.channel_type != null) ? reqObj.channel_type : 5);
+  const normalized = normalizeChannel(
+    reqObj && reqObj.channel_id,
+    reqObj && reqObj.channel_type,
+  );
+  const channel_id = normalized.channel_id;
+  const channel_type = normalized.channel_type;
   const content = (reqObj && reqObj.content) || '';
   const key = channelKey(channel_id, channel_type);
   const uid = Number(ctx.account.uid || ctx.account.account_id);
@@ -261,7 +280,7 @@ async function handleTextMsg(reqObj, ctx) {
 
 // ── LEAVE_CHANNEL (subcmd = 4) ────────────────────────────────────────────────
 async function handleLeave(reqObj, ctx) {
-  const { channel_id, channel_type } = reqObj;
+  const { channel_id, channel_type } = normalizeChannel(reqObj.channel_id, reqObj.channel_type);
   const key = channelKey(channel_id, channel_type);
   const uid = ctx.account.uid || ctx.account.account_id;
   leaveChannel(key, uid);

@@ -11,9 +11,14 @@
 const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
-// GroupMemberInfo.role (field 14)
-const ROLE_CAPTAIN = 0;  // 0 = default (Captain at index 0)
-const ROLE_MEMBER = 1;   // 1 = member
+// GroupMemberInfo.role (field 14).
+//
+// `0` is protobuf's omitted/default value, not the leader role understood by
+// the 1.70 client.  Sending 0 makes the creator look like a regular member:
+// the lobby then exposes READY instead of START and disables mode changes.
+// The client uses the same role values as the room lobby: MEMBER=1, CAPTAIN=2.
+const ROLE_MEMBER = 1;
+const ROLE_CAPTAIN = 2;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
@@ -182,7 +187,8 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    // ready=false → Captain is in idle lobby state (shows START button)
+    // A captain is never "ready" in the idle lobby.  The explicit captain role
+    // above is what makes the client render the START button.
     hostMember.ready = false;
     membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
   }
@@ -304,7 +310,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: false } // Creator is Captain (ready=false -> START button)
+      { account, role: ROLE_CAPTAIN, ready: false }
     ]
   };
 
@@ -366,47 +372,11 @@ function setReady(account, ready, gateway) {
   const isCaptain = Number(group.host_id) === uid;
 
   if (isCaptain) {
-    // Captain pressing READY = pressing START
-    // Only enqueue when ready=true (button pressed) — ready=false means cancelled
-    if (ready) {
-      const matchmaker = require('./matchmaker');
-      const { EMatchmaking } = require('./protocol');
-
-      // Check all teammates are ready before starting
-      if (group.members.length > 1) {
-        const unready = group.members.find((m) => {
-          const mUid = Number(m.account.uid || m.account.account_id);
-          return mUid !== uid && !m.ready;
-        });
-        if (unready) {
-          logger.warn(`[group] READY-START rejected: member uid=${Number(unready.account.uid || unready.account.account_id)} not ready`);
-          return toGroupInfo(group);
-        }
-      }
-
-      const mode = {
-        map_id: Array.isArray(group.map_ids) && group.map_ids[0] ? group.map_ids[0] : 1,
-        game_mode: group.game_mode || 1,
-        group_mode: group.group_mode != null ? group.group_mode : 3,
-        match_mode: group.match_mode || 2,
-        difficulty: group.difficulty || 0
-      };
-
-      const groupInfo = toGroupInfo(group);
-      const startNtf = { group_info: groupInfo, avg_wait_time_sec: 15 };
-
-      logger.info(`[group] READY-START captain=${uid} group=${group.group_id} mode=${mode.group_mode} game_mode=${mode.game_mode} match_mode=${mode.match_mode}`);
-
-      // Enqueue ALL members
-      for (const m of group.members) {
-        matchmaker.enqueue(m.account, gateway, mode);
-      }
-
-      // Broadcast START_NTF to all so everyone sees the search spinner / CANCEL button
-      broadcastToGroup(group, gateway, EGroup.START_NTF, 'tcp.GroupStartNtf', startNtf);
-      return startNtf;
-    }
-    // ready=false from captain: they cancelled — just return current state
+    // READY belongs to members only.  Starting a team must go through
+    // GROUP/START so the reply is GroupStartNtf (cmd 10), rather than a
+    // GroupInfo accidentally encoded as a READY reply (cmd 15).  This keeps
+    // the captain's button in the START state and avoids invisible queues.
+    if (ready) logger.info(`[group] ignoring READY from captain uid=${uid}; waiting for GROUP/START`);
     return toGroupInfo(group);
   }
 
