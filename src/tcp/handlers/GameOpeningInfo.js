@@ -38,7 +38,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png"
   },
   // BR Classic - Bermuda (1002)
   {
@@ -60,7 +60,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://euxiss.github.io/resources/br_ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png"
   },
   // CS Ranked - Bermuda (1015)
   {
@@ -82,7 +82,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png"
   },
   // CS Classic - Bermuda (1007)
   {
@@ -104,7 +104,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://euxiss.github.io/resources/cs_ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png"
   },
   // Lone Wolf 1v1 - Bermuda (1049)
   {
@@ -126,7 +126,7 @@ const OPEN_MODES = [
     tag: 3,
     difficulty: "1",
     player_count_limit: "1;2",
-    visual_map: "https://euxiss.github.io/resources/lonewolf.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/lone-wolf.png"
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
@@ -148,7 +148,7 @@ const OPEN_MODES = [
     tag: 4,
     difficulty: "1",
     player_count_limit: "1",
-    visual_map: "https://euxiss.github.io/resources/training.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/training.png"
   }
 ];
 

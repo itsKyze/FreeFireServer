@@ -14,12 +14,14 @@ x-node: &node
   volumes:
     - ./src:/app/src:ro
     - ./protocol:/app/protocol:ro
+    - ./cdn:/app/cdn:ro
   environment:
     NODE_ENV: production
     REDIS_URL: redis://redis:6379
     DATABASE_URL: ${DATABASE_URL:-}
     MATCH_JWT_SECRET: ${MATCH_JWT_SECRET:?set MATCH_JWT_SECRET in .env}
     SERVER_URL: ${SERVER_URL:-}
+    CDN_URL: ${CDN_URL:-}
     # Client version reported by ver.php (remote_version). Must match the
     # ALLOWED_CLIENT_VERSIONS allow-list below, else the client is 403'd.
     GAME_VERSION: ${GAME_VERSION:-}
@@ -85,6 +87,8 @@ x-auth: &auth
     context: .
     dockerfile: docker/auth.Dockerfile
   restart: unless-stopped
+  volumes:
+    - ./cdn:/app/cdn:ro
   environment:
     NODE_ENV: production
     TRUST_PROXY: "true"
@@ -196,8 +200,8 @@ services:
     deploy:
       replicas: ${LIVE_REPLICAS:-1}
     labels:
-      - traefik.enable=${LIVE_DOMAIN:+true}
-      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-localhost}`)
+      - traefik.enable=true
+      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-localhost}`) || Host(`${CDN_DOMAIN:-cdn.11-eleven.xyz}`)
       - traefik.http.routers.live.entrypoints=web,websecure
       - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
 

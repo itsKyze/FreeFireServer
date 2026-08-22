@@ -149,7 +149,7 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
   <div class="page-wrap">
     <div class="card">
       <div class="logo-box">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
+        <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="Project Euxiss" width="46" height="46" style="object-fit:contain;border-radius:8px;">
       </div>
 
       <div class="brand-tag">PROJECT EUXISS</div>

@@ -105,7 +105,7 @@ const HTML = `<!doctype html>
   <div class="container">
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
-        <img src="https://euxiss.github.io/resources/euxiss.png" alt="Euxiss" width="28" height="28" style="object-fit:contain;border-radius:6px;">
+        <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="Euxiss" width="28" height="28" style="object-fit:contain;border-radius:6px;">
         <div class="brand-tag" style="margin:0;">PROJECT EUXISS</div>
       </div>
       <h1>Terms of Service</h1>

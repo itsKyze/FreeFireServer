@@ -37,6 +37,10 @@ function createApp({ guests, accounts }) {
     next();
   });
 
+  const path = require('path');
+  const CDN_DIR = path.resolve(__dirname, '..', '..', '..', 'cdn');
+  app.use('/cdn', express.static(CDN_DIR));
+
   // Order matters: SDK routes must come BEFORE OAuth routes because both
   // register /oauth/token/facebook/exchange — the SDK stub serves the game
   // client's stubbed responses, while the OAuth handler expects a real FB token.

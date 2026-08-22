@@ -68,6 +68,10 @@ function createApp({ guests, accounts, pairings, keys }) {
     index: false,
   }));
 
+  // Serve shared CDN assets (images, banners, client downloads)
+  const CDN_DIR = path.resolve(__dirname, '..', '..', '..', 'cdn');
+  app.use('/cdn', express.static(CDN_DIR));
+
   // Core Auth & Microservice routes
   registerMiscRoutes(app);
   registerLegalRoutes(app);
