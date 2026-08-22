@@ -16,9 +16,6 @@ const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
 
 function resolvePage(fallbackPath) {
-  if (fs.existsSync(DIST_INDEX)) {
-    return DIST_INDEX;
-  }
   return fallbackPath;
 }
 
