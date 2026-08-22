@@ -307,7 +307,14 @@ function create(account, reqObj = {}, gateway) {
     map_ids: Array.isArray(reqObj.map_ids) && reqObj.map_ids.length ? reqObj.map_ids : [1],
     difficulty: reqObj.difficulty != null ? Number(reqObj.difficulty) : 0,
     is_public: true,
-    auto_group: true,
+    // auto_group = the client's AUTO-FILL / auto-match flag, NOT a "show full
+    // lobby" toggle. When true the client renders an auto-formed team: every
+    // slot shows READY, there is no captain, the crown is hidden and mode-switch
+    // (GameOpeningInfo) is locked. A manual captain-led team (the team-code flow
+    // shown in the reference lobby with INICIAR + team code) MUST be false so the
+    // creator is rendered as captain. Honour an explicit auto-match request if the
+    // client ever sends one; default to a captain team otherwise.
+    auto_group: Boolean(reqObj.auto_group),
     group_code: groupCode,
     secret_code: reqObj.secret_code || '',
     required_rank: reqObj.required_rank || 0,
