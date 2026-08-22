@@ -8,7 +8,7 @@
  * team panel fully populates and the captain sees the crown + START button.
  */
 
-const { EProtocol, EGroup } = require('../protocol');
+const { EProtocol, EGroup, EMatchmaking } = require('../protocol');
 const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
@@ -21,6 +21,15 @@ async function handler(reqObj, ctx) {
   if (group && ctx.gateway) {
     setTimeout(() => {
       groups.broadcastGroupInfo(group, ctx.gateway);
+      // The client requests GameOpeningInfo before it has joined a lobby team.
+      // Push the same open-mode data once the captain's GroupInfo is installed,
+      // otherwise its mode picker remains locked until a later reconnect.
+      const opening = require('./GameOpeningInfo').handler({
+        region: ctx.region || '',
+        language: reqObj.language || 'en'
+      }, ctx);
+      ctx.gateway.notify(uid, EProtocol.MATCHMAKING, EMatchmaking.GAMEOPENINGINFO,
+        'GameOpeningInfoRes', opening, 0);
       if (ctx.gateway.notify) {
         ctx.gateway.notify(uid, 18, 5, 'tcp.JoinWorldChanNtf', {
           channel_id: 0,
@@ -45,4 +54,3 @@ module.exports = {
   resCmd: EGroup.CREATE,            // 1
   handler
 };
-

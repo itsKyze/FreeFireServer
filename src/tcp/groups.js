@@ -16,9 +16,11 @@ const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 // `0` is protobuf's omitted/default value, not the leader role understood by
 // the 1.70 client.  Sending 0 makes the creator look like a regular member:
 // the lobby then exposes READY instead of START and disables mode changes.
-// The client uses the same role values as the room lobby: MEMBER=1, CAPTAIN=2.
-const ROLE_MEMBER = 1;
-const ROLE_CAPTAIN = 2;
+// Group lobby roles are NOT the Room.PlayerRole values.  GroupMemberInfo has
+// its own wire convention in the 1.70.4 client: CAPTAIN=1, MEMBER=2.  Using
+// Room's CAPTAIN=2 makes the client treat the host as a member/searcher.
+const ROLE_CAPTAIN = 1;
+const ROLE_MEMBER = 2;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
 const groupsMap = new Map();       // groupId (number) -> Group
@@ -187,11 +189,10 @@ function toGroupInfo(group) {
   const membersList = [];
   if (hostMember) {
     hostMember.role = ROLE_CAPTAIN;
-    // In the 1.70.4 client, the host's START state is represented by the
-    // CAPTAIN role *and* ready=true.  Sending ready=false makes the local host
-    // render the member-only READY button and locks the mode picker.
-    hostMember.ready = true;
-    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, true));
+    // The host is idle until GROUP/START is requested.  `ready=true` means an
+    // active search and renders CANCEL, so it must remain false here.
+    hostMember.ready = false;
+    membersList.push(buildGroupMemberInfo(hostMember.account, ROLE_CAPTAIN, false));
   }
   for (const m of otherMembers) {
     m.role = ROLE_MEMBER;
@@ -274,7 +275,7 @@ function leaveExistingGroup(accountId, gateway) {
     // If the captain left, reassign captain role (2) to the next member
     if (Number(group.host_id) === uid) {
       group.members[0].role = ROLE_CAPTAIN;
-      group.members[0].ready = true;
+      group.members[0].ready = false;
       group.host_id = Number(group.members[0].account.uid || group.members[0].account.account_id);
       logger.info(`[group] new captain for id=${groupId} is uid=${group.host_id}`);
     }
@@ -311,7 +312,7 @@ function create(account, reqObj = {}, gateway = null) {
     workshop_name: reqObj.workshop_name || '',
     region: account.region || 'DEFAULT',
     members: [
-      { account, role: ROLE_CAPTAIN, ready: true }
+      { account, role: ROLE_CAPTAIN, ready: false }
     ]
   };
 
