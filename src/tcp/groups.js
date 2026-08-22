@@ -12,11 +12,11 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14).
-// Matches EClan.MemberType enum (proto.proto:8098):
-//   1 = NORMAL_MEMBER  (shows READY button)
-//   2 = VICE_CAPTAIN   (shows READY button, cannot switch modes)
-//   3 = CAPTAIN        (shows crown + START button, unlocks mode switching)
-const ROLE_CAPTAIN = 3;
+// From COW.proto MemberType enum (line 5665):
+//   MemberType_UNSPECIFIED = 0
+//   MemberType_Normal      = 1  (shows READY button)
+//   MemberType_Captain     = 2  (shows crown + START button, unlocks mode switching)
+const ROLE_CAPTAIN = 2;
 const ROLE_MEMBER = 1;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)

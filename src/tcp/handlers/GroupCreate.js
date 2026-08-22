@@ -13,18 +13,7 @@ const groups = require('../groups');
 
 async function handler(reqObj, ctx) {
   ctx.logger.info(`[GroupCreate] reqObj = ${JSON.stringify(reqObj)}`);
-  const groupInfo = groups.create(ctx.account, reqObj, ctx.gateway);
-
-  // Follow-up GROUPINFO after the CREATE reply to fully populate the team panel.
-  const uid = Number(ctx.account.uid || ctx.account.account_id);
-  const group = groups.getGroupForAccount(uid);
-  if (group && ctx.gateway) {
-    setTimeout(() => {
-      groups.broadcastGroupInfo(group, ctx.gateway);
-    }, 150);
-  }
-
-  return groupInfo;
+  return groups.create(ctx.account, reqObj, ctx.gateway);
 }
 
 module.exports = {
