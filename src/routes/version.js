@@ -67,7 +67,8 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
         "billboard_msg": isMaintenance ? (maintenanceAnnouncement || "Server is under maintenance.") : billboardMsg,
-        "cdn_url": process.env.CDN_URL || ((config.domains && config.domains.cdn) ? `${config.domains.cdn.replace(/\/+$/, '')}/live/ABHotUpdates/` : "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/"),
+        "cdn_url": process.env.CDN_URL || ((config.domains && config.domains.cdn) ? `${config.domains.cdn.replace(/\/+$/, '')}/live/ABHotUpdates/` : "https://cdn.11-eleven.xyz/live/ABHotUpdates/"),
+
         "client_ip": requestIp,
         "code": 0,
         "country_code": process.env.COUNTRY_CODE || "BR",
