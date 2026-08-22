@@ -26,6 +26,22 @@ module.exports = function createLiveApp() {
   // bare /ver.php on the live server, and /live/ver.php stays for compatibility.
   app.use('/live', versionRouter);
   app.use(versionRouter);
+  // CDN 404 — return S3-style XML error for missing assets
+  app.use((req, res) => {
+    const key = req.path.replace(/^\//, '');
+    const requestId = require('crypto').randomBytes(16).toString('hex').toUpperCase();
+    const hostId   = require('crypto').randomBytes(48).toString('base64').replace(/[+/=]/g, '').slice(0, 64);
+    res.status(404).type('application/xml').send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<Error>\n' +
+      '  <Code>NoSuchKey</Code>\n' +
+      '  <Message>The specified key does not exist.</Message>\n' +
+      `  <RequestId>${requestId}</RequestId>\n` +
+      `  <HostId>${hostId}</HostId>\n` +
+      `  <Key>${key}</Key>\n` +
+      '</Error>\n'
+    );
+  });
   return finalizeApp(app, 'live');
 };
 
