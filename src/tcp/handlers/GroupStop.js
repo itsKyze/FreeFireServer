@@ -13,7 +13,7 @@ async function handler(reqObj, ctx) {
   const uid = Number(ctx.account.uid || ctx.account.account_id);
   const group = groups.getGroupForAccount(uid);
   const groupInfo = groups.toGroupInfo(group);
-  const stoperInfo = groups.buildGroupMemberInfo(ctx.account, groups.ROLE_CAPTAIN, false);
+  const stoperInfo = groups.buildGroupMemberInfo(ctx.account, groups.ROLE_CAPTAIN, true);
 
   if (group && Array.isArray(group.members)) {
     for (const m of group.members) {

@@ -239,7 +239,7 @@ async function handleFrame(socket, f, entry, peer) {
         if (ChannelIDReq) {
           const Channel = require('./handlers/Channel');
           const worldKey = '5:0';
-          const secret = Channel.newSecret ? Channel.newSecret(account.uid) : '0123456789abcdef';
+          const secret = Channel.newSecret ? Channel.newSecret(account.uid) : '0123456789abcdef0123456789abcdef';
           if (Channel.setSecret) Channel.setSecret(worldKey, account.uid, secret);
           if (Channel.joinChannel) Channel.joinChannel(worldKey, account.uid);
           const joinBytes = Buffer.from(ChannelIDReq.encode(ChannelIDReq.fromObject({

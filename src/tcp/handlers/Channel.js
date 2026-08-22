@@ -51,7 +51,9 @@ function setSecret(key, uid, secret) {
 
 function newSecret(uid) {
   if (uid && playerSecrets.has(uid)) return playerSecrets.get(uid);
-  const sec = crypto.randomBytes(8).toString('hex');
+  // The client accepts the join response but keeps SEND visually disabled when
+  // the secret is shorter than its 128-bit (32 hexadecimal characters) check.
+  const sec = crypto.randomBytes(16).toString('hex');
   if (uid) playerSecrets.set(uid, sec);
   return sec;
 }
