@@ -6,19 +6,22 @@ const crypto = require('crypto');
 const { createBaseApp, finalizeApp } = require('./base');
 
 function send404Xml(reqPath, res) {
+  if (res.headersSent) return;
   const key = reqPath.replace(/^\//, '');
   const requestId = crypto.randomBytes(16).toString('hex').toUpperCase();
   const hostId = crypto.randomBytes(48).toString('base64').replace(/[+/=]/g, '').slice(0, 64);
-  res.status(404).type('application/xml').send(
-    '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    '<Error>\n' +
-    '  <Code>NoSuchKey</Code>\n' +
-    '  <Message>The specified key does not exist.</Message>\n' +
-    `  <RequestId>${requestId}</RequestId>\n` +
-    `  <HostId>${hostId}</HostId>\n` +
-    `  <Key>${key}</Key>\n` +
-    '</Error>\n'
-  );
+  try {
+    res.status(404).type('application/xml').send(
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<Error>\n' +
+      '  <Code>NoSuchKey</Code>\n' +
+      '  <Message>The specified key does not exist.</Message>\n' +
+      `  <RequestId>${requestId}</RequestId>\n` +
+      `  <HostId>${hostId}</HostId>\n` +
+      `  <Key>${key}</Key>\n` +
+      '</Error>\n'
+    );
+  } catch (_) {}
 }
 
 // live server (port 3000): serves version info (ver.php) and static asset bundles
@@ -94,7 +97,13 @@ module.exports = function createLiveApp() {
       const upstreamUrl = `https://dl.cdn.freefiremobile.com/live/ABHotUpdates/${relativePath}`;
       const localSavePath = path.join(cdnPath, 'live', 'ABHotUpdates', relativePath);
 
-      const parsed = new URL(upstreamUrl);
+      let parsed;
+      try {
+        parsed = new URL(upstreamUrl);
+      } catch (_) {
+        return send404Xml(req.path, res);
+      }
+
       const forwardHeaders = {};
       if (req.headers['range']) forwardHeaders['range'] = req.headers['range'];
       if (req.headers['if-none-match']) forwardHeaders['if-none-match'] = req.headers['if-none-match'];
@@ -108,10 +117,12 @@ module.exports = function createLiveApp() {
           'User-Agent': 'UnityPlayer/2019.4.24f1 (UnityWebRequest/1.0, libcurl/7.75.0-DEV)',
           ...forwardHeaders
         },
-        timeout: 15000
+        timeout: 20000
       };
 
       const proxyReq = https.request(options, (upstreamRes) => {
+        if (res.headersSent) return;
+
         if (upstreamRes.statusCode === 200 || upstreamRes.statusCode === 206 || upstreamRes.statusCode === 304) {
           res.status(upstreamRes.statusCode);
           for (const [k, v] of Object.entries(upstreamRes.headers)) {
@@ -122,9 +133,15 @@ module.exports = function createLiveApp() {
             try {
               fs.mkdirSync(path.dirname(localSavePath), { recursive: true });
               const fileStream = fs.createWriteStream(localSavePath);
+              fileStream.on('error', () => {});
               upstreamRes.pipe(fileStream);
             } catch (_) {}
           }
+
+          upstreamRes.on('error', () => {
+            if (!res.headersSent) send404Xml(req.path, res);
+            else res.end();
+          });
 
           upstreamRes.pipe(res);
         } else {
@@ -132,11 +149,19 @@ module.exports = function createLiveApp() {
         }
       });
 
-      proxyReq.on('error', () => send404Xml(req.path, res));
+      proxyReq.on('error', () => {
+        if (!res.headersSent) send404Xml(req.path, res);
+      });
+
       proxyReq.on('timeout', () => {
         proxyReq.destroy();
-        send404Xml(req.path, res);
+        if (!res.headersSent) send404Xml(req.path, res);
       });
+
+      req.on('close', () => {
+        proxyReq.destroy();
+      });
+
       proxyReq.end();
       return;
     }

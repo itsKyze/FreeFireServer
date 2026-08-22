@@ -667,6 +667,27 @@ function changePubPvt(account, isPublic, gateway) {
   return info;
 }
 
+function broadcastToGroup(group, gateway, cmd, typeName, payload, ret = 0) {
+  if (!group || !gateway || !Array.isArray(group.members)) return;
+  for (const m of group.members) {
+    const uid = Number(m.account.uid || m.account.account_id);
+    if (uid > 0) {
+      try {
+        gateway.notify(uid, EProtocol.GROUP, cmd, typeName, payload, ret);
+      } catch (e) {
+        logger.warn(`[group] broadcastToGroup cmd=${cmd} to uid=${uid} failed: ${e.message}`);
+      }
+    }
+  }
+}
+
+function broadcastGroupInfo(group, gateway) {
+  if (!group || !gateway) return;
+  const info = toGroupInfo(group);
+  if (!info) return;
+  broadcastToGroup(group, gateway, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
+}
+
 module.exports = {
   ROLE_MEMBER,
   ROLE_CAPTAIN,

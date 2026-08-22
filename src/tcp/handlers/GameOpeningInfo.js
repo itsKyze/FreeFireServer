@@ -65,12 +65,35 @@ const OPEN_MODES = [
     player_count_limit: "1;2;4",
     visual_map: `${CDN}/assets/maps/cs_ranked.png`,
   },
+  // Training Grounds (AlphaIsland) - (1023)
+  {
+    map_id: 7,
+    name: "Training Grounds",
+    game_mode: 23,
+    match_mode: 5, // MatchMode.TRAINING
+    sort_id: 3,
+    start_time: "00:00",
+    end_time: "23:59",
+    is_new: false,
+    is_live_open: true,
+    config_start_time: "2020-01-01 00:00:00",
+    config_end_time: "2035-12-31 23:59:59",
+    weekday: "1;2;3;4;5;6;7",
+    tips: "Training Grounds",
+    language: "en",
+    limited_count: 0,
+    tag: 4,
+    difficulty: "1",
+    player_count_limit: "1",
+    visual_map: `${CDN}/assets/maps/lone_wolf.png`,
+  },
 ];
 
 // Mode level limits list — level 1 unlocks both modes for all players
 const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 1, game_mode: 1, level: 1 }, // BR Ranked
   { map_id: 1, game_mode: 15, level: 1 }, // CS Ranked
+  { map_id: 7, game_mode: 23, level: 1 }, // Training Grounds
 ];
 
 const RANKING_LEVEL_LIMITS = [
@@ -98,6 +121,8 @@ const GAME_MODE_NAMES = [
   { mode_id: 1, language: "ar", translation: "باتل رويال - مصنف" },
   { mode_id: 15, language: "en", translation: "CS Ranked" },
   { mode_id: 15, language: "ar", translation: "كلاش سكواد - مصنف" },
+  { mode_id: 23, language: "en", translation: "Training Grounds" },
+  { mode_id: 23, language: "ar", translation: "منطقة التدريب" },
 ];
 
 function handler(reqObj, ctx) {
