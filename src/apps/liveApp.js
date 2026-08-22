@@ -11,9 +11,11 @@ module.exports = function createLiveApp() {
   // Serve static CDN files locally and under cdn.11-eleven.xyz
   const cdnPath = path.resolve(__dirname, '../../cdn');
   app.use('/assets', express.static(path.join(cdnPath, 'assets')));
+  app.use('/downloads', express.static(path.join(cdnPath, 'downloads')));
+  app.use('/resources', express.static(path.join(cdnPath, 'downloads')));
+  app.use('/resources', express.static(path.join(cdnPath, 'assets')));
   app.use('/live/ABHotUpdates', express.static(path.join(cdnPath, 'live', 'ABHotUpdates')));
   app.use('/common', express.static(path.join(cdnPath, 'common')));
-  app.use('/downloads', express.static(path.join(cdnPath, 'downloads')));
   app.use('/cdn', express.static(cdnPath));
   app.use(express.static(cdnPath));
 

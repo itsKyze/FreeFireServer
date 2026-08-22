@@ -10,3 +10,11 @@ tools/
 # exported client replay files (local diagnosis only)
 *_rep.bin
 *_rep.json
+
+# Heavy CDN binaries & Game Downloads (upload directly to VPS, not GitHub)
+cdn/downloads/*.xapk
+cdn/downloads/*.apk
+*.xapk
+*.apk
+cdn/live/ABHotUpdates/android/
+
