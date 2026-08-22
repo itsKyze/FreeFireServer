@@ -37,8 +37,11 @@ function createApp({ guests, accounts }) {
     next();
   });
 
+  const fs = require('fs');
   const path = require('path');
-  const CDN_DIR = path.resolve(__dirname, '..', '..', '..', 'cdn');
+  const cdnCandidate1 = path.resolve(__dirname, '../../cdn');
+  const cdnCandidate2 = path.resolve(__dirname, '../../../cdn');
+  const CDN_DIR = fs.existsSync(cdnCandidate1) ? cdnCandidate1 : cdnCandidate2;
   app.use('/cdn', express.static(CDN_DIR));
 
   // Order matters: SDK routes must come BEFORE OAuth routes because both

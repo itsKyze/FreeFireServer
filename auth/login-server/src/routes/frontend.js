@@ -13,6 +13,8 @@ const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
 const LOGIN_DIR = path.join(FRONTEND_DIR, "login");
 const REGISTER_DIR = path.join(FRONTEND_DIR, "register");
 const DOWNLOAD_DIR = path.join(FRONTEND_DIR, "download");
+const DOWNLOADS_DIR = path.join(FRONTEND_DIR, "downloads");
+const ASSETS_DIR = path.join(FRONTEND_DIR, "assets");
 const DASH_DIR = path.join(FRONTEND_DIR, "dash");
 const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
@@ -80,9 +82,11 @@ function serveKeysVerify(req, res) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
-  if (fs.existsSync(DIST_INDEX)) {
-    app.use(express.static(DIST_DIR, { index: false }));
-  }
+  // Static Assets & Downloads (Shared across all domains)
+  app.use("/assets", express.static(ASSETS_DIR));
+  app.use("/downloads", express.static(DOWNLOADS_DIR));
+  app.use("/cdn/assets", express.static(ASSETS_DIR));
+  app.use("/cdn/downloads", express.static(DOWNLOADS_DIR));
 
   // SEO Routes
   app.get("/robots.txt", (req, res) => {

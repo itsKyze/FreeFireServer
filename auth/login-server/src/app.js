@@ -9,6 +9,7 @@ const {
   createSecurityHeaders,
 } = require('@auth/shared');
 
+const fs = require('fs');
 const path = require('path');
 const registerMiscRoutes = require('./routes/misc');
 const registerDialogRoutes = require('./routes/dialog');
@@ -68,9 +69,17 @@ function createApp({ guests, accounts, pairings, keys }) {
     index: false,
   }));
 
-  // Serve shared CDN assets (images, banners, client downloads)
-  const CDN_DIR = path.resolve(__dirname, '..', '..', '..', 'cdn');
+  // Serve shared CDN assets & local frontend assets
+  const cdnCandidate1 = path.resolve(__dirname, '../../cdn');
+  const cdnCandidate2 = path.resolve(__dirname, '../../../cdn');
+  const CDN_DIR = fs.existsSync(cdnCandidate1) ? cdnCandidate1 : cdnCandidate2;
   app.use('/cdn', express.static(CDN_DIR));
+
+  const frontendCandidate1 = path.resolve(__dirname, '../../frontend');
+  const frontendCandidate2 = path.resolve(__dirname, '../../../frontend');
+  const FRONTEND_DIR = fs.existsSync(frontendCandidate1) ? frontendCandidate1 : frontendCandidate2;
+  app.use('/assets', express.static(path.join(FRONTEND_DIR, 'assets')));
+  app.use('/downloads', express.static(path.join(FRONTEND_DIR, 'downloads')));
 
   // Core Auth & Microservice routes
   registerMiscRoutes(app);
