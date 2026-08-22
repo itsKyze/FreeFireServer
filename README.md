@@ -1,31 +1,73 @@
+<div align="center">
+
 # 🎮 FreeFireServer (EUXISS Engine)
 
-<div align="center">
+<p align="center">
+  <img src="https://readme-typing-svg.herokuapp.com?font=JetBrains+Mono&weight=700&size=26&pause=1000&color=00F8B9&center=true&vCenter=true&width=800&lines=🎮+FreeFireServer+(EUXISS+Engine);⚡+Distributed+Microservices+Architecture;🚀+High-Performance+Go+UDP+Match+Server;🔐+Enterprise+Auth+%2B+Discord+OAuth;🌐+Dedicated+CDN+Asset+Pipeline;&repeat=true" alt="Typing SVG"/>
+</p>
 
 ![Free Fire Server Banner](https://cdn.11-eleven.xyz/assets/branding/banner-main.png)
 
-### High-Performance Free Fire Server Emulator & Microservices Architecture
+<p align="center">
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-v20+-026e00?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js"/></a>
+  <a href="https://golang.org/"><img src="https://img.shields.io/badge/Go-v1.21+-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go"/></a>
+  <a href="https://www.docker.com/"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker"/></a>
+  <a href="https://www.postgresql.org/"><img src="https://img.shields.io/badge/PostgreSQL-14+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/></a>
+  <a href="https://redis.io/"><img src="https://img.shields.io/badge/Redis-7+-DC382D?style=for-the-badge&logo=redis&logoColor=white" alt="Redis"/></a>
+  <a href="https://traefik.io/"><img src="https://img.shields.io/badge/Traefik-v3-24A1C1?style=for-the-badge&logo=traefik&logoColor=white" alt="Traefik"/></a>
+</p>
 
-[![Node.js](https://img.shields.io/badge/Node.js-v20+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Go](https://img.shields.io/badge/Go-v1.21+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Redis](https://img.shields.io/badge/Redis-7+-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
-[![Traefik](https://img.shields.io/badge/Traefik-v3-24A1C1?style=for-the-badge&logo=traefik&logoColor=white)](https://traefik.io/)
+<p align="center">
+  🌐 <strong>Language / اللغة:</strong> <strong><a href="README.md">English 🇬🇧</a></strong> | <strong><a href="README_AR.md">العربية 🇸🇦</a></strong>
+</p>
 
-🌐 **Language / اللغة:** **[English 🇬🇧](README.md)** | **[العربية 🇸🇦](README_AR.md)**
+---
 
 </div>
+
+## 📑 Table of Contents
+
+- [📖 Overview](#-overview)
+- [🛠️ Tech Stack & Ecosystem](#️-tech-stack--ecosystem)
+- [🏗️ Distributed Architecture](#️-distributed-architecture)
+- [🌟 Key Features](#-key-features)
+- [📂 Repository Tree](#-repository-tree)
+- [⚙️ Prerequisites](#️-prerequisites)
+- [🚀 Quick Start (Docker Deployment)](#-quick-start-docker-deployment)
+- [🌐 Public Ports & DNS Matrix](#-public-ports--dns-matrix)
+- [📱 Client Setup & APK Distribution](#-client-setup--apk-distribution)
+- [🛡️ Security & Reverse Engineering Hardening](#️-security--reverse-engineering-hardening)
+- [👨‍💻 Author & Diagnostics](#-author--diagnostics)
+- [📜 License & Disclaimer](#-license--disclaimer)
 
 ---
 
 ## 📖 Overview
 
-**FreeFireServer** is a production-grade, distributed server emulator for **Free Fire (OB32 / 1.70.x & newer)**. Designed with a modular microservice architecture, it features zero-downtime hot-reloads, an enterprise CDN pipeline, Discord OAuth authentication, AES TCP notification gateways, and a high-throughput UDP realtime match engine written in Go.
+**FreeFireServer** is a production-ready, distributed server emulator for **Free Fire (OB32 / 1.70.x & newer)**. Built from the ground up for high concurrency and competitive stability, it features a modular microservice architecture, zero-downtime rolling deploys, custom asset CDN delivery, Discord OAuth authentication, AES TCP notification gateways, and a high-throughput UDP realtime match engine written in Go.
 
 ---
 
-## 🏗️ Architecture & Topology
+## 🛠️ Tech Stack & Ecosystem
+
+### 🖥️ Core Languages
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=js,ts,go,python,lua,cpp,c,cs,bash,powershell" />
+</p>
+
+### ⚛️ Backend, Microservices & Databases
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=nodejs,express,postgres,redis,mongodb,sqlite,graphql" />
+</p>
+
+### 🔧 DevOps, Edge & Cloud Infrastructure
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=docker,nginx,linux,git,github,postman,vscode,cloudflare" />
+</p>
+
+---
+
+## 🏗️ Distributed Architecture
 
 ```mermaid
 flowchart TD
@@ -84,20 +126,20 @@ flowchart TD
 
 ## 🌟 Key Features
 
-- 🚀 **High-Throughput Match Engine (Go UDP):** Handles real-time combat, positional replication, and hit registration with minimal latency.
-- 🔐 **Dual Auth & Key Gateway:** Fully integrated with Discord OAuth, custom access keys, automated key handoffs, and admin moderation roles.
-- 📦 **Native CDN & Asset Engine:** Self-hosted CDN delivering game patches (`ABHotUpdates`), optional resource bundles (clothes, maps, pets, voices), and client downloads.
-- 🎮 **Supported Game Modes:**
+- 🚀 **High-Throughput Match Engine (Go UDP):** Real-time combat replication, projectile physics, and tick synchronization with sub-millisecond precision.
+- 🔐 **Dual Auth & Key Security:** Integrated Discord OAuth, access keys verification, rate limiting, and role-gated admin panels.
+- 📦 **Enterprise Asset & CDN Pipeline:** Dedicated CDN routing delivering hot updates (`ABHotUpdates`), visual map cards, logos, and high-speed client downloads (`.xapk`).
+- 🎮 **Comprehensive Game Modes:**
   - **Battle Royale Ranked & Classic** (Bermuda / Purgatory)
   - **Clash Squad Ranked & Classic**
   - **Lone Wolf 1v1 / 2v2**
   - **Training Grounds (Alpha Island)**
 - 🛡️ **Anti-Tamper & Security:** Replay guard protection, packet checksum validation, token signing (HS256 JWT), and client signature MD5 enforcement.
-- 🔄 **Automated CI/CD:** GitHub Actions pipeline building multi-architecture Docker images pushed to GHCR with auto-deployment.
+- 🔄 **Automated CI/CD:** Continuous Integration & Delivery with GitHub Actions pushing to GitHub Container Registry (GHCR) and automated VPS deployment.
 
 ---
 
-## 📂 Repository Structure
+## 📂 Repository Tree
 
 ```text
 FreeFireServer/
@@ -163,15 +205,15 @@ Edit `.env` and set your server's public IP / domains and secure secrets:
 ```env
 # Server Networking
 PUBLIC_IP=YOUR_SERVER_IP
-LIVE_DOMAIN=live.yourdomain.com
-LOGIN_DOMAIN=login.yourdomain.com
-MAIN_DOMAIN=main.yourdomain.com
-CDN_DOMAIN=cdn.yourdomain.com
-AUTH_LOGIN_DOMAIN=auth.yourdomain.com
-AUTH_CONNECT_DOMAIN=connect.yourdomain.com
+LIVE_DOMAIN=live.11-eleven.xyz
+LOGIN_DOMAIN=login.11-eleven.xyz
+MAIN_DOMAIN=main.11-eleven.xyz
+CDN_DOMAIN=cdn.11-eleven.xyz
+AUTH_LOGIN_DOMAIN=auth.11-eleven.xyz
+AUTH_CONNECT_DOMAIN=connect.11-eleven.xyz
 
 # CDN URL for game client
-CDN_URL=https://cdn.yourdomain.com/live/ABHotUpdates/
+CDN_URL=https://cdn.11-eleven.xyz/live/ABHotUpdates/
 
 # Security Secrets (Must be changed!)
 MATCH_JWT_SECRET=your_long_random_jwt_secret_key_here
@@ -193,8 +235,6 @@ docker compose logs -f
 ---
 
 ## 🌐 Public Ports & DNS Matrix
-
-Ensure the following ports and DNS records are configured in your firewall and DNS provider (e.g. Cloudflare):
 
 ### 🛡️ Port Forwarding / Firewall Rules
 
@@ -223,14 +263,14 @@ Ensure the following ports and DNS records are configured in your firewall and D
 
 ---
 
-## 📱 Client APK & Emulator Setup
+## 📱 Client Setup & APK Distribution
 
 1. Install **BlueStacks**, **LDPlayer**, or your preferred Android environment.
-2. Download the client from your CDN portal:
+2. Download the client package directly from your server's CDN:
    ```text
-   https://cdn.yourdomain.com/downloads/Euxiss_Server_2022.xapk
+   https://cdn.11-eleven.xyz/downloads/Euxiss%20Server%202022.xapk
    ```
-3. To point an existing client build to your server, configure `localConfig.json` inside the game data:
+3. To redirect a client build to your server, configure `localConfig.json` inside the game directory:
    ```json
    {
      "verAddr": "http://YOUR_SERVER_IP:19134/live/"
@@ -240,46 +280,49 @@ Ensure the following ports and DNS records are configured in your firewall and D
 
 ---
 
-## 🛠️ Development & Local Testing
+## 🛡️ Security & Reverse Engineering Hardening
 
-### Running Standalone (Without Docker)
+<p align="left">
+  <img src="https://img.shields.io/badge/Penetration_Testing-00F8B9?style=flat-square&logo=kalilinux&logoColor=000" />
+  <img src="https://img.shields.io/badge/Reverse_Engineering-00F8B9?style=flat-square&logo=ghidra&logoColor=000" />
+  <img src="https://img.shields.io/badge/Malware_Analysis-00F8B9?style=flat-square&logo=wireshark&logoColor=000" />
+  <img src="https://img.shields.io/badge/Secure_Architecture-00F8B9?style=flat-square&logo=linux&logoColor=000" />
+</p>
 
-```bash
-# 1. Install Node.js dependencies
-npm install
-(cd auth && npm install)
-
-# 2. Build the Match Server binary
-cd match-server
-go build -o match-server .
-cd ..
-
-# 3. Start local development cluster
-./start_server.bat
-```
-
-### Running the Comprehensive Test Suite
-
-```bash
-# Run automated feature smoke tests
-node scripts/feature-smoke.js
-
-# Test matchmaking and room allocation
-node scripts/room-smoke.js
-node scripts/csadvanced-smoke.js
-```
+* **Protocol Analysis & Diagnostics:** Protobuf and AES protocol reverse engineering, inspecting game packets and handling custom opcode commands.
+* **Network Defenses:** Hardened gateway against byte-replay attacks, rate-limiting auth endpoints, and isolation via private Docker bridge networks.
 
 ---
 
-## 🔒 Security Best Practices
+## 👨‍💻 Author & Diagnostics
 
-- **Never commit `.env` or SSH keys** to source control.
-- Use Cloudflare TLS in **Full (Strict)** mode with authenticated origin pulls.
-- Keep the `MATCH_JWT_SECRET` synchronized between Node.js services and the Go match server.
-- Set `AUTH_ENFORCE_BANS=true` in production to enforce real-time hardware and account bans.
+<p align="center">
+  <img src="https://github-readme-stats.vercel.app/api?username=euxiss&show_icons=true&theme=tokyonight&hide_border=true" height="165"/>
+  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=euxiss&layout=compact&theme=tokyonight&hide_border=true" height="165"/>
+</p>
+
+<p align="center">
+  <img src="https://github-readme-streak-stats.herokuapp.com/?user=euxiss&theme=tokyonight&hide_border=true" height="165"/>
+</p>
+
+<p align="center">
+  <img src="https://github-profile-trophy.vercel.app/?username=euxiss&theme=tokyonight&no-frame=true&row=1&column=6" />
+</p>
+
+<p align="center">
+  <a href="https://discord.com/users/455776700018458625" target="_blank"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"/></a>
+  <a href="mailto:euxiss@gmail.com" target="_blank"><img src="https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white" alt="Gmail"/></a>
+  <a href="https://github.com/euxiss" target="_blank"><img src="https://img.shields.io/badge/GitHub-101010?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"/></a>
+</p>
 
 ---
 
-## 📜 License & Legal Disclaimer
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=euxiss&color=00f8b9&style=for-the-badge" alt="Profile Views"/>
+</p>
 
-This project is an independent community development and research initiative. It is not affiliated with, endorsed by, or associated with **Garena** or **Free Fire**. All trademarks and game assets belong to their respective owners.
+---
+
+## 📜 License & Disclaimer
+
+This project is an independent community development and research initiative. It is not affiliated with, endorsed by, or associated with **Garena** or **Free Fire**. All trademarks, game assets, and intellectual property belong to their respective owners.
