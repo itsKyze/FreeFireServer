@@ -13,7 +13,7 @@
     />
     <meta
       name="keywords"
-      content="Download EUXISS, EUXISS APK, Free Fire Private Server APK, Download Free Fire Server, تحميل سيرفر فري فاير, تحميل سيرفر euxiss, FF APK, Free Fire Mod APK"
+      content="Download EUXISS, EUXISS APK, Free Fire Private Server APK, Download Free Fire Server, FF APK, Free Fire Mod APK"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
@@ -74,7 +74,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Cairo:wght@400;600;700;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -102,10 +102,9 @@
         --line-soft: #f0f0f0;
         --line-faint: rgba(38, 38, 38, 0.1);
         --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
-        --sans: "Albert Sans", "Cairo", sans-serif;
+        --sans: "Albert Sans", sans-serif;
         --r: 18px;
         --topbar-h: 68px;
-        /* legacy aliases kept so existing markup below still resolves */
         --accent-dim: var(--accent-tint);
         --accent-glow: rgba(0, 248, 185, 0.35);
         --bg: var(--paper);
@@ -130,7 +129,6 @@
         -moz-osx-font-smoothing: grayscale;
       }
 
-      /* subtle paper-grain texture, matching the euxiss portal */
       body::before {
         content: "";
         position: fixed;
@@ -158,10 +156,8 @@
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        background-image: linear-gradient(
-            rgba(38, 38, 38, 0.035) 1px,
-            transparent 1px
-          ),
+        background-image:
+          linear-gradient(rgba(38, 38, 38, 0.035) 1px, transparent 1px),
           linear-gradient(90deg, rgba(38, 38, 38, 0.035) 1px, transparent 1px);
         background-size: 52px 52px;
         mask-image: radial-gradient(
@@ -181,7 +177,8 @@
         inset: 0;
         z-index: 0;
         pointer-events: none;
-        background: radial-gradient(
+        background:
+          radial-gradient(
             ellipse 70% 55% at 50% -5%,
             rgba(0, 248, 185, 0.1) 0%,
             transparent 70%
@@ -309,35 +306,6 @@
         display: block;
       }
 
-      .lang-toggle {
-        display: flex;
-        gap: 5px;
-        margin-inline-start: 8px;
-      }
-
-      .lang-btn {
-        background: transparent;
-        border: 1px solid var(--line);
-        color: var(--ink-faint);
-        padding: 5px 11px;
-        border-radius: 999px;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s;
-      }
-
-      .lang-btn:hover {
-        border-color: var(--line-hover);
-        color: var(--ink);
-      }
-
-      .lang-btn.active {
-        background: var(--ink);
-        border-color: transparent;
-        color: #fff;
-      }
-
       .mobile-nav {
         display: none;
         position: fixed;
@@ -360,7 +328,7 @@
       .mobile-nav .nav-link {
         padding: 12px 16px;
         font-size: 14px;
-        border: 1px solid var(--border);
+        border: 1px solid var(--line);
       }
 
       .page-wrap {
@@ -641,8 +609,7 @@
       }
 
       @media (max-width: 768px) {
-        .topbar-nav,
-        .lang-toggle {
+        .topbar-nav {
           display: none;
         }
 
@@ -842,118 +809,67 @@
             </div>
             <div class="meta-item">
               <span class="meta-lbl" id="lblOS">System</span>
-              <span class="meta-val">Android 5.0+</span>
+              <span class="meta-val">Android 7.0+</span>
             </div>
           </div>
 
-          <div class="dl-options-title" id="dlOptionsTitle">
+          <h2
+            style="
+              font-size: 16px;
+              font-weight: 700;
+              margin-bottom: 16px;
+              color: var(--ink);
+            "
+            id="dlOptionsTitle"
+          >
             Direct Download Options
-          </div>
-          <div class="btn-group">
-            <a
-              href="https://download.11-eleven.xyz/download/freefire_euxiss.apk"
-              class="btn-dl primary"
-              id="btnDlDirect"
-              download
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span id="btnDlDirectTxt">Direct Download (APK)</span>
-            </a>
-            <a
-              href="https://drive.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-dl"
-              id="btnDlMirror1"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-                />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-              <span id="btnDlMirror1Txt">Backup Mirror (Google Drive)</span>
-            </a>
-            <a
-              href="https://mediafire.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-dl"
-              id="btnDlMirror2"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path
-                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
-                />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-              <span id="btnDlMirror2Txt">Secondary Mirror (MediaFire)</span>
-            </a>
-          </div>
+          </h2>
 
-          <div class="dl-notice" id="dlNotice">
-            <strong>Note:</strong> After installing the app, you will need an
-            Access Key to log in to the private server.
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="steps-title" id="stepsTitle">How to Install</div>
-          <div class="steps-list">
-            <div class="step-item">
-              <div class="step-num">1</div>
-              <div class="step-text" id="step1">
-                <strong>Download APK:</strong> Click the direct download button
-                above to save the file to your device.
-              </div>
-            </div>
-            <div class="step-item">
-              <div class="step-num">2</div>
-              <div class="step-text" id="step2">
-                <strong>Allow Install:</strong> Enable "Install from unknown
-                sources" in your phone's security settings if prompted.
-              </div>
-            </div>
-            <div class="step-item">
-              <div class="step-num">3</div>
-              <div class="step-text" id="step3">
-                <strong>Get Access Key:</strong> Visit the Keys page to retrieve
-                your personal access key.
-              </div>
-            </div>
-            <div class="step-item">
-              <div class="step-num">4</div>
-              <div class="step-text" id="step4">
-                <strong>Launch & Play:</strong> Sign in with your account
-                credentials and start playing right away.
-              </div>
-            </div>
-          </div>
           <a
-            href="https://auth.11-eleven.xyz/keys"
-            class="btn-step-action"
-            id="btnStepKeys"
+            href="https://euxiss.github.io/resources/euxiss.apk"
+            class="btn-dl btn-dl-main"
+            id="btnDlDirect"
+            download
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span id="btnDlDirectTxt">Direct Download (APK)</span>
+          </a>
+
+          <a
+            href="https://drive.google.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-dl btn-dl-mirror"
+            id="btnDlMirror1"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+              <path d="M2 12h20" />
+            </svg>
+            <span id="btnDlMirror1Txt">Backup Mirror (Google Drive)</span>
+          </a>
+
+          <a
+            href="https://www.mediafire.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-dl btn-dl-mirror"
+            id="btnDlMirror2"
           >
             <svg
               viewBox="0 0 24 24"
@@ -962,17 +878,89 @@
               stroke-width="2"
             >
               <path
-                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
+                d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"
               />
+              <path d="M12 12v9" />
+              <path d="m8 17 4 4 4-4" />
             </svg>
-            <span id="btnStepKeysTxt">Get Access Key</span>
+            <span id="btnDlMirror2Txt">Secondary Mirror (MediaFire)</span>
           </a>
+
+          <div class="notes-box">
+            <p id="dlNotice">
+              <strong>Note:</strong> After installing the app, you will need an
+              Access Key to log in to the private server.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2
+            style="
+              font-size: 16px;
+              font-weight: 700;
+              margin-bottom: 12px;
+              color: var(--ink);
+            "
+            id="stepsTitle"
+          >
+            How to Install
+          </h2>
+          <ul class="steps-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text" id="step1">
+                <strong>Download APK:</strong> Click the direct download button
+                above to save the file to your device.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text" id="step2">
+                <strong>Allow Install:</strong> Enable "Install from unknown
+                sources" in your phone's security settings if prompted.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text" id="step3">
+                <strong>Get Access Key:</strong> Visit the Keys page to retrieve
+                your personal access key.
+              </div>
+            </li>
+            <li class="step-item">
+              <span class="step-num">4</span>
+              <div class="step-text" id="step4">
+                <strong>Launch & Play:</strong> Sign in with your account
+                credentials and start playing right away.
+              </div>
+            </li>
+          </ul>
+
+          <div style="margin-top: 24px; display: flex; gap: 10px">
+            <a
+              href="https://auth.11-eleven.xyz/keys"
+              class="btn-dl btn-dl-mirror"
+              style="margin-bottom: 0"
+              id="btnStepKeys"
+            >
+              <span id="btnStepKeysTxt">Get Access Key</span>
+            </a>
+          </div>
         </div>
       </div>
     </main>
 
-    <footer class="site-footer" role="contentinfo">
-      <nav class="footer-links" aria-label="Footer Navigation">
+    <footer role="contentinfo">
+      <a href="https://euxiss.11-eleven.xyz" class="footer-brand">
+        <img
+          src="https://euxiss.github.io/resources/euxiss.png"
+          alt="euxiss"
+          class="footer-logo"
+        />
+        <span class="footer-name">euxiss <em>SERVER</em></span>
+      </a>
+      <nav class="footer-links" aria-label="Footer links">
         <a href="https://euxiss.11-eleven.xyz" id="fHome">Home</a>
         <a href="https://auth.11-eleven.xyz/keys" id="fKeys">Keys</a>
         <a href="https://auth.11-eleven.xyz/login" id="fLogin">Login</a>
@@ -987,18 +975,12 @@
     </footer>
 
     <script>
-          },
-        );
-      }
-
       function toggleMenu() {
         const nav = document.getElementById("mobileNav");
         const btn = document.getElementById("menuBtn");
         const open = nav.classList.toggle("open");
         btn.setAttribute("aria-expanded", String(open));
       }
-
-      applyLang();
     </script>
   </body>
 </html>
