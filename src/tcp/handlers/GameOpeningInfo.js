@@ -13,6 +13,8 @@
  */
 
 const { EProtocol, EMatchmaking } = require("../protocol");
+const config = require("../../../config/default");
+const CDN = (config.domains && config.domains.cdn) || "https://cdn.11-eleven.xyz";
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
 // NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
@@ -38,7 +40,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png",
+    visual_map: `${CDN}/assets/maps/br_ranked.png`,
   },
   // BR Classic - Bermuda (1002)
   {
@@ -60,7 +62,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png",
+    visual_map: `${CDN}/assets/maps/br_ranked.png`,
   },
   // CS Ranked - Bermuda (1015)
   {
@@ -82,7 +84,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png",
+    visual_map: `${CDN}/assets/maps/cs_ranked.png`,
   },
   // CS Classic - Bermuda (1007)
   {
@@ -104,7 +106,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png",
+    visual_map: `${CDN}/assets/maps/cs_ranked.png`,
   },
   // Lone Wolf 1v1 - Bermuda (1049)
   {
@@ -126,7 +128,7 @@ const OPEN_MODES = [
     tag: 3,
     difficulty: "1",
     player_count_limit: "1;2",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/lone_wolf.png",
+    visual_map: `${CDN}/assets/maps/lone_wolf.png`,
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
@@ -148,7 +150,7 @@ const OPEN_MODES = [
     tag: 4,
     difficulty: "1",
     player_count_limit: "1",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/training.png",
+    visual_map: `${CDN}/assets/maps/lone_wolf.png`,
   },
 ];
 

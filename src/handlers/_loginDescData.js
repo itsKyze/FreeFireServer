@@ -1,5 +1,8 @@
 'use strict';
 
+const config = require('../../config/default');
+const CDN = (config.domains && config.domains.cdn) || 'https://cdn.11-eleven.xyz';
+
 /**
  * Static LoginDescRes payload for the LoginGetDesc handshake endpoint.
  *
@@ -113,7 +116,7 @@ module.exports = {
           "show_time": 1605618000,
           "start_time_stamp": 1605618000,
           "end_time_stamp": 1605855599,
-          "cdn_url": "https://dl.cdn.freefiremobile.com/common/test/PreviewBG.jpg",
+          "cdn_url": `${CDN}/common/test/PreviewBG.jpg`,
           "start_time": "2020-11-17 10:00:00",
           "end_time": "2020-11-20 03:59:59"
         }
@@ -377,18 +380,18 @@ module.exports = {
           "seniority_list": 3000,
           "clan_icon_id": "UI_Profile_Icon_Score02",
           "is_animation_open": true,
-          "login_animation_resource": "https://dl.dir.freefiremobile.com/common/web_event/hash/d14554fbfd5936a85812311ec2893cd5.png",
+          "login_animation_resource": `${CDN}/common/web_event/hash/d14554fbfd5936a85812311ec2893cd5.png`,
           "mode_name": "T_42_LYF_FFC_SOLO_NAME",
           "is_notice_open": true,
-          "notice_cdn1": "https://dl.dir.freefiremobile.com/common/OB42/FFC/BR1_pt.jpg",
-          "notice_cdn2": "https://dl.dir.freefiremobile.com/common/OB42/FFC/BR2_pt.jpg",
-          "notice_cdn3": "https://dl.dir.freefiremobile.com/common/OB42/FFC/1000x620-Informative-Banner3_pt.jpg",
+          "notice_cdn1": `${CDN}/common/OB42/FFC/BR1_pt.jpg`,
+          "notice_cdn2": `${CDN}/common/OB42/FFC/BR2_pt.jpg`,
+          "notice_cdn3": `${CDN}/common/OB42/FFC/1000x620-Informative-Banner3_pt.jpg`,
           "team_scale_type": 1,
           "game_mode": 1,
           "disable_weapon_skin": true,
           "leaderboard_local_size": 3000,
           "language": "default",
-          "background_resource": "https://dl.dir.freefiremobile.com/common/web_event/hash/f0b0cc41f5aae4d13981e08f756e10bb.jpg"
+          "background_resource": `${CDN}/common/web_event/hash/f0b0cc41f5aae4d13981e08f756e10bb.jpg`
         }
       ],
       "score_bases": [

@@ -70,12 +70,37 @@ function createApp({ guests, accounts, pairings, keys }) {
   }));
 
   // Serve CDN assets — /cdn, /assets, and /downloads all map to the cdn/ folder
-  const cdnCandidate1 = path.resolve(__dirname, '../../cdn');
-  const cdnCandidate2 = path.resolve(__dirname, '../../../cdn');
-  const CDN_DIR = fs.existsSync(cdnCandidate1) ? cdnCandidate1 : cdnCandidate2;
+  const cdnCandidates = [
+    path.resolve('/app/cdn'),
+    path.resolve(__dirname, '../../../cdn'),
+    path.resolve(__dirname, '../../cdn'),
+    path.resolve(__dirname, '../cdn'),
+    path.resolve(process.cwd(), 'cdn')
+  ];
+  const CDN_DIR = cdnCandidates.find(c => fs.existsSync(c)) || path.resolve(__dirname, '../../../cdn');
   app.use('/cdn', express.static(CDN_DIR));
   app.use('/assets', express.static(path.join(CDN_DIR, 'assets')));
   app.use('/downloads', express.static(path.join(CDN_DIR, 'downloads')));
+
+  // Smart asset fallback for /assets and /downloads
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (!req.path.startsWith('/assets/') && !req.path.startsWith('/downloads/') && !req.path.startsWith('/cdn/')) {
+      return next();
+    }
+    const cleanPath = decodeURIComponent(req.path.replace(/^\/+/, ''));
+    const candidates = [
+      path.join(CDN_DIR, cleanPath),
+      path.join(CDN_DIR, 'assets', cleanPath.replace(/^assets[\\/]/, '')),
+      path.join(CDN_DIR, 'downloads', cleanPath.replace(/^downloads[\\/]/, ''))
+    ];
+    for (const p of candidates) {
+      if (fs.existsSync(p) && fs.statSync(p).isFile()) {
+        return res.sendFile(path.resolve(p));
+      }
+    }
+    next();
+  });
 
   // Core Auth & Microservice routes
   registerMiscRoutes(app);
