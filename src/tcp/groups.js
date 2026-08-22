@@ -205,7 +205,7 @@ function toGroupInfo(group) {
     map_ids: Array.isArray(group.map_ids) && group.map_ids.length ? group.map_ids : [1],
     difficulty: Number(group.difficulty || 0),
     group_code: String(group.group_code || ''),
-    ranking_match_type: 0,
+    ranking_match_type: (Number(group.match_mode) === 2 || Number(group.match_mode) === 6) ? 1 : 0,
     is_public: group.is_public !== false,
     secret_code: String(group.secret_code || ''),
     required_rank: Number(group.required_rank || 0),

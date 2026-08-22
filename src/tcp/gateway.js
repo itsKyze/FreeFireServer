@@ -233,7 +233,6 @@ async function handleFrame(socket, f, entry, peer) {
       try {
         const ChannelIDReq = lookup('tcp.ChannelIDReq');
         const JoinWorldChanNtf = lookup('tcp.JoinWorldChanNtf');
-        const ChatMutedTTLNtf = lookup('tcp.ChatMutedTTLNtf');
 
         // 1. Auto-join WORLD channel (type=5, id=0) with a valid secret
         if (ChannelIDReq) {
@@ -251,26 +250,20 @@ async function handleFrame(socket, f, entry, peer) {
           notifyRaw(account.uid, 18, 3, joinBytes, 0);
         }
 
-        // 2. Push world limits / custom msg enable
+        // 2. Push world limits / custom msg enable (cmd=5 = JOIN_WORLD_CHAN_NTF)
         if (JoinWorldChanNtf) {
           const worldNtfBytes = Buffer.from(JoinWorldChanNtf.encode(JoinWorldChanNtf.fromObject({
             channel_id: 0,
-            left_talk_times_default: 999,
-            left_talk_times_fast: 999,
-            daily_msg_limit_default: 999,
-            daily_msg_limit_fast: 999,
+            left_talk_times_default: 9999,
+            left_talk_times_fast: 9999,
+            daily_msg_limit_default: 9999,
+            daily_msg_limit_fast: 9999,
             enable_custom_msg: true
           })).finish());
           notifyRaw(account.uid, 18, 5, worldNtfBytes, 0);
         }
-
-        // 3. Explicitly tell the client the player is NOT chat-muted (ttl=0)
-        if (ChatMutedTTLNtf) {
-          const unmutedBytes = Buffer.from(ChatMutedTTLNtf.encode(ChatMutedTTLNtf.fromObject({ ttl: 0 })).finish());
-          notifyRaw(account.uid, 18, 6, unmutedBytes, 0);
-        }
       } catch (_) {}
-    }, 100);
+    }, 200);
 
     if (isReconnect) {
       logger.info(`[tcp] reconnected uid=${account.uid} (downtime ${downtimeSec}s) (${peer})`);

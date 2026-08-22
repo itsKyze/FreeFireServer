@@ -142,10 +142,10 @@ async function handleJoin(reqObj, ctx) {
     if (T) {
       const worldNtf = {
         channel_id: 0, // World channel ID is ALWAYS 0
-        left_talk_times_default: 999,
-        left_talk_times_fast: 999,
-        daily_msg_limit_default: 999,
-        daily_msg_limit_fast: 999,
+        left_talk_times_default: 9999,
+        left_talk_times_fast: 9999,
+        daily_msg_limit_default: 9999,
+        daily_msg_limit_fast: 9999,
         enable_custom_msg: true
       };
       const content = Buffer.from(T.encode(T.fromObject(worldNtf)).finish());
@@ -175,10 +175,10 @@ async function handleJoinWorld(reqObj, ctx) {
   // Reply with the world channel info unlocking custom text messaging
   return {
     channel_id: 0,
-    left_talk_times_default: 999,
-    left_talk_times_fast: 999,
-    daily_msg_limit_default: 999,
-    daily_msg_limit_fast: 999,
+    left_talk_times_default: 9999,
+    left_talk_times_fast: 9999,
+    daily_msg_limit_default: 9999,
+    daily_msg_limit_fast: 9999,
     enable_custom_msg: true
   };
 }
