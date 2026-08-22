@@ -69,17 +69,13 @@ function createApp({ guests, accounts, pairings, keys }) {
     index: false,
   }));
 
-  // Serve shared CDN assets & local frontend assets
+  // Serve CDN assets — /cdn, /assets, and /downloads all map to the cdn/ folder
   const cdnCandidate1 = path.resolve(__dirname, '../../cdn');
   const cdnCandidate2 = path.resolve(__dirname, '../../../cdn');
   const CDN_DIR = fs.existsSync(cdnCandidate1) ? cdnCandidate1 : cdnCandidate2;
   app.use('/cdn', express.static(CDN_DIR));
-
-  const frontendCandidate1 = path.resolve(__dirname, '../../frontend');
-  const frontendCandidate2 = path.resolve(__dirname, '../../../frontend');
-  const FRONTEND_DIR = fs.existsSync(frontendCandidate1) ? frontendCandidate1 : frontendCandidate2;
-  app.use('/assets', express.static(path.join(FRONTEND_DIR, 'assets')));
-  app.use('/downloads', express.static(path.join(FRONTEND_DIR, 'downloads')));
+  app.use('/assets', express.static(path.join(CDN_DIR, 'assets')));
+  app.use('/downloads', express.static(path.join(CDN_DIR, 'downloads')));
 
   // Core Auth & Microservice routes
   registerMiscRoutes(app);

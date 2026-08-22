@@ -5,16 +5,12 @@ const crypto = require("crypto");
 const { config, signState } = require("@auth/shared");
 
 const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "..", "frontend");
-const DIST_DIR = path.join(FRONTEND_DIR, "dist");
-const DIST_INDEX = path.join(DIST_DIR, "index.html");
 
 const EUISS_DIR = path.join(FRONTEND_DIR, "euxiss");
 const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
 const LOGIN_DIR = path.join(FRONTEND_DIR, "login");
 const REGISTER_DIR = path.join(FRONTEND_DIR, "register");
 const DOWNLOAD_DIR = path.join(FRONTEND_DIR, "download");
-const DOWNLOADS_DIR = path.join(FRONTEND_DIR, "downloads");
-const ASSETS_DIR = path.join(FRONTEND_DIR, "assets");
 const DASH_DIR = path.join(FRONTEND_DIR, "dash");
 const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
@@ -82,12 +78,6 @@ function serveKeysVerify(req, res) {
 }
 
 module.exports = function registerFrontendRoutes(app) {
-  // Static Assets & Downloads (Shared across all domains)
-  app.use("/assets", express.static(ASSETS_DIR));
-  app.use("/downloads", express.static(DOWNLOADS_DIR));
-  app.use("/cdn/assets", express.static(ASSETS_DIR));
-  app.use("/cdn/downloads", express.static(DOWNLOADS_DIR));
-
   // SEO Routes
   app.get("/robots.txt", (req, res) => {
     res.type("text/plain").sendFile(ROBOTS_PATH);
