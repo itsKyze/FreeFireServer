@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>EUXISS SERVER — Create Account</title>
+    <meta
+      name="description"
+      content="Register for EUXISS Free Fire Private Server using your access key. Join matches, unlock skins, and play on dedicated high-speed servers."
+    />
+    <meta
+      name="keywords"
+      content="EUXISS Register, Create Free Fire Server Account, Free Fire Private Server Register, EUXISS Account Registration, Play Free Fire Private Server"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
+    <meta name="author" content="EUXISS SERVER" />
+    <link rel="canonical" href="https://auth.11-eleven.xyz/register" />
+    <meta name="theme-color" content="#00f8b9" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+    <link rel="apple-touch-icon" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+
+    <!-- Open Graph / Facebook / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EUXISS SERVER" />
+    <meta property="og:title" content="EUXISS SERVER — Create Account" />
+    <meta
+      property="og:description"
+      content="Register for EUXISS Free Fire Private Server using your access key. Join matches, unlock skins, and play on dedicated high-speed servers."
+    />
+    <meta property="og:url" content="https://auth.11-eleven.xyz/register" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 1" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 2" />
+
+    <!-- Twitter / Discord Rich Embeds -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EUXISS SERVER — Create Account" />
+    <meta
+      name="twitter:description"
+      content="Register for EUXISS Free Fire Private Server using your access key. Join matches, unlock skins, and play on dedicated high-speed servers."
+    />
+    <meta
+      name="twitter:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-dark: #fafafa;
+        --bg-card: #ffffff;
+        --bg-input: #fafafa;
+        --cyan: #00f8b9;
+        --cyan-glow: rgba(0, 248, 185, 0.2);
+        --cyan-dim: rgba(0, 248, 185, 0.08);
+        --glass-border: #e5e5e5;
+        --text: #262626;
+        --text-muted: #434343;
+        --text-dim: #737373;
+        --danger: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.08);
+        --danger-border: #fecaca;
+        --success-bg: rgba(0, 248, 185, 0.08);
+        --success-border: #a7f3d0;
+        --radius-card: 16px;
+        --radius-input: 8px;
+        --radius-btn: 8px;
+        --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+        --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+      }
+
+      html,
+      body {
+        min-height: 100vh;
+        background: var(--bg-dark);
+        color: var(--text);
+        font-family: "Albert Sans", system-ui, sans-serif;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Ambient Background ── */
+      .ambient-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.4;
+      }
+
+      .orb-1 {
+        width: 500px;
+        height: 500px;
+        top: -100px;
+        left: -100px;
+        background: var(--cyan);
+      }
+
+      .bg-grid {
+        display: none;
+      }
+
+      /* ── Header ── */
+      .header-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        height: 68px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        background: rgba(250, 250, 250, 0.8);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .brand-icon-wrapper {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none;
+      }
+
+      .brand-title {
+        font-family: "Albert Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+
+      .brand-title span {
+        color: #00a37e;
+        font-weight: 600;
+      }
+
+      /* ── Main Container ── */
+      .page-container {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 90px 20px 40px;
+      }
+
+      .auth-card {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        background: var(--bg-card);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-card);
+        padding: 40px 36px 36px;
+        box-shadow: var(--shadow);
+        animation: cardEntry 0.8s var(--ease) both;
+        text-align: center;
+      }
+
+      @keyframes cardEntry {
+        0% {
+          opacity: 0;
+          transform: translateY(20px) scale(0.98);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .logo-wrapper {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-glow {
+        display: none;
+      }
+
+      .logo-container {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand-badge {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #00a37e;
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 12px;
+        text-align: center;
+      }
+
+      .main-heading {
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--text);
+        letter-spacing: -0.5px;
+        margin-bottom: 6px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: var(--text-dim);
+        margin-bottom: 28px;
+      }
+
+      /* ── Alert Banner ── */
+      .alert-banner {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 16px;
+        border-radius: var(--radius-input);
+        margin-bottom: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        animation: slideDown 0.3s var(--ease);
+      }
+
+      .alert-banner.error {
+        display: flex;
+        background: var(--danger-bg);
+        border: 1px solid var(--danger-border);
+        color: var(--danger);
+      }
+
+      .alert-banner.success {
+        display: flex;
+        background: var(--success-bg);
+        border: 1px solid var(--success-border);
+        color: var(--cyan);
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ── Form ── */
+      .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .form-label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+
+      .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 14px;
+        width: 18px;
+        height: 18px;
+        color: var(--text-dim);
+        pointer-events: none;
+        transition: color 0.25s var(--ease);
+      }
+
+      .glass-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 44px 0 44px;
+        background: var(--bg-input);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-input);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.25s var(--ease);
+      }
+
+      .glass-input::placeholder {
+        color: var(--text-dim);
+      }
+
+      .glass-input:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px var(--cyan-glow);
+        background: #ffffff;
+      }
+
+      .glass-input:focus ~ .input-icon {
+        color: var(--cyan);
+      }
+
+      .toggle-pass-btn {
+        position: absolute;
+        right: 12px;
+        background: transparent;
+        border: none;
+        color: var(--text-dim);
+        cursor: pointer;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: color 0.2s;
+      }
+
+      .toggle-pass-btn:hover {
+        color: var(--text);
+      }
+
+      /* ── Strength Meter ── */
+      .strength-wrapper {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .strength-meter {
+        flex: 1;
+        height: 4px;
+        background: var(--bg-input);
+        border: 1px solid var(--glass-border);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      .strength-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 2px;
+        transition: all 0.3s var(--ease);
+      }
+
+      .strength-text {
+        font-size: 11px;
+        font-weight: 600;
+        min-width: 48px;
+        text-align: right;
+      }
+
+      /* ── Submit Button ── */
+      .btn-register-submit {
+        position: relative;
+        width: 100%;
+        height: 48px;
+        margin-top: 12px;
+        background: #262626;
+        border: 1px solid #262626;
+        border-radius: 999px;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+        cursor: pointer;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        box-shadow: 0 0 0 1px #262626, 4px 4px 0 #00f8b9, 0 18px 30px -19px rgba(38, 38, 38, 0.4);
+      }
+
+      .btn-register-submit:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 0 0 0 1px #262626, 6px 6px 0 #00f8b9, 0 20px 32px -18px rgba(38, 38, 38, 0.5);
+        background: #434343;
+      }
+
+      .btn-register-submit:active {
+        transform: translate(0, 0);
+        box-shadow: 0 0 0 1px #262626, 2px 2px 0 #00f8b9;
+      }
+
+      .btn-register-submit .btn-spinner {
+        display: none;
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+        margin: 0 auto;
+      }
+
+      .btn-register-submit.loading .btn-spinner {
+        display: block;
+      }
+      .btn-register-submit.loading span:not(.btn-spinner) {
+        display: none;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* ── Footer ── */
+      .card-footer {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--glass-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .card-footer a {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .card-footer a:hover {
+        color: var(--cyan);
+      }
+      .footer-dot {
+        width: 3px;
+        height: 3px;
+        background: var(--text-dim);
+        border-radius: 50%;
+        opacity: 0.4;
+      }
+
+      .disclaimer-text {
+        margin-top: 24px;
+        font-size: 11px;
+        color: var(--text-dim);
+        text-align: center;
+        max-width: 420px;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <header class="header-bar">
+      <a href="/" class="brand-link">
+        <div class="brand-icon-wrapper">
+          <img
+            src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+            alt="Euxiss"
+            width="24"
+            height="24"
+            style="object-fit: contain; border-radius: 6px"
+          />
+        </div>
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
+      </a>
+    </header>
+
+    <main class="page-container">
+      <div class="auth-card">
+        <div class="logo-wrapper">
+          <div class="logo-glow"></div>
+          <div class="logo-container">
+            <img
+              src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+              alt="Project Euxiss"
+              width="48"
+              height="48"
+              style="object-fit: contain; border-radius: 10px"
+            />
+          </div>
+        </div>
+
+        <div class="brand-badge">PROJECT EUXISS</div>
+        <h1 class="main-heading">Create Account</h1>
+        <p class="subtitle">Enter your details and access key to register</p>
+
+        <div class="alert-banner" id="alertBanner" role="alert">
+          <span id="alertMessage"></span>
+        </div>
+
+        <form id="registerForm" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input
+                type="text"
+                id="username"
+                class="glass-input"
+                required
+                placeholder="GamerName"
+                minlength="3"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                ></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="email"
+                class="glass-input"
+                required
+                placeholder="you@email.com"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="password"
+                class="glass-input"
+                required
+                placeholder="••••••••"
+                minlength="4"
+                oninput="checkStrength(this.value)"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePass('password', 'eyeIcon1')"
+              >
+                <svg
+                  id="eyeIcon1"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+            <div class="strength-wrapper">
+              <div class="strength-meter">
+                <div class="strength-fill" id="strengthFill"></div>
+              </div>
+              <span class="strength-text" id="strengthText"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword"
+              >Confirm Password</label
+            >
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="confirmPassword"
+                class="glass-input"
+                required
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePass('confirmPassword', 'eyeIcon2')"
+              >
+                <svg
+                  id="eyeIcon2"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="accessKey">Access Key</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
+                ></path>
+              </svg>
+              <input
+                type="text"
+                id="accessKey"
+                class="glass-input"
+                required
+                placeholder="Paste your access key here"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-register-submit" id="btnSubmit">
+            <span class="btn-spinner"></span>
+            <span>Create Account</span>
+          </button>
+        </form>
+
+        <div class="card-footer">
+          <a href="/login">Sign In</a>
+          <div class="footer-dot"></div>
+          <a href="/register">Create Account</a>
+          <div class="footer-dot"></div>
+          <a href="/keys">Get Access Key</a>
+          <div class="footer-dot"></div>
+          <a href="https://download.11-eleven.xyz/">Download Client</a>
+        </div>
+      </div>
+
+      <p class="disclaimer-text">
+        Independent community project. Not affiliated with
+        <strong>Garena</strong> or <strong>Free Fire</strong>.
+      </p>
+    </main>
+
+    <script>
+      function togglePass(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+        if (input.type === "password") {
+          input.type = "text";
+          icon.innerHTML =
+            '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+          input.type = "password";
+          icon.innerHTML =
+            '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+      }
+
+      function checkStrength(val) {
+        const fill = document.getElementById("strengthFill");
+        const text = document.getElementById("strengthText");
+        let score = 0;
+        if (val.length > 5) score += 33;
+        if (/[A-Z]/.test(val) || /[0-9]/.test(val)) score += 33;
+        if (/[^A-Za-z0-9]/.test(val) && val.length > 8) score += 34;
+
+        fill.style.width = score + "%";
+        if (score === 0) {
+          text.textContent = "";
+        } else if (score < 40) {
+          fill.style.backgroundColor = "var(--danger)";
+          text.textContent = "Weak";
+          text.style.color = "var(--danger)";
+        } else if (score < 70) {
+          fill.style.backgroundColor = "#fbbf24";
+          text.textContent = "Good";
+          text.style.color = "#fbbf24";
+        } else {
+          fill.style.backgroundColor = "var(--cyan)";
+          text.textContent = "Strong";
+          text.style.color = "var(--cyan)";
+        }
+      }
+
+      function showAlert(type, msg) {
+        const b = document.getElementById("alertBanner");
+        b.className = "alert-banner " + type;
+        document.getElementById("alertMessage").textContent = msg;
+      }
+
+      async function handleRegister(e) {
+        e.preventDefault();
+        const u = document.getElementById("username").value.trim();
+        const em = document.getElementById("email").value.trim();
+        const p = document.getElementById("password").value;
+        const cp = document.getElementById("confirmPassword").value;
+        const k = document.getElementById("accessKey").value.trim();
+        const btn = document.getElementById("btnSubmit");
+
+        if (p !== cp) {
+          showAlert("error", "Passwords do not match.");
+          return;
+        }
+
+        btn.classList.add("loading");
+        try {
+          const res = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: u,
+              email: em,
+              password: p,
+              key: k,
+            }),
+          });
+          const result = await res.json();
+          btn.classList.remove("loading");
+          if (res.ok) {
+            showAlert(
+              "success",
+              "Account registered successfully! Redirecting to login...",
+            );
+            setTimeout(() => {
+              window.location.href = "/login";
+            }, 1500);
+          } else {
+            showAlert("error", result.error || "Registration failed.");
+          }
+        } catch (err) {
+          btn.classList.remove("loading");
+          showAlert("error", "Network error. Please try again.");
+        }
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const k = urlParams.get("key");
+      if (k) document.getElementById("accessKey").value = k;
+    </script>
+  </body>
+</html>

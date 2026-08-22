@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>EUXISS SERVER — Access Keys</title>
+    <meta
+      name="description"
+      content="Generate or redeem access keys for EUXISS Free Fire Private Server. Join our Discord community for instant free access keys."
+    />
+    <meta
+      name="keywords"
+      content="EUXISS Keys, Free Fire Private Server Keys, Free Fire Server Key, Free Fire Access Code, Free Fire Access Key, EUXISS Discord"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
+    <meta name="author" content="EUXISS SERVER" />
+    <link rel="canonical" href="https://auth.11-eleven.xyz/keys" />
+    <meta name="theme-color" content="#00f8b9" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+    <link rel="apple-touch-icon" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+
+    <!-- Open Graph / Facebook / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EUXISS SERVER" />
+    <meta property="og:title" content="EUXISS SERVER — Access Keys" />
+    <meta
+      property="og:description"
+      content="Generate or redeem access keys for EUXISS Free Fire Private Server. Join our Discord community for instant free access keys."
+    />
+    <meta property="og:url" content="https://auth.11-eleven.xyz/keys" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 1" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 2" />
+
+    <!-- Twitter / Discord Rich Embeds -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EUXISS SERVER — Access Keys" />
+    <meta
+      name="twitter:description"
+      content="Generate or redeem access keys for EUXISS Free Fire Private Server. Join our Discord community for instant free access keys."
+    />
+    <meta
+      name="twitter:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg-dark: #fafafa;
+        --bg-card: #ffffff;
+        --bg-input: #fafafa;
+        --cyan: #00f8b9;
+        --cyan-bright: #4effcb;
+        --cyan-dim: rgba(0, 248, 185, 0.08);
+        --cyan-glow: rgba(0, 248, 185, 0.12);
+        --glass-border: #d9d9d9;
+        --glass-border-hover: #bfbfbf;
+        --text: #262626;
+        --text-muted: #434343;
+        --text-dim: #595959;
+        --discord-color: #5865f2;
+        --radius-card: 16px;
+        --radius-input: 8px;
+        --radius-btn: 8px;
+        --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+        --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+      }
+
+      html,
+      body {
+        min-height: 100vh;
+        background: var(--bg-dark);
+        color: var(--text);
+        font-family: "Albert Sans", system-ui, sans-serif;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* ── Ambient Background ── */
+      .ambient-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+        display: none;
+      }
+
+      .orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0;
+        animation: floatOrb 20s ease-in-out infinite alternate;
+      }
+
+      .orb-1 {
+        width: 550px;
+        height: 550px;
+        top: -150px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: none;
+      }
+
+      .orb-2 {
+        width: 480px;
+        height: 480px;
+        bottom: -120px;
+        right: 10%;
+        background: none;
+        animation-duration: 24s;
+      }
+
+      @keyframes floatOrb {
+        0% {
+          transform: translate(-50%, 0) scale(1);
+        }
+        100% {
+          transform: translate(-53%, -25px) scale(1.05);
+        }
+      }
+
+      .bg-grid {
+        display: none;
+      }
+
+      /* ── Header ── */
+      .header-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 50;
+        height: 68px;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(250, 250, 250, 0.95);
+        border-bottom: 1px solid var(--glass-border);
+        box-shadow: var(--shadow);
+      }
+
+      .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .brand-icon-wrapper {
+        position: relative;
+        width: 36px;
+        height: 36px;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none;
+      }
+
+      .brand-title {
+        font-family: "Albert Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+
+      .brand-title span {
+        color: #00a37e;
+        font-weight: 600;
+      }
+
+      /* ── Main Container ── */
+      .page-container {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 90px 20px 40px;
+      }
+
+      .auth-card {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        background: var(--bg-card);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-card);
+        padding: 38px 32px 30px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        animation: cardIn 0.65s var(--ease) forwards;
+        overflow: hidden;
+      }
+
+      @keyframes cardIn {
+        from {
+          opacity: 0;
+          transform: translateY(22px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .logo-wrapper {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-glow {
+        display: none;
+      }
+
+      .logo-container {
+        position: relative;
+        z-index: 2;
+        width: 64px;
+        height: 64px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .brand-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        border-radius: 30px;
+        font-family: "Albert Sans", sans-serif;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #00a37e;
+        margin-bottom: 12px;
+      }
+
+      .brand-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--cyan);
+        box-shadow: none;
+        animation: none;
+      }
+
+      .main-heading {
+        font-family: "Albert Sans", sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.25;
+        margin-bottom: 6px;
+        color: var(--text);
+      }
+
+      .subtitle {
+        font-size: 13.5px;
+        color: var(--text-muted);
+        margin-bottom: 20px;
+      }
+
+      .status-badge-container {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+
+      .capacity-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--cyan-dim);
+        border: 1px solid var(--glass-border);
+        color: var(--cyan);
+        padding: 6px 16px;
+        border-radius: 9999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--cyan);
+        box-shadow: none;
+      }
+
+      /* ── User Info Box ── */
+      .user-info {
+        display: none;
+        align-items: center;
+        gap: 14px;
+        background: rgba(88, 101, 242, 0.06);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 12px 18px;
+        margin-bottom: 20px;
+        text-align: start;
+      }
+
+      .user-info.active {
+        display: flex;
+      }
+
+      .user-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        border: 2px solid var(--cyan);
+        object-fit: cover;
+        box-shadow: none;
+        flex-shrink: 0;
+        background: #5865f2;
+      }
+
+      .user-details {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .user-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .user-tag {
+        font-size: 12px;
+        color: var(--cyan);
+        font-weight: 600;
+        margin-top: 2px;
+      }
+
+      /* ── Key Display Card ── */
+      .key-card {
+        display: none;
+        background: var(--bg-input);
+        border: 1px solid var(--cyan);
+        border-radius: 12px;
+        padding: 24px 20px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: none;
+        animation: cardIn 0.5s var(--ease);
+      }
+
+      .key-card.active {
+        display: block;
+      }
+
+      .key-label {
+        font-size: 11.5px;
+        color: var(--cyan);
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+      }
+
+      .key-title {
+        font-size: 12px;
+        color: var(--text-dim);
+        margin-bottom: 8px;
+      }
+
+      .key-code-wrap {
+        position: relative;
+        margin: 12px 0;
+      }
+
+      .key-code {
+        font-family: "Albert Sans", monospace;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--cyan);
+        background: var(--cyan-dim);
+        border: 1.5px dashed var(--cyan);
+        border-radius: 8px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        word-break: break-all;
+        line-height: 1.6;
+        user-select: all;
+      }
+
+      .key-code:hover {
+        background: rgba(0, 248, 185, 0.14);
+        transform: scale(1.02);
+        box-shadow: none;
+      }
+
+      .key-hint {
+        font-size: 12px;
+        color: var(--text-dim);
+        margin-bottom: 16px;
+      }
+
+      /* ── Steps Box ── */
+      .steps-box {
+        display: none;
+        background: var(--bg-input);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 20px;
+        text-align: start;
+      }
+
+      .steps-box.active {
+        display: block;
+      }
+
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+
+      .step-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--cyan-dim);
+        border: 1.5px solid var(--cyan);
+        color: var(--cyan);
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+        box-shadow: none;
+      }
+
+      .step-text {
+        font-size: 13px;
+        color: var(--text-muted);
+        line-height: 1.5;
+      }
+
+      .step-text strong {
+        color: var(--text);
+      }
+
+      /* ── Discord Button ── */
+      .btn-discord {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 48px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 14.5px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        border: 1px solid #5865F2;
+        font-family: inherit;
+        color: #ffffff;
+        background: #5865F2;
+        box-shadow: 0 0 0 1px #5865F2, 4px 4px 0 #00f8b9, 0 18px 30px -19px rgba(88, 101, 242, 0.4);
+      }
+
+      .btn-discord:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 0 0 0 1px #5865F2, 6px 6px 0 #00f8b9, 0 20px 32px -18px rgba(88, 101, 242, 0.5);
+        background: #4752c4;
+      }
+
+      .btn-discord:active {
+        transform: translate(0, 0);
+        box-shadow: 0 0 0 1px #5865F2, 2px 2px 0 #00f8b9;
+      }
+
+      .btn-discord svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .btn-primary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 48px;
+        border-radius: 999px;
+        color: #ffffff;
+        font-size: 14.5px;
+        font-weight: 650;
+        letter-spacing: -0.005em;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid #262626;
+        background: #262626;
+        box-shadow: 0 0 0 1px #262626, 4px 4px 0 #00f8b9, 0 18px 30px -19px rgba(38, 38, 38, 0.4);
+        transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        font-family: inherit;
+      }
+
+      .btn-primary:hover {
+        transform: translate(-2px, -2px);
+        box-shadow: 0 0 0 1px #262626, 6px 6px 0 #00f8b9, 0 20px 32px -18px rgba(38, 38, 38, 0.5);
+        background: #434343;
+      }
+
+      .btn-primary:active {
+        transform: translate(0, 0);
+        box-shadow: 0 0 0 1px #262626, 2px 2px 0 #00f8b9;
+      }
+
+      /* ── Pending Box ── */
+      .pending-box {
+        display: none;
+        background: var(--cyan-dim);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        padding: 26px 20px;
+        margin-bottom: 20px;
+        text-align: center;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .pending-box.active {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+      }
+
+      .pending-spinner-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: var(--cyan-dim);
+        border: 1.5px solid var(--cyan);
+        box-shadow: none;
+      }
+
+      .pending-spinner {
+        width: 24px;
+        height: 24px;
+        border: 2.5px solid rgba(0, 248, 185, 0.25);
+        border-radius: 50%;
+        border-top-color: var(--cyan);
+        animation: spin 0.75s linear infinite;
+      }
+
+      .status-msg {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .or-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0;
+        color: var(--text-dim);
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .or-divider::before,
+      .or-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--glass-border);
+      }
+
+      .card-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid var(--glass-border);
+      }
+
+      .card-footer a {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-dim);
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+
+      .card-footer a:hover {
+        color: var(--cyan);
+        text-shadow: none;
+      }
+
+      .footer-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--glass-border);
+      }
+
+      .disclaimer-text {
+        text-align: center;
+        margin-top: 24px;
+        font-size: 11.5px;
+        line-height: 1.6;
+        color: var(--text-dim);
+        max-width: 420px;
+      }
+
+      .disclaimer-text strong {
+        color: var(--text-muted);
+      }
+
+      #initialConnectBox {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+
+    <header class="header-bar" role="banner">
+      <a href="/" class="brand-link">
+        <div class="brand-icon-wrapper">
+          <img
+            src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+            alt="Euxiss"
+            width="24"
+            height="24"
+            style="object-fit: contain; border-radius: 6px"
+          />
+        </div>
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
+      </a>
+    </header>
+
+    <main class="page-container">
+      <div class="auth-card">
+        <div class="logo-wrapper">
+          <div class="logo-glow"></div>
+          <div class="logo-container">
+            <img
+              src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+              alt="EUXISS"
+              width="48"
+              height="48"
+              style="object-fit: contain; border-radius: 10px"
+            />
+          </div>
+        </div>
+
+        <div class="brand-badge">PROJECT EUXISS</div>
+        <h1 class="main-heading">Access Keys</h1>
+        <p class="subtitle">Free Fire Private Server</p>
+
+        <div class="status-badge-container">
+          <div class="capacity-badge">
+            <span class="pulse-dot"></span>
+            <span>Free access keys available</span>
+          </div>
+        </div>
+
+        <div class="user-info" id="userInfo">
+          <img
+            class="user-avatar"
+            id="userAvatar"
+            src="https://cdn.discordapp.com/embed/avatars/0.png"
+            alt="Discord Avatar"
+            onerror="this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'"
+          />
+          <div class="user-details">
+            <div class="user-name" id="userName">Discord User</div>
+            <div class="user-tag" id="userTag">✓ Discord Linked</div>
+          </div>
+        </div>
+
+        <div class="pending-box" id="pendingBox">
+          <div class="pending-spinner-wrap" id="pendingSpinner">
+            <div class="pending-spinner"></div>
+          </div>
+          <div class="status-msg" id="statusMsg">
+            Preparing your access key...
+          </div>
+        </div>
+
+        <div class="key-card" id="keyCard">
+          <div class="key-label">✓ VERIFIED SUCCESSFULLY</div>
+          <div class="key-title">YOUR ACCESS KEY</div>
+          <div class="key-code-wrap">
+            <div
+              class="key-code"
+              id="keyCode"
+              onclick="copyKey()"
+              title="Click to copy"
+            ></div>
+          </div>
+          <p class="key-hint">
+            Click the code to copy, then proceed to registration.
+          </p>
+          <a href="/register" class="btn-primary" id="btnRegister">
+            <span>Proceed to Registration</span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="steps-box" id="stepsBox">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <div class="step-text">
+              <strong>Link Discord:</strong> Connect your Discord account
+              securely.
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <div class="step-text">
+              <strong>Complete Verification:</strong> Visit the blog and follow
+              all steps.
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <div class="step-text">
+              <strong>Claim Key:</strong> Receive your private access key
+              automatically.
+            </div>
+          </div>
+        </div>
+
+        <div id="actionBox">
+          <div id="initialConnectBox">
+            <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"
+                />
+              </svg>
+              <span>Connect with Discord</span>
+            </a>
+            <div class="or-divider">or</div>
+            <p
+              style="
+                font-size: 12px;
+                color: var(--text-dim);
+                margin-bottom: 8px;
+              "
+            >
+              Don't have a Discord account?
+              <a
+                href="/register"
+                style="color: var(--cyan); text-decoration: none"
+                >Register with email</a
+              >
+            </p>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <a href="/login">Sign In</a>
+          <div class="footer-dot"></div>
+          <a href="/register">Create Account</a>
+          <div class="footer-dot"></div>
+          <a href="/keys">Get Access Key</a>
+          <div class="footer-dot"></div>
+          <a href="https://download.11-eleven.xyz/">Download Client</a>
+        </div>
+      </div>
+
+      <p class="disclaimer-text">
+        Independent community project. Not affiliated with
+        <strong>Garena</strong> or <strong>Free Fire</strong>.
+      </p>
+    </main>
+
+    <script>
+      function copyKey() {
+        const key = document.getElementById("keyCode").textContent.trim();
+        navigator.clipboard.writeText(key).then(() => {
+          const el = document.getElementById("keyCode");
+          const orig = el.textContent;
+          el.textContent = "✓ COPIED!";
+          setTimeout(() => {
+            el.textContent = orig;
+          }, 1600);
+        });
+      }
+
+      function showUserInfo(user) {
+        if (!user) return;
+        if (user.username || user.name) {
+          document.getElementById("userName").textContent =
+            user.username || user.name;
+        }
+        if (user.avatar) {
+          document.getElementById("userAvatar").src = user.avatar;
+        }
+        document.getElementById("userInfo").classList.add("active");
+      }
+
+      function renderState(state, data = {}) {
+        const userBox = document.getElementById("userInfo");
+        const stepsBox = document.getElementById("stepsBox");
+        const initialConnectBox = document.getElementById("initialConnectBox");
+        const keyCard = document.getElementById("keyCard");
+        const pendingBox = document.getElementById("pendingBox");
+
+        if (state === "unauthenticated") {
+          userBox.classList.remove("active");
+          stepsBox.classList.add("active");
+          initialConnectBox.style.display = "block";
+          keyCard.classList.remove("active");
+          pendingBox.classList.remove("active");
+        } else if (state === "pending") {
+          if (data.user) showUserInfo(data.user);
+          stepsBox.classList.remove("active");
+          initialConnectBox.style.display = "none";
+          keyCard.classList.remove("active");
+          pendingBox.classList.add("active");
+        } else if (state === "verified") {
+          if (data.user) showUserInfo(data.user);
+          document.getElementById("keyCode").textContent = data.key;
+          document.getElementById("btnRegister").href =
+            "/register?key=" + encodeURIComponent(data.key);
+          stepsBox.classList.remove("active");
+          initialConnectBox.style.display = "none";
+          pendingBox.classList.remove("active");
+          keyCard.classList.add("active");
+        }
+      }
+
+      try {
+        const cachedState = localStorage.getItem("euxiss_cached_state");
+        const cachedUserData = JSON.parse(
+          localStorage.getItem("euxiss_cached_user") || "null",
+        );
+        if (cachedUserData) {
+          renderState(cachedState || "pending", { user: cachedUserData });
+        }
+      } catch (e) {}
+
+      async function claimKey() {
+        const statusMsg = document.getElementById("statusMsg");
+        if (statusMsg) {
+          statusMsg.textContent = "Verifying your key...";
+          statusMsg.className = "status-msg";
+        }
+
+        try {
+          const res = await fetch("/api/keys/verify", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json" },
+          });
+          const data = await res.json();
+
+          if (res.ok && data.key) {
+            localStorage.setItem("euxiss_cached_state", "verified");
+            sessionStorage.removeItem("euxiss_blog_redirected");
+            renderState("verified", { key: data.key, user: data.user });
+          } else if (data.reason === "too_fast" && data.remaining > 0) {
+            setTimeout(claimKey, (data.remaining + 1) * 1000);
+          } else {
+            if (statusMsg) {
+              statusMsg.textContent =
+                data.message ||
+                "Please complete the verification link to claim your key.";
+            }
+          }
+        } catch (err) {
+          if (statusMsg) {
+            statusMsg.textContent =
+              "Please complete the verification link to claim your key.";
+          }
+        }
+      }
+
+      (async function init() {
+        try {
+          const res = await fetch("/api/keys/session", {
+            credentials: "same-origin",
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.authenticated) {
+              localStorage.setItem(
+                "euxiss_cached_user",
+                JSON.stringify(data.user),
+              );
+
+              // 1. If key already issued, display directly
+              if (data.key) {
+                localStorage.setItem("euxiss_cached_state", "verified");
+                sessionStorage.removeItem("euxiss_blog_redirected");
+                renderState("verified", data);
+                return;
+              }
+
+              // 2. If first time linking and blog URL exists, redirect to alpharede once
+              if (
+                data.blogUrl &&
+                !data.routeCompleted &&
+                !sessionStorage.getItem("euxiss_blog_redirected")
+              ) {
+                sessionStorage.setItem("euxiss_blog_redirected", "1");
+                window.location.href = data.blogUrl;
+                return;
+              }
+
+              // 3. User returned from alpharede: mark route complete, then claim
+              renderState("pending", data);
+
+              if (!data.routeCompleted) {
+                try {
+                  const markRes = await fetch("/api/keys/mark-complete", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json" },
+                  });
+                  if (markRes.ok) {
+                    await claimKey();
+                    return;
+                  }
+                } catch (e) {}
+                const statusMsg = document.getElementById("statusMsg");
+                if (statusMsg) {
+                  statusMsg.textContent =
+                    "Please complete the verification link to claim your key.";
+                }
+              } else {
+                await claimKey();
+              }
+            } else {
+              localStorage.removeItem("euxiss_cached_user");
+              localStorage.removeItem("euxiss_cached_state");
+              renderState("unauthenticated", {});
+            }
+          } else {
+            renderState("unauthenticated", {});
+          }
+        } catch (e) {
+          // Leave current state
+        }
+      })();
+    </script>
+  </body>
+</html>

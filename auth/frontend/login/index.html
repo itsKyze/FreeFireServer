@@ -1,4 +1,85 @@
-*,
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>EUXISS SERVER — Sign In</title>
+    <meta
+      name="description"
+      content="Sign in to your EUXISS Free Fire Private Server account. Manage your profile, view stats, and access exclusive server features."
+    />
+    <meta
+      name="keywords"
+      content="EUXISS Login, Free Fire Server Login, Free Fire Private Server Login, EUXISS Account, Free Fire Private Server Sign In"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
+    <meta name="author" content="EUXISS SERVER" />
+    <link rel="canonical" href="https://auth.11-eleven.xyz/login" />
+    <meta name="theme-color" content="#00f8b9" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+    <link rel="apple-touch-icon" href="https://cdn.11-eleven.xyz/assets/branding/logo.png" />
+
+    <!-- Open Graph / Facebook / Discord -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EUXISS SERVER" />
+    <meta property="og:title" content="EUXISS SERVER — Sign In" />
+    <meta
+      property="og:description"
+      content="Sign in to your EUXISS Free Fire Private Server account. Manage your profile, view stats, and access exclusive server features."
+    />
+    <meta property="og:url" content="https://auth.11-eleven.xyz/login" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 1" />
+    <meta
+      property="og:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta
+      property="og:image:secure_url"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="EUXISS Free Fire Private Server Banner 2" />
+
+    <!-- Twitter / Discord Rich Embeds -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="EUXISS SERVER — Sign In" />
+    <meta
+      name="twitter:description"
+      content="Sign in to your EUXISS Free Fire Private Server account. Manage your profile, view stats, and access exclusive server features."
+    />
+    <meta
+      name="twitter:image"
+      content="https://cdn.11-eleven.xyz/assets/branding/banner-main.png"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      *,
       *::before,
       *::after {
         margin: 0;
@@ -462,3 +543,185 @@
           font-size: 12px;
         }
       }
+    </style>
+  </head>
+
+  <body>
+
+    <header class="header-bar" role="banner">
+      <a href="/" class="brand-link">
+        <div class="brand-icon-wrapper">
+          <img
+            src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+            alt="Euxiss"
+            width="24"
+            height="24"
+            style="object-fit: contain; border-radius: 6px"
+          />
+        </div>
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
+      </a>
+    </header>
+
+    <main class="page-container">
+      <div class="auth-card">
+        <div class="logo-wrapper">
+          <div class="logo-glow"></div>
+          <div class="logo-container">
+            <img
+              src="https://cdn.11-eleven.xyz/assets/branding/logo.png"
+              alt="Euxiss"
+              width="48"
+              height="48"
+              style="object-fit: contain; border-radius: 10px"
+            />
+          </div>
+        </div>
+
+        <div class="brand-badge">PROJECT EUXISS</div>
+        <h1 class="main-heading">Welcome Back</h1>
+        <p class="subtitle">Sign in to your account</p>
+
+        <div class="alert-banner" id="alertBanner" role="alert">
+          <span id="alertMessage"></span>
+        </div>
+
+        <form
+          id="loginForm"
+          method="POST"
+          action="/panel/login"
+          onsubmit="handleSubmit(event)"
+        >
+          <input type="hidden" name="pair_id" id="pairIdField" value="" />
+
+          <div class="form-group">
+            <label class="form-label" for="userEmail">Email Address</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                ></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="userEmail"
+                name="username"
+                class="glass-input"
+                required
+                placeholder="you@email.com"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="userPassword">Password</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="userPassword"
+                name="password"
+                class="glass-input"
+                required
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePassVisibility()"
+                aria-label="Toggle Password"
+              >
+                <svg
+                  id="eyeIcon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnSubmit">
+            <span class="btn-spinner"></span>
+            <span>Enter Game Server</span>
+          </button>
+        </form>
+
+        <div class="card-footer">
+          <a href="/login">Sign In</a>
+          <div class="footer-dot"></div>
+          <a href="/register">Create Account</a>
+          <div class="footer-dot"></div>
+          <a href="/keys">Get Access Key</a>
+          <div class="footer-dot"></div>
+          <a href="https://download.11-eleven.xyz/">Download Client</a>
+        </div>
+      </div>
+
+      <p class="disclaimer-text">
+        Independent community project. Not affiliated with
+        <strong>Garena</strong> or <strong>Free Fire</strong>.
+      </p>
+    </main>
+
+    <script>
+      function togglePassVisibility() {
+        const passInput = document.getElementById("userPassword");
+        const eyeIcon = document.getElementById("eyeIcon");
+        if (passInput.type === "password") {
+          passInput.type = "text";
+          eyeIcon.innerHTML =
+            '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+          passInput.type = "password";
+          eyeIcon.innerHTML =
+            '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+      }
+
+      function handleSubmit(e) {
+        const btn = document.getElementById("btnSubmit");
+        btn.classList.add("loading");
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("error") === "invalid") {
+        const b = document.getElementById("alertBanner");
+        b.className = "alert-banner error";
+        document.getElementById("alertMessage").textContent =
+          "Invalid email or password.";
+      }
+
+      const oauthAttr = document.body.getAttribute("data-oauth");
+      if (oauthAttr) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(oauthAttr));
+          if (parsed.pairId)
+            document.getElementById("pairIdField").value = parsed.pairId;
+        } catch (e) {}
+      }
+    </script>
+  </body>
+</html>
