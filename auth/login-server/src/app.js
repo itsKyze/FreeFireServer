@@ -93,7 +93,15 @@ function createApp({ guests, accounts, pairings, keys }) {
 
   // 404 fallback.
   app.use((req, res) => {
-    res.status(404).json({ error: 'not_found' });
+    res
+      .status(404)
+      .type('text/html')
+      .send(
+        '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">\n' +
+          '<title>404 Not Found</title>\n' +
+          '<h1>Not Found</h1>\n' +
+          '<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n'
+      );
   });
 
   // Global error handler.

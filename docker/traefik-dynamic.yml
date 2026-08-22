@@ -1,12 +1,22 @@
 http:
-  middlewares:
-    # Catches Traefik-level 404s and proxies them to the not-found service
-    custom404:
-      errors:
-        status:
-          - "404"
-        service: not-found-svc
-        query: "/"
+  routers:
+    # Catch-all HTTP router for unmatched hostnames / routes
+    catchall-http:
+      rule: "PathPrefix(`/`)"
+      entrypoints:
+        - web
+      priority: 1
+      service: not-found-svc
+
+    # Catch-all HTTPS router (gateway.11-eleven.xyz, match.11-eleven.xyz, etc.)
+    catchall-https:
+      rule: "PathPrefix(`/`)"
+      entrypoints:
+        - websecure
+      priority: 1
+      service: not-found-svc
+      tls:
+        certResolver: letsencrypt
 
   services:
     not-found-svc:
