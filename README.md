@@ -1,296 +1,285 @@
-# FreeFireServer - Full Setup & Deployment Guide
+# 🎮 FreeFireServer (EUXISS Engine)
+
+<div align="center">
+
+![Free Fire Server Banner](https://cdn.11-eleven.xyz/assets/branding/banner-main.png)
+
+### High-Performance Free Fire Server Emulator & Microservices Architecture
+
+[![Node.js](https://img.shields.io/badge/Node.js-v20+-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Go](https://img.shields.io/badge/Go-v1.21+-00ADD8?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14+-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-7+-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
+[![Traefik](https://img.shields.io/badge/Traefik-v3-24A1C1?style=for-the-badge&logo=traefik&logoColor=white)](https://traefik.io/)
 
 🌐 **Language / اللغة:** **[English 🇬🇧](README.md)** | **[العربية 🇸🇦](README_AR.md)**
 
----
-
-> A microservices-based **Free Fire** server emulator built for development, testing, and production deployment.
+</div>
 
 ---
 
-## 📑 Table of Contents
+## 📖 Overview
 
-1. [Important Security Warnings](#-important-security-warnings)
-2. [Prerequisites](#-prerequisites)
-3. [Project Structure](#-project-structure)
-4. [Initial Setup](#-initial-setup)
-5. [Quick Start (Docker Compose)](#-quick-start-docker-compose)
-6. [Ports & Services](#-ports--services)
-7. [Environment Configuration (`.env`)](#-environment-configuration-env)
-8. [Automated Deployment (Production & CI/CD)](#-automated-deployment-production--cicd)
-9. [Client APK Configuration](#-client-apk-configuration)
-10. [Troubleshooting](#-troubleshooting)
+**FreeFireServer** is a production-grade, distributed server emulator for **Free Fire (OB32 / 1.70.x & newer)**. Designed with a modular microservice architecture, it features zero-downtime hot-reloads, an enterprise CDN pipeline, Discord OAuth authentication, AES TCP notification gateways, and a high-throughput UDP realtime match engine written in Go.
 
 ---
 
-## ⚠️ Important Security Warnings
+## 🏗️ Architecture & Topology
 
-**Read this section carefully before running:**
+```mermaid
+flowchart TD
+    subgraph ClientLayer ["📱 Client Layer"]
+        Client["Free Fire Client / Emulator\n(OB32 / 1.70.4)"]
+    end
 
-- **Never share your `root` password, SSH private keys, or `.env` file contents.**
-- **Never commit `.env` to Git.** (It is excluded in `.gitignore` by default.)
-- Change all default secrets before public deployment:
-  - `MATCH_JWT_SECRET`
-  - `POSTGRES_PASSWORD`
-  - `APP_SECRET`
-  - `OAUTH_STATE_SECRET`
-  - All database passwords.
-- Use a non-root user when running the server in production environments.
-- Close unused ports in your server firewall.
-- If using Discord OAuth, store `DISCORD_CLIENT_ID` and `DISCORD_CLIENT_SECRET` in `.env` only.
+    subgraph Edge ["🌐 Edge & Ingress Layer (Traefik v3 / Cloudflare)"]
+        EdgeProxy["Traefik Reverse Proxy\n(HTTPS :443 / TCP :10300 / HTTP :80)"]
+    end
+
+    subgraph Services ["⚡ Microservices Tier"]
+        LiveService["Live & CDN Service\n(ver.php / ABHotUpdates / Assets)"]
+        LoginService["Login & Account Service\n(Auth & MajorLogin)"]
+        MainService["Main Game Server\n(Lobby, Inventory, Items, Rank)"]
+        GatewayService["TCP Gateway (AES Socket)\n(Push Notifications & Events)"]
+        AuthLogin["Auth Web Portal\n(Sign In, Register, Keys, Admin)"]
+        AuthConnect["Connect SDK Service\n(Garena / FB OAuth Token Bridge)"]
+    end
+
+    subgraph MatchCluster ["🎯 Realtime Engine"]
+        MatchMaker["Matchmaker Worker\n(Redis Queue & Allocation)"]
+        MatchServer["Go UDP Match Instance (:10100)\n(Realtime Combat & Physics)"]
+        Settlement["Settlement Engine\n(Match Results & Rewards)"]
+    end
+
+    subgraph Persistence ["💾 Storage Layer"]
+        Postgres[(PostgreSQL 14+\nPlayer State, Accounts, Auth)]
+        Redis[(Redis 7+\nStreams, PubSub & Leader Lease)]
+    end
+
+    Client --> EdgeProxy
+    Client -.->|UDP Direct :10100| MatchServer
+
+    EdgeProxy --> LiveService
+    EdgeProxy --> LoginService
+    EdgeProxy --> MainService
+    EdgeProxy --> GatewayService
+    EdgeProxy --> AuthLogin
+    EdgeProxy --> AuthConnect
+
+    GatewayService --> MatchMaker
+    MatchMaker --> Redis
+    MatchServer --> Redis
+    Settlement --> Redis
+    Settlement --> Postgres
+
+    LiveService --> Postgres
+    LoginService --> Postgres
+    MainService --> Postgres
+    AuthLogin --> Postgres
+    AuthConnect --> Postgres
+```
 
 ---
 
-## 📋 Prerequisites
+## 🌟 Key Features
 
-| Component | Required Version | Purpose |
-| :--- | :--- | :--- |
-| **Node.js** | >= 16 (Recommended >= 20) | Game server & authentication services |
-| **npm** | Bundled with Node.js | Package management |
-| **Go** | >= 1.21 | Realtime UDP Match Server (`match-server`) |
-| **PostgreSQL** | 14+ | Relational database (Optional for standalone mode) |
-| **Redis** | 7+ | Event Bus & Matchmaker leader election (Optional) |
-
-> **Note:** The core game server can run without PostgreSQL and Redis using local SQLite and the Connect Stub.
+- 🚀 **High-Throughput Match Engine (Go UDP):** Handles real-time combat, positional replication, and hit registration with minimal latency.
+- 🔐 **Dual Auth & Key Gateway:** Fully integrated with Discord OAuth, custom access keys, automated key handoffs, and admin moderation roles.
+- 📦 **Native CDN & Asset Engine:** Self-hosted CDN delivering game patches (`ABHotUpdates`), optional resource bundles (clothes, maps, pets, voices), and client downloads.
+- 🎮 **Supported Game Modes:**
+  - **Battle Royale Ranked & Classic** (Bermuda / Purgatory)
+  - **Clash Squad Ranked & Classic**
+  - **Lone Wolf 1v1 / 2v2**
+  - **Training Grounds (Alpha Island)**
+- 🛡️ **Anti-Tamper & Security:** Replay guard protection, packet checksum validation, token signing (HS256 JWT), and client signature MD5 enforcement.
+- 🔄 **Automated CI/CD:** GitHub Actions pipeline building multi-architecture Docker images pushed to GHCR with auto-deployment.
 
 ---
 
-## 🏗️ Project Structure
+## 📂 Repository Structure
 
 ```text
 FreeFireServer/
-├── auth/                   # Auth services (Connect + Login) - Discord OAuth integrated
-├── config/                 # Configuration files (default.js, items.json)
-├── data/                   # Local SQLite database storage
-├── docker/                 # Service Dockerfiles
-├── docs/                   # Additional documentation
-├── match-server/           # Realtime UDP match server written in Go
-├── migrations/             # Database migrations
-├── protocol/               # Protocol definitions & CSV data
-├── scripts/                # Utility scripts (connect_stub.js, etc.)
-├── src/                    # Core server codebase
-│   ├── apps/               # Express applications (live, login, main)
-│   ├── db/                 # Database access layer
-│   ├── handlers/           # Game command handlers
-│   ├── servers/            # Server entry points
-│   ├── tcp/                # TCP Gateway & Matchmaker
-│   └── ...
-└── docker-compose.yml      # Complete Docker orchestration manifest
+├── auth/                         # Authentication subsystem
+│   ├── connect-server/           # Garena SDK / OAuth compatibility bridge
+│   ├── frontend/                 # Web portal (login, register, keys, admin, download)
+│   ├── login-server/             # Discord OAuth & session token manager
+│   └── shared/                   # Shared auth database models and utilities
+├── cdn/                          # Self-hosted CDN distribution root
+│   ├── assets/                   # Public UI assets, branding, and visual maps
+│   │   ├── branding/             # Server logos and hero banners
+│   │   ├── maps/                 # Game mode visual preview cards
+│   │   └── web/                  # Portal screenshots and tutorials
+│   ├── common/                   # Shared game event assets (OB42, FFC, test)
+│   ├── downloads/                # Client installers (Euxiss Server XAPK)
+│   └── live/ABHotUpdates/        # Hot-update bundles and optional packages
+├── config/                       # Static game tables, items, and server presets
+├── docker/                       # Production Dockerfiles (node, match, bot)
+├── match-server/                 # Realtime UDP match server written in Go
+├── migrations/                   # PostgreSQL schema migrations
+├── protocol/                     # Protobuf definitions and CSV maps
+├── scripts/                      # Management scripts (CDN downloader, smoke tests)
+├── src/                          # Core Node.js game services
+│   ├── apps/                     # Express app modules (live, login, main)
+│   ├── db/                       # Database repositories (Postgres / SQLite)
+│   ├── handlers/                 # 100+ Game command handlers (Protobuf/JSON)
+│   ├── servers/                  # Entry points (live, login, main, tcp, settlement)
+│   └── tcp/                      # AES socket gateway and matchmaker
+├── docker-compose.yml            # Complete stack orchestration manifest
+└── start_server.bat              # Windows local development runner
 ```
 
 ---
 
-## 🔧 Initial Setup
+## ⚙️ Prerequisites
 
-### 1. Install Dependencies
+| Dependency | Minimum Version | Recommended | Role |
+| :--- | :--- | :--- | :--- |
+| **Docker & Compose** | v24.0+ / Compose v2.20+ | Latest | Container orchestration |
+| **Node.js** | v18.0.0+ | v20.x LTS | Server runtime |
+| **Go** | v1.21+ | v1.22+ | Match server binary compilation |
+| **PostgreSQL** | v14.0+ | v16.x | Primary relational store |
+| **Redis** | v7.0+ | v7.2+ | Event streams & Matchmaker leader lease |
+
+---
+
+## 🚀 Quick Start (Docker Deployment)
+
+### 1. Clone & Prepare Environment
 
 ```bash
-# In the project root directory
-npm install
+git clone https://github.com/euxiss/FreeFireServer.git
+cd FreeFireServer
 
-# In the auth service directory
-(cd auth && npm install)
-```
-
-### 2. Configure Environment (`.env`)
-
-Copy `.env.example` to `.env` and adjust the variables for your environment:
-
-```bash
+# Copy the environment template
 cp .env.example .env
 ```
 
-> **Never commit `.env` to Git repositories.**
+### 2. Configure Environment Variables (`.env`)
 
-Key environment variables to configure:
+Edit `.env` and set your server's public IP / domains and secure secrets:
 
-| Variable | Description | Example / Default |
-| :--- | :--- | :--- |
-| `DEFAULT_REGION` | Default server region | `ME` (Middle East) |
-| `TCP_PUBLIC_HOST` | Public IP for TCP Gateway | `YOUR_SERVER_IP` |
-| `MATCH_PUBLIC_HOST` | Public IP for UDP Match Server | `YOUR_SERVER_IP` |
-| `REALTIME_HOST` | Public IP for sync channel | `YOUR_SERVER_IP` |
-| `DATABASE_URL` | PostgreSQL connection URL | `postgres://user:password@localhost:5432/dbname` |
-| `REDIS_URL` | Redis connection URL | `redis://localhost:6379` |
-| `MATCH_JWT_SECRET` | Match prepare token HMAC secret | Long random secure string |
+```env
+# Server Networking
+PUBLIC_IP=YOUR_SERVER_IP
+LIVE_DOMAIN=live.yourdomain.com
+LOGIN_DOMAIN=login.yourdomain.com
+MAIN_DOMAIN=main.yourdomain.com
+CDN_DOMAIN=cdn.yourdomain.com
+AUTH_LOGIN_DOMAIN=auth.yourdomain.com
+AUTH_CONNECT_DOMAIN=connect.yourdomain.com
 
-### 3. Build Match Server
+# CDN URL for game client
+CDN_URL=https://cdn.yourdomain.com/live/ABHotUpdates/
+
+# Security Secrets (Must be changed!)
+MATCH_JWT_SECRET=your_long_random_jwt_secret_key_here
+POSTGRES_PASSWORD=your_secure_postgres_password
+APP_SECRET=your_secure_app_secret
+OAUTH_STATE_SECRET=your_oauth_state_secret
+```
+
+### 3. Launch the Stack
 
 ```bash
+# Start all microservices in detached mode
+docker compose up -d
+
+# Inspect live logs across all containers
+docker compose logs -f
+```
+
+---
+
+## 🌐 Public Ports & DNS Matrix
+
+Ensure the following ports and DNS records are configured in your firewall and DNS provider (e.g. Cloudflare):
+
+### 🛡️ Port Forwarding / Firewall Rules
+
+| Port | Protocol | Service | Description |
+| :--- | :--- | :--- | :--- |
+| **`80`** | TCP | Traefik Ingress | HTTP routing and ACME challenge |
+| **`443`** | TCP | Traefik Ingress | HTTPS edge termination |
+| **`10300` / `8084`** | TCP | TCP Gateway | Persistent AES socket for client notifications |
+| **`10100`** | UDP | Match Server | Direct UDP realtime game socket |
+| **`19134`** | TCP | Live Server | Version verification endpoint (`/live/ver.php`) |
+| **`19132`** | TCP | Login Server | Game client login handshake |
+| **`19133`** | TCP | Main Server | Main game API and profile sync |
+
+### 📋 Cloudflare DNS Configuration
+
+| Type | Name | Target / IP | Proxy Status | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **`A`** | `cdn` | `YOUR_SERVER_IP` | 🟧 **Proxied** | CDN Assets & Game Downloads |
+| **`A`** | `live` | `YOUR_SERVER_IP` | 🟧 **Proxied** | Version endpoint & HotUpdates |
+| **`A`** | `login` | `YOUR_SERVER_IP` | 🟧 **Proxied** | Game Login Handshake |
+| **`A`** | `main` | `YOUR_SERVER_IP` | 🟧 **Proxied** | Main Game Server API |
+| **`A`** | `auth` | `YOUR_SERVER_IP` | 🟧 **Proxied** | Web Portal & Key Verification |
+| **`A`** | `connect` | `YOUR_SERVER_IP` | 🟧 **Proxied** | SDK OAuth Bridge |
+| **`A`** | `gateway` | `YOUR_SERVER_IP` | ⬛ **DNS Only (Gray)** | Direct TCP Gateway socket |
+| **`A`** | `match` | `YOUR_SERVER_IP` | ⬛ **DNS Only (Gray)** | Direct UDP Match Server socket |
+
+---
+
+## 📱 Client APK & Emulator Setup
+
+1. Install **BlueStacks**, **LDPlayer**, or your preferred Android environment.
+2. Download the client from your CDN portal:
+   ```text
+   https://cdn.yourdomain.com/downloads/Euxiss_Server_2022.xapk
+   ```
+3. To point an existing client build to your server, configure `localConfig.json` inside the game data:
+   ```json
+   {
+     "verAddr": "http://YOUR_SERVER_IP:19134/live/"
+   }
+   ```
+4. Launch the game, sign in using your Web Auth account or Guest, and enjoy!
+
+---
+
+## 🛠️ Development & Local Testing
+
+### Running Standalone (Without Docker)
+
+```bash
+# 1. Install Node.js dependencies
+npm install
+(cd auth && npm install)
+
+# 2. Build the Match Server binary
 cd match-server
 go build -o match-server .
+cd ..
+
+# 3. Start local development cluster
+./start_server.bat
 ```
 
----
-
-## 🚀 Quick Start (Docker Compose)
-
-### Launch the Server
+### Running the Comprehensive Test Suite
 
 ```bash
-# Start all server microservices in background
-docker compose up -d
-```
+# Run automated feature smoke tests
+node scripts/feature-smoke.js
 
-### Monitor Logs
-
-```bash
-# View live logs across all containers
-docker compose logs -f
-```
-
-### Stop the Server
-
-```bash
-# Gracefully shutdown containers
-docker compose down
+# Test matchmaking and room allocation
+node scripts/room-smoke.js
+node scripts/csadvanced-smoke.js
 ```
 
 ---
 
-## 🌐 Ports & Services
+## 🔒 Security Best Practices
 
-| Service | Port | Protocol | Description |
-| :--- | :--- | :--- | :--- |
-| **LIVE Server** | `19134` | TCP/HTTP | Version handshake & `/live/ver.php` |
-| **LOGIN Server** | `19132` | TCP/HTTP | Account authentication & registration |
-| **MAIN Server** | `19133` | TCP/HTTP | Main game API endpoints & lobby logic |
-| **TCP Gateway** | `8084` / `10300` | TCP | Persistent AES notification channel |
-| **MATCH Server** | `10100` | UDP | Realtime match server |
-| **CONNECT Auth Stub** | `5000` | TCP/HTTP | OAuth / Guest authentication stub |
-| **AUTH Login** | `25565` | TCP/HTTP | Full authentication backend (Optional) |
-
-### Health Check URLs
-
-After launching, verify the server status using these endpoints:
-
-```text
-http://YOUR_SERVER_IP:19134/live/ver.php
-http://YOUR_SERVER_IP:5000/oauth/guest/register
-```
+- **Never commit `.env` or SSH keys** to source control.
+- Use Cloudflare TLS in **Full (Strict)** mode with authenticated origin pulls.
+- Keep the `MATCH_JWT_SECRET` synchronized between Node.js services and the Go match server.
+- Set `AUTH_ENFORCE_BANS=true` in production to enforce real-time hardware and account bans.
 
 ---
 
-## 🐳 Automated Deployment (Production & CI/CD)
+## 📜 License & Legal Disclaimer
 
-### 📌 General Production Setup
-* **Server Region**: Middle East (`ME`)
-* **Deployment Directory on VPS**: `/opt/FreeFireServer`
-
----
-
-### 🔄 GitHub Actions CI/CD Pipeline
-
-The repository includes automated CI/CD deployment via GitHub Actions (`.github/workflows/deploy.yml`) on every push to the `main` branch.
-
-#### Required Repository Secrets (`Settings -> Secrets and variables -> Actions`):
-1. **`VPS_HOST`**: Your server public IP address (`YOUR_SERVER_IP`)
-2. **`VPS_USER`**: Your SSH username (e.g., `root`)
-3. **`VPS_SSH_KEY`**: Private SSH key generated on your VPS (`cat ~/.ssh/id_ed25519`)
-
-#### Automated Workflow Steps:
-1. GitHub Actions builds updated Docker images.
-2. Connects securely via SSH to `/opt/FreeFireServer`.
-3. Pulls new images (`docker compose pull`) and performs rolling updates without downtime.
-
----
-
-### 🐳 Manual Docker Commands
-
-If managing the server manually on your VPS:
-
-```bash
-# Navigate to project directory
-cd /opt/FreeFireServer
-
-# Start stack
-docker compose up -d
-
-# Check status
-docker compose ps
-
-# View logs
-docker compose logs -f
-```
-
----
-
-## 📱 Client APK Configuration
-
-To point your Free Fire client APK to your server, modify `localConfig.json` inside the APK assets:
-
-```json
-{
-  "verAddr": "http://YOUR_SERVER_IP:19134/live/"
-}
-```
-
-> Replace `YOUR_SERVER_IP` with your actual server IP.
-
-### Emulator Testing Steps
-
-1. Launch your Android Emulator (**LDPlayer**, **BlueStacks**, etc.).
-2. Install the modified Free Fire APK containing your `localConfig.json`.
-3. Open the game and verify login and match connectivity.
-
----
-
-## 🛡️ Firewall Configuration
-
-Ensure the following ports are open in your server firewall:
-
-```text
-19134/tcp   # LIVE
-19132/tcp   # LOGIN
-19133/tcp   # MAIN
-8084/tcp    # TCP Gateway
-5000/tcp    # CONNECT Auth
-10100/udp   # MATCH Server
-25565/tcp   # AUTH Login (Optional)
-```
-
-On Ubuntu using `ufw`:
-
-```bash
-sudo ufw allow 19134,19132,19133,8084,5000,25565/tcp
-sudo ufw allow 10100/udp
-sudo ufw reload
-```
-
----
-
-## 🐛 Troubleshooting
-
-### 1. Port Conflict (`EADDRINUSE`)
-
-**Cause:** A service is already occupying the port.  
-**Solution:** Stop old containers or process:
-
-```bash
-fuser -k 19134/tcp
-```
-
-### 2. Settlement Container Exits Immediately
-
-**Cause:** Requires a valid PostgreSQL `DATABASE_URL`.  
-**Solution:** Configure PostgreSQL in `.env` or leave `DATABASE_URL` empty for local SQLite mode.
-
-### 3. Matchmaker Container Exits Immediately
-
-**Cause:** Requires a valid `REDIS_URL`.  
-**Solution:** Configure Redis in `.env` or leave `REDIS_URL` empty for local mode.
-
-### 4. Client Fails to Connect
-
-Verify:
-- `verAddr` in `localConfig.json` points to `http://YOUR_SERVER_IP:19134/live/`.
-- Required TCP/UDP ports are open on your cloud provider firewall (Security Groups).
-
----
-
-## 📚 Additional Documentation
-
-- `docs/deploy.md` - Production deployment details.
-- `match-server/README.md` - Realtime UDP match server specs.
-- `protocol/TCP_PROTOCOL.md` - Persistent TCP notification protocol.
-- `protocol/UDP_MATCH_PROTOCOL.md` - UDP game loop protocol.
+This project is an independent community development and research initiative. It is not affiliated with, endorsed by, or associated with **Garena** or **Free Fire**. All trademarks and game assets belong to their respective owners.
