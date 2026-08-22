@@ -52,6 +52,7 @@
 **FreeFireServer (EUXISS Engine)** is an enterprise-grade, distributed server emulator for **Free Fire (OB32 / 1.70.x & newer builds)**. Engineered for high concurrency, competitive tickrates, and horizontal scaling, the server decouples game logic across isolated microservices connected via high-speed Redis event buses, persistent AES TCP sockets, and a dedicated Go UDP realtime combat engine.
 
 ### Core Architectural Principles:
+
 1. **Fault-Tolerant Microservices:** Independent failure domains for Live, Login, Main, Gateway, Matchmaker, Match Combat, Settlement, and Auth services.
 2. **Zero-Downtime Rolling Updates:** Stateful match drain ensures existing combat instances conclude before containers swap.
 3. **Dedicated Asset CDN Pipeline:** Localized CDN delivery for client downloads, hot updates (`ABHotUpdates`), and optional resource packages.
@@ -133,19 +134,19 @@ flowchart TD
 
 ## 🧩 Microservices Breakdown
 
-| Service | Internal Port | Public Port | Protocol | Main Responsibility |
-| :--- | :--- | :--- | :--- | :--- |
-| **`live`** | `3000` | `19134` / `443` | HTTP / HTTPS | Serves `/live/ver.php`, client configuration, maintenance notices, and CDN assets. |
-| **`login`** | `3001` | `19132` / `443` | HTTP / HTTPS | Authenticates credentials, verifies sessions, provisions player UIDs, checks ban state. |
-| **`main`** | `3002` | `19133` / `443` | HTTP / HTTPS | Handles 100+ game handlers: Inventory, Skins, Outfits, Ranks, Friends, Mail, Quests. |
-| **`gateway`** | `10300` | `10300` / `8084` | TCP (AES) | Persistent bidirectional socket for server push notifications, party events, lobby presence. |
-| **`matchmaker`** | Internal | — | Redis Worker | Reads matchmaking queues, allocates match fleet instances, and distributes game tickets. |
-| **`match`** | `10100` | `10100` | UDP | High-performance Go binary executing combat simulation, projectile physics, safe zones. |
-| **`settlement`**| Internal | — | Redis Worker | Consumes `stream:match.result` and commits match scores, EXP, Gold, and rating increments. |
-| **`auth-login`** | `25565` | `25565` / `443` | HTTP / HTTPS | Web authentication UI, user registration, access key verification portal, downloads. |
-| **`auth-connect`**| `5000` | `5000` / `443` | HTTP / HTTPS | Garena Beetalk SDK & Facebook OAuth compatibility bridge for mobile client login. |
-| **`discord-bot`** | Internal | — | Node.js Worker | Full server moderation, economy adjustment, broadcast announcements, key generation. |
-| **`adminer`** | `8080` | `8088` | HTTP | Web UI for viewing and managing PostgreSQL database tables and records. |
+| Service            | Internal Port | Public Port      | Protocol       | Main Responsibility                                                                          |
+| :----------------- | :------------ | :--------------- | :------------- | :------------------------------------------------------------------------------------------- |
+| **`live`**         | `3000`        | `19134` / `443`  | HTTP / HTTPS   | Serves `/live/ver.php`, client configuration, maintenance notices, and CDN assets.           |
+| **`login`**        | `3001`        | `19132` / `443`  | HTTP / HTTPS   | Authenticates credentials, verifies sessions, provisions player UIDs, checks ban state.      |
+| **`main`**         | `3002`        | `19133` / `443`  | HTTP / HTTPS   | Handles 100+ game handlers: Inventory, Skins, Outfits, Ranks, Friends, Mail, Quests.         |
+| **`gateway`**      | `10300`       | `10300` / `8084` | TCP (AES)      | Persistent bidirectional socket for server push notifications, party events, lobby presence. |
+| **`matchmaker`**   | Internal      | —                | Redis Worker   | Reads matchmaking queues, allocates match fleet instances, and distributes game tickets.     |
+| **`match`**        | `10100`       | `10100`          | UDP            | High-performance Go binary executing combat simulation, projectile physics, safe zones.      |
+| **`settlement`**   | Internal      | —                | Redis Worker   | Consumes `stream:match.result` and commits match scores, EXP, Gold, and rating increments.   |
+| **`auth-login`**   | `25565`       | `25565` / `443`  | HTTP / HTTPS   | Web authentication UI, user registration, access key verification portal, downloads.         |
+| **`auth-connect`** | `5000`        | `5000` / `443`   | HTTP / HTTPS   | Garena Beetalk SDK & Facebook OAuth compatibility bridge for mobile client login.            |
+| **`discord-bot`**  | Internal      | —                | Node.js Worker | Full server moderation, economy adjustment, broadcast announcements, key generation.         |
+| **`adminer`**      | `8080`        | `8088`           | HTTP           | Web UI for viewing and managing PostgreSQL database tables and records.                      |
 
 ---
 
@@ -162,7 +163,7 @@ The server implements full opcode support for standard and custom competitive ga
 │ Clash Squad Classic    │ Mode 7     │ Mode 1     │ assets/maps/cs-ranked.png   │
 │ Clash Squad Ranked     │ Mode 15    │ Mode 6     │ assets/maps/cs-ranked.png   │
 │ Training Grounds       │ Mode 23    │ Mode 5     │ assets/maps/training.png    │
-│ Lone Wolf 1v1 / 2v2    │ Mode 49    │ Mode 1     │ assets/maps/lone-wolf.png   │
+│ Lone Wolf 1v1 / 2v2    │ Mode 49    │ Mode 1     │ assets/maps/lone_wolf.png   │
 └────────────────────────┴────────────┴────────────┴─────────────────────────────┘
 ```
 
@@ -197,6 +198,7 @@ The EUXISS engine includes comprehensive support for custom user-created rooms w
 ## 💾 Data Storage & State Architecture
 
 ### 1. PostgreSQL Relational Schemas
+
 - **`public` Schema:**
   - `accounts`: User profile, player nickname, EXP, Level, Gold, Diamonds, Badges, Avatar, Banner.
   - `items` & `inventory`: Owned weapon skins, character outfits, emotes, bundles, pets, loot boxes.
@@ -209,6 +211,7 @@ The EUXISS engine includes comprehensive support for custom user-created rooms w
   - `sessions` & `tokens`: Active session tokens, refresh tokens, hardware UUIDs, ban records.
 
 ### 2. Redis In-Memory Bus
+
 - **Streams (`stream:match.result`):** High-throughput durable match event log consumed idempotently by the settlement worker.
 - **PubSub Channels:** Cross-node player presence, direct messages, and real-time party push notifications across gateway replicas.
 - **Leader Leases (`mm:leader`):** Distributed lock guaranteeing single-active matchmaker leadership with automatic failover.
@@ -220,24 +223,24 @@ The EUXISS engine includes comprehensive support for custom user-created rooms w
 
 A integrated Discord Bot (`discord-bot/`) allows server managers to administer the game stack directly from a private Discord moderation channel:
 
-| Command | Arguments | Description |
-| :--- | :--- | :--- |
-| `/stats` | — | Displays live server status, connected players, active matches, and memory usage. |
-| `/player` | `<account_id / nickname>` | Fetches detailed profile, level, diamonds, rank, and inventory stats. |
-| `/players` | — | Lists currently online players across all gateway instances. |
-| `/setgems` | `<account_id> <amount>` | Directly credits or modifies diamond balance for a player. |
-| `/setcoins` | `<account_id> <amount>` | Credits or modifies gold coin balance for a player. |
-| `/setnickname` | `<account_id> <new_name>` | Updates player in-game name and checks for duplicate nicknames. |
-| `/kick` | `<account_id> [reason]` | Instantly disconnects a player from the TCP gateway socket. |
-| `/ban` | `<account_id> [reason]` | Bans an account from logging into the game. |
-| `/unban` | `<account_id>` | Lifts an active ban on an account. |
-| `/keygen` | `<days> [amount] [type]` | Generates access keys for user registration / server access. |
-| `/keys` | — | Shows recent active, expired, and redeemed access keys. |
-| `/announce` | `<message>` | Sends a global push notification / billboard message to all connected players. |
-| `/maintenance` | `<true/false> [message]`| Toggles maintenance mode and updates launcher announcement banner. |
-| `/services` | — | Displays Docker container health and restart counts. |
-| `/restart` | `<service_name>` | Safely triggers a Docker container restart for a specified microservice. |
-| `/logs` | `<service_name> [lines]` | Pulls recent log output from any running container. |
+| Command        | Arguments                 | Description                                                                       |
+| :------------- | :------------------------ | :-------------------------------------------------------------------------------- |
+| `/stats`       | —                         | Displays live server status, connected players, active matches, and memory usage. |
+| `/player`      | `<account_id / nickname>` | Fetches detailed profile, level, diamonds, rank, and inventory stats.             |
+| `/players`     | —                         | Lists currently online players across all gateway instances.                      |
+| `/setgems`     | `<account_id> <amount>`   | Directly credits or modifies diamond balance for a player.                        |
+| `/setcoins`    | `<account_id> <amount>`   | Credits or modifies gold coin balance for a player.                               |
+| `/setnickname` | `<account_id> <new_name>` | Updates player in-game name and checks for duplicate nicknames.                   |
+| `/kick`        | `<account_id> [reason]`   | Instantly disconnects a player from the TCP gateway socket.                       |
+| `/ban`         | `<account_id> [reason]`   | Bans an account from logging into the game.                                       |
+| `/unban`       | `<account_id>`            | Lifts an active ban on an account.                                                |
+| `/keygen`      | `<days> [amount] [type]`  | Generates access keys for user registration / server access.                      |
+| `/keys`        | —                         | Shows recent active, expired, and redeemed access keys.                           |
+| `/announce`    | `<message>`               | Sends a global push notification / billboard message to all connected players.    |
+| `/maintenance` | `<true/false> [message]`  | Toggles maintenance mode and updates launcher announcement banner.                |
+| `/services`    | —                         | Displays Docker container health and restart counts.                              |
+| `/restart`     | `<service_name>`          | Safely triggers a Docker container restart for a specified microservice.          |
+| `/logs`        | `<service_name> [lines]`  | Pulls recent log output from any running container.                               |
 
 ---
 
@@ -296,26 +299,28 @@ FreeFireServer/
 
 ## ⚙️ Prerequisites & Environment
 
-| Dependency | Minimum Version | Recommended | Role |
-| :--- | :--- | :--- | :--- |
-| **Docker Engine** | v24.0+ | Latest | Container runtime |
-| **Docker Compose**| v2.20+ | Latest | Multi-container composition |
-| **Node.js** | v18.0.0+ | v20.x LTS | Game microservices engine |
-| **Go Compiler** | v1.21+ | v1.22+ | Realtime UDP combat server |
-| **PostgreSQL** | v14.0+ | v16.x | Relational account & player store |
-| **Redis** | v7.0+ | v7.2+ | Streaming event bus & caching |
+| Dependency         | Minimum Version | Recommended | Role                              |
+| :----------------- | :-------------- | :---------- | :-------------------------------- |
+| **Docker Engine**  | v24.0+          | Latest      | Container runtime                 |
+| **Docker Compose** | v2.20+          | Latest      | Multi-container composition       |
+| **Node.js**        | v18.0.0+        | v20.x LTS   | Game microservices engine         |
+| **Go Compiler**    | v1.21+          | v1.22+      | Realtime UDP combat server        |
+| **PostgreSQL**     | v14.0+          | v16.x       | Relational account & player store |
+| **Redis**          | v7.0+           | v7.2+       | Streaming event bus & caching     |
 
 ---
 
 ## 🚀 Production Deployment (Docker Compose)
 
 ### 1. Clone the Codebase
+
 ```bash
 git clone https://github.com/your-organization/FreeFireServer.git
 cd FreeFireServer
 ```
 
 ### 2. Configure Environment Variables
+
 ```bash
 cp .env.example .env
 ```
@@ -367,6 +372,7 @@ DISCORD_SECURITY_WEBHOOK_URL=https://discord.com/api/webhooks/YOUR_WEBHOOK_ID/YO
 ```
 
 ### 3. Launch Cluster
+
 ```bash
 # Build and run all services in background
 docker compose up -d
@@ -376,7 +382,9 @@ docker compose logs -f
 ```
 
 ### 4. Verify Health
+
 Check that all containers are healthy:
+
 ```bash
 docker compose ps
 ```
@@ -386,6 +394,7 @@ docker compose ps
 ## 💻 Local Development Setup (Windows / Linux)
 
 ### On Windows:
+
 1. Ensure Node.js (v18+) and Go (v1.21+) are installed.
 2. Ensure PostgreSQL and Redis are running locally or via Docker.
 3. Build the Go match server:
@@ -400,6 +409,7 @@ docker compose ps
    ```
 
 ### On Linux / macOS:
+
 1. Install dependencies:
    ```bash
    npm install
@@ -420,31 +430,31 @@ docker compose ps
 
 ### 🛡️ Firewall Rules (Port Table)
 
-| Port | Protocol | Service | Description | Exposure |
-| :--- | :--- | :--- | :--- | :--- |
-| **`80`** | TCP | Traefik | HTTP reverse proxy and ACME challenge | **Public** |
-| **`443`** | TCP | Traefik | HTTPS secure edge | **Public** |
-| **`10300`** | TCP | Gateway | Raw AES encrypted push socket | **Public (Direct TCP)** |
-| **`10100`** | UDP | Match Server | Real-time combat gameplay UDP | **Public (Direct UDP)** |
-| **`8088`** | TCP | Adminer | Web Database Management UI | **Restricted / Internal** |
-| **`5432`** | TCP | PostgreSQL | Relational Database Engine | **Internal Only (Local/Docker)** |
-| **`6379`** | TCP | Redis | Cache & Event Bus | **Internal Only (Local/Docker)** |
+| Port        | Protocol | Service      | Description                           | Exposure                         |
+| :---------- | :------- | :----------- | :------------------------------------ | :------------------------------- |
+| **`80`**    | TCP      | Traefik      | HTTP reverse proxy and ACME challenge | **Public**                       |
+| **`443`**   | TCP      | Traefik      | HTTPS secure edge                     | **Public**                       |
+| **`10300`** | TCP      | Gateway      | Raw AES encrypted push socket         | **Public (Direct TCP)**          |
+| **`10100`** | UDP      | Match Server | Real-time combat gameplay UDP         | **Public (Direct UDP)**          |
+| **`8088`**  | TCP      | Adminer      | Web Database Management UI            | **Restricted / Internal**        |
+| **`5432`**  | TCP      | PostgreSQL   | Relational Database Engine            | **Internal Only (Local/Docker)** |
+| **`6379`**  | TCP      | Redis        | Cache & Event Bus                     | **Internal Only (Local/Docker)** |
 
 ### 📋 Cloudflare DNS Configuration
 
 > [!IMPORTANT]
 > Because **`gateway`** (TCP) and **`match`** (UDP) use raw binary sockets, they **must NOT** be proxied by Cloudflare HTTP proxy (Orange Cloud). Set them to **DNS Only (Gray Cloud)**.
 
-| Record Type | Subdomain | Value / Target | Cloudflare Proxy Status | Purpose |
-| :--- | :--- | :--- | :--- | :--- |
-| **`A`** | `cdn` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | CDN Assets & Client Downloads |
-| **`A`** | `live` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Version checks & HotUpdates |
-| **`A`** | `login` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Authentication handshakes |
-| **`A`** | `main` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | In-game API transactions |
-| **`A`** | `auth` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Web Portal & Key Redemption |
-| **`A`** | `connect` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Garena SDK / OAuth Bridge |
-| **`A`** | `gateway` | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)** | Direct AES TCP Push Socket |
-| **`A`** | `match` | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)** | Direct Real-time Combat UDP |
+| Record Type | Subdomain | Value / Target          | Cloudflare Proxy Status       | Purpose                       |
+| :---------- | :-------- | :---------------------- | :---------------------------- | :---------------------------- |
+| **`A`**     | `cdn`     | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | CDN Assets & Client Downloads |
+| **`A`**     | `live`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Version checks & HotUpdates   |
+| **`A`**     | `login`   | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Authentication handshakes     |
+| **`A`**     | `main`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | In-game API transactions      |
+| **`A`**     | `auth`    | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Web Portal & Key Redemption   |
+| **`A`**     | `connect` | `YOUR_SERVER_PUBLIC_IP` | 🟧 **Proxied (Orange Cloud)** | Garena SDK / OAuth Bridge     |
+| **`A`**     | `gateway` | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct AES TCP Push Socket    |
+| **`A`**     | `match`   | `YOUR_SERVER_PUBLIC_IP` | ⬛ **DNS Only (Gray Cloud)**  | Direct Real-time Combat UDP   |
 
 ---
 
@@ -502,15 +512,15 @@ node scripts/download_all_cdn.js
 
 ## ❓ Troubleshooting & Error Codes
 
-| Error / Symptom | Root Cause | Solution |
-| :--- | :--- | :--- |
-| **"Download Facebook App" / Login Loop** | Client Facebook SDK expects Native SSO intent. | Install Facebook or Facebook Lite in BlueStacks / Android, or use Guest login. |
-| **Code `2017` (Invalid Grant)** | Expired, invalid, or unverified OAuth/Access token. | Generate and redeem a valid access key on the auth portal (`/keys`). |
-| **Gateway Socket Timeout** | Port `10300` blocked or Cloudflare Orange Cloud enabled. | Ensure port `10300` is open and DNS record is set to **DNS Only (Gray Cloud)**. |
-| **Match Connect Timeout** | UDP Port `10100` blocked by VPS firewall. | Run `ufw allow 10100/udp` on your server. |
-| **Version Check Error (403)** | Client version not listed in allow-list. | Update `ALLOWED_CLIENT_VERSIONS` (e.g. `1.70.4`) in `.env`. |
-| **Database Connection Refused** | PostgreSQL container is starting up or password mismatch. | Verify `DATABASE_URL` matches `POSTGRES_PASSWORD` in `.env`. |
-| **Redis Stream Not Consumed** | Settlement worker is disconnected or crashed. | Check settlement worker logs via `docker compose logs -f settlement`. |
+| Error / Symptom                          | Root Cause                                                | Solution                                                                        |
+| :--------------------------------------- | :-------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| **"Download Facebook App" / Login Loop** | Client Facebook SDK expects Native SSO intent.            | Install Facebook or Facebook Lite in BlueStacks / Android, or use Guest login.  |
+| **Code `2017` (Invalid Grant)**          | Expired, invalid, or unverified OAuth/Access token.       | Generate and redeem a valid access key on the auth portal (`/keys`).            |
+| **Gateway Socket Timeout**               | Port `10300` blocked or Cloudflare Orange Cloud enabled.  | Ensure port `10300` is open and DNS record is set to **DNS Only (Gray Cloud)**. |
+| **Match Connect Timeout**                | UDP Port `10100` blocked by VPS firewall.                 | Run `ufw allow 10100/udp` on your server.                                       |
+| **Version Check Error (403)**            | Client version not listed in allow-list.                  | Update `ALLOWED_CLIENT_VERSIONS` (e.g. `1.70.4`) in `.env`.                     |
+| **Database Connection Refused**          | PostgreSQL container is starting up or password mismatch. | Verify `DATABASE_URL` matches `POSTGRES_PASSWORD` in `.env`.                    |
+| **Redis Stream Not Consumed**            | Settlement worker is disconnected or crashed.             | Check settlement worker logs via `docker compose logs -f settlement`.           |
 
 ---
 

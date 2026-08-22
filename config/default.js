@@ -104,7 +104,8 @@ module.exports = {
     login: process.env.LOGIN_DOMAIN || '',
     main: process.env.MAIN_DOMAIN || '',
     tcp: process.env.TCP_PUBLIC_HOST || '',
-    match: process.env.MATCH_PUBLIC_HOST || ''
+    match: process.env.MATCH_PUBLIC_HOST || '',
+    cdn: process.env.CDN_DOMAIN || 'https://cdn.11-eleven.xyz'
   },
   // Maintenance and launcher message configurations
   maintenance: {

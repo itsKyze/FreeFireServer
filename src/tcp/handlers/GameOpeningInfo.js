@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 /**
  * MATCHMAKING / GAMEOPENINGINFO  (GameOpeningInfoReq -> GameOpeningInfoRes)
@@ -12,7 +12,7 @@
  * optional and omitted; the client does not require them.
  */
 
-const { EProtocol, EMatchmaking } = require('../protocol');
+const { EProtocol, EMatchmaking } = require("../protocol");
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
 // NOTE: All playable modes use map_id=1 (Bermuda) since it's the only map with
@@ -38,7 +38,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png",
   },
   // BR Classic - Bermuda (1002)
   {
@@ -60,7 +60,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/br-ranked.png",
   },
   // CS Ranked - Bermuda (1015)
   {
@@ -82,7 +82,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png",
   },
   // CS Classic - Bermuda (1007)
   {
@@ -104,7 +104,7 @@ const OPEN_MODES = [
     tag: 2,
     difficulty: "1",
     player_count_limit: "1;2;4",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/cs-ranked.png",
   },
   // Lone Wolf 1v1 - Bermuda (1049)
   {
@@ -126,7 +126,7 @@ const OPEN_MODES = [
     tag: 3,
     difficulty: "1",
     player_count_limit: "1;2",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/lone-wolf.png"
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/lone_wolf.png",
   },
   // Training Grounds (AlphaIsland) — match_mode: 5 (MatchMode.TRAINING)
   {
@@ -148,39 +148,53 @@ const OPEN_MODES = [
     tag: 4,
     difficulty: "1",
     player_count_limit: "1",
-    visual_map: "https://cdn.11-eleven.xyz/assets/maps/training.png"
-  }
+    visual_map: "https://cdn.11-eleven.xyz/assets/maps/training.png",
+  },
 ];
 
 // Mode level limits list — defines the level required to unlock each mode & bottom bar button
 const ALL_MODE_LEVEL_LIMITS = [
-  { map_id: 1, game_mode: 1, level: 1 },   // BR Ranked
-  { map_id: 1, game_mode: 2, level: 1 },   // BR Classic
-  { map_id: 1, game_mode: 7, level: 1 },   // CS Classic
-  { map_id: 1, game_mode: 15, level: 1 },  // CS Ranked
-  { map_id: 1, game_mode: 49, level: 1 },  // Lone Wolf
-  { map_id: 7, game_mode: 23, level: 1 }   // Training Grounds (AlphaIsland)
+  { map_id: 1, game_mode: 1, level: 1 }, // BR Ranked
+  { map_id: 1, game_mode: 2, level: 1 }, // BR Classic
+  { map_id: 1, game_mode: 7, level: 1 }, // CS Classic
+  { map_id: 1, game_mode: 15, level: 1 }, // CS Ranked
+  { map_id: 1, game_mode: 49, level: 1 }, // Lone Wolf
+  { map_id: 7, game_mode: 23, level: 1 }, // Training Grounds (AlphaIsland)
 ];
 
 const RANKING_LEVEL_LIMITS = [
-  { match_mode: 2, game_mode: 1, guest_level: 1, normal_level: 1, guest_register_need_time: 0, normal_register_need_time: 0 },
-  { match_mode: 6, game_mode: 15, guest_level: 1, normal_level: 1, guest_register_need_time: 0, normal_register_need_time: 0 }
+  {
+    match_mode: 2,
+    game_mode: 1,
+    guest_level: 1,
+    normal_level: 1,
+    guest_register_need_time: 0,
+    normal_register_need_time: 0,
+  },
+  {
+    match_mode: 6,
+    game_mode: 15,
+    guest_level: 1,
+    normal_level: 1,
+    guest_register_need_time: 0,
+    normal_register_need_time: 0,
+  },
 ];
 
 // Game mode names translation list
 const GAME_MODE_NAMES = [
-  { mode_id: 1, language: 'en', translation: 'BR Ranked' },
-  { mode_id: 2, language: 'en', translation: 'Classic' },
-  { mode_id: 7, language: 'en', translation: 'Clash Squad' },
-  { mode_id: 15, language: 'en', translation: 'CS Ranked' },
-  { mode_id: 49, language: 'en', translation: 'Lone Wolf' },
-  { mode_id: 23, language: 'en', translation: 'Training Grounds' }
+  { mode_id: 1, language: "en", translation: "BR Ranked" },
+  { mode_id: 2, language: "en", translation: "Classic" },
+  { mode_id: 7, language: "en", translation: "Clash Squad" },
+  { mode_id: 15, language: "en", translation: "CS Ranked" },
+  { mode_id: 49, language: "en", translation: "Lone Wolf" },
+  { mode_id: 23, language: "en", translation: "Training Grounds" },
 ];
 
 function handler(reqObj, ctx) {
   ctx.logger.info(
-    `[tcp] GameOpeningInfo region="${reqObj.region || ''}" lang="${reqObj.language || ''}" ` +
-    `-> ${OPEN_MODES.length} open mode(s)`
+    `[tcp] GameOpeningInfo region="${reqObj.region || ""}" lang="${reqObj.language || ""}" ` +
+      `-> ${OPEN_MODES.length} open mode(s)`,
   );
 
   return {
@@ -188,14 +202,14 @@ function handler(reqObj, ctx) {
     timezone_offset_secs: -new Date().getTimezoneOffset() * 60,
     game_mode_name_list: { game_mode_names: GAME_MODE_NAMES },
     mode_level_limit_list: { mode_level_limits: ALL_MODE_LEVEL_LIMITS },
-    ranking_level_limit_list: { ranking_level_limits: RANKING_LEVEL_LIMITS }
+    ranking_level_limit_list: { ranking_level_limits: RANKING_LEVEL_LIMITS },
   };
 }
 
 module.exports = {
-  protocol: EProtocol.MATCHMAKING,        // 3
-  subcmd: EMatchmaking.GAMEOPENINGINFO,   // 7
-  reqType: 'GameOpeningInfoReq',
-  resType: 'GameOpeningInfoRes',
-  handler
+  protocol: EProtocol.MATCHMAKING, // 3
+  subcmd: EMatchmaking.GAMEOPENINGINFO, // 7
+  reqType: "GameOpeningInfoReq",
+  resType: "GameOpeningInfoRes",
+  handler,
 };
