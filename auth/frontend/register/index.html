@@ -442,17 +442,16 @@
         animation: cardIn 0.5s var(--ease) both;
       }
       .otp-icon {
-        width: 64px;
-        height: 64px;
+        width: 54px;
+        height: 54px;
         border-radius: 50%;
         background: var(--cyan-dim);
-        border: 1.5px solid var(--cyan-glow);
+        border: 1px solid var(--cyan-glow);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 14px;
-        font-size: 26px;
-        line-height: 1;
+        margin: 0 auto 16px;
+        color: var(--cyan);
       }
       .otp-email-display {
         font-size: 13px;
@@ -888,7 +887,12 @@
 
         <!-- STEP 2 OTP -->
         <div id="otpPanel">
-          <div class="otp-icon">&#128231;</div>
+          <div class="otp-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </div>
           <p
             style="
               font-size: 14px;
