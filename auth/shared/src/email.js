@@ -80,124 +80,100 @@ function sendEmail({ to, subject, html, text }) {
 }
 
 /**
- * HTML Email Wrapper with EUXISS Brand Theme
+ * HTML Email Wrapper with EUXISS Brand Theme (Matching auth.11-eleven.xyz)
  */
-function wrapTemplate({ title, content }) {
+function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>${title}</title>
-  <style>
-    body {
-      margin: 0; padding: 0;
-      background-color: #0d0f12;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      color: #e6edf3;
-      -webkit-font-smoothing: antialiased;
-    }
-    .wrapper {
-      width: 100%; max-width: 560px;
-      margin: 40px auto;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.4);
-    }
-    .header {
-      background: linear-gradient(135deg, #1f242c 0%, #161b22 100%);
-      padding: 32px 24px;
-      text-align: center;
-      border-bottom: 1px solid #30363d;
-    }
-    .brand {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      color: #00f8b9;
-      text-transform: uppercase;
-      margin: 0;
-    }
-    .brand-sub {
-      font-size: 11px;
-      letter-spacing: 1.5px;
-      color: #8b949e;
-      margin-top: 4px;
-      text-transform: uppercase;
-    }
-    .body {
-      padding: 32px 28px;
-    }
-    .title {
-      font-size: 20px;
-      font-weight: 700;
-      color: #ffffff;
-      margin: 0 0 16px;
-    }
-    .text {
-      font-size: 15px;
-      line-height: 1.6;
-      color: #8b949e;
-      margin: 0 0 24px;
-    }
-    .otp-card {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 20px;
-      text-align: center;
-      margin: 24px 0;
-    }
-    .otp-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: 8px;
-      color: #00f8b9;
-      margin: 0;
-    }
-    .otp-hint {
-      font-size: 12px;
-      color: #8b949e;
-      margin-top: 8px;
-    }
-    .btn {
-      display: inline-block;
-      background: #00f8b9;
-      color: #0d1117;
-      font-size: 15px;
-      font-weight: 700;
-      text-decoration: none;
-      padding: 14px 28px;
-      border-radius: 6px;
-      margin: 16px 0;
-    }
-    .footer {
-      background: #0d1117;
-      padding: 20px 24px;
-      text-align: center;
-      border-top: 1px solid #21262d;
-      font-size: 12px;
-      color: #6e7681;
+  <style type="text/css">
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; background-color: #06090e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    @media screen and (max-width: 600px) {
+      .email-container { width: 100% !important; padding: 12px !important; }
+      .otp-digit { font-size: 26px !important; letter-spacing: 6px !important; }
     }
   </style>
 </head>
-<body>
-  <div class="wrapper">
-    <div class="header">
-      <div class="brand">PROJECT EUXISS</div>
-      <div class="brand-sub">Official Gaming Network</div>
-    </div>
-    <div class="body">
-      ${content}
-    </div>
-    <div class="footer">
-      &copy; 2026 Project EUXISS. All rights reserved.<br>
-      This is an automated security email, please do not reply.
-    </div>
-  </div>
+<body style="margin: 0; padding: 0; background-color: #06090e; color: #eef2f6;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #06090e; min-height: 100vh;">
+    <tr>
+      <td align="center" style="padding: 40px 16px 40px;">
+        <!-- Container -->
+        <table role="presentation" class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background: #111820; border: 1px solid #1e2a35; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);">
+          
+          <!-- Top Neon Cyan Glow Bar -->
+          <tr>
+            <td height="4" style="background: linear-gradient(90deg, #00f8b9 0%, #00a37e 50%, #6366f1 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+          </tr>
+
+          <!-- Header / Brand -->
+          <tr>
+            <td align="center" style="padding: 36px 32px 24px; text-align: center; border-bottom: 1px solid #18222d;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="center">
+                    <img src="https://auth.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; border-radius: 14px; border: 1px solid rgba(0, 248, 185, 0.25); background: #0b0f14; margin-bottom: 14px;" />
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <div style="display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #00f8b9; background: rgba(0, 248, 185, 0.08); border: 1px solid rgba(0, 248, 185, 0.22); padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;">
+                      ${badge}
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center">
+                    <div style="font-size: 16px; font-weight: 800; letter-spacing: 3px; color: #ffffff; text-transform: uppercase;">
+                      EUXISS <span style="color: #00f8b9;">SERVER</span>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Body Content -->
+          <tr>
+            <td style="padding: 32px 32px 28px;">
+              ${content}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px 32px; background-color: #0c1117; border-top: 1px solid #18222d; text-align: center;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td align="center" style="padding-bottom: 14px;">
+                    <a href="https://auth.11-eleven.xyz/login" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
+                    <span style="color: #2b3947;">&bull;</span>
+                    <a href="https://download.11-eleven.xyz/" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
+                    <span style="color: #2b3947;">&bull;</span>
+                    <a href="https://auth.11-eleven.xyz/keys" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td align="center" style="font-size: 11px; line-height: 1.5; color: #576575;">
+                    &copy; 2026 Project EUXISS. All rights reserved.<br>
+                    Official Free Fire Private Server Network &bull; Automated Security Mail
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
 </body>
 </html>`;
 }
@@ -207,20 +183,45 @@ function wrapTemplate({ title, content }) {
  */
 async function sendOtpEmail({ to, code, username }) {
   const content = `
-    <h1 class="title">Verify Your Email Address</h1>
-    <p class="text">Hello <strong>${username || 'Player'}</strong>,</p>
-    <p class="text">Thank you for joining Project EUXISS! Use the verification code below to complete your account setup:</p>
-    <div class="otp-card">
-      <div class="otp-code">${code}</div>
-      <div class="otp-hint">Valid for 10 minutes. Never share this code with anyone.</div>
-    </div>
-    <p class="text">If you did not request this verification, you can safely ignore this email.</p>
+    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+      Verify Your Email
+    </h2>
+    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
+    </p>
+
+    <!-- OTP Code Box -->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 22px; box-shadow: inset 0 0 20px rgba(0, 248, 185, 0.05);">
+      <tr>
+        <td align="center" style="padding: 24px 16px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 8px;">
+            ONE-TIME VERIFICATION CODE
+          </div>
+          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00f8b9; text-shadow: 0 0 16px rgba(0, 248, 185, 0.4); margin: 6px 0;">
+            ${code}
+          </div>
+          <div style="font-size: 11.5px; color: #00a37e; font-weight: 600; margin-top: 6px;">
+            &#x23F1; Expires in 10 minutes
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Security Tips -->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: rgba(255, 255, 255, 0.02); border: 1px solid #1e2a35; border-radius: 8px; margin-bottom: 12px;">
+      <tr>
+        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #7d8f9f;">
+          <strong style="color: #eef2f6;">&#x1F6E1;&#xFE0F; Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
+        </td>
+      </tr>
+    </table>
   `;
+
   return sendEmail({
     to,
     subject: `[EUXISS] Your Verification Code: ${code}`,
-    html: wrapTemplate({ title: 'Email Verification', content }),
-    text: `Your Project EUXISS verification code is: ${code} (Valid for 10 minutes).`,
+    html: wrapTemplate({ title: 'Email Verification', badge: 'VERIFY ACCOUNT', content }),
+    text: `Your Project EUXISS verification code is: ${code}\nThis code is valid for 10 minutes.\nIf you did not request this, please ignore this email.`,
   });
 }
 
@@ -229,20 +230,46 @@ async function sendOtpEmail({ to, code, username }) {
  */
 async function sendWelcomeEmail({ to, username, uid }) {
   const content = `
-    <h1 class="title">Welcome to Project EUXISS! 🎮</h1>
-    <p class="text">Hello <strong>${username || 'Player'}</strong>,</p>
-    <p class="text">Your account has been successfully created and linked to the official server!</p>
-    <div class="otp-card">
-      <div style="font-size: 13px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px;">Your In-Game UID</div>
-      <div class="otp-code" style="font-size: 28px; letter-spacing: 3px;">${uid}</div>
-    </div>
-    <p class="text">You can now launch Free Fire, login with your account, and enjoy the game!</p>
+    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+      Welcome to EUXISS! &#x1F3AE;
+    </h2>
+    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
+    </p>
+
+    <!-- UID Box -->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 24px;">
+      <tr>
+        <td align="center" style="padding: 22px 16px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 6px;">
+            YOUR IN-GAME ACCOUNT UID
+          </div>
+          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #00f8b9;">
+            ${uid}
+          </div>
+          <div style="font-size: 11.5px; color: #8b9bb0; margin-top: 6px;">
+            Keep your UID safe &bull; Used for matchmaking and profile lookup
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+      <tr>
+        <td align="center">
+          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #06090e; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 248, 185, 0.35);">
+            Download Game Client
+          </a>
+        </td>
+      </tr>
+    </table>
   `;
+
   return sendEmail({
     to,
     subject: `Welcome to Project EUXISS - Account Activated (UID: ${uid})`,
-    html: wrapTemplate({ title: 'Welcome to EUXISS', content }),
-    text: `Welcome to Project EUXISS! Your account is active. In-game UID: ${uid}.`,
+    html: wrapTemplate({ title: 'Welcome to EUXISS', badge: 'ACCOUNT ACTIVATED', content }),
+    text: `Welcome to Project EUXISS, ${username}!\nYour in-game UID is: ${uid}\nDownload the client: https://download.11-eleven.xyz/`,
   });
 }
 
@@ -251,21 +278,44 @@ async function sendWelcomeEmail({ to, username, uid }) {
  */
 async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
   const content = `
-    <h1 class="title">Reset Your Password</h1>
-    <p class="text">Hello <strong>${username || 'Player'}</strong>,</p>
-    <p class="text">We received a request to reset your password. Use the verification code below to set a new password:</p>
-    <div class="otp-card">
-      <div class="otp-code">${code}</div>
-      <div class="otp-hint">Valid for 15 minutes.</div>
-    </div>
-    ${resetUrl ? `<div style="text-align:center;"><a class="btn" href="${resetUrl}">Reset Password Online</a></div>` : ''}
-    <p class="text">If you did not request a password reset, please secure your account immediately.</p>
+    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+      Reset Your Password
+    </h2>
+    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
+    </p>
+
+    <!-- Reset Code Box -->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 22px;">
+      <tr>
+        <td align="center" style="padding: 22px 16px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 6px;">
+            PASSWORD RESET CODE
+          </div>
+          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00f8b9; margin: 6px 0;">
+            ${code}
+          </div>
+          <div style="font-size: 11.5px; color: #00a37e; font-weight: 600; margin-top: 4px;">
+            &#x23F1; Valid for 15 minutes
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: rgba(255, 255, 255, 0.02); border: 1px solid #1e2a35; border-radius: 8px;">
+      <tr>
+        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #7d8f9f;">
+          If you did not request a password reset, please ignore this email. Your password remains unchanged.
+        </td>
+      </tr>
+    </table>
   `;
+
   return sendEmail({
     to,
-    subject: `[EUXISS] Password Reset Request`,
-    html: wrapTemplate({ title: 'Password Reset', content }),
-    text: `Your Project EUXISS password reset code is: ${code}`,
+    subject: `[EUXISS] Password Reset Code: ${code}`,
+    html: wrapTemplate({ title: 'Password Reset', badge: 'PASSWORD RECOVERY', content }),
+    text: `Your Project EUXISS password reset code is: ${code} (Valid for 15 minutes).`,
   });
 }
 
@@ -275,3 +325,4 @@ module.exports = {
   sendWelcomeEmail,
   sendPasswordResetEmail,
 };
+
