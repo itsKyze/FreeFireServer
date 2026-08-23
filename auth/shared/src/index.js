@@ -65,4 +65,7 @@ module.exports = {
   // password hashing
   hashPassword: password.hashPassword,
   verifyPassword: password.verifyPassword,
+
+  // email service (Resend)
+  email: require('./email'),
 };

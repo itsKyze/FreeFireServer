@@ -26,11 +26,22 @@ const {
   hashPassword,
   verifyPassword,
   buildSignedRequest,
+  email: emailService,
 } = require('@auth/shared');
 
 // In-memory active secure sessions (session_id -> { key, createdAt, fingerprint })
 const sessions = new Map();
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
+
+// In-memory OTP & Password Reset codes (email -> { code, expiresAt, attempts })
+const emailOtps = new Map();
+const passwordResets = new Map();
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const RESET_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+function generateOtpCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 // Periodic session cleanup
 
@@ -267,6 +278,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const tokenSet = await issueTokens(guests, created.openId, { ip: req.ip, now });
 
     req.log && req.log.info({ uid: created.uid, username, openId: created.openId }, 'frontend user registered');
+
+    // Send Welcome Email asynchronously via Resend (fire-and-forget, does not block response)
+    if (email && emailService && typeof emailService.sendWelcomeEmail === 'function') {
+      emailService.sendWelcomeEmail({ to: email, username, uid: created.uid }).catch((mailErr) => {
+        req.log && req.log.warn({ err: mailErr.message, email, uid: created.uid }, 'welcome email delivery failed');
+      });
+    }
 
     const successResp = {
       success: true,
@@ -510,4 +528,131 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   app.post('/api/keys/verify', rateLimit, handleKeyVerification);
   app.post('/api/keys/redeem', rateLimit, handleKeyVerification);
   app.get('/api/keys/verify', rateLimit, handleKeyVerification);
+
+  // -------------------------------------------------------------------------
+  // Resend Email API Endpoints (OTP Verification & Password Reset)
+  // -------------------------------------------------------------------------
+
+  // POST /api/auth/send-otp (Send 6-digit email verification code)
+  app.post('/api/auth/send-otp', rateLimit, asyncHandler(async (req, res) => {
+    const email = (req.body && req.body.email ? String(req.body.email) : '').trim().toLowerCase();
+    const username = (req.body && req.body.username ? String(req.body.username) : '').trim();
+
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+    }
+
+    const code = generateOtpCode();
+    const expiresAt = Date.now() + OTP_TTL_MS;
+    emailOtps.set(email, { code, expiresAt, attempts: 0 });
+
+    try {
+      await emailService.sendOtpEmail({ to: email, code, username });
+      req.log && req.log.info({ email }, 'verification OTP email sent');
+      return res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
+    } catch (err) {
+      req.log && req.log.error({ err, email }, 'failed to send OTP email via Resend');
+      return res.status(500).json({ success: false, message: 'Failed to send email. Please check your email address.' });
+    }
+  }));
+
+  // POST /api/auth/verify-otp (Verify 6-digit email code)
+  app.post('/api/auth/verify-otp', rateLimit, asyncHandler(async (req, res) => {
+    const email = (req.body && req.body.email ? String(req.body.email) : '').trim().toLowerCase();
+    const code = (req.body && req.body.code ? String(req.body.code) : '').trim();
+
+    if (!email || !code) {
+      return res.status(400).json({ success: false, message: 'Email and verification code are required.' });
+    }
+
+    const entry = emailOtps.get(email);
+    if (!entry || Date.now() > entry.expiresAt) {
+      emailOtps.delete(email);
+      return res.status(400).json({ success: false, message: 'Verification code has expired. Please request a new one.' });
+    }
+
+    if (entry.code !== code) {
+      entry.attempts += 1;
+      if (entry.attempts >= 5) {
+        emailOtps.delete(email);
+        return res.status(400).json({ success: false, message: 'Too many incorrect attempts. Please request a new code.' });
+      }
+      return res.status(400).json({ success: false, message: 'Invalid verification code.' });
+    }
+
+    // Code verified successfully
+    emailOtps.delete(email);
+    return res.status(200).json({ success: true, verified: true, message: 'Email verified successfully.' });
+  }));
+
+  // POST /api/auth/forgot-password (Send password reset email)
+  app.post('/api/auth/forgot-password', rateLimit, asyncHandler(async (req, res) => {
+    const email = (req.body && req.body.email ? String(req.body.email) : '').trim().toLowerCase();
+
+    if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+    }
+
+    const user = await guests.findByEmail(email);
+    if (!user) {
+      // Don't leak whether email exists
+      return res.status(200).json({ success: true, message: 'If an account exists with this email, a reset code was sent.' });
+    }
+
+    const code = generateOtpCode();
+    const expiresAt = Date.now() + RESET_TTL_MS;
+    passwordResets.set(email, { code, expiresAt, attempts: 0 });
+
+    try {
+      await emailService.sendPasswordResetEmail({
+        to: email,
+        username: user.dc_handle || user.nickname || 'Player',
+        code,
+      });
+      req.log && req.log.info({ email, uid: user.uid }, 'password reset email sent');
+      return res.status(200).json({ success: true, message: 'If an account exists with this email, a reset code was sent.' });
+    } catch (err) {
+      req.log && req.log.error({ err, email }, 'failed to send password reset email');
+      return res.status(500).json({ success: false, message: 'Failed to send reset email.' });
+    }
+  }));
+
+  // POST /api/auth/reset-password (Reset password with code)
+  app.post('/api/auth/reset-password', rateLimit, asyncHandler(async (req, res) => {
+    const email = (req.body && req.body.email ? String(req.body.email) : '').trim().toLowerCase();
+    const code = (req.body && req.body.code ? String(req.body.code) : '').trim();
+    const newPassword = (req.body && req.body.newPassword ? String(req.body.newPassword) : '');
+
+    if (!email || !code || !newPassword || newPassword.length < 4) {
+      return res.status(400).json({ success: false, message: 'All fields are required (password minimum 4 characters).' });
+    }
+
+    const entry = passwordResets.get(email);
+    if (!entry || Date.now() > entry.expiresAt) {
+      passwordResets.delete(email);
+      return res.status(400).json({ success: false, message: 'Reset code has expired. Please request a new one.' });
+    }
+
+    if (entry.code !== code) {
+      entry.attempts += 1;
+      if (entry.attempts >= 5) {
+        passwordResets.delete(email);
+        return res.status(400).json({ success: false, message: 'Too many incorrect attempts. Please request a new reset code.' });
+      }
+      return res.status(400).json({ success: false, message: 'Invalid reset code.' });
+    }
+
+    const user = await guests.findByEmail(email);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'Account not found.' });
+    }
+
+    const newHash = hashPassword(newPassword);
+    await guests.updatePassword(user.open_id, newHash);
+    passwordResets.delete(email);
+
+    req.log && req.log.info({ email, uid: user.uid }, 'password reset successfully');
+    return res.status(200).json({ success: true, message: 'Password has been reset successfully. You can now login.' });
+  }));
 };
+
