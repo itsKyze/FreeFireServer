@@ -14,7 +14,7 @@ const https = require('https');
 const config = require('./config');
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || config.RESEND_API_KEY || 're_6TqdJ96w_GsUSZoPcaAkUFc9RiQBBHuH9';
-const EMAIL_FROM = process.env.EMAIL_FROM || config.EMAIL_FROM || 'PROJECT EUXISS <onboarding@resend.dev>';
+const EMAIL_FROM = process.env.EMAIL_FROM || config.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>';
 
 /**
  * Low-level Resend API sender
