@@ -189,20 +189,22 @@ const RANKING_LEVEL_LIMITS = [
   },
 ];
 
-// Game mode names translation list
+// Game mode names translation list. The client renders the entry matching its OWN
+// language (Arabic here), so we set the `ar` translation to the English name too —
+// this forces every mode card to show a clean English label regardless of client locale.
 const GAME_MODE_NAMES = [
   { mode_id: 2, language: "en", translation: "Battle Royale" },
-  { mode_id: 2, language: "ar", translation: "الوضع الكلاسيكي" },
+  { mode_id: 2, language: "ar", translation: "Battle Royale" },
   { mode_id: 1, language: "en", translation: "BR Ranked" },
-  { mode_id: 1, language: "ar", translation: "Battle Royale - Classified" },
+  { mode_id: 1, language: "ar", translation: "BR Ranked" },
   { mode_id: 7, language: "en", translation: "Clash Squad" },
-  { mode_id: 7, language: "ar", translation: "اشتباك الفريق" },
+  { mode_id: 7, language: "ar", translation: "Clash Squad" },
   { mode_id: 15, language: "en", translation: "CS Ranked" },
-  { mode_id: 15, language: "ar", translation: "Clash Squad - Classified" },
+  { mode_id: 15, language: "ar", translation: "CS Ranked" },
   { mode_id: 49, language: "en", translation: "Lone Wolf" },
-  { mode_id: 49, language: "ar", translation: "الذئب المنفرد" },
+  { mode_id: 49, language: "ar", translation: "Lone Wolf" },
   { mode_id: 23, language: "en", translation: "Training Grounds" },
-  { mode_id: 23, language: "ar", translation: "Training area" },
+  { mode_id: 23, language: "ar", translation: "Training Grounds" },
 ];
 
 function handler(reqObj, ctx) {
