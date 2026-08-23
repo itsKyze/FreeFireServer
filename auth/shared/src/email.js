@@ -28,6 +28,7 @@ function sendEmail({ to, subject, html, text }) {
     const payload = JSON.stringify({
       from: EMAIL_FROM,
       to: Array.isArray(to) ? to : [to],
+      reply_to: 'support@11-eleven.xyz',
       subject,
       html,
       text: text || undefined,
