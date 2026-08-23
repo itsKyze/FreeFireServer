@@ -123,15 +123,9 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <!-- Logo -->
                 <tr>
-                  <td align="center" style="padding-bottom: 12px;">
+                  <td align="center" style="padding-bottom: 14px;">
                     <a href="https://auth.11-eleven.xyz" target="_blank" style="text-decoration: none; display: inline-block;">
-                      <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin: 0 auto; width: 56px; height: 56px; background: linear-gradient(135deg, rgba(0,248,185,0.15) 0%, rgba(0,163,126,0.25) 100%); border: 1px solid #a7f3d0; border-radius: 14px; overflow: hidden;">
-                        <tr>
-                          <td align="center" valign="middle" style="width: 56px; height: 56px; padding: 0;">
-                            <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border-radius: 14px; border: 0; outline: none; margin: 0 auto; text-decoration: none;" />
-                          </td>
-                        </tr>
-                      </table>
+                      <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border: 0; outline: none; text-decoration: none; margin: 0 auto;" />
                     </a>
                   </td>
                 </tr>
