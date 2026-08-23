@@ -199,6 +199,11 @@ function toGroupInfo(group) {
   return {
     group_id: Number(group.group_id),
     region: group.region || 'DEFAULT',
+    // host_id = the captain's account id (GroupInfo field 5). The client compares
+    // this to its own account_id to decide leader vs member — this is what unlocks
+    // the crown + START/INICIAR button and the mode-select (GameOpeningInfo). It is
+    // NOT derived from GroupMemberInfo.role, so it must be sent explicitly.
+    host_id: Number(hostUid) || 0,
     auto_group: Boolean(group.auto_group),
     group_mode: Number(group.group_mode != null ? group.group_mode : 3),
     game_mode: Number(group.game_mode != null ? group.game_mode : 1),
