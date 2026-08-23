@@ -8,12 +8,16 @@
  *   - Email Verification OTP (6-digit code)
  *   - Password Reset
  *   - Welcome Email (with In-Game UID)
+ *
+ * Visual theme matches the light EUXISS brand palette (paper/ink/coral) used on
+ * auth.11-eleven.xyz. Colors are hardcoded (not CSS variables) because most
+ * mail clients strip <style> custom properties and inline `var()` usage.
  */
 
 const https = require('https');
 const config = require('./config');
 
-const RESEND_API_KEY = process.env.RESEND_API_KEY || config.RESEND_API_KEY || 're_6TqdJ96w_GsUSZoPcaAkUFc9RiQBBHuH9';
+const RESEND_API_KEY = process.env.RESEND_API_KEY || config.RESEND_API_KEY;
 const EMAIL_FROM = process.env.EMAIL_FROM || config.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>';
 
 /**
@@ -80,7 +84,7 @@ function sendEmail({ to, subject, html, text }) {
 }
 
 /**
- * HTML Email Wrapper with EUXISS Brand Theme (Matching auth.11-eleven.xyz)
+ * HTML Email Wrapper with EUXISS Brand Theme (Matching auth.11-eleven.xyz light theme)
  */
 function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
   return `<!DOCTYPE html>
@@ -94,45 +98,45 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
     img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
-    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; background-color: #06090e; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+    body { margin: 0; padding: 0; width: 100% !important; height: 100% !important; background-color: #fafafa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
     @media screen and (max-width: 600px) {
       .email-container { width: 100% !important; padding: 12px !important; }
       .otp-digit { font-size: 26px !important; letter-spacing: 6px !important; }
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #06090e; color: #eef2f6;">
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #06090e; min-height: 100vh;">
+<body style="margin: 0; padding: 0; background-color: #fafafa; color: #262626;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #fafafa; min-height: 100vh;">
     <tr>
       <td align="center" style="padding: 40px 16px 40px;">
         <!-- Container -->
-        <table role="presentation" class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background: #111820; border: 1px solid #1e2a35; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.7);">
-          
-          <!-- Top Neon Cyan Glow Bar -->
+        <table role="presentation" class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background: #ffffff; border: 1px solid #d9d9d9; border-radius: 12px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);">
+
+          <!-- Top Coral Accent Bar -->
           <tr>
-            <td height="4" style="background: linear-gradient(90deg, #00f8b9 0%, #00a37e 50%, #6366f1 100%); font-size: 0; line-height: 0;">&nbsp;</td>
+            <td height="4" style="background: linear-gradient(90deg, #00f8b9 0%, #00d9a3 50%, #4effcb 100%); font-size: 0; line-height: 0;">&nbsp;</td>
           </tr>
 
           <!-- Header / Brand -->
           <tr>
-            <td align="center" style="padding: 36px 32px 24px; text-align: center; border-bottom: 1px solid #18222d;">
+            <td align="center" style="padding: 36px 32px 24px; text-align: center; border-bottom: 1px solid #f0f0f0;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <tr>
                   <td align="center">
-                    <img src="https://auth.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; border-radius: 14px; border: 1px solid rgba(0, 248, 185, 0.25); background: #0b0f14; margin-bottom: 14px;" />
+                    <img src="https://auth.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; border-radius: 14px; border: 1px solid #d9d9d9; background: #f5f5f5; margin-bottom: 14px;" />
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
-                    <div style="display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #00f8b9; background: rgba(0, 248, 185, 0.08); border: 1px solid rgba(0, 248, 185, 0.22); padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;">
+                    <div style="display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #00a37e; background: rgba(0, 248, 185, 0.08); border: 1px solid rgba(0, 248, 185, 0.3); padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;">
                       ${badge}
                     </div>
                   </td>
                 </tr>
                 <tr>
                   <td align="center">
-                    <div style="font-size: 16px; font-weight: 800; letter-spacing: 3px; color: #ffffff; text-transform: uppercase;">
-                      EUXISS <span style="color: #00f8b9;">SERVER</span>
+                    <div style="font-size: 16px; font-weight: 800; letter-spacing: 3px; color: #262626; text-transform: uppercase;">
+                      EUXISS <span style="color: #00a37e;">SERVER</span>
                     </div>
                   </td>
                 </tr>
@@ -149,19 +153,19 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
 
           <!-- Footer -->
           <tr>
-            <td style="padding: 24px 32px; background-color: #0c1117; border-top: 1px solid #18222d; text-align: center;">
+            <td style="padding: 24px 32px; background-color: #f5f5f5; border-top: 1px solid #f0f0f0; text-align: center;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td align="center" style="padding-bottom: 14px;">
-                    <a href="https://auth.11-eleven.xyz/login" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
-                    <span style="color: #2b3947;">&bull;</span>
-                    <a href="https://download.11-eleven.xyz/" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
-                    <span style="color: #2b3947;">&bull;</span>
-                    <a href="https://auth.11-eleven.xyz/keys" style="color: #8b9bb0; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
+                    <a href="https://auth.11-eleven.xyz/login" style="color: #595959; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
+                    <span style="color: #d9d9d9;">&bull;</span>
+                    <a href="https://download.11-eleven.xyz/" style="color: #595959; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
+                    <span style="color: #d9d9d9;">&bull;</span>
+                    <a href="https://auth.11-eleven.xyz/keys" style="color: #595959; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
                   </td>
                 </tr>
                 <tr>
-                  <td align="center" style="font-size: 11px; line-height: 1.5; color: #576575;">
+                  <td align="center" style="font-size: 11px; line-height: 1.5; color: #8c8c8c;">
                     &copy; 2026 Project EUXISS. All rights reserved.<br>
                     Official Free Fire Private Server Network &bull; Automated Security Mail
                   </td>
@@ -183,21 +187,21 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
  */
 async function sendOtpEmail({ to, code, username }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 style="font-size: 22px; font-weight: 800; color: #262626; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Verify Your Email
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
+    <p style="font-size: 14px; line-height: 1.6; color: #595959; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #262626;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
     </p>
 
     <!-- OTP Code Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 22px; box-shadow: inset 0 0 20px rgba(0, 248, 185, 0.05);">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f5f5f5; border: 1.5px solid rgba(0, 248, 185, 0.4); border-radius: 12px; margin-bottom: 22px;">
       <tr>
         <td align="center" style="padding: 24px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 8px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #8c8c8c; margin-bottom: 8px;">
             ONE-TIME VERIFICATION CODE
           </div>
-          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00f8b9; text-shadow: 0 0 16px rgba(0, 248, 185, 0.4); margin: 6px 0;">
+          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00a37e; margin: 6px 0;">
             ${code}
           </div>
           <div style="font-size: 11.5px; color: #00a37e; font-weight: 600; margin-top: 6px;">
@@ -208,10 +212,10 @@ async function sendOtpEmail({ to, code, username }) {
     </table>
 
     <!-- Security Tips -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: rgba(255, 255, 255, 0.02); border: 1px solid #1e2a35; border-radius: 8px; margin-bottom: 12px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #fafafa; border: 1px solid #f0f0f0; border-radius: 8px; margin-bottom: 12px;">
       <tr>
-        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #7d8f9f;">
-          <strong style="color: #eef2f6;">&#x1F6E1;&#xFE0F; Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
+        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #595959;">
+          <strong style="color: #262626;">&#x1F6E1;&#xFE0F; Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
         </td>
       </tr>
     </table>
@@ -230,24 +234,24 @@ async function sendOtpEmail({ to, code, username }) {
  */
 async function sendWelcomeEmail({ to, username, uid }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 style="font-size: 22px; font-weight: 800; color: #262626; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Welcome to EUXISS! &#x1F3AE;
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
+    <p style="font-size: 14px; line-height: 1.6; color: #595959; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #262626;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
     </p>
 
     <!-- UID Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 24px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f5f5f5; border: 1.5px solid rgba(0, 248, 185, 0.4); border-radius: 12px; margin-bottom: 24px;">
       <tr>
         <td align="center" style="padding: 22px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 6px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #8c8c8c; margin-bottom: 6px;">
             YOUR IN-GAME ACCOUNT UID
           </div>
-          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #00f8b9;">
+          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #00a37e;">
             ${uid}
           </div>
-          <div style="font-size: 11.5px; color: #8b9bb0; margin-top: 6px;">
+          <div style="font-size: 11.5px; color: #595959; margin-top: 6px;">
             Keep your UID safe &bull; Used for matchmaking and profile lookup
           </div>
         </td>
@@ -257,7 +261,7 @@ async function sendWelcomeEmail({ to, username, uid }) {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
       <tr>
         <td align="center">
-          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #06090e; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 15px rgba(0, 248, 185, 0.35);">
+          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #262626; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(0, 248, 185, 0.3);">
             Download Game Client
           </a>
         </td>
@@ -278,21 +282,21 @@ async function sendWelcomeEmail({ to, username, uid }) {
  */
 async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #ffffff; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 style="font-size: 22px; font-weight: 800; color: #262626; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Reset Your Password
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #9bb0c2; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #eef2f6;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
+    <p style="font-size: 14px; line-height: 1.6; color: #595959; margin: 0 0 24px; text-align: center;">
+      Hello <strong style="color: #262626;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
     </p>
 
     <!-- Reset Code Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #090d12; border: 1.5px solid rgba(0, 248, 185, 0.35); border-radius: 12px; margin-bottom: 22px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f5f5f5; border: 1.5px solid rgba(0, 248, 185, 0.4); border-radius: 12px; margin-bottom: 22px;">
       <tr>
         <td align="center" style="padding: 22px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #7d8f9f; margin-bottom: 6px;">
+          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #8c8c8c; margin-bottom: 6px;">
             PASSWORD RESET CODE
           </div>
-          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00f8b9; margin: 6px 0;">
+          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 38px; font-weight: 900; letter-spacing: 10px; color: #00a37e; margin: 6px 0;">
             ${code}
           </div>
           <div style="font-size: 11.5px; color: #00a37e; font-weight: 600; margin-top: 4px;">
@@ -302,9 +306,9 @@ async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
       </tr>
     </table>
 
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: rgba(255, 255, 255, 0.02); border: 1px solid #1e2a35; border-radius: 8px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #fafafa; border: 1px solid #f0f0f0; border-radius: 8px;">
       <tr>
-        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #7d8f9f;">
+        <td style="padding: 12px 16px; font-size: 12px; line-height: 1.5; color: #595959;">
           If you did not request a password reset, please ignore this email. Your password remains unchanged.
         </td>
       </tr>
@@ -325,4 +329,3 @@ module.exports = {
   sendWelcomeEmail,
   sendPasswordResetEmail,
 };
-
