@@ -19,7 +19,8 @@
     <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
     <meta name="author" content="EUXISS SERVER" />
     <link rel="canonical" href="https://download.11-eleven.xyz/" />
-    <meta name="theme-color" content="#00f8b9" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f14" />
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
@@ -107,6 +108,7 @@
       }
 
       :root {
+        color-scheme: light dark;
         --paper: #fafafa;
         --paper-warm: #f5f5f5;
         --paper-dark: #f0f0f0;
@@ -115,6 +117,7 @@
         --ink-mute: #595959;
         --ink-faint: #8c8c8c;
         --accent: #00f8b9;
+        --accent-ink: #00a37e;
         --accent-tint: color-mix(in oklab, var(--bone), var(--accent) 10%);
         --bone: #ffffff;
         --line: #d9d9d9;
@@ -132,6 +135,34 @@
         --border: var(--line);
         --text: var(--ink);
         --muted: var(--ink-faint);
+        --topbar-bg: rgba(250, 250, 250, 0.82);
+        --mobile-nav-bg: rgba(250, 250, 250, 0.98);
+        --hover-tint: rgba(38, 38, 38, 0.04);
+        --btn-contrast: #ffffff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0b0f14;
+          --paper-warm: #0f151b;
+          --paper-dark: #131a21;
+          --ink: #f2f5f7;
+          --ink-soft: #c3ccd4;
+          --ink-mute: #8b96a0;
+          --ink-faint: #7d8892;
+          --accent-ink: #00f8b9;
+          --bone: #131a21;
+          --line: #263039;
+          --line-hover: #3a4650;
+          --line-soft: #1a222b;
+          --line-faint: rgba(255, 255, 255, 0.09);
+          --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+          --accent-glow: rgba(0, 248, 185, 0.25);
+          --topbar-bg: rgba(11, 15, 20, 0.85);
+          --mobile-nav-bg: rgba(11, 15, 20, 0.98);
+          --hover-tint: rgba(255, 255, 255, 0.05);
+          --btn-contrast: #0b0f14;
+        }
       }
 
       html,
@@ -183,7 +214,7 @@
         right: 0;
         z-index: 200;
         height: var(--topbar-h);
-        background: rgba(250, 250, 250, 0.82);
+        background: var(--topbar-bg);
         border-bottom: 1px solid var(--line);
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
@@ -243,12 +274,12 @@
       .nav-link:hover {
         color: var(--ink);
         border-color: var(--line);
-        background: rgba(38, 38, 38, 0.04);
+        background: var(--hover-tint);
       }
 
       .nav-link.accent {
         background: var(--ink);
-        color: #fff;
+        color: var(--btn-contrast);
         border-color: transparent;
         box-shadow: 0 0 0 1px var(--ink), 3px 3px 0 var(--accent);
       }
@@ -294,7 +325,7 @@
         left: 0;
         right: 0;
         z-index: 190;
-        background: rgba(250, 250, 250, 0.98);
+        background: var(--mobile-nav-bg);
         border-bottom: 1px solid var(--line);
         backdrop-filter: blur(20px);
         padding: 16px 20px;
@@ -336,7 +367,7 @@
         font-size: 11px;
         font-weight: 750;
         letter-spacing: 0.12em;
-        color: #00a37e;
+        color: var(--accent-ink);
         text-transform: uppercase;
         margin-bottom: 18px;
       }
@@ -437,7 +468,7 @@
 
       .btn-dl-main {
         background: var(--ink);
-        color: #fff;
+        color: var(--btn-contrast);
         box-shadow: 0 0 0 1px var(--ink), 5px 5px 0 var(--accent),
           0 18px 30px -19px rgba(38, 38, 38, 0.5);
       }
@@ -456,7 +487,7 @@
       }
 
       .btn-dl-mirror:hover {
-        background: rgba(38, 38, 38, 0.04);
+        background: var(--hover-tint);
         border-color: var(--line-hover);
         transform: translateY(-1px);
       }
@@ -487,7 +518,7 @@
         border-radius: 50%;
         background: var(--accent-tint);
         border: 1px solid var(--line-faint);
-        color: #00a37e;
+        color: var(--accent-ink);
         font-family: var(--sans);
         font-weight: 700;
         font-size: 12px;
@@ -519,7 +550,7 @@
       }
 
       .notes-box strong {
-        color: #00a37e;
+        color: var(--accent-ink);
       }
 
       footer {
@@ -555,7 +586,7 @@
       }
 
       .footer-name em {
-        color: #00a37e;
+        color: var(--accent-ink);
         font-style: normal;
         font-weight: 600;
       }
@@ -574,7 +605,7 @@
       }
 
       .footer-links a:hover {
-        color: #00a37e;
+        color: var(--accent-ink);
       }
 
       .footer-disc {
