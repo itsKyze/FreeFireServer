@@ -14,11 +14,32 @@
  * mail clients strip <style> custom properties and inline `var()` usage.
  */
 
+const fs = require('fs');
+const path = require('path');
 const https = require('https');
 const config = require('./config');
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY || config.RESEND_API_KEY || '';
 const EMAIL_FROM = process.env.EMAIL_FROM || config.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>';
+
+// Load branding logo as base64 for inline CID embedding (renders reliably in all mail clients & spam filters)
+let LOGO_BASE64 = null;
+try {
+  const logoCandidates = [
+    path.resolve(__dirname, '../../../cdn/assets/branding/logo.png'),
+    path.resolve(__dirname, '../../cdn/assets/branding/logo.png'),
+    path.resolve(__dirname, '../cdn/assets/branding/logo.png'),
+    path.resolve(process.cwd(), 'cdn/assets/branding/logo.png'),
+  ];
+  for (const p of logoCandidates) {
+    if (fs.existsSync(p)) {
+      LOGO_BASE64 = fs.readFileSync(p).toString('base64');
+      break;
+    }
+  }
+} catch (e) {
+  // Ignored
+}
 
 /**
  * Low-level Resend API sender
@@ -29,14 +50,34 @@ function sendEmail({ to, subject, html, text }) {
       return reject(new Error('RESEND_API_KEY is not configured'));
     }
 
-    const payload = JSON.stringify({
+    const payloadObj = {
       from: EMAIL_FROM,
       to: Array.isArray(to) ? to : [to],
       reply_to: 'support@11-eleven.xyz',
       subject,
       html,
       text: text || undefined,
-    });
+    };
+
+    if (LOGO_BASE64) {
+      payloadObj.attachments = [
+        {
+          filename: 'logo.png',
+          content: LOGO_BASE64,
+          contentId: 'logo',
+        },
+      ];
+    } else {
+      payloadObj.attachments = [
+        {
+          path: 'https://cdn.11-eleven.xyz/assets/branding/logo.png',
+          filename: 'logo.png',
+          contentId: 'logo',
+        },
+      ];
+    }
+
+    const payload = JSON.stringify(payloadObj);
 
     const options = {
       hostname: 'api.resend.com',
@@ -125,7 +166,7 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
                 <tr>
                   <td align="center" style="padding-bottom: 12px;">
                     <a href="https://auth.11-eleven.xyz" target="_blank" style="text-decoration: none; display: inline-block;">
-                      <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border-radius: 14px; border: 1px solid #e2e8f0; background: #ffffff; margin: 0 auto;" />
+                      <img src="cid:logo" alt="EUXISS" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border-radius: 14px; border: 1px solid #e2e8f0; background: #ffffff; margin: 0 auto;" />
                     </a>
                   </td>
                 </tr>
