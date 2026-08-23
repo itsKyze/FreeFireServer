@@ -183,16 +183,30 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
     }
 
+    // Check if username is already taken.
+    if (typeof guests.findByUsername === 'function') {
+      const existingByUsername = await guests.findByUsername(username);
+      if (existingByUsername) {
+        const existsResp = {
+          success: false,
+          code: 'USERNAME_TAKEN',
+          message: 'اسم المستخدم مستعمل بالفعل، يرجى اختيار اسم آخر. (Username is already taken)',
+        };
+        return res.status(400).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
+      }
+    }
+
     // Check if account already exists (by email).
     const existingByEmail = await guests.findByEmail(email);
     if (existingByEmail) {
       const existsResp = {
         account_exists: true,
         success: false,
+        code: 'EMAIL_EXISTS',
         username,
-        message: 'An account already exists for this email.',
+        message: 'هذا البريد الإلكتروني مسجل بالفعل، يرجى تسجيل الدخول. (Email already registered)',
       };
-      return res.status(200).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
+      return res.status(400).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
     }
 
     const now = nowSeconds();
@@ -537,9 +551,55 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   app.post('/api/auth/send-otp', rateLimit, asyncHandler(async (req, res) => {
     const email = (req.body && req.body.email ? String(req.body.email) : '').trim().toLowerCase();
     const username = (req.body && req.body.username ? String(req.body.username) : '').trim();
+    const key = (req.body && req.body.key ? String(req.body.key) : '').trim();
+
+    if (!username || username.length < 3) {
+      return res.status(400).json({ success: false, message: 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل.' });
+    }
 
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
+      return res.status(400).json({ success: false, message: 'يرجى إدخال بريد إلكتروني صالح.' });
+    }
+
+    // 1. Check if Username already exists in the database
+    if (typeof guests.findByUsername === 'function') {
+      const existingUser = await guests.findByUsername(username);
+      if (existingUser) {
+        return res.status(400).json({
+          success: false,
+          code: 'USERNAME_TAKEN',
+          message: 'اسم المستخدم مستعمل بالفعل، يرجى اختيار اسم آخر.',
+        });
+      }
+    }
+
+    // 2. Check if Email already exists in the database
+    const existingEmail = await guests.findByEmail(email);
+    if (existingEmail) {
+      return res.status(400).json({
+        success: false,
+        code: 'EMAIL_EXISTS',
+        message: 'هذا البريد الإلكتروني مسجل بالفعل، يرجى تسجيل الدخول أو استعادة كلمة المرور.',
+      });
+    }
+
+    // 3. Check Access Key validity if provided
+    if (key && keys && typeof keys.findByKey === 'function') {
+      const keyDoc = await keys.findByKey(key);
+      if (!keyDoc) {
+        return res.status(400).json({
+          success: false,
+          code: 'INVALID_KEY',
+          message: 'مفتاح الدخول غير صالح.',
+        });
+      }
+      if (keyDoc.status !== 'unused') {
+        return res.status(400).json({
+          success: false,
+          code: 'KEY_ALREADY_USED',
+          message: 'هذا المفتاح تم استخدامه من قبل، يرجى الحصول على مفتاح جديد من الديسكورد.',
+        });
+      }
     }
 
     const code = generateOtpCode();
@@ -549,10 +609,15 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     try {
       await emailService.sendOtpEmail({ to: email, code, username });
       req.log && req.log.info({ email }, 'verification OTP email sent');
-      return res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
+      return res.status(200).json({ success: true, message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.' });
     } catch (err) {
-      req.log && req.log.error({ err, email }, 'failed to send OTP email via Resend');
-      return res.status(500).json({ success: false, message: 'Failed to send email. Please check your email address.' });
+      req.log && req.log.error({ err: err.message, email }, 'failed to send OTP email via Resend');
+      
+      let userMsg = 'فشل إرسال البريد الإلكتروني. يرجى التحقق من صحة البريد والمحاولة مجدداً.';
+      if (err.message && err.message.includes('only send testing emails to your own email address')) {
+        userMsg = 'في الوضع التجريبي لـ Resend، يمكنك فقط الإرسال إلى إيميلك المسجل في Resend (fdhisjrahmedfkff@gmail.com). لتفعيل إرسال الرسائل لجميع الإيميلات، قم بتأكيد الدومين في resend.com/domains';
+      }
+      return res.status(400).json({ success: false, message: userMsg });
     }
   }));
 

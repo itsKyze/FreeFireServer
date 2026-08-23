@@ -61,9 +61,14 @@ function createGuestsRepoPg({ pool, schema }) {
     return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE dc_id = $1`, [dcId]);
   }
 
+  async function findByUsername(username) {
+    if (!username) return null;
+    return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE LOWER(dc_handle) = LOWER($1)`, [username.trim()]);
+  }
+
   async function findByEmail(email) {
     if (!email) return null;
-    return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE dc_email = $1`, [email]);
+    return one(`SELECT ${SELECT_COLS} FROM ${T} WHERE LOWER(dc_email) = LOWER($1)`, [email.trim()]);
   }
 
   async function findByOpenId(openId) {
@@ -203,6 +208,7 @@ function createGuestsRepoPg({ pool, schema }) {
 
   return {
     findByDcId,
+    findByUsername,
     findByEmail,
     findByOpenId,
     findByAccessToken,

@@ -1139,6 +1139,7 @@
         if (!validateKey()) return showAlert("error", "Enter your access key.");
         var em = document.getElementById("email").value.trim().toLowerCase(),
           un = document.getElementById("username").value.trim(),
+          k = document.getElementById("accessKey").value.trim(),
           btn = document.getElementById("btnRegister");
         btn.classList.add("loading");
         btn.disabled = true;
@@ -1146,14 +1147,21 @@
           var res = await fetch("/api/auth/send-otp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: em, username: un }),
+            body: JSON.stringify({ email: em, username: un, key: k }),
           });
           var data = await res.json();
           if (!res.ok || !data.success) {
-            showAlert(
-              "error",
-              data.message || "Failed to send verification email.",
-            );
+            showAlert("error", data.message || "Failed to send verification email.");
+            if (data.code === "USERNAME_TAKEN") {
+              setFeedback("usernameFb", "err", data.message);
+              document.getElementById("username").focus();
+            } else if (data.code === "EMAIL_EXISTS") {
+              setFeedback("emailFb", "err", data.message);
+              document.getElementById("email").focus();
+            } else if (data.code === "INVALID_KEY" || data.code === "KEY_ALREADY_USED") {
+              setFeedback("keyFb", "err", data.message);
+              document.getElementById("accessKey").focus();
+            }
             btn.classList.remove("loading");
             btn.disabled = false;
             return;

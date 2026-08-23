@@ -31,9 +31,20 @@ function createGuestsRepoMongo(db) {
     return collection.findOne({ dc_id: dcId }, { projection: AUTH_PROJECTION });
   }
 
+  async function findByUsername(username) {
+    if (!username) return null;
+    return collection.findOne(
+      { dc_handle: { $regex: `^${username.trim()}$`, $options: 'i' } },
+      { projection: AUTH_PROJECTION }
+    );
+  }
+
   async function findByEmail(email) {
     if (!email) return null;
-    return collection.findOne({ dc_email: email }, { projection: AUTH_PROJECTION });
+    return collection.findOne(
+      { dc_email: { $regex: `^${email.trim()}$`, $options: 'i' } },
+      { projection: AUTH_PROJECTION }
+    );
   }
 
   async function findByOpenId(openId) {
@@ -168,6 +179,7 @@ function createGuestsRepoMongo(db) {
 
   return {
     findByDcId,
+    findByUsername,
     findByEmail,
     findByOpenId,
     findByAccessToken,
