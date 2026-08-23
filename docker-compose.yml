@@ -113,7 +113,7 @@ x-auth: &auth
     ADMIN_DISCORD_ROLE_ID: ${ADMIN_DISCORD_ROLE_ID:-}
     ADMIN_PASSWORD: ${ADMIN_PASSWORD:-euxiss-admin-2024}
     KEYS_ALPHAREDE_LINK: ${KEYS_ALPHAREDE_LINK:-}
-    RESEND_API_KEY: ${RESEND_API_KEY:-re_6TqdJ96w_GsUSZoPcaAkUFc9RiQBBHuH9}
+    RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
     EMAIL_FROM: ${EMAIL_FROM:-PROJECT EUXISS <noreply@11-eleven.xyz>}
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)

@@ -120,6 +120,10 @@ const config = Object.freeze({
   // Minimum duration (seconds) required before verifying the completion of the blog/shortener
   KEYS_MIN_VERIFY_SECONDS: readNumber('KEYS_MIN_VERIFY_SECONDS', 15),
 
+  // Email service (Resend)
+  RESEND_API_KEY: process.env.RESEND_API_KEY || '',
+  EMAIL_FROM: process.env.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>',
+
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
 });
 
