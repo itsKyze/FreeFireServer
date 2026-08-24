@@ -69,6 +69,8 @@ async function handleMajorRegister(reqObj, ctx) {
 
   ctx.logger.info(`[login] MajorRegister uid=${account.uid} open_id=${account.open_id}`);
   return {
+    success: true,
+    reason: '',
     account_id: account.uid,
     first_game_open: false,
     br_tutorial_open: false,
@@ -77,8 +79,18 @@ async function handleMajorRegister(reqObj, ctx) {
 }
 
 module.exports = {
-  endpoint: 'MajorRegister',
-  reqType: 'PlatformRegisterReq',
-  resType: 'PlatformRegisterRes',
-  handler: handleMajorRegister
+  endpoints: [
+    {
+      endpoint: 'MajorRegister',
+      reqType: 'PlatformRegisterReq',
+      resType: 'PlatformRegisterRes',
+      handler: handleMajorRegister
+    },
+    {
+      endpoint: 'PlatformRegister',
+      reqType: 'PlatformRegisterReq',
+      resType: 'PlatformRegisterRes',
+      handler: handleMajorRegister
+    }
+  ]
 };
