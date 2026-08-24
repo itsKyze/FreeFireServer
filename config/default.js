@@ -13,7 +13,7 @@ module.exports = {
     // socket here for server push (see protocol/TCP_PROTOCOL.md).
     tcp: Number(process.env.TCP_PORT || 10300)
   },
-  version: '1.70.1',
+  version: process.env.GAME_VERSION || '2.117.1',
   security: {
     cors: { origin: '*' },
     rateLimit: { windowMs: 15 * 60 * 1000, max: 100 },
