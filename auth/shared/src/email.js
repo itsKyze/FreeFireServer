@@ -192,9 +192,12 @@ function wrapTemplate({ title, badge = 'SECURITY VERIFICATION', content }) {
  */
 async function sendOtpEmail({ to, code, username }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
-      Verify Your Email
-    </h2>
+    <div style="text-align: center; margin-bottom: 16px;">
+      <img src="https://cdn.11-eleven.xyz/assets/icons/shield.png" alt="Security" width="44" height="44" style="display: inline-block; border-radius: 12px; vertical-align: middle; margin-bottom: 6px;" />
+      <h2 style="font-size: 23px; font-weight: 800; color: #0f172a; margin: 4px 0 0; letter-spacing: -0.3px;">
+        Verify Your Email
+      </h2>
+    </div>
     <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
       Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
     </p>
@@ -209,8 +212,9 @@ async function sendOtpEmail({ to, code, username }) {
           <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
             ${code}
           </div>
-          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 8px;">
-            &#x23F1; Expires in 10 minutes
+          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 5px 14px; font-size: 12px; color: #059669; font-weight: 700; margin-top: 8px;">
+            <img src="https://cdn.11-eleven.xyz/assets/icons/timer.png" width="14" height="14" alt="Timer" style="vertical-align: middle; display: inline-block; margin-right: 4px; border-radius: 4px;" />
+            Expires in 10 minutes
           </div>
         </td>
       </tr>
@@ -220,7 +224,7 @@ async function sendOtpEmail({ to, code, username }) {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a37e; border-radius: 8px; margin-bottom: 12px;">
       <tr>
         <td style="padding: 14px 16px; font-size: 12.5px; line-height: 1.5; color: #475569;">
-          <strong style="color: #0f172a;">&#x1F6E1;&#xFE0F; Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
+          <strong style="color: #0f172a;"><img src="https://cdn.11-eleven.xyz/assets/icons/shield.png" width="14" height="14" alt="Shield" style="vertical-align: middle; display: inline-block; margin-right: 4px; border-radius: 3px;" /> Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
         </td>
       </tr>
     </table>
@@ -239,9 +243,12 @@ async function sendOtpEmail({ to, code, username }) {
  */
 async function sendWelcomeEmail({ to, username, uid }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
-      Welcome to EUXISS! &#x1F3AE;
-    </h2>
+    <div style="text-align: center; margin-bottom: 16px;">
+      <img src="https://cdn.11-eleven.xyz/assets/icons/gamepad.png" alt="Gamepad" width="46" height="46" style="display: inline-block; border-radius: 12px; vertical-align: middle; margin-bottom: 6px; box-shadow: 0 4px 16px rgba(0,248,185,0.25);" />
+      <h2 style="font-size: 23px; font-weight: 800; color: #0f172a; margin: 4px 0 0; letter-spacing: -0.3px;">
+        Welcome to EUXISS!
+      </h2>
+    </div>
     <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
       Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
     </p>
@@ -253,7 +260,7 @@ async function sendWelcomeEmail({ to, username, uid }) {
           <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">
             YOUR IN-GAME ACCOUNT UID
           </div>
-          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #008f6e;">
+          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 34px; font-weight: 900; letter-spacing: 4px; color: #008f6e;">
             ${uid}
           </div>
           <div style="font-size: 11.5px; color: #64748b; margin-top: 6px;">
@@ -266,7 +273,7 @@ async function sendWelcomeEmail({ to, username, uid }) {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
       <tr>
         <td align="center">
-          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #0f172a; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(0, 248, 185, 0.3);">
+          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #0f172a; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(0, 248, 185, 0.35);">
             Download Game Client
           </a>
         </td>
@@ -287,9 +294,12 @@ async function sendWelcomeEmail({ to, username, uid }) {
  */
 async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
-      Reset Your Password
-    </h2>
+    <div style="text-align: center; margin-bottom: 16px;">
+      <img src="https://cdn.11-eleven.xyz/assets/icons/shield.png" alt="Security" width="44" height="44" style="display: inline-block; border-radius: 12px; vertical-align: middle; margin-bottom: 6px;" />
+      <h2 style="font-size: 23px; font-weight: 800; color: #0f172a; margin: 4px 0 0; letter-spacing: -0.3px;">
+        Reset Your Password
+      </h2>
+    </div>
     <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
       Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
     </p>
@@ -304,8 +314,9 @@ async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
           <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
             ${code}
           </div>
-          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 6px;">
-            &#x23F1; Valid for 15 minutes
+          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 5px 14px; font-size: 12px; color: #059669; font-weight: 700; margin-top: 6px;">
+            <img src="https://cdn.11-eleven.xyz/assets/icons/timer.png" width="14" height="14" alt="Timer" style="vertical-align: middle; display: inline-block; margin-right: 4px; border-radius: 4px;" />
+            Valid for 15 minutes
           </div>
         </td>
       </tr>
