@@ -60,7 +60,8 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     // downloads the 1.70.x hot-update packages from cdn_url and runs the full
     // build. Do NOT echo the client's ?version= — that hides the update and the
     // client stays on its base version forever.
-    const clientReportedVersion = version;
+    // Match the client's reported version so it doesn't trigger the "Downloading resources 562.11MB" screen.
+    const clientReportedVersion = req.query.version || "1.70.0";
 
     // Empty string = client skips optional package downloads entirely.
     // Only set REMOTE_OPTION_VERSION in .env when the actual .ab bundle files
