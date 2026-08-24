@@ -9,7 +9,7 @@ const loginPort = config.ports.login;
 // TLS; otherwise fall back to the derived LAN IP + login port (dev / no edge).
 // A bare domain gets https://; include a scheme in the env to override it.
 const loginDomain = (config.domains && config.domains.login) || '';
-const version = process.env.GAME_VERSION || config.version || '1.70.0';
+const version = process.env.GAME_VERSION || config.version || '1.70.2';
 const { getLocalIp } = require('../utils/address');
 
 // PUBLIC_IP wins over everything else: set it in .env to your VPS public IP.
@@ -56,12 +56,12 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     const forceRestart = isMaintenance && (process.env.FORCE_RESTART_APP === 'true' || (config.maintenance && config.maintenance.forceRestart === true));
     const billboardMsg = process.env.BILLBOARD_MSG || (config.maintenance && config.maintenance.billboardMsg) || (isMaintenance ? 'Server is under maintenance.' : '');
 
-    // Report the server's REAL version (GAME_VERSION) so a base 1.70.0 client
+    // Report the server's REAL version (GAME_VERSION) so a base 1.70.2 client
     // downloads the 1.70.x hot-update packages from cdn_url and runs the full
     // build. Do NOT echo the client's ?version= — that hides the update and the
     // client stays on its base version forever.
     // Match the client's reported version so it doesn't trigger the "Downloading resources 562.11MB" screen.
-    const clientReportedVersion = req.query.version || "1.70.0";
+    const clientReportedVersion = req.query.version || "1.70.2";
 
     // Empty string = client skips optional package downloads entirely.
     // Only set REMOTE_OPTION_VERSION in .env when the actual .ab bundle files
