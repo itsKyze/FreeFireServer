@@ -62,7 +62,10 @@ router.all(['/ver.php', '/ver', '/version.php', '/version', '/api/ver.php', '/Ge
     // client stays on its base version forever.
     const clientReportedVersion = version;
 
-    const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "optionallocres:26|optionalclothres:282|optionalfullscreencgres:19|optionalludores:19|optionalmap1res:194|optionalmap2res:36|optionalmap4res:19|optionalmapres:17|optionalrushb:38|optionalrushingpetsres:61|optionalvoiceres:147|optionalwerewolves:48";
+    // Empty string = client skips optional package downloads entirely.
+    // Only set REMOTE_OPTION_VERSION in .env when the actual .ab bundle files
+    // exist on the CDN; otherwise the client will loop-download forever.
+    const remoteOptionVersion = process.env.REMOTE_OPTION_VERSION || "";
 
     const data = {
         "appstore_url": "https://play.google.com/store/apps/details?id=com.dts.freefireth",
