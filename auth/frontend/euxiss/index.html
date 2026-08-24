@@ -12,7 +12,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="google-site-verification" content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#efe7d2" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0f14" />
 
     <title>EUXISS Free Fire — سيرفر فري فاير الخاص | Official Free Fire Private Server</title>
@@ -2700,11 +2700,11 @@
         letter-spacing: 0.16em;
         color: var(--ink-faint);
         text-transform: uppercase;
-        background: #efe7d2b3;
+        background: var(--card-glass);
         padding: 10px 12px;
-        border: 1px solid var(--line-soft);
+        border: 1px solid var(--line);
         border-radius: 6px;
-        backdrop-filter: blur(2px);
+        backdrop-filter: blur(8px);
       }
 
       .hero-art .index span {
@@ -5239,14 +5239,14 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-top: 1px solid rgba(247, 241, 222, 0.16);
+        border-top: 1px solid var(--line);
         padding-top: 16px;
         margin-bottom: 60px;
         font-family: var(--sans);
         font-size: 10.5px;
         letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #f7f1de8c;
+        color: var(--ink-mute);
       }
 
       .work-rule .roman {
@@ -5481,23 +5481,23 @@
       }
 
       .stat-card-cta {
-        background: #0f1714;
-        border: 1px solid rgba(0, 248, 185, 0.35);
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15), 0 0 20px rgba(0, 248, 185, 0.08);
+        background: var(--coral-tint);
+        border: 1px solid var(--coral);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1), 0 0 20px var(--coral-tint);
       }
 
       .stat-card-cta:hover {
-        background: #14201c;
-        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.22), 0 0 30px rgba(0, 248, 185, 0.2);
-        border-color: var(--coral, #00f8b9);
+        background: var(--coral-tint);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.15), 0 0 30px var(--coral-tint);
+        border-color: var(--coral);
       }
 
       .stat-card-cta .stat-num {
-        color: var(--coral, #00f8b9);
+        color: var(--coral);
       }
 
       .stat-card-cta .stat-label {
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--ink);
       }
 
       .stat-card-cta .stat-arrow {
@@ -5507,8 +5507,8 @@
         width: 32px;
         height: 32px;
         border-radius: 50%;
-        background: var(--coral, #00f8b9);
-        color: #0f1714;
+        background: var(--coral);
+        color: var(--btn-contrast);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -6586,7 +6586,7 @@
       }
 
       .foot-cta .meta {
-        color: #efe7d28c;
+        color: var(--ink-mute);
         font-size: 11px;
         letter-spacing: 0.12em;
         text-transform: uppercase;
