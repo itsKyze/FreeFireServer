@@ -2396,15 +2396,25 @@ a.nav-mega-col-head.is-active {
 
 .hero-task-emphasis {
         display: inline-block;
-        padding: 0 0.1em;
-        background: linear-gradient(135deg, #00f8b9 0%, #00d296 50%, #4effcb 100%);
+        color: var(--coral);
+        background: linear-gradient(135deg, var(--coral) 0%, var(--coral-soft) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        filter: drop-shadow(0 0 16px rgba(0, 248, 185, 0.4));
         font-weight: 900;
-        text-decoration: none;
-        border-bottom: 2px solid rgba(0, 248, 185, 0.4);
+        letter-spacing: 0.02em;
+        text-shadow: 0 0 20px var(--coral-tint);
+        filter: drop-shadow(0 2px 14px rgba(0, 248, 185, 0.4));
       }
+
+@media (prefers-color-scheme: light) {
+  :root .hero-task-emphasis {
+    color: #00bf8a;
+    background: linear-gradient(135deg, #00bf8a 0%, #059669 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(0, 191, 138, 0.25));
+  }
+}
 
 @media (max-width: 720px) {
         .hero-title-main {
@@ -4308,7 +4318,7 @@ section.tight {
         align-items: baseline;
         gap: 16px;
         cursor: pointer;
-        opacity: 0.45;
+        opacity: 0.7;
         padding: 12px 20px;
         border-radius: 999px;
         border: 1px solid transparent;
@@ -4316,29 +4326,30 @@ section.tight {
       }
 
 .cap-step:hover {
-        opacity: 0.85;
-        background: rgba(255, 255, 255, 0.05);
+        opacity: 1;
+        background: var(--coral-tint);
       }
 
 .cap-step.is-active {
         opacity: 1;
-        background: linear-gradient(135deg, rgba(0, 248, 185, 0.16) 0%, rgba(0, 207, 148, 0.06) 100%);
-        border: 1px solid rgba(0, 248, 185, 0.4);
-        box-shadow: 0 8px 24px rgba(0, 248, 185, 0.15);
+        background: var(--coral-tint);
+        border: 1.5px solid var(--coral);
+        box-shadow: 0 8px 24px var(--coral-tint);
       }
 
 .cap-step-num {
         font-family: var(--mono);
         font-size: 13px;
         line-height: 1.25;
-        font-weight: 700;
-        color: var(--coral, #00f8b9);
+        font-weight: 800;
+        color: var(--coral);
         letter-spacing: 0.06em;
         flex: 0 0 auto;
       }
 
 .cap-step.is-active .cap-step-num {
-        color: #00f8b9;
+        color: var(--coral);
+        font-weight: 900;
       }
 
 .cap-step-label {
@@ -4353,7 +4364,8 @@ section.tight {
       }
 
 .cap-step.is-active .cap-step-label {
-        color: #ffffff;
+        color: var(--ink);
+        font-weight: 700;
       }
 
 .cap-visual {
@@ -9611,14 +9623,11 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
               </span>
               <span class="hero-title-main">
                 <span class="hero-title-main-line">
-                  <span class="hero-task-emphasis">
-                    <span class="blur-word" style="--i: 2">EUXISS </span>
-                    <span class="blur-word" style="--i: 3">SERVER. </span>
-                  </span>
+                  <span class="hero-task-emphasis">EUXISS SERVER.</span>
                   <span>
-                    <span class="blur-word" style="--i: 4">The </span>
-                    <span class="blur-word" style="--i: 5">Ultimate </span>
-                    <span class="blur-word" style="--i: 6">Gaming </span>
+                    <span class="blur-word" style="--i: 4">The&nbsp;</span>
+                    <span class="blur-word" style="--i: 5">Ultimate&nbsp;</span>
+                    <span class="blur-word" style="--i: 6">Gaming&nbsp;</span>
                   </span>
                 </span>
                 <span class="hero-title-main-line">
