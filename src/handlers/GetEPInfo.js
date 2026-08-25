@@ -1,14 +1,11 @@
+'use strict';
+
 /**
  * GetEPInfo  (Empty -> CSGetEPInfoRes)
  *
- * Ported verbatim from ported_5.js (handleGetEPInfo).
- * reference: build_get_ep_info_protobuf @ htpp.py:3260.
- *
- * EP46 = Planet Rogue Badge (1001000046)
- * Shows 2 passes: Elite Pass (owned_pass) + Elite Pass Plus (owned_fp_challenge)
+ * EP44 = Badge #4 in album.
+ * يظهر فيرباص واحد فقط (Elite Pass) — بدون Elite Pass Plus.
  */
-
-'use strict';
 
 const { requireAccount } = require('./_shared');
 
@@ -18,25 +15,21 @@ function handleGetEPInfo(reqObj, ctx) {
 
   const now = Math.floor(Date.now() / 1000);
 
-  // EP season 46 = Planet Rogue. Override via EP_EVENT_ID env or account field.
+  // EP season 44. Override via EP_EVENT_ID env or account field.
   const epEventId = account.ep_event_id
     || Number(process.env.EP_EVENT_ID)
-    || 46; // Planet Rogue default
+    || 44;
 
   const count = account.ep_badge_count || 999;
 
-  // ── Reward track: 50 free levels (is_ep:0) + 50 Elite levels (is_ep:1) ──────
-  // is_ep: 0 = Free Pass rewards (everyone)
-  // is_ep: 1 = Elite Pass rewards (owned_pass)
-  // is_ep: 2 = Elite Pass PLUS rewards (owned_fp_challenge)
+  // ── Reward track ──────────────────────────────────────────────────────────
+  // is_ep: 0 = Free Pass (للكل)
+  // is_ep: 1 = Elite Pass (owned_pass=true)
+  // ⚠️  لا نُرسل is_ep:2 أبداً → يمنع ظهور الفيرباص الثاني
   const rewards = [];
   for (let level = 1; level <= 50; level++) {
-    // Free tier
-    rewards.push({ unlock_id: level, is_ep: 0 });
-    // Elite Pass tier (first pass)
-    rewards.push({ unlock_id: level + 100, is_ep: 1 });
-    // Elite Pass Plus tier (second pass - منضم 2)
-    rewards.push({ unlock_id: level + 200, is_ep: 2 });
+    rewards.push({ unlock_id: level,       is_ep: 0 }); // Free
+    rewards.push({ unlock_id: level + 100, is_ep: 1 }); // Elite Pass
   }
 
   const challenges = [
@@ -49,28 +42,26 @@ function handleGetEPInfo(reqObj, ctx) {
   ];
 
   return {
-    // ── Pass ownership: true = owns Elite Pass, true = owns Elite Pass Plus ──
-    owned_pass: true,           // Elite Pass (فيرباص واحد)
-    owned_fp_challenge: false,   // موقف - لا يظهر الفيرباص الثاني
+    owned_pass:         true,   // ✅ Elite Pass — فيرباص واحد
+    owned_fp_challenge: false,  // ❌ Elite Pass Plus — مُوقف (لا يظهر)
 
-    ep_event_id: epEventId,    // 46 = Planet Rogue
+    ep_event_id: epEventId,     // 44
 
-    start_time: account.ep_start_time  || (now - 30 * 86400),
-    end_time:   account.ep_end_time    || (now + 365 * 86400),
+    start_time: account.ep_start_time || (now - 30 * 86400),
+    end_time:   account.ep_end_time   || (now + 365 * 86400),
 
-    // Planet Rogue badge id = 1001000000 + 46 = 1001000046
-    ep_badge: 1001000000 + epEventId,
+    ep_badge: 1001000000 + epEventId, // 1001000044
 
     gold_limit_improved:        count,
-    fp_challenge_item:          count,
+    fp_challenge_item:          0,    // 0 = لا توجد مهام Plus
     purchase_badge_count_today: count,
     week:                       count,
 
     daily_reset_time: Math.floor((now + 86400) / 86400) * 86400,
 
-    epid_preorder:           account.epid_preorder           || 0,
-    ep_preorder_start_time:  account.ep_preorder_start_time  || 0,
-    ep_preorder_end_time:    account.ep_preorder_end_time    || 0,
+    epid_preorder:          account.epid_preorder          || 0,
+    ep_preorder_start_time: account.ep_preorder_start_time || 0,
+    ep_preorder_end_time:   account.ep_preorder_end_time   || 0,
 
     rewards,
     challenges
