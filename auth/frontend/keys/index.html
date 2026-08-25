@@ -752,6 +752,7 @@
         display: none;
       }
     </style>
+    <link rel="stylesheet" href="/static/cookie-consent.css" />
   </head>
 
   <body>
@@ -913,6 +914,10 @@
           <a href="/privacy">Privacy</a>
           <div class="footer-dot"></div>
           <a href="/terms">Terms</a>
+          <div class="footer-dot"></div>
+          <a href="/privacy/cookies">Cookies</a>
+          <div class="footer-dot"></div>
+          <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
         </div>
       </div>
 
@@ -1092,5 +1097,6 @@
         }
       })();
     </script>
+    <script src="/static/cookie-consent.js"></script>
   </body>
 </html>

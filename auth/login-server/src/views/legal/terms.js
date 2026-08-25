@@ -387,6 +387,15 @@ const HTML = `<!doctype html>
         </svg>
         <span>Terms</span>
       </a>
+      <a href="/privacy/cookies" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="9" cy="10" r="0.8" fill="currentColor" stroke="none"/>
+          <circle cx="14" cy="9" r="0.8" fill="currentColor" stroke="none"/>
+          <circle cx="13" cy="14" r="0.8" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Cookies</span>
+      </a>
     </nav>
 
     <button class="hamburger" id="menuBtn" aria-label="Toggle navigation" onclick="document.getElementById('mobileNav').classList.toggle('open')">
@@ -406,6 +415,7 @@ const HTML = `<!doctype html>
     <a href="https://auth.11-eleven.xyz/register">Register</a>
     <a href="/privacy">Privacy Policy</a>
     <a href="/terms">Terms of Service</a>
+    <a href="/privacy/cookies">Cookie Policy</a>
   </nav>
 
   <main class="container">
@@ -460,6 +470,8 @@ const HTML = `<!doctype html>
       <div class="footer-bar">
         <div class="footer-links">
           <a href="/privacy">Privacy Policy</a>
+          <span style="opacity:0.4;">•</span>
+          <a href="/privacy/cookies">Cookie Policy</a>
           <span style="opacity:0.4;">•</span>
           <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
         </div>

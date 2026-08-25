@@ -640,6 +640,7 @@
         line-height: 1.55;
       }
     </style>
+    <link rel="stylesheet" href="/static/cookie-consent.css" />
   </head>
   <body>
     <div class="orb orb-1"></div>
@@ -893,6 +894,10 @@
             <a href="/privacy">Privacy</a>
             <div class="dot-sep"></div>
             <a href="/terms">Terms</a>
+            <div class="dot-sep"></div>
+            <a href="/privacy/cookies">Cookies</a>
+            <div class="dot-sep"></div>
+            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
           </div>
         </div>
 
@@ -1390,5 +1395,6 @@
       }
     </script>
 
+    <script src="/static/cookie-consent.js"></script>
   </body>
 </html>
