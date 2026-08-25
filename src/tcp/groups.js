@@ -196,6 +196,19 @@ function toGroupInfo(group) {
     membersList.push(buildGroupMemberInfo(m.account, ROLE_MEMBER, !!m.ready));
   }
 
+  // DIAGNOSTIC: the exact leadership signal put on the wire. host_id is GroupInfo
+  // field 5 (added server-side; the client's compiled proto lacks it, so it is
+  // almost certainly ignored). The captain signal the client actually reads is
+  // GroupMemberInfo.role (field 14): 2=Captain, 1=Member. If the creator's row
+  // below shows role=2 yet the client still renders a member (READY, no crown),
+  // the defect is delivery/timing, not this payload.
+  logger.info(
+    `[group][EMIT] gid=${Number(group.group_id)} host_id=${Number(hostUid) || 0} ` +
+    `auto_group=${Boolean(group.auto_group)} members=[` +
+    membersList.map((mm) => `${mm.account_id}:role=${mm.role}:ready=${mm.ready}`).join(', ') +
+    `]`
+  );
+
   return {
     group_id: Number(group.group_id),
     region: group.region || 'DEFAULT',
@@ -228,32 +241,10 @@ function toGroupInfo(group) {
   // team gets its own isolated voice channel instead of colliding on a shared "0".
 }
 
-function broadcastGroupInfo(group, gateway, exceptUid = null) {
-  if (!group || !gateway) return;
-  const info = toGroupInfo(group);
-  for (const m of group.members) {
-    const uid = Number(m.account.uid || m.account.account_id);
-    if (exceptUid && Number(exceptUid) === uid) continue;
-    try {
-      gateway.notify(uid, EProtocol.GROUP, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
-    } catch (e) {
-      logger.warn(`[group] broadcast GROUPINFO error to uid=${uid}: ${e.message}`);
-    }
-  }
-}
-
-function broadcastToGroup(group, gateway, subcmd, typeName, obj, exceptUid = null) {
-  if (!group || !gateway) return;
-  for (const m of group.members) {
-    const uid = Number(m.account.uid || m.account.account_id);
-    if (exceptUid && Number(exceptUid) === uid) continue;
-    try {
-      gateway.notify(uid, EProtocol.GROUP, subcmd, typeName, obj);
-    } catch (e) {
-      logger.warn(`[group] broadcast subcmd=${subcmd} error to uid=${uid}: ${e.message}`);
-    }
-  }
-}
+// NOTE: broadcastGroupInfo() and broadcastToGroup() are defined once, lower in
+// this file (near module.exports). Earlier duplicate definitions used to live
+// here; in JS the later declaration wins, so the duplicates were dead code and
+// were removed to prevent a future edit from silently diverging the two copies.
 
 function leaveExistingGroup(accountId, gateway) {
   const uid = Number(accountId);
@@ -706,6 +697,20 @@ function broadcastGroupInfo(group, gateway) {
   if (!group || !gateway) return;
   const info = toGroupInfo(group);
   if (!info) return;
+  // DIAGNOSTIC: confirm GROUPINFO(14) actually LEAVES the server. toGroupInfo()
+  // above already logged the payload ([group][EMIT]); this line confirms the
+  // PUSH fired and to how many recipients. On party create the delayed push must
+  // reach the creator (recipients>=1). If this line never appears after a create,
+  // or shows recipients=0, the notify never got to the creator's client — that is
+  // the delivery defect (client renders member: READY, no crown, mode-select
+  // locked), not the payload.
+  const recipients = Array.isArray(group.members)
+    ? group.members.filter((m) => Number(m.account.uid || m.account.account_id) > 0).length
+    : 0;
+  logger.info(
+    `[group][PUSH] GROUPINFO(${EGroup.GROUPINFO}) gid=${Number(group.group_id)} ` +
+    `host_id=${Number(group.host_id) || 0} recipients=${recipients}`
+  );
   broadcastToGroup(group, gateway, EGroup.GROUPINFO, 'tcp.GroupInfo', info);
 }
 
