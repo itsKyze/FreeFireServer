@@ -17,13 +17,25 @@ const defaultVersion = process.env.GAME_VERSION || config.version || "1.70.1";
 const PUBLIC_IP = process.env.PUBLIC_IP || process.env.TCP_PUBLIC_HOST || "";
 
 function loginServerUrl(req, localIp) {
-  if (process.env.SERVER_URL) {
-    const url = process.env.SERVER_URL;
+  // CRITICAL: this URL is the client's FIRST hop — where it sends MajorLogin AND
+  // MajorRegister. ONLY the login server (port 3001 / LOGIN_DOMAIN) serves those
+  // AUTH commands; the main server explicitly filters them out (see
+  // src/apps/mainApp.js + src/protocol/authCommands.js) and returns 404 for
+  // every login/register, which the client renders as the "server will be ready
+  // soon" popup. So this must resolve to the LOGIN server.
+  //
+  // Do NOT fall back to SERVER_URL here: SERVER_URL denotes the MAIN server
+  // (post-login game traffic — see src/handlers/_shared.js serverUrl()), and
+  // using it for the login hop is exactly the regression that sends register to
+  // main → 404 → popup. Use LOGIN_SERVER_URL for an explicit login-hop override.
+  if (process.env.LOGIN_SERVER_URL) {
+    const url = process.env.LOGIN_SERVER_URL;
     return url.endsWith("/") ? url : url + "/";
   }
   // PUBLIC_IP wins over everything else: without a real domain the client can
   // only reach us through the VPS public IP, and LOGIN_DOMAIN below may still
-  // be a placeholder we don't own yet.
+  // be a placeholder we don't own yet. (loginPort => this still targets the
+  // login server, not main.)
   if (PUBLIC_IP) return "http://" + PUBLIC_IP + ":" + loginPort + "/";
   if (loginDomain) {
     const base = loginDomain.includes("://")
