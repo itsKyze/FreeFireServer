@@ -1,8 +1,3 @@
--- ==============================================================================
--- Fix Elite Pass → EP Season 44 (Badge #4) + فيرباص واحد فقط
--- Badge ID: 1001000044
--- ==============================================================================
-
 UPDATE accounts
 SET state = state
   || jsonb_build_object('ep_event_id', 44)
@@ -12,7 +7,7 @@ SET state = state
   || jsonb_build_object('ep_badge_count', 999)
 WHERE state IS NOT NULL;
 
--- عرض النتيجة
+-- Show result
 SELECT
   account_id,
   nickname,
