@@ -29,32 +29,32 @@
 
 ### 👑 أ. رتبة Master Owner الكاملة (`1023` - أعلى رتبة):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1023'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1023'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🛡️ ب. رتبة Admin Combo (`87`):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '87'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '87'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🔴 ج. رتبة Streamer & V Badge فقط (`4`):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '4'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '4'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🎮 د. رتبة Game Master فقط (`1`):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🚪 هـ. رتبة Room Master فقط (`16`):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '16'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '16'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🔄 و. تصفير الرتبة لحساب عادي (`0`):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '0'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '0'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ---
@@ -63,22 +63,22 @@ docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET s
 
 ### 👑 أ. رتبة OWNER (OWNER أحمر + اسم أزرق):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET nickname = '[b][FF0000]OWNER [0000FF]EUXISS', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FF0000]OWNER [0000FF]EUXISS\"') WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET nickname = '[b][FF0000]OWNER [0000FF]EUXISS', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FF0000]OWNER [0000FF]EUXISS\"') WHERE account_id = 10000001;"
 ```
 
 ### 🛡️ ب. رتبة ADMIN (ADMIN أصفر + اسم أخضر نيون):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET nickname = '[b][FFFF00]ADMIN [00F8B9]MALEK', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FFFF00]ADMIN [00F8B9]MALEK\"') WHERE account_id = 10000002;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET nickname = '[b][FFFF00]ADMIN [00F8B9]MALEK', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FFFF00]ADMIN [00F8B9]MALEK\"') WHERE account_id = 10000002;"
 ```
 
 ### 💻 ج. رتبة DEV (DEV أرجواني + اسم سماوي):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET nickname = '[b][800080]DEV [00FFFF]PLAYER', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][800080]DEV [00FFFF]PLAYER\"') WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET nickname = '[b][800080]DEV [00FFFF]PLAYER', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][800080]DEV [00FFFF]PLAYER\"') WHERE account_id = 10000001;"
 ```
 
 ### ⭐ د. رتبة VIP (VIP برتقالي + اسم أبيض):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET nickname = '[b][FFA500]VIP [FFFFFF]PLAYER', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FFA500]VIP [FFFFFF]PLAYER\"') WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET nickname = '[b][FFA500]VIP [FFFFFF]PLAYER', state = jsonb_set(COALESCE(state, '{}'::jsonb), '{nickname}', '\"[b][FFA500]VIP [FFFFFF]PLAYER\"') WHERE account_id = 10000001;"
 ```
 
 ---
@@ -87,17 +87,17 @@ docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET n
 
 ### 💎 إعطاء جواهر (Gems / Diamonds):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gems}', '999999'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gems}', '999999'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🪙 إعطاء ذهب (Gold):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gold}', '999999'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{gold}', '999999'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### 🆙 رفع مستوى الحساب (Level 80):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET level = 80, state = jsonb_set(COALESCE(state, '{}'::jsonb), '{level}', '80'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET level = 80, state = jsonb_set(COALESCE(state, '{}'::jsonb), '{level}', '80'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ---
@@ -106,12 +106,12 @@ docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET l
 
 ### 🔗 ربط إيميل بحساب معين:
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE auth.guests SET dc_email = 'user@gmail.com' WHERE uid = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE auth.guests SET dc_email = 'user@gmail.com' WHERE uid = 10000001;"
 ```
 
 ### 🔍 عرض جميع الحسابات والإيميلات المسجلة:
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "SELECT a.account_id, a.nickname, (a.state->>'role') AS role, g.dc_email, g.dc_handle FROM accounts a LEFT JOIN auth.guests g ON g.uid = a.account_id;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "SELECT a.account_id, a.nickname, (a.state->>'role') AS role, g.dc_email, g.dc_handle FROM accounts a LEFT JOIN auth.guests g ON g.uid = a.account_id;"
 ```
 
 ---
@@ -120,12 +120,12 @@ docker compose exec -T postgres psql -U ff -d freefire -c "SELECT a.account_id, 
 
 ### ❌ حظر لاعب (Ban Account):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'true'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'true'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ### ✅ فك الحظر عن لاعب (Unban Account):
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'false'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET state = jsonb_set(COALESCE(state, '{}'::jsonb), '{banned}', 'false'::jsonb) WHERE account_id = 10000001;"
 ```
 
 ---
@@ -156,5 +156,5 @@ docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET s
 4. رفع المستوى إلى **80**.
 
 ```bash
-docker compose exec -T postgres psql -U ff -d freefire -c "UPDATE accounts SET level = 80, nickname = '[b][FF0000]OWNER [0000FF]EUXISS', state = jsonb_set(jsonb_set(jsonb_set(jsonb_set(jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1023'::jsonb), '{nickname}', '\"[b][FF0000]OWNER [0000FF]EUXISS\"'), '{gems}', '999999'::jsonb), '{gold}', '999999'::jsonb), '{level}', '80'::jsonb) WHERE account_id = 10000001;"
+docker compose exec -T postgres psql -U euxisstech24 -d euxissdev -c "UPDATE accounts SET level = 80, nickname = '[b][FF0000]OWNER [0000FF]EUXISS', state = jsonb_set(jsonb_set(jsonb_set(jsonb_set(jsonb_set(COALESCE(state, '{}'::jsonb), '{role}', '1023'::jsonb), '{nickname}', '\"[b][FF0000]OWNER [0000FF]EUXISS\"'), '{gems}', '999999'::jsonb), '{gold}', '999999'::jsonb), '{level}', '80'::jsonb) WHERE account_id = 10000001;"
 ```
