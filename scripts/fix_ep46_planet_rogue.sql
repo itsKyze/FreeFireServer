@@ -1,3 +1,9 @@
+-- =============================================================================
+-- Fix Elite Pass: set EP44 (badge #4) on all existing accounts
+-- Badge ID: 1001000044
+-- Only one pass shown (Elite Pass Plus is disabled)
+-- =============================================================================
+
 UPDATE accounts
 SET state = state
   || jsonb_build_object('ep_event_id', 44)
@@ -7,7 +13,7 @@ SET state = state
   || jsonb_build_object('ep_badge_count', 999)
 WHERE state IS NOT NULL;
 
--- Show result
+-- Verify result
 SELECT
   account_id,
   nickname,

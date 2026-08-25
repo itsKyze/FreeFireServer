@@ -3,8 +3,8 @@
 /**
  * GetEPInfo  (Empty -> CSGetEPInfoRes)
  *
- * EP44 = Badge #4 in album.
- * يظهر فيرباص واحد فقط (Elite Pass) — بدون Elite Pass Plus.
+ * EP44 = Badge #4 in the badge album.
+ * Shows one Elite Pass only — Elite Pass Plus is disabled.
  */
 
 const { requireAccount } = require('./_shared');
@@ -15,21 +15,22 @@ function handleGetEPInfo(reqObj, ctx) {
 
   const now = Math.floor(Date.now() / 1000);
 
-  // EP season 44. Override via EP_EVENT_ID env or account field.
+  // EP season 44. Override via EP_EVENT_ID env var or per-account field.
   const epEventId = account.ep_event_id
     || Number(process.env.EP_EVENT_ID)
     || 44;
 
   const count = account.ep_badge_count || 999;
 
-  // ── Reward track ──────────────────────────────────────────────────────────
-  // is_ep: 0 = Free Pass (للكل)
-  // is_ep: 1 = Elite Pass (owned_pass=true)
-  // ⚠️  لا نُرسل is_ep:2 أبداً → يمنع ظهور الفيرباص الثاني
+  // Reward track:
+  //   is_ep: 0 = Free Pass tier  (visible to everyone)
+  //   is_ep: 1 = Elite Pass tier (requires owned_pass = true)
+  // NOTE: is_ep:2 (Elite Pass Plus) is intentionally omitted
+  //       to prevent the client from rendering a second pass tab.
   const rewards = [];
   for (let level = 1; level <= 50; level++) {
-    rewards.push({ unlock_id: level,       is_ep: 0 }); // Free
-    rewards.push({ unlock_id: level + 100, is_ep: 1 }); // Elite Pass
+    rewards.push({ unlock_id: level,       is_ep: 0 }); // Free tier
+    rewards.push({ unlock_id: level + 100, is_ep: 1 }); // Elite Pass tier
   }
 
   const challenges = [
@@ -42,8 +43,8 @@ function handleGetEPInfo(reqObj, ctx) {
   ];
 
   return {
-    owned_pass:         true,   // ✅ Elite Pass — فيرباص واحد
-    owned_fp_challenge: false,  // ❌ Elite Pass Plus — مُوقف (لا يظهر)
+    owned_pass:         true,   // Elite Pass enabled (single pass)
+    owned_fp_challenge: false,  // Elite Pass Plus disabled (hide second pass tab)
 
     ep_event_id: epEventId,     // 44
 
@@ -53,7 +54,7 @@ function handleGetEPInfo(reqObj, ctx) {
     ep_badge: 1001000000 + epEventId, // 1001000044
 
     gold_limit_improved:        count,
-    fp_challenge_item:          0,    // 0 = لا توجد مهام Plus
+    fp_challenge_item:          0,    // 0 = no Plus challenge items
     purchase_badge_count_today: count,
     week:                       count,
 

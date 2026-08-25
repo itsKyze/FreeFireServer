@@ -4,7 +4,7 @@
  * MATCHMAKING / GAMEOPENINGINFO  (GameOpeningInfoReq -> GameOpeningInfoRes)
  *
  * The client asks which game modes are currently open (right after connecting,
- * and when opening the mode-select screen "الأوضاع"). The lobby mode-select is
+ * and when opening the mode-select screen "Modes"). The lobby mode-select is
  * organised by category and its DEFAULT tab is the casual/classic one
  * (match_mode=1). If we advertise ONLY ranked/training modes the default tab has
  * nothing to render and the panel comes up EMPTY — which is exactly the symptom
