@@ -4013,39 +4013,36 @@ section.tight {
 .about-panel-img-captioned .about-panel-caption {
         position: absolute;
         left: 50%;
-        top: 53.5%;
-        transform: translate(-50%);
-        width: 86%;
+        bottom: 20px;
+        top: auto;
+        transform: translateX(-50%);
+        width: calc(100% - 40px);
+        max-width: 620px;
         margin: 0;
         text-align: center;
         font-family: var(--sans);
-        font-size: 2.5cqw;
-        line-height: 1.5;
+        font-size: 13.5px;
+        line-height: 1.55;
         font-weight: 500;
-        color: var(--ink);
+        color: #f2f5f7;
+        background: rgba(10, 10, 10, 0.88);
+        border: 1px solid rgba(0, 248, 185, 0.3);
+        border-radius: 12px;
+        padding: 12px 20px;
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+        z-index: 5;
+      }
+
+.about-panel-caption span:first-child {
+        color: var(--coral, #00f8b9);
+        font-weight: 700;
+        font-size: 14px;
       }
 
 .about-panel-img-shot img {
         aspect-ratio: 2508 / 1450;
-      }
-
-.about-panel-img-captioned.about-panel-img-shot .about-panel-caption {
-        top: auto;
-        bottom: 4.5%;
-        width: 78%;
-        padding: 2cqw 2.6cqw;
-        border-radius: 1.4cqw;
-        background: var(--card-glass);
-        border: 1px solid var(--line);
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-        box-shadow: var(--shadow);
-        font-size: 2.1cqw;
-        color: var(--ink);
-      }
-
-.about-track .about-panel:nth-child(3) .about-panel-caption {
-        top: 57.5%;
       }
 
 .about-panel-img img {
@@ -4053,6 +4050,8 @@ section.tight {
         width: 100%;
         height: auto;
         aspect-ratio: 1768 / 1144;
+        background: #0000000a;
+      }
         background: #0000000a;
       }
 
@@ -6966,13 +6965,13 @@ section.tight {
 .newsletter-input {
         flex: 1 1 auto;
         min-width: 0;
-        padding: 20px 22px;
+        padding: 16px 22px;
         font-family: var(--sans);
         font-size: 15px;
         color: var(--ink);
         background: var(--bone);
-        border: 1px solid var(--ink);
-        border-radius: 6px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
       }
 
 .newsletter-input::placeholder {
@@ -6986,23 +6985,26 @@ section.tight {
 
 .newsletter-submit {
         flex: 0 0 auto;
-        padding: 0 34px;
-        border: 1px solid var(--ink);
+        padding: 0 32px;
+        border: 1px solid var(--coral);
         border-radius: 999px;
-        background: var(--ink);
-        color: #fff;
+        background: var(--coral);
+        color: #0a0a0a !important;
         font-family: var(--sans);
         font-size: 14px;
-        font-weight: 500;
-        letter-spacing: -0.005em;
+        font-weight: 750;
+        letter-spacing: 0.3px;
         cursor: pointer;
         white-space: nowrap;
-        transition: transform 0.18s ease, background 0.18s ease;
+        box-shadow: 0 0 0 1px var(--coral), 3px 3px 0 rgba(0, 248, 185, 0.35);
+        transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
       }
 
 .newsletter-submit:hover {
-        transform: translateY(-1px);
-        background: #434343;
+        transform: translate(-1px, -1px);
+        background: var(--coral-soft, #4effcb);
+        box-shadow: 0 0 0 1px var(--coral), 4px 4px 0 rgba(0, 248, 185, 0.5);
+        color: #0a0a0a !important;
       }
 
 .newsletter-done {
@@ -9782,14 +9784,31 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
                       id="about-tab-3"
                       class="about-tab-radio"
                     />
+                    <div class="about-highlights" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px;">
+                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,248,185,0.08); border: 1px solid rgba(0,248,185,0.22); color: var(--coral); font-size: 12.5px; font-weight: 700;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--coral);"></span> 100% Free to Play
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,248,185,0.08); border: 1px solid rgba(0,248,185,0.22); color: var(--coral); font-size: 12.5px; font-weight: 700;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--coral);"></span> High Performance &amp; Low Ping
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,248,185,0.08); border: 1px solid rgba(0,248,185,0.22); color: var(--coral); font-size: 12.5px; font-weight: 700;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--coral);"></span> Android &amp; PC BlueStacks
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,248,185,0.08); border: 1px solid rgba(0,248,185,0.22); color: var(--coral); font-size: 12.5px; font-weight: 700;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--coral);"></span> Encrypted &amp; Secure
+                      </span>
+                      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(0,248,185,0.08); border: 1px solid rgba(0,248,185,0.22); color: var(--coral); font-size: 12.5px; font-weight: 700;">
+                        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--coral);"></span> 24/7 Active Community
+                      </span>
+                    </div>
                     <div class="about-tablist" role="tablist">
                       <label class="about-tab" for="about-tab-1">
                         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m13 2-3 6.5h5L8 22"/><path d="M5 12H3"/><path d="M21 12h-2"/><path d="M12 3V1"/><path d="M12 23v-2"/></svg>
-                        Ultra-Low Latency
+                        High Performance &amp; Low Ping
                       </label>
                       <label class="about-tab" for="about-tab-2">
                         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-                        Multi-Platform (Android &amp; PC)
+                        Android &amp; PC BlueStacks
                       </label>
                       <label class="about-tab" for="about-tab-3">
                         <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
@@ -12105,97 +12124,17 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
           });
           update();
         };
-        // About tabs: scrolling through the pinned `.about-scrolly` advances the
-        // active tab (checks radio 1→2→3); clicking a tab still works and
-        // smooth-scrolls to that tab's scroll slice so click + scroll stay in
-        // sync. Mirrors `enhanceCapScrolly`.
+        // About tabs: clean click-to-switch tabs without scroll-hijacking
         const enhanceAboutScrolly = () => {
           const scrolly = document.querySelector("[data-about-scrolly]");
           if (!scrolly) return;
-          const sticky = scrolly.querySelector(".about-sticky");
           const panels = Array.from(scrolly.querySelectorAll(".about-panel"));
-          const radios = [1, 2, 3]
-            .map((n) => document.getElementById("about-tab-" + n))
-            .filter(Boolean);
-          const labels = Array.from(scrolly.querySelectorAll(".about-tab"));
-          const n = radios.length;
-          if (n === 0 || panels.length === 0) return;
-          // Pinned (desktop) → scroll drives the stack 1:1 (跟手). Otherwise the
-          // CSS :checked rules handle click-only switching.
-          const pinned = () => window.innerWidth > 880;
-          // Fraction of the scroll over which the stack completes; the rest is
-          // dwell on the last panel before the pin releases.
-          const STACK_END = 0.85;
-          const range = () => {
-            const stickyH = sticky ? sticky.offsetHeight : window.innerHeight;
-            return Math.max(1, scrolly.offsetHeight - stickyH);
-          };
-          let ticking = false;
-          const update = () => {
-            ticking = false;
-            if (!pinned()) {
-              // Hand back to CSS (mobile / click-only).
-              panels.forEach((p) => {
-                p.style.transform = "";
-                p.style.transition = "";
-                p.style.zIndex = "";
-              });
-              return;
-            }
-            // Continuous stacking, no CSS transition so the cover tracks scroll
-            // 1:1: the next panel slides UP from below over the current one as
-            // you advance (it parks at 100% and rises to 0). The stack finishes
-            // by ~85% of the scroll (STACK_END) so the LAST panel is fully up
-            // and dwells before the section unpins and the page scrolls on.
-            const scrolled = Math.min(
-              Math.max(-scrolly.getBoundingClientRect().top, 0),
-              range(),
-            );
-            const progress =
-              Math.min(1, scrolled / (range() * STACK_END)) * (n - 1);
-            const base = Math.floor(progress);
-            const frac = progress - base;
-            panels.forEach((p, k) => {
-              p.style.transition = "none";
-              p.style.zIndex = String(k + 1);
-              let ty;
-              if (k <= base) ty = 0;
-              else if (k === base + 1) ty = (1 - frac) * 100;
-              else ty = 100;
-              p.style.transform = "translateY(" + ty + "%)";
-            });
-            const idx = Math.min(n - 1, Math.max(0, Math.round(progress)));
-            if (!radios[idx].checked) radios[idx].checked = true;
-          };
-          const onScroll = () => {
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(update);
-            }
-          };
-          window.addEventListener("scroll", onScroll, {
-            passive: true,
+          // Reset any inline styles so standard CSS :checked tab switching works smoothly
+          panels.forEach((p) => {
+            p.style.transform = "";
+            p.style.transition = "";
+            p.style.zIndex = "";
           });
-          window.addEventListener("resize", onScroll);
-          labels.forEach((label, i) => {
-            label.addEventListener("click", () => {
-              // Click → scroll the pin to the matching frame only makes sense
-              // while the section is pinned (desktop). On mobile there's no pin
-              // and the CSS :checked rules switch panels in place, so scrolling
-              // here would just shove the page up/down for no reason.
-              if (!pinned()) return;
-              const frac = n > 1 ? (i / (n - 1)) * STACK_END : 0;
-              const targetY =
-                window.scrollY +
-                scrolly.getBoundingClientRect().top +
-                frac * range();
-              window.scrollTo({
-                top: targetY,
-                behavior: "smooth",
-              });
-            });
-          });
-          update();
         };
         // FAQ: hover to expand. Opens the <details> on pointer-enter and closes
         // it on leave, so an answer reveals while hovering its row. Native click
