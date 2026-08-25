@@ -27,6 +27,10 @@ const HTML = `<!doctype html>
       --line: #d9d9d9;
       --info-bg: rgba(0, 248, 185, 0.08);
       --info-border: rgba(0, 248, 185, 0.25);
+      --btn-bg: #262626;
+      --btn-bg-hover: #434343;
+      --btn-text: #ffffff;
+      --btn-hard-shadow: #00f8b9;
       --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
     }
     @media (prefers-color-scheme: dark) {
@@ -44,6 +48,10 @@ const HTML = `<!doctype html>
         --line: #222222;
         --info-bg: rgba(0, 248, 185, 0.08);
         --info-border: rgba(0, 248, 185, 0.25);
+        --btn-bg: #f2f5f7;
+        --btn-bg-hover: #ffffff;
+        --btn-text: #0a0a0a;
+        --btn-hard-shadow: #00f8b9;
         --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
       }
     }
@@ -112,11 +120,33 @@ const HTML = `<!doctype html>
       text-decoration: underline;
     }
     .back {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin-top: 32px; color: var(--coral); font-size: 13px; font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 32px;
+      padding: 12px 24px;
+      height: 44px;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
+      border-radius: 999px;
+      color: var(--btn-text);
+      font-size: 13.5px;
+      font-weight: 650;
+      text-decoration: none;
+      box-shadow: 0 0 0 1px var(--btn-bg), 3px 3px 0 var(--btn-hard-shadow), 0 12px 24px -12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
     .back:hover {
-      gap: 12px;
+      transform: translate(-2px, -2px);
+      box-shadow: 0 0 0 1px var(--btn-bg), 5px 5px 0 var(--btn-hard-shadow), 0 16px 28px -12px rgba(0, 0, 0, 0.5);
+      background: var(--btn-bg-hover);
+      color: var(--btn-text);
+      text-decoration: none;
+    }
+    .back:active {
+      transform: translate(0, 0);
+      box-shadow: 0 0 0 1px var(--btn-bg), 2px 2px 0 var(--btn-hard-shadow);
     }
   </style>
 </head>

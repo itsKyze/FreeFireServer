@@ -33,6 +33,10 @@ module.exports = function renderErrorPage({ title, message }) {
       --danger: #ef4444;
       --danger-bg: rgba(239, 68, 68, 0.08);
       --danger-border: rgba(239, 68, 68, 0.25);
+      --btn-bg: #262626;
+      --btn-bg-hover: #434343;
+      --btn-text: #ffffff;
+      --btn-hard-shadow: #00f8b9;
       --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
     }
     @media (prefers-color-scheme: dark) {
@@ -51,6 +55,10 @@ module.exports = function renderErrorPage({ title, message }) {
         --danger: #f87171;
         --danger-bg: rgba(248, 113, 113, 0.1);
         --danger-border: rgba(248, 113, 113, 0.25);
+        --btn-bg: #f2f5f7;
+        --btn-bg-hover: #ffffff;
+        --btn-text: #0a0a0a;
+        --btn-hard-shadow: #00f8b9;
         --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
       }
     }
@@ -97,24 +105,39 @@ module.exports = function renderErrorPage({ title, message }) {
       font-size: 14px; line-height: 1.65; color: var(--ink-mute); margin-bottom: 28px;
     }
     .btn-return {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; height: 50px;
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.15), rgba(0, 248, 185, 0.25));
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      color: var(--coral); font-size: 15px; font-weight: 600; text-decoration: none;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-      transition: all 0.2s ease;
+      position: relative;
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
+      border-radius: 999px;
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.005em;
+      text-decoration: none;
       cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 1px var(--btn-bg), 4px 4px 0 var(--btn-hard-shadow), 0 18px 30px -19px rgba(0, 0, 0, 0.4);
     }
     .btn-return:hover {
-      background: linear-gradient(135deg, rgba(0, 248, 185, 0.25), rgba(0, 248, 185, 0.35));
-      transform: translateY(-1px);
-      box-shadow: 0 8px 16px rgba(0, 248, 185, 0.12);
-      border-color: var(--coral);
+      transform: translate(-2px, -2px);
+      box-shadow: 0 0 0 1px var(--btn-bg), 6px 6px 0 var(--btn-hard-shadow), 0 20px 32px -18px rgba(0, 0, 0, 0.5);
+      background: var(--btn-bg-hover);
+    }
+    .btn-return:active {
+      transform: translate(0, 0);
+      box-shadow: 0 0 0 1px var(--btn-bg), 2px 2px 0 var(--btn-hard-shadow);
     }
     .hint {
-      margin-top: 20px; color: var(--ink-faint); font-size: 12px; line-height: 1.5;
+      margin-top: 22px; color: var(--ink-faint); font-size: 12px; line-height: 1.5;
     }
   </style>
 </head>
