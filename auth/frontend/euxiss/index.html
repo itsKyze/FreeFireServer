@@ -3360,11 +3360,14 @@ section.tight {
 .about-scrolly {
         position: relative;
         width: 100%;
-        height: auto;
+        height: calc(3 * 75vh);
+        margin-top: 20px;
       }
 
 .about-sticky {
-        position: static;
+        position: sticky;
+        top: 96px;
+        min-height: calc(100vh - 150px);
       }
 
 @media (max-width: 880px) {
@@ -3930,21 +3933,20 @@ section.tight {
 .about-panel {
         position: absolute;
         inset: 0;
-        opacity: 0;
-        pointer-events: none;
-        transform: scale(0.98);
-        transition: opacity 0.35s cubic-bezier(0.22, 0.61, 0.36, 1), transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+        transform: translateY(100%);
+        will-change: transform;
         z-index: 1;
         padding: 0;
         margin: 0;
       }
 
+.about-panel:first-child {
+        transform: translateY(0);
+      }
+
 #about-tab-1:checked ~ .about-panels .about-panel:nth-child(1),
 #about-tab-2:checked ~ .about-panels .about-panel:nth-child(2),
 #about-tab-3:checked ~ .about-panels .about-panel:nth-child(3) {
-        opacity: 1;
-        pointer-events: auto;
-        transform: scale(1);
         z-index: 3;
       }
 
@@ -12127,17 +12129,85 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
           });
           update();
         };
-        // About tabs: clean click-to-switch tabs without scroll-hijacking
+        // About tabs scrollytelling — pinned track advances the 3 tabs and slides the matching art up smoothly as you scroll down
         const enhanceAboutScrolly = () => {
-          const labels = document.querySelectorAll(".about-tab");
-          labels.forEach((label, idx) => {
+          const scrolly = document.querySelector("[data-about-scrolly]");
+          if (!scrolly) return;
+          const sticky = scrolly.querySelector(".about-sticky");
+          const panels = Array.from(scrolly.querySelectorAll(".about-panel"));
+          const radios = [1, 2, 3]
+            .map((n) => document.getElementById("about-tab-" + n))
+            .filter(Boolean);
+          const labels = Array.from(scrolly.querySelectorAll(".about-tab"));
+          const n = labels.length;
+          if (n === 0 || panels.length === 0) return;
+
+          const span = Math.max(1, n - 1);
+          const range = () => {
+            const stickyH = sticky ? sticky.offsetHeight : window.innerHeight;
+            return Math.max(1, scrolly.offsetHeight - stickyH);
+          };
+          const isMobile = () => window.innerWidth <= 880;
+          let activeTab = -1;
+          let ticking = false;
+
+          const setActive = (idx) => {
+            activeTab = idx;
+            if (radios[idx]) radios[idx].checked = true;
+          };
+
+          const update = () => {
+            ticking = false;
+            if (isMobile()) {
+              panels.forEach((p) => {
+                p.style.transform = "";
+                p.style.zIndex = "";
+              });
+              return;
+            }
+            const r = range();
+            const scrolled = Math.min(
+              Math.max(-scrolly.getBoundingClientRect().top, 0),
+              r,
+            );
+            const p = (scrolled / r) * span;
+            panels.forEach((panel, k) => {
+              panel.style.zIndex = String(k + 1);
+              const ty = Math.min(Math.max(k - p, 0), 1) * 100;
+              panel.style.transform = `translateY(${ty}%)`;
+            });
+            const idx = Math.min(Math.max(Math.round(p), 0), n - 1);
+            if (idx !== activeTab) setActive(idx);
+          };
+
+          const onScroll = () => {
+            if (!ticking) {
+              ticking = true;
+              requestAnimationFrame(update);
+            }
+          };
+
+          window.addEventListener("scroll", onScroll, { passive: true });
+          window.addEventListener("resize", onScroll);
+
+          labels.forEach((label, i) => {
             label.addEventListener("click", () => {
-              const targetRadio = document.getElementById("about-tab-" + (idx + 1));
-              if (targetRadio) {
-                targetRadio.checked = true;
+              if (isMobile()) {
+                setActive(i);
+                return;
               }
+              const targetY =
+                window.scrollY +
+                scrolly.getBoundingClientRect().top +
+                (i / span) * range();
+              window.scrollTo({
+                top: targetY,
+                behavior: "smooth",
+              });
             });
           });
+
+          update();
         };
         // FAQ: hover to expand. Opens the <details> on pointer-enter and closes
         // it on leave, so an answer reveals while hovering its row. Native click
