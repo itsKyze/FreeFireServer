@@ -84,7 +84,13 @@ module.exports = function createLiveApp() {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
 
     const rawPath = decodeURIComponent(req.path);
-    if (rawPath.startsWith('/live/ABHotUpdates/') || rawPath.startsWith('/ABHotUpdates/') || rawPath.includes('optional') || rawPath.includes('gameassetbundles') || rawPath.includes('fileinfo')) {
+    if (
+      rawPath.startsWith('/live/ABHotUpdates/') ||
+      rawPath.startsWith('/ABHotUpdates/') ||
+      rawPath.includes('optional') ||
+      rawPath.includes('gameassetbundles') ||
+      rawPath.includes('fileinfo')
+    ) {
       let relativePath = rawPath;
       if (relativePath.startsWith('/live/ABHotUpdates/')) {
         relativePath = relativePath.slice('/live/ABHotUpdates/'.length);
@@ -94,75 +100,119 @@ module.exports = function createLiveApp() {
         relativePath = relativePath.replace(/^\/+/, '');
       }
 
-      const upstreamUrl = `https://dl.cdn.freefiremobile.com/live/ABHotUpdates/${relativePath}`;
       const localSavePath = path.join(cdnPath, 'live', 'ABHotUpdates', relativePath);
 
-      let parsed;
+      // Fast check: if file already exists locally, send it
       try {
-        parsed = new URL(upstreamUrl);
-      } catch (_) {
-        return send404Xml(req.path, res);
-      }
+        if (fs.existsSync(localSavePath) && fs.statSync(localSavePath).isFile()) {
+          return res.sendFile(path.resolve(localSavePath));
+        }
+      } catch (_) {}
+
+      // Fallback check: if requested version of an optional package doesn't exist locally,
+      // check if an alternative local version exists (e.g. 282 for optionalclothres)
+      const optionalMatch = relativePath.match(/^android\/optional\/([^\/]+)\/([^\/]+)\/(.+)$/);
+      const tryLocalFallback = () => {
+        if (optionalMatch) {
+          const [, pkg, , subPath] = optionalMatch;
+          const pkgDir = path.join(cdnPath, 'live', 'ABHotUpdates', 'android', 'optional', pkg);
+          try {
+            if (fs.existsSync(pkgDir) && fs.statSync(pkgDir).isDirectory()) {
+              const availableVersions = fs.readdirSync(pkgDir).filter((v) => {
+                const sub = path.join(pkgDir, v, subPath);
+                return fs.existsSync(sub) && fs.statSync(sub).isFile();
+              });
+              if (availableVersions.length > 0) {
+                // Use highest or first available local version
+                const chosen = availableVersions.sort((a, b) => Number(b) - Number(a))[0];
+                const fallbackFile = path.join(pkgDir, chosen, subPath);
+                return res.sendFile(path.resolve(fallbackFile));
+              }
+            }
+          } catch (_) {}
+        }
+        return false;
+      };
+
+      const upstreamHosts = [
+        'dl.cdn.freefiremobile.com',
+        'dl-core.cdn.freefiremobile.com',
+        'dl.dir.freefiremobile.com'
+      ];
 
       const forwardHeaders = {};
       if (req.headers['range']) forwardHeaders['range'] = req.headers['range'];
       if (req.headers['if-none-match']) forwardHeaders['if-none-match'] = req.headers['if-none-match'];
 
-      const options = {
-        hostname: parsed.hostname,
-        port: 443,
-        path: parsed.pathname + (parsed.search || ''),
-        method: req.method,
-        headers: {
-          'User-Agent': 'UnityPlayer/2019.4.24f1 (UnityWebRequest/1.0, libcurl/7.75.0-DEV)',
-          ...forwardHeaders
-        },
-        timeout: 20000
+      const tryFetchFromHost = (hostIndex) => {
+        if (hostIndex >= upstreamHosts.length) {
+          if (!tryLocalFallback()) {
+            send404Xml(req.path, res);
+          }
+          return;
+        }
+
+        const host = upstreamHosts[hostIndex];
+        const options = {
+          hostname: host,
+          port: 443,
+          path: `/live/ABHotUpdates/${relativePath}`,
+          method: req.method,
+          headers: {
+            'User-Agent': 'UnityPlayer/2019.4.24f1 (UnityWebRequest/1.0, libcurl/7.75.0-DEV)',
+            ...forwardHeaders
+          },
+          timeout: 15000
+        };
+
+        const proxyReq = https.request(options, (upstreamRes) => {
+          if (res.headersSent) return;
+
+          if (upstreamRes.statusCode === 200 || upstreamRes.statusCode === 206 || upstreamRes.statusCode === 304) {
+            res.status(upstreamRes.statusCode);
+            for (const [k, v] of Object.entries(upstreamRes.headers)) {
+              res.setHeader(k, v);
+            }
+
+            if (upstreamRes.statusCode === 200 && req.method === 'GET') {
+              try {
+                fs.mkdirSync(path.dirname(localSavePath), { recursive: true });
+                const fileStream = fs.createWriteStream(localSavePath);
+                fileStream.on('error', () => {});
+                upstreamRes.pipe(fileStream);
+              } catch (_) {}
+            }
+
+            upstreamRes.on('error', () => {
+              if (!res.headersSent) send404Xml(req.path, res);
+              else res.end();
+            });
+
+            upstreamRes.pipe(res);
+          } else {
+            // Try next upstream host or fallback
+            upstreamRes.resume();
+            tryFetchFromHost(hostIndex + 1);
+          }
+        });
+
+        proxyReq.on('error', () => {
+          tryFetchFromHost(hostIndex + 1);
+        });
+
+        proxyReq.on('timeout', () => {
+          proxyReq.destroy();
+          tryFetchFromHost(hostIndex + 1);
+        });
+
+        req.on('close', () => {
+          proxyReq.destroy();
+        });
+
+        proxyReq.end();
       };
 
-      const proxyReq = https.request(options, (upstreamRes) => {
-        if (res.headersSent) return;
-
-        if (upstreamRes.statusCode === 200 || upstreamRes.statusCode === 206 || upstreamRes.statusCode === 304) {
-          res.status(upstreamRes.statusCode);
-          for (const [k, v] of Object.entries(upstreamRes.headers)) {
-            res.setHeader(k, v);
-          }
-
-          if (upstreamRes.statusCode === 200 && req.method === 'GET') {
-            try {
-              fs.mkdirSync(path.dirname(localSavePath), { recursive: true });
-              const fileStream = fs.createWriteStream(localSavePath);
-              fileStream.on('error', () => {});
-              upstreamRes.pipe(fileStream);
-            } catch (_) {}
-          }
-
-          upstreamRes.on('error', () => {
-            if (!res.headersSent) send404Xml(req.path, res);
-            else res.end();
-          });
-
-          upstreamRes.pipe(res);
-        } else {
-          send404Xml(req.path, res);
-        }
-      });
-
-      proxyReq.on('error', () => {
-        if (!res.headersSent) send404Xml(req.path, res);
-      });
-
-      proxyReq.on('timeout', () => {
-        proxyReq.destroy();
-        if (!res.headersSent) send404Xml(req.path, res);
-      });
-
-      req.on('close', () => {
-        proxyReq.destroy();
-      });
-
-      proxyReq.end();
+      tryFetchFromHost(0);
       return;
     }
 
