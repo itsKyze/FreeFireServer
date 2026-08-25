@@ -124,7 +124,7 @@ html, body {
   left: 24px;
   right: 24px;
   bottom: 24px;
-  z-index: 99999;
+  z-index: 999999;
   background: rgba(17, 17, 17, 0.94);
   border: 1px solid var(--border);
   border-radius: 20px;
