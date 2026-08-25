@@ -108,6 +108,13 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === "/euxiss" || req.path === "/euxiss/index.html") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
+      // Legal pages — forward to the legal route handler
+      if (req.path === "/privacy" || req.path === "/privacy/") {
+        return next(); // let registerLegalRoutes handle it
+      }
+      if (req.path === "/terms" || req.path === "/terms/") {
+        return next(); // let registerLegalRoutes handle it
+      }
       return express.static(DOWNLOAD_DIR)(req, res, next);
     }
 
