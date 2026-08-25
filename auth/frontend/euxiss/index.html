@@ -3360,12 +3360,11 @@ section.tight {
 .about-scrolly {
         position: relative;
         width: 100%;
-        height: 192vh;
+        height: auto;
       }
 
 .about-sticky {
-        position: sticky;
-        top: 110px;
+        position: static;
       }
 
 @media (max-width: 880px) {
@@ -3848,7 +3847,7 @@ section.tight {
 
 .about-tablist {
         display: flex;
-        gap: 4px;
+        gap: 6px;
         padding: 6px;
         border: 1px solid var(--line);
         border-radius: 999px;
@@ -3866,41 +3865,50 @@ section.tight {
         gap: 8px;
         padding: 12px 18px;
         border-radius: 999px;
-        color: var(--ink-mute);
+        color: var(--ink-soft, #c3ccd4);
         font-family: var(--sans);
-        font-size: 15px;
+        font-size: 14.5px;
         font-weight: 700;
         line-height: 1.2;
         text-align: center;
         white-space: nowrap;
         cursor: pointer;
         user-select: none;
-        transition: background 0.2s cubic-bezier(0.23, 1, 0.32, 1),
-          color 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+        transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
       }
 
 .about-tab .tab-icon {
-        width: 17px;
-        height: 17px;
-        color: var(--coral, #00f8b9);
+        width: 18px;
+        height: 18px;
+        color: var(--coral, #00f8b9) !important;
+        stroke: var(--coral, #00f8b9);
         flex-shrink: 0;
+        opacity: 1 !important;
         transition: transform 0.2s ease;
       }
 
 .about-tab:hover .tab-icon {
-        transform: scale(1.1);
+        transform: scale(1.15);
       }
 
 .about-tab:hover {
         color: var(--ink);
+        background: rgba(0, 248, 185, 0.08);
       }
 
 #about-tab-1:checked ~ .about-tablist label[for="about-tab-1"],
-      #about-tab-2:checked ~ .about-tablist label[for="about-tab-2"],
-      #about-tab-3:checked ~ .about-tablist label[for="about-tab-3"] {
+#about-tab-2:checked ~ .about-tablist label[for="about-tab-2"],
+#about-tab-3:checked ~ .about-tablist label[for="about-tab-3"] {
         background: linear-gradient(135deg, #00f8b9 0%, #00cf94 100%);
-        color: #0b0f14;
-        box-shadow: 0 4px 16px rgba(0, 248, 185, 0.3);
+        color: #0b0f14 !important;
+        box-shadow: 0 4px 18px rgba(0, 248, 185, 0.35);
+      }
+
+#about-tab-1:checked ~ .about-tablist label[for="about-tab-1"] .tab-icon,
+#about-tab-2:checked ~ .about-tablist label[for="about-tab-2"] .tab-icon,
+#about-tab-3:checked ~ .about-tablist label[for="about-tab-3"] .tab-icon {
+        color: #0b0f14 !important;
+        stroke: #0b0f14 !important;
       }
 
 .about-panels {
