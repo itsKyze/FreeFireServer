@@ -29,7 +29,7 @@ async function handleGetPlayerPersonalShow(reqObj, ctx) {
   // List EP seasons the 1.70.x client knows: the CURRENT season first, then the
   // last 20 seasons. Old fixed ids (20..1) are not in the client's resources so
   // the profile badge shelf would render empty.
-  const epEventId = acc.ep_event_id || Number(process.env.EP_EVENT_ID) || 46;
+  const epEventId = acc.ep_event_id || Number(process.env.EP_EVENT_ID);
   for (let eventId = epEventId; eventId > epEventId - 20; eventId--) {
     res.history_ep_info.push({
         ep_event_id: eventId,
