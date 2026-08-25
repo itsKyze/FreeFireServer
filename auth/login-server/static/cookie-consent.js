@@ -1,151 +1,138 @@
+"use strict";
+
 /**
  * ==============================================================================
- * PROJECT EUXISS — Modern Cookie Consent & Privacy Manager
+ * PROJECT EUXISS — Official Cookie Consent Manager
  *
- * Provides complete Cookie Consent compliance:
- * - Cookie Banner with Accept All / Reject Optional / Manage Preferences
- * - Preferences Modal with Necessary (always on), Analytics, Marketing
- * - Persistent consent with versioning ("1.0") and expiration (180 days)
- * - Safe against authentication & session cookies
- * - Keyboard accessible (Esc, Tab trap, aria attributes)
- * - Exposes window.CookieConsent & window.resetCookieConsent
+ * Automatically injects the clean Cookie Banner & Modal into all pages
+ * - Stores consent in LocalStorage (site_cookie_consent)
+ * - Necessary (Always On), Analytics, Marketing
+ * - "accepted", "rejected", "custom"
  * ==============================================================================
  */
 
-(function () {
-  'use strict';
+(function initConsentModule() {
+  const STORAGE_KEY = "site_cookie_consent";
 
-  const STORAGE_KEY = 'site_cookie_consent';
-  const CONSENT_VERSION = '1.0';
-  const EXPIRATION_DAYS = 180;
-
-  // ── 1. Storage Helpers ──
-  function getStoredConsent() {
+  function getConsent() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return null;
-
-      // Version check: if version changed, require consent again
-      if (parsed.version !== CONSENT_VERSION) {
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-      }
-
-      // Expiration check
-      if (parsed.updatedAt) {
-        const updateTime = new Date(parsed.updatedAt).getTime();
-        const maxAge = EXPIRATION_DAYS * 24 * 60 * 60 * 1000;
-        if (Date.now() - updateTime > maxAge) {
-          localStorage.removeItem(STORAGE_KEY);
-          return null;
-        }
-      }
-
-      return parsed;
-    } catch (err) {
-      console.warn('[CookieConsent] Storage access error:', err);
+      const value = localStorage.getItem(STORAGE_KEY);
+      if (!value) return null;
+      return JSON.parse(value);
+    } catch (error) {
+      console.error("[Consent] Could not read cookie consent:", error);
       return null;
     }
   }
 
   function saveConsent(data) {
     try {
-      const payload = {
-        version: CONSENT_VERSION,
-        necessary: true,
-        analytics: Boolean(data.analytics),
-        marketing: Boolean(data.marketing),
-        status: data.status || 'custom',
-        updatedAt: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      applyConsent(payload);
-      return payload;
-    } catch (err) {
-      console.warn('[CookieConsent] Failed to save consent:', err);
-      return null;
-    }
-  }
-
-  // ── 2. Script Activation / Deactivation ──
-  function applyConsent(consent) {
-    if (!consent) return;
-
-    if (consent.analytics) {
-      enableAnalytics();
-    } else {
-      disableAnalytics();
-    }
-
-    if (consent.marketing) {
-      enableMarketing();
-    } else {
-      disableMarketing();
-    }
-
-    try {
-      window.dispatchEvent(new CustomEvent('cookie_consent_updated', { detail: consent }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          ...data,
+          updatedAt: new Date().toISOString()
+        })
+      );
     } catch (e) {}
   }
 
-  function enableAnalytics() {
-    // Project-specific analytics activation hook
-    if (window._euxissAnalyticsActive) return;
-    window._euxissAnalyticsActive = true;
-  }
-
-  function disableAnalytics() {
-    window._euxissAnalyticsActive = false;
-  }
-
-  function enableMarketing() {
-    if (window._euxissMarketingActive) return;
-    window._euxissMarketingActive = true;
-  }
-
-  function disableMarketing() {
-    window._euxissMarketingActive = false;
-  }
-
-  // ── 3. DOM Injection & Element Binding ──
   function ensureDOM() {
-    if (document.getElementById('cookie-banner')) return;
+    if (document.getElementById("cookie-banner")) return;
 
-    const bannerHtml = `
-      <div id="cookie-banner" class="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title">
+    const root = document.createElement("div");
+    root.id = "euxiss-cookie-root";
+    root.innerHTML = `
+      <!-- Cookie Banner -->
+      <div
+        id="cookie-banner"
+        class="cookie-banner"
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby="cookie-title"
+      >
         <div class="cookie-content">
           <div class="cookie-text">
-            <div class="cookie-title" id="cookie-title">
-              <span>We use cookies</span>
-              <span class="cookie-badge">Privacy</span>
-            </div>
-            <p class="cookie-description">
-              We use cookies to provide essential functionality, understand how our website is used, and improve your experience.
-              <a href="/privacy" class="cookie-privacy-link">Privacy Policy</a>
+            <h2 id="cookie-title">We use cookies</h2>
+            <p>
+              We use cookies to provide essential functionality, understand
+              how our website is used, and improve your experience.
             </p>
+            <a href="/privacy" class="privacy-link">
+              Privacy Policy
+            </a>
           </div>
+
           <div class="cookie-actions">
-            <button id="reject-cookies" class="cc-btn cc-btn-secondary" type="button">Reject optional</button>
-            <button id="manage-cookies" class="cc-btn cc-btn-secondary" type="button">Manage preferences</button>
-            <button id="accept-cookies" class="cc-btn cc-btn-primary" type="button">Accept all</button>
+            <button
+              id="reject-cookies"
+              class="cookie-btn secondary"
+              type="button"
+            >
+              Reject optional
+            </button>
+
+            <button
+              id="manage-cookies"
+              class="cookie-btn secondary"
+              type="button"
+            >
+              Manage preferences
+            </button>
+
+            <button
+              id="accept-cookies"
+              class="cookie-btn primary"
+              type="button"
+            >
+              Accept all
+            </button>
           </div>
         </div>
       </div>
 
-      <div id="cookie-modal-overlay" class="cookie-modal-overlay" aria-hidden="true">
-        <div class="preferences-modal" role="dialog" aria-modal="true" aria-labelledby="preferences-title">
+      <!-- Preferences Modal -->
+      <div
+        id="cookie-modal"
+        class="cookie-modal"
+        aria-hidden="true"
+      >
+        <div
+          class="modal-overlay"
+          id="modal-overlay"
+        ></div>
+
+        <div
+          class="preferences-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="preferences-title"
+        >
           <div class="modal-header">
             <div>
-              <span class="modal-eyebrow">Privacy</span>
-              <h2 id="preferences-title">Cookie preferences</h2>
+              <span class="modal-eyebrow">
+                Privacy
+              </span>
+              <h2 id="preferences-title">
+                Cookie preferences
+              </h2>
             </div>
-            <button id="close-modal" class="close-btn" type="button" aria-label="Close">×</button>
+
+            <button
+              id="close-modal"
+              class="close-btn"
+              type="button"
+              aria-label="Close"
+            >
+              ×
+            </button>
           </div>
+
           <div class="modal-body">
             <p class="modal-description">
-              Choose which categories of cookies you want to allow. Essential cookies are always enabled because they are required for the website to function.
+              Choose which categories of cookies you want to allow.
+              Essential cookies are always enabled because they are
+              required for the website to function.
             </p>
 
             <!-- Necessary -->
@@ -153,112 +140,127 @@
               <div class="category-info">
                 <div class="category-title-row">
                   <h3>Necessary</h3>
-                  <span class="always-on-badge">Always on</span>
+                  <span class="always-on">
+                    Always on
+                  </span>
                 </div>
-                <p>Required for security, authentication and basic website functionality.</p>
+                <p>
+                  Required for security, authentication and basic
+                  website functionality.
+                </p>
               </div>
-              <label class="cc-switch disabled" aria-label="Necessary Cookies (Always On)">
-                <input type="checkbox" checked disabled />
-                <span class="cc-slider"></span>
+
+              <label class="switch disabled">
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                >
+                <span class="slider"></span>
               </label>
             </div>
 
             <!-- Analytics -->
             <div class="cookie-category">
               <div class="category-info">
-                <div class="category-title-row">
-                  <h3>Analytics</h3>
-                </div>
-                <p>Helps us understand website traffic and improve performance.</p>
+                <h3>Analytics</h3>
+                <p>
+                  Helps us understand website traffic and improve
+                  performance.
+                </p>
               </div>
-              <label class="cc-switch" for="analytics-consent" aria-label="Toggle Analytics Cookies">
-                <input id="analytics-consent" type="checkbox" />
-                <span class="cc-slider"></span>
+
+              <label class="switch">
+                <input
+                  id="analytics-consent"
+                  type="checkbox"
+                >
+                <span class="slider"></span>
               </label>
             </div>
 
             <!-- Marketing -->
             <div class="cookie-category">
               <div class="category-info">
-                <div class="category-title-row">
-                  <h3>Marketing</h3>
-                </div>
-                <p>Used to measure campaigns and provide more relevant marketing content.</p>
+                <h3>Marketing</h3>
+                <p>
+                  Used to measure campaigns and provide more relevant
+                  marketing content.
+                </p>
               </div>
-              <label class="cc-switch" for="marketing-consent" aria-label="Toggle Marketing Cookies">
-                <input id="marketing-consent" type="checkbox" />
-                <span class="cc-slider"></span>
+
+              <label class="switch">
+                <input
+                  id="marketing-consent"
+                  type="checkbox"
+                >
+                <span class="slider"></span>
               </label>
             </div>
           </div>
 
           <div class="modal-footer">
-            <div class="modal-footer-links">
-              <a href="/privacy">Privacy Policy</a>
-              <span style="opacity:0.4;">•</span>
-              <a href="/terms">Terms of Service</a>
-            </div>
-            <button id="save-preferences" class="cc-btn cc-btn-primary" type="button">Save preferences</button>
+            <button
+              id="save-preferences"
+              class="cookie-btn primary save-btn"
+              type="button"
+            >
+              Save preferences
+            </button>
           </div>
         </div>
       </div>
 
-      <button id="privacy-settings" class="privacy-choices-btn" type="button" aria-label="Open Privacy choices">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <span>Privacy choices</span>
+      <!-- Privacy Settings Trigger Button -->
+      <button
+        id="privacy-settings"
+        class="privacy-settings"
+        type="button"
+      >
+        Privacy choices
       </button>
     `;
 
-    const wrapper = document.createElement('div');
-    wrapper.id = 'euxiss-cookie-consent-root';
-    wrapper.innerHTML = bannerHtml;
-    document.body.appendChild(wrapper);
+    document.body.appendChild(root);
   }
 
-  // ── 4. UI Actions ──
-  let lastFocusedElement = null;
-
   function showBanner() {
-    const banner = document.getElementById('cookie-banner');
-    if (banner) banner.classList.add('visible');
+    const banner = document.getElementById("cookie-banner");
+    if (banner) banner.classList.add("visible");
   }
 
   function hideBanner() {
-    const banner = document.getElementById('cookie-banner');
-    if (banner) banner.classList.remove('visible');
+    const banner = document.getElementById("cookie-banner");
+    if (banner) banner.classList.remove("visible");
   }
 
   function openPreferences() {
-    const overlay = document.getElementById('cookie-modal-overlay');
-    const analyticsBox = document.getElementById('analytics-consent');
-    const marketingBox = document.getElementById('marketing-consent');
+    const modal = document.getElementById("cookie-modal");
+    const analyticsCheckbox = document.getElementById("analytics-consent");
+    const marketingCheckbox = document.getElementById("marketing-consent");
 
-    const consent = getStoredConsent();
-    if (analyticsBox) analyticsBox.checked = consent ? Boolean(consent.analytics) : false;
-    if (marketingBox) marketingBox.checked = consent ? Boolean(consent.marketing) : false;
+    const consent = getConsent();
+    if (consent) {
+      if (analyticsCheckbox) analyticsCheckbox.checked = consent.analytics === true;
+      if (marketingCheckbox) marketingCheckbox.checked = consent.marketing === true;
+    } else {
+      if (analyticsCheckbox) analyticsCheckbox.checked = false;
+      if (marketingCheckbox) marketingCheckbox.checked = false;
+    }
 
-    lastFocusedElement = document.activeElement;
-    if (overlay) {
-      overlay.classList.add('active');
-      overlay.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-      const closeBtn = document.getElementById('close-modal');
-      if (closeBtn) closeBtn.focus();
+    if (modal) {
+      modal.classList.add("active");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
     }
   }
 
   function closePreferences() {
-    const overlay = document.getElementById('cookie-modal-overlay');
-    if (overlay) {
-      overlay.classList.remove('active');
-      overlay.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-        lastFocusedElement.focus();
-      }
+    const modal = document.getElementById("cookie-modal");
+    if (modal) {
+      modal.classList.remove("active");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
     }
   }
 
@@ -267,10 +269,11 @@
       necessary: true,
       analytics: true,
       marketing: true,
-      status: 'accepted'
+      status: "accepted"
     });
     hideBanner();
     closePreferences();
+    applyConsent();
   }
 
   function rejectOptional() {
@@ -278,119 +281,116 @@
       necessary: true,
       analytics: false,
       marketing: false,
-      status: 'rejected'
+      status: "rejected"
     });
     hideBanner();
     closePreferences();
+    applyConsent();
   }
 
   function saveCustomPreferences() {
-    const analyticsBox = document.getElementById('analytics-consent');
-    const marketingBox = document.getElementById('marketing-consent');
+    const analyticsCheckbox = document.getElementById("analytics-consent");
+    const marketingCheckbox = document.getElementById("marketing-consent");
+
+    const analytics = analyticsCheckbox ? analyticsCheckbox.checked : false;
+    const marketing = marketingCheckbox ? marketingCheckbox.checked : false;
 
     saveConsent({
       necessary: true,
-      analytics: analyticsBox ? analyticsBox.checked : false,
-      marketing: marketingBox ? marketingBox.checked : false,
-      status: 'custom'
+      analytics,
+      marketing,
+      status: "custom"
     });
+
     hideBanner();
     closePreferences();
+    applyConsent();
   }
 
-  function resetConsent() {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-      showBanner();
-      disableAnalytics();
-      disableMarketing();
-    } catch (e) {}
+  function applyConsent() {
+    const consent = getConsent();
+    if (!consent) return;
+
+    if (consent.analytics === true) {
+      window._euxissAnalyticsActive = true;
+    } else {
+      window._euxissAnalyticsActive = false;
+    }
+
+    if (consent.marketing === true) {
+      window._euxissMarketingActive = true;
+    } else {
+      window._euxissMarketingActive = false;
+    }
   }
 
-  // ── 5. Event Binding ──
-  function attachEvents() {
-    const acceptBtn = document.getElementById('accept-cookies');
-    const rejectBtn = document.getElementById('reject-cookies');
-    const manageBtn = document.getElementById('manage-cookies');
-    const saveBtn = document.getElementById('save-preferences');
-    const closeBtn = document.getElementById('close-modal');
-    const overlay = document.getElementById('cookie-modal-overlay');
-    const privacyChoices = document.getElementById('privacy-settings');
+  function bindEvents() {
+    const acceptButton = document.getElementById("accept-cookies");
+    const rejectButton = document.getElementById("reject-cookies");
+    const manageButton = document.getElementById("manage-cookies");
+    const saveButton = document.getElementById("save-preferences");
+    const closeButton = document.getElementById("close-modal");
+    const overlay = document.getElementById("modal-overlay");
+    const privacyButton = document.getElementById("privacy-settings");
 
-    if (acceptBtn) acceptBtn.addEventListener('click', acceptAll);
-    if (rejectBtn) rejectBtn.addEventListener('click', rejectOptional);
-    if (manageBtn) manageBtn.addEventListener('click', openPreferences);
-    if (saveBtn) saveBtn.addEventListener('click', saveCustomPreferences);
-    if (closeBtn) closeBtn.addEventListener('click', closePreferences);
-    if (privacyChoices) privacyChoices.addEventListener('click', openPreferences);
+    if (acceptButton) acceptButton.addEventListener("click", acceptAll);
+    if (rejectButton) rejectButton.addEventListener("click", rejectOptional);
+    if (manageButton) manageButton.addEventListener("click", openPreferences);
+    if (saveButton) saveButton.addEventListener("click", saveCustomPreferences);
+    if (closeButton) closeButton.addEventListener("click", closePreferences);
+    if (overlay) overlay.addEventListener("click", closePreferences);
+    if (privacyButton) privacyButton.addEventListener("click", openPreferences);
 
-    // Also attach to any element with data-open-cookie-preferences or .open-cookie-preferences
-    document.addEventListener('click', function (e) {
-      const target = e.target.closest('[data-open-cookie-preferences], .open-cookie-preferences, .privacy-choices-link');
-      if (target) {
+    // Any other button/link with privacy-choices or data-open-cookie-preferences
+    document.addEventListener("click", function (e) {
+      const el = e.target.closest(".privacy-choices-link, [data-open-cookie-preferences]");
+      if (el) {
         e.preventDefault();
         openPreferences();
       }
     });
 
-    if (overlay) {
-      overlay.addEventListener('click', function (e) {
-        if (e.target === overlay) {
-          closePreferences();
-        }
-      });
-    }
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' || e.keyCode === 27) {
-        const overlayEl = document.getElementById('cookie-modal-overlay');
-        if (overlayEl && overlayEl.classList.contains('active')) {
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") {
+        const modal = document.getElementById("cookie-modal");
+        if (modal && modal.classList.contains("active")) {
           closePreferences();
         }
       }
     });
   }
 
-  // ── 6. Initialization ──
   function init() {
     ensureDOM();
-    attachEvents();
+    bindEvents();
 
-    const consent = getStoredConsent();
+    const consent = getConsent();
     if (!consent) {
       showBanner();
     } else {
       hideBanner();
-      applyConsent(consent);
+      applyConsent();
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
   }
 
-  // ── 7. Public API ──
+  // Expose global helpers
   window.CookieConsent = {
-    getConsent: getStoredConsent,
-    saveConsent,
-    acceptAll,
-    rejectOptional,
-    savePreferences: saveCustomPreferences,
+    getConsent,
     openPreferences,
     closePreferences,
-    resetConsent,
-    hasConsent: function () { return getStoredConsent() !== null; },
-    hasAnalyticsConsent: function () {
-      const c = getStoredConsent();
-      return c ? Boolean(c.analytics) : false;
-    },
-    hasMarketingConsent: function () {
-      const c = getStoredConsent();
-      return c ? Boolean(c.marketing) : false;
+    acceptAll,
+    rejectOptional,
+    resetConsent: function () {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        showBanner();
+      } catch (e) {}
     }
   };
-
-  window.resetCookieConsent = resetConsent;
 })();
