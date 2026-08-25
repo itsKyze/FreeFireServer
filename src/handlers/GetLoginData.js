@@ -64,7 +64,7 @@ async function handleGetLoginData(reqObj, ctx) {
     queue_position: 0,
     need_waiting_secs: 0,
     has_elite_pass: account.elite_pass != null ? !!account.elite_pass : true,
-    badge_id: account.ep_badge_id || 1001000045,
+    badge_id: account.ep_badge_id || 1001000046,
     badge_cnt: account.ep_badge_count || 999,
     chat_addr: chatAddr,
     game_server_node_manager: [

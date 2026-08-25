@@ -132,7 +132,7 @@ function buildAccountInfoBasic(acc) {
     role: acc.role || 0,
     has_elite_pass: acc.elite_pass != null ? !!acc.elite_pass : true,
     badge_cnt: acc.ep_badge_count || 999,
-    badge_id: acc.ep_badge_id || 1001000045,
+    badge_id: acc.ep_badge_id || 1001000046,
     season_id: 24,
     liked: 9999,
     is_deleted: false,
