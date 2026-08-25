@@ -73,10 +73,10 @@ async function handleGetLoginData(reqObj, ctx) {
     show_rank: true,
     elite_pass_basic_info: {
       owned_pass: account.elite_pass != null ? !!account.elite_pass : true,
-      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 45,
+      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46,
       start_time: account.ep_start_time || (now - 30 * 86400),
       end_time: account.ep_end_time || (now + 365 * 86400),
-      ep_badge: account.ep_badge_id || 1001000045,
+      ep_badge: account.ep_badge_id || 1001000046,
       gold_limit_improved: 1000,
       owned_fp_challenge: true,
       badge_cnt: account.ep_badge_count || 999
