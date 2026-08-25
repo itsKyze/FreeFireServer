@@ -32,6 +32,24 @@ module.exports = function renderLoginPage({ discordAuthorizeUrl, pairId }) {
       --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
       --success: #22c55e;
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0a0a0a;
+        --paper-warm: #0d0d0d;
+        --paper-dark: #111111;
+        --ink: #f2f5f7;
+        --ink-soft: #c3ccd4;
+        --ink-mute: #8b96a0;
+        --ink-faint: #7d8892;
+        --coral: #00f8b9;
+        --coral-soft: #4effcb;
+        --bone: #111111;
+        --line: #222222;
+        --line-soft: #181818;
+        --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+        --success: #22c55e;
+      }
+    }
     html, body {
       min-height: 100%;
       background: var(--paper);

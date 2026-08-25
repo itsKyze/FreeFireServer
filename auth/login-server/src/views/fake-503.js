@@ -20,6 +20,16 @@ const HTML = `<!DOCTYPE html>
       --line: #d9d9d9;
       --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0a0a0a;
+        --ink: #f2f5f7;
+        --ink-mute: #8b96a0;
+        --bone: #111111;
+        --line: #222222;
+        --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+      }
+    }
     html, body {
       min-height: 100%;
       background: var(--paper);

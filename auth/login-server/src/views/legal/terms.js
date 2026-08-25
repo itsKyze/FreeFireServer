@@ -30,6 +30,25 @@ const HTML = `<!doctype html>
       --danger-border: rgba(239, 68, 68, 0.25);
       --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
     }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #0a0a0a;
+        --paper-warm: #0d0d0d;
+        --paper-dark: #111111;
+        --ink: #f2f5f7;
+        --ink-soft: #c3ccd4;
+        --ink-mute: #8b96a0;
+        --ink-faint: #7d8892;
+        --coral: #00f8b9;
+        --coral-soft: #4effcb;
+        --bone: #111111;
+        --line: #222222;
+        --danger: #f87171;
+        --danger-bg: rgba(248, 113, 113, 0.1);
+        --danger-border: rgba(248, 113, 113, 0.25);
+        --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+      }
+    }
     html, body {
       min-height: 100%;
       background: var(--paper);
