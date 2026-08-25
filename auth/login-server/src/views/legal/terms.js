@@ -78,6 +78,30 @@ const HTML = `<!doctype html>
       -webkit-font-smoothing: antialiased;
     }
 
+    /* ── Ambient Glow Background ── */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 70% 55% at 50% -5%,
+          rgba(0, 248, 185, 0.12) 0%,
+          transparent 70%
+        ),
+        radial-gradient(
+          ellipse 45% 35% at 85% 95%,
+          rgba(0, 248, 185, 0.08) 0%,
+          transparent 60%
+        ),
+        radial-gradient(
+          ellipse 30% 25% at 10% 80%,
+          rgba(0, 248, 185, 0.06) 0%,
+          transparent 60%
+        );
+    }
+
     /* ── Topbar ── */
     .topbar {
       position: fixed;
@@ -327,6 +351,7 @@ const HTML = `<!doctype html>
   </style>
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
   <header class="topbar" role="banner">
     <a href="https://euxiss.11-eleven.xyz" class="topbar-brand" aria-label="EUXISS SERVER">
       <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="euxiss" class="topbar-logo" />

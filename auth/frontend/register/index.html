@@ -97,27 +97,27 @@
         overflow-x: hidden;
         -webkit-font-smoothing: antialiased;
       }
-      .orb {
+      .bg-glow {
         position: fixed;
-        border-radius: 50%;
-        filter: blur(120px);
-        opacity: 0.22;
-        pointer-events: none;
+        inset: 0;
         z-index: 0;
-      }
-      .orb-1 {
-        width: 600px;
-        height: 600px;
-        top: -200px;
-        left: -150px;
-        background: var(--cyan);
-      }
-      .orb-2 {
-        width: 400px;
-        height: 400px;
-        bottom: -150px;
-        right: -100px;
-        background: #6366f1;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse 70% 55% at 50% -5%,
+            rgba(0, 248, 185, 0.12) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 45% 35% at 85% 95%,
+            rgba(0, 248, 185, 0.08) 0%,
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 30% 25% at 10% 80%,
+            rgba(0, 248, 185, 0.06) 0%,
+            transparent 60%
+          );
       }
       .header-bar {
         position: fixed;
@@ -643,8 +643,7 @@
     <link rel="stylesheet" href="/static/cookie-consent.css" />
   </head>
   <body>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
     <header class="header-bar">
       <a href="/" class="brand-link">
         <img
