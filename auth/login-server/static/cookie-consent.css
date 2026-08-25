@@ -25,11 +25,18 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   min-height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    "Albert Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -109,13 +116,17 @@ html, body {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-text);
   border-color: transparent;
-  box-shadow: 0 0 0 1px var(--btn-primary-bg), 3px 3px 0 var(--accent);
+  box-shadow:
+    0 0 0 1px var(--btn-primary-bg),
+    3px 3px 0 var(--accent);
 }
 
 .demo-btn.primary:hover {
   background: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 0 0 1px var(--btn-primary-bg), 5px 5px 0 var(--accent);
+  box-shadow:
+    0 0 0 1px var(--btn-primary-bg),
+    5px 5px 0 var(--accent);
 }
 
 /* ── Cookie Banner ── */
@@ -124,7 +135,7 @@ html, body {
   left: 24px;
   right: 24px;
   bottom: 24px;
-  z-index: 999999;
+  z-index: 99999;
   background: rgba(17, 17, 17, 0.94);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -196,7 +207,11 @@ html, body {
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .cookie-btn:hover {
@@ -206,12 +221,16 @@ html, body {
 .cookie-btn.primary {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-text);
-  box-shadow: 0 0 0 1px var(--btn-primary-bg), 3px 3px 0 var(--accent);
+  box-shadow:
+    0 0 0 1px var(--btn-primary-bg),
+    3px 3px 0 var(--accent);
 }
 
 .cookie-btn.primary:hover {
   background: #ffffff;
-  box-shadow: 0 0 0 1px var(--btn-primary-bg), 4px 4px 0 var(--accent);
+  box-shadow:
+    0 0 0 1px var(--btn-primary-bg),
+    4px 4px 0 var(--accent);
 }
 
 .cookie-btn.secondary {
@@ -471,8 +490,12 @@ html, body {
 }
 
 @keyframes cc-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes cc-modal-in {
