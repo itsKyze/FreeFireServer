@@ -112,6 +112,7 @@
     backdrop: null,
     banner: null,
     modal: null,
+    trigger: null,
   };
 
   var lastFocusedEl = null;
@@ -272,12 +273,66 @@
     }
   }
 
+  function buildTrigger() {
+    var trigger = el('button', {
+      type: 'button',
+      class: 'cc-trigger',
+      id: 'cc-trigger',
+      'aria-label': 'Cookie Settings',
+      title: 'Cookie Settings',
+    });
+
+    trigger.innerHTML =
+      '<svg class="cc-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5" />' +
+      '<circle cx="8.5" cy="8.5" r="1" fill="currentColor" stroke="none" />' +
+      '<circle cx="7.5" cy="15.5" r="1" fill="currentColor" stroke="none" />' +
+      '<circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />' +
+      '<circle cx="11" cy="17" r="1" fill="currentColor" stroke="none" />' +
+      '<circle cx="16" cy="14" r="1" fill="currentColor" stroke="none" />' +
+      '</svg>';
+
+    return trigger;
+  }
+
+  // ------------------------------------------------------------------
+  // Trigger (Floating Cookie Icon) lifecycle
+  // ------------------------------------------------------------------
+
+  function showTrigger() {
+    if (els.banner) return; // Don't show floating trigger if the big banner is already visible
+    if (els.trigger) {
+      els.trigger.classList.add('cc-visible');
+      return;
+    }
+
+    var trigger = buildTrigger();
+    document.body.appendChild(trigger);
+    els.trigger = trigger;
+
+    trigger.addEventListener('click', function () {
+      CookieConsent.openPreferences();
+    });
+
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        trigger.classList.add('cc-visible');
+      });
+    });
+  }
+
+  function hideTrigger() {
+    if (!els.trigger) return;
+    els.trigger.classList.remove('cc-visible');
+  }
+
   // ------------------------------------------------------------------
   // Banner lifecycle
   // ------------------------------------------------------------------
 
   function showBanner() {
     if (els.banner) return;
+    hideTrigger();
     lastFocusedEl = document.activeElement;
 
     var banner = buildBanner();
@@ -307,6 +362,7 @@
     var banner = els.banner;
     banner.classList.remove('cc-visible');
     els.banner = null;
+    showTrigger();
     window.setTimeout(function () {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
     }, 320);
@@ -451,10 +507,14 @@
       try {
         window.localStorage.removeItem(STORAGE_KEY);
       } catch (e) {}
+      hideTrigger();
       hideBanner();
       closeModal();
       showBanner();
     },
+
+    showTrigger: showTrigger,
+    hideTrigger: hideTrigger,
   };
 
   window.CookieConsent = CookieConsent;
@@ -467,6 +527,8 @@
     var current = readConsent();
     if (!current) {
       showBanner();
+    } else {
+      showTrigger();
     }
   }
 
