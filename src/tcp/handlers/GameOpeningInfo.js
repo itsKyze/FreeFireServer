@@ -25,8 +25,12 @@ const config = require("../../../config/default");
 const CDN = (config.domains && config.domains.cdn) || "https://cdn.11-eleven.xyz";
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
-// NOTE: playable BR/CS modes use map_id=1 (Bermuda) — the map with confirmed spawn
-// coordinates; Training uses map_id=7. Visual banners are set via visual_map independently.
+// NOTE: the client only renders a mode card when (map_id, game_mode) exists in its own
+// gamemode_and_map_config.txt. BR/CS use map_id=1 (Bermuda); Training map_id=7;
+// Lone Wolf (game_mode 49) only exists at map_id=19 (PVP_LabMap/FightClub) — so its card
+// MUST advertise map_id=19 or it won't show. Actual spawns route by game_mode on the match
+// server (Lone Wolf -> Iron Cage arenas), independent of this lobby map_id.
+// Visual banners are set via visual_map independently.
 // match_mode: 1=CASUAL, 2=RANKING, 5=TRAINING, 6=CSRANKING.
 // One card per family (no classic+ranked duplicates) so lobby cards don't overlap.
 const OPEN_MODES = [
@@ -50,7 +54,7 @@ const OPEN_MODES = [
     tag: 1,
     difficulty: "0",
     player_count_limit: "1;2;4",
-    visual_map: `${CDN}/assets/maps/br_ranked.png`,
+    visual_map: `${CDN}/assets/maps/br_ranked_v2.png`,
   },
   // CS Ranked - Bermuda (1015)
   {
@@ -74,9 +78,10 @@ const OPEN_MODES = [
     player_count_limit: "1;2;4",
     visual_map: `${CDN}/assets/maps/cs_ranked.png`,
   },
-  // Lone Wolf 1v1 / 2v2 - Bermuda (1049) — casual, keeps the default tab populated
+  // Lone Wolf 1v1 / 2v2 - FightClub/PVP_LabMap (19049) — casual, keeps the default tab populated.
+  // Card needs map_id=19 (the only (map_id,49) the client knows); spawn routes by game_mode 49.
   {
-    map_id: 1,
+    map_id: 19,
     name: "Lone Wolf",
     game_mode: 49,
     match_mode: 1, // MatchMode.CASUAL
@@ -124,7 +129,7 @@ const OPEN_MODES = [
 const ALL_MODE_LEVEL_LIMITS = [
   { map_id: 1, game_mode: 1, level: 1 },  // BR Ranked
   { map_id: 1, game_mode: 15, level: 1 }, // CS Ranked
-  { map_id: 1, game_mode: 49, level: 1 }, // Lone Wolf
+  { map_id: 19, game_mode: 49, level: 1 }, // Lone Wolf (FightClub)
   { map_id: 7, game_mode: 23, level: 1 }, // Training Grounds
 ];
 
