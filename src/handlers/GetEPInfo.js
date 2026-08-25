@@ -50,8 +50,8 @@ function handleGetEPInfo(reqObj, ctx) {
 
   return {
     // ── Pass ownership: true = owns Elite Pass, true = owns Elite Pass Plus ──
-    owned_pass: true,          // Elite Pass (الفيرباص الأول)
-    owned_fp_challenge: true,  // Elite Pass Plus (الفيرباص الثاني)
+    owned_pass: true,           // Elite Pass (فيرباص واحد)
+    owned_fp_challenge: false,   // موقف - لا يظهر الفيرباص الثاني
 
     ep_event_id: epEventId,    // 46 = Planet Rogue
 

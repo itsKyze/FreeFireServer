@@ -72,9 +72,9 @@ async function handleGetLoginData(reqObj, ctx) {
     ],
     show_rank: true,
     elite_pass_basic_info: {
-      owned_pass: true,          // Elite Pass (الفيرباص الأول)
-      owned_fp_challenge: true,  // Elite Pass Plus (الفيرباص الثاني)
-      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46,
+      owned_pass: true,           // Elite Pass (فيرباص واحد)
+      owned_fp_challenge: false,   // موقف - لا يظهر الفيرباص الثاني
+      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 44,
       start_time: account.ep_start_time || (now - 30 * 86400),
       end_time: account.ep_end_time || (now + 365 * 86400),
       ep_badge: account.ep_badge_id || (1001000000 + (account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46)),
