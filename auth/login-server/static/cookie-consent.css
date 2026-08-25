@@ -374,7 +374,7 @@ body.cc-lock-scroll {
    ========================================================================== */
 .cc-trigger {
   position: fixed;
-  left: 20px;
+  right: 20px;
   bottom: 20px;
   width: 44px;
   height: 44px;
@@ -428,7 +428,7 @@ body.cc-lock-scroll {
 
 @media (max-width: 480px) {
   .cc-trigger {
-    left: 14px;
+    right: 14px;
     bottom: 14px;
     width: 40px;
     height: 40px;
@@ -453,4 +453,3 @@ body.cc-lock-scroll {
     transition: none !important;
   }
 }
-
