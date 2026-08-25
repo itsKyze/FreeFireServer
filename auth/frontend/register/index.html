@@ -30,6 +30,7 @@
       href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="/static/cookie-consent.css" />
     <style>
       *,
       *::before,
@@ -150,6 +151,21 @@
       }
       .brand-title span {
         color: var(--accent);
+      }
+      .nav-top-link {
+        color: var(--text-dim);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: color 0.15s ease;
+      }
+      .nav-top-link:hover {
+        color: var(--cyan);
+      }
+      @media (max-width: 640px) {
+        .nav-links-top a:not([href="/privacy"]):not([href="/terms"]) {
+          display: none;
+        }
       }
       .page-container {
         position: relative;
@@ -655,6 +671,14 @@
         />
         <div class="brand-title">EUXISS <span>SERVER</span></div>
       </a>
+      <nav class="nav-links-top" style="margin-left: auto; display: flex; align-items: center; gap: 16px;">
+        <a href="/" class="nav-top-link">Home</a>
+        <a href="/login" class="nav-top-link">Login</a>
+        <a href="/keys" class="nav-top-link">Keys</a>
+        <a href="/download" class="nav-top-link">Download</a>
+        <a href="/privacy" class="nav-top-link">Privacy</a>
+        <a href="/terms" class="nav-top-link">Terms</a>
+      </nav>
     </header>
     <main class="page-container">
       <div class="auth-card">
@@ -886,9 +910,15 @@
           <div class="card-footer">
             <a href="/login">Sign In</a>
             <div class="dot-sep"></div>
-            <a href="/keys">Get Access Key</a>
+            <a href="/keys">Get Key</a>
             <div class="dot-sep"></div>
-            <a href="https://download.11-eleven.xyz/">Download</a>
+            <a href="/download">Download</a>
+            <div class="dot-sep"></div>
+            <a href="/privacy">Privacy</a>
+            <div class="dot-sep"></div>
+            <a href="/terms">Terms</a>
+            <div class="dot-sep"></div>
+            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" class="privacy-choices-link">Privacy Choices</a>
           </div>
         </div>
 
@@ -1385,5 +1415,6 @@
         }
       }
     </script>
+    <script src="/static/cookie-consent.js"></script>
   </body>
 </html>

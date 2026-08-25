@@ -5,11 +5,13 @@ const HTML = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>PROJECT EUXISS — Privacy Policy</title>
+  <title>Privacy Policy | PROJECT EUXISS</title>
+  <meta name="description" content="Official Privacy Policy and Cookie Practices for Project EUXISS Free Fire Private Server.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/cookie-consent.css">
 
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -63,40 +65,55 @@ const HTML = `<!doctype html>
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
     }
+    .header-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--paper); border-bottom: 1px solid var(--line);
+      padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+      backdrop-filter: blur(12px);
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink);
+    }
+    .nav-brand span { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-links a { color: var(--ink-mute); text-decoration: none; font-size: 13.5px; font-weight: 600; transition: color 0.15s ease; }
+    .nav-links a:hover, .nav-links a.active { color: var(--coral); }
     .container {
-      position: relative; max-width: 780px; margin: 0 auto;
-      padding: 48px 24px 64px;
+      position: relative; max-width: 820px; margin: 0 auto;
+      padding: 40px 24px 80px;
     }
     .card {
       background: var(--bone);
       border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 40px 34px;
+      border-radius: 16px;
+      padding: 44px 38px;
       box-shadow: var(--shadow);
     }
-    .logo-header {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    .last-updated {
+      font-size: 12.5px; color: var(--ink-faint); margin-bottom: 24px; font-weight: 500;
     }
     .brand-tag {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 11px; font-weight: 700; letter-spacing: 2px;
-      text-transform: uppercase; color: var(--coral); margin: 0;
+      text-transform: uppercase; color: var(--coral); margin: 0 0 8px;
     }
     h1 {
       font-family: 'Outfit', sans-serif;
-      font-size: 28px; font-weight: 700; color: var(--ink);
-      margin-bottom: 24px;
+      font-size: 32px; font-weight: 700; color: var(--ink);
+      margin-bottom: 8px; letter-spacing: -0.5px;
     }
     h2 {
       font-family: 'Outfit', sans-serif;
-      font-size: 16px; font-weight: 700; color: var(--ink-soft);
-      text-transform: uppercase; letter-spacing: 1px;
-      margin-top: 28px; margin-bottom: 12px;
+      font-size: 17px; font-weight: 700; color: var(--ink);
+      text-transform: uppercase; letter-spacing: 0.8px;
+      margin-top: 32px; margin-bottom: 12px;
+      border-bottom: 1px solid var(--line); padding-bottom: 6px;
     }
     p, li {
-      font-size: 14px; margin: 10px 0; color: var(--ink-mute);
+      font-size: 14px; margin: 10px 0; color: var(--ink-mute); line-height: 1.65;
     }
     ul { padding-left: 24px; }
+    li { margin-bottom: 6px; }
     .disclaimer {
       background: var(--info-bg);
       border: 1px solid var(--info-border);
@@ -119,14 +136,30 @@ const HTML = `<!doctype html>
       color: var(--coral-soft);
       text-decoration: underline;
     }
-    .back {
+    .pref-callout {
+      background: var(--paper-warm);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pref-callout p { margin: 0; font-size: 13.5px; }
+    .footer-bar {
+      margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    }
+    .footer-links { display: flex; gap: 14px; font-size: 13px; }
+    .back-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      margin-top: 32px;
-      padding: 12px 24px;
-      height: 44px;
+      padding: 10px 22px;
+      height: 42px;
       background: var(--btn-bg);
       border: 1px solid var(--btn-bg);
       border-radius: 999px;
@@ -134,63 +167,109 @@ const HTML = `<!doctype html>
       font-size: 13.5px;
       font-weight: 650;
       text-decoration: none;
-      box-shadow: 0 0 0 1px var(--btn-bg), 3px 3px 0 var(--btn-hard-shadow), 0 12px 24px -12px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 0 0 1px var(--btn-bg), 3px 3px 0 var(--btn-hard-shadow);
       transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
     }
-    .back:hover {
+    .back-btn:hover {
       transform: translate(-2px, -2px);
-      box-shadow: 0 0 0 1px var(--btn-bg), 5px 5px 0 var(--btn-hard-shadow), 0 16px 28px -12px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 0 1px var(--btn-bg), 5px 5px 0 var(--btn-hard-shadow);
       background: var(--btn-bg-hover);
       color: var(--btn-text);
       text-decoration: none;
     }
-    .back:active {
-      transform: translate(0, 0);
-      box-shadow: 0 0 0 1px var(--btn-bg), 2px 2px 0 var(--btn-hard-shadow);
-    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <header class="header-nav">
+    <a class="nav-brand" href="/">
+      <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="26" height="26" style="border-radius:6px;">
+      <span>EUXISS <strong style="color:var(--coral);">SERVER</strong></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/login">Login</a>
+      <a href="/register">Register</a>
+      <a href="/keys">Keys</a>
+      <a href="/download">Download</a>
+      <a href="/privacy" class="active">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </header>
+
+  <main class="container">
     <div class="card">
-      <div class="logo-header">
-        <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="Euxiss" width="28" height="28" style="object-fit:contain;border-radius:6px;">
-        <div class="brand-tag">PROJECT EUXISS</div>
-      </div>
+      <div class="brand-tag">PROJECT EUXISS LEGAL</div>
       <h1>Privacy Policy</h1>
+      <div class="last-updated">Last updated: August 25, 2026</div>
 
       <div class="disclaimer">
-        <p>This is an independent community project. It is not affiliated with Garena or Free Fire.</p>
+        <p>Project EUXISS is an independent, non-commercial community project not affiliated with Garena or Free Fire.</p>
       </div>
 
-      <h2>What we collect</h2>
-      <p>When you sign in with Discord we receive and store:</p>
+      <h2>1. Introduction</h2>
+      <p>This Privacy Policy explains how Project EUXISS collects, uses, protects, and discloses information when you use our authentication portal, access keys portal, client download services, and game network.</p>
+
+      <h2>2. Information We Collect</h2>
+      <p>We only collect the minimal technical data required to securely operate the network and prevent abuse:</p>
       <ul>
-        <li>Your Discord user ID.</li>
-        <li>Your Discord username (handle).</li>
-        <li>Your Discord email address, if you have granted the email scope.</li>
-        <li>The IP address that initiated the sign-in.</li>
-        <li>Timestamps for account creation and each sign-in.</li>
+        <li><strong>Account Identifiers:</strong> Your in-game player ID (UID), public nickname, and encrypted authentication token.</li>
+        <li><strong>Discord OAuth Data:</strong> Discord user ID, username, and verified email address if authorized via Discord OAuth.</li>
+        <li><strong>Technical & Network Data:</strong> Client IP address, request timestamps, client version string, and error diagnostics.</li>
+        <li><strong>Access Keys:</strong> Generated key hashes and activation redemption status.</li>
       </ul>
 
-      <h2>How we use it</h2>
-      <p>Your data is used to identify your account, to authenticate you when you return, and to protect the service from abuse. We do not sell, share, or trade your data with third parties.</p>
+      <h2>3. Cookies & Local Storage</h2>
+      <p>We use cookies and browser local storage strictly according to your selected preferences:</p>
+      <ul>
+        <li><strong>Necessary Cookies:</strong> Essential for user authentication, security sessions, and anti-abuse verification. Always enabled.</li>
+        <li><strong>Analytics Cookies:</strong> Optional cookies used to measure aggregated website traffic and server response times. Disabled by default.</li>
+        <li><strong>Marketing Cookies:</strong> Optional cookies used for community campaign measurement. Disabled by default.</li>
+      </ul>
 
-      <h2>Discord tokens</h2>
-      <p>The service does not persist Discord access tokens. Discord tokens are used once during sign-in to fetch your profile and are then discarded.</p>
+      <div class="pref-callout">
+        <div>
+          <strong style="color:var(--ink);">Manage Your Cookie Preferences</strong>
+          <p>You can review or change your cookie choices at any time.</p>
+        </div>
+        <button class="back-btn" type="button" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Preferences</button>
+      </div>
 
-      <h2>Cookies</h2>
-      <p>The sign-in flow does not set any authentication cookies. The game client uses a bearer token returned in the redirect fragment.</p>
+      <h2>4. How We Use Information</h2>
+      <p>We use your information exclusively to:</p>
+      <ul>
+        <li>Authenticate your account and route your player session to the matchmaker.</li>
+        <li>Deliver security verification codes, password resets, and account notices.</li>
+        <li>Prevent cheating, automated bot spam, and denial-of-service attacks.</li>
+        <li>We never sell, rent, or trade your personal data to any third party.</li>
+      </ul>
 
-      <h2>Retention</h2>
-      <p>Account records are retained for as long as your account exists. Contact the operator to request deletion.</p>
+      <h2>5. Analytics & Diagnostics</h2>
+      <p>Diagnostic logs are kept strictly for troubleshooting server performance and latency bottlenecks. No profiling or cross-site tracking is conducted.</p>
 
-      <h2>Contact</h2>
-      <p>For privacy questions, contact the service operator.</p>
+      <h2>6. Security Measures</h2>
+      <p>All traffic between the client and server is encrypted using industry-standard TLS protocols. Passwords and sensitive tokens are cryptographically salted and hashed before persistence.</p>
 
-      <a class="back" href="/login">← Return to Login Portal</a>
+      <h2>7. Data Retention</h2>
+      <p>Account records remain active as long as your account exists. Temporary pairing tokens and verification codes expire automatically within 10–15 minutes.</p>
+
+      <h2>8. Your Choices & Rights</h2>
+      <p>You may request deletion of your account record or update your privacy preferences at any time by contacting the server administration.</p>
+
+      <h2>9. Contact</h2>
+      <p>For privacy inquiries, reach out through our official Discord server or contact support at <code>support@11-eleven.xyz</code>.</p>
+
+      <div class="footer-bar">
+        <div class="footer-links">
+          <a href="/terms">Terms of Service</a>
+          <span style="opacity:0.4;">•</span>
+          <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
+        </div>
+        <a class="back-btn" href="/login">← Return to Login</a>
+      </div>
     </div>
-  </div>
+  </main>
+
+  <script src="/static/cookie-consent.js"></script>
 </body>
 </html>`;
 
