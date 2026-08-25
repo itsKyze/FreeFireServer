@@ -47,7 +47,7 @@ body.cc-lock-scroll {
    ========================================================================== */
 .cc-banner {
   position: fixed;
-  left: 20px;
+  right: 20px;
   bottom: 20px;
   transform: translateY(16px);
   width: min(420px, calc(100vw - 40px));
@@ -160,6 +160,7 @@ body.cc-lock-scroll {
   .cc-banner {
     bottom: 0;
     left: 0;
+    right: auto;
     transform: translateY(100%);
     width: 100%;
     max-width: 100%;
