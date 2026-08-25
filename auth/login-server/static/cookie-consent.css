@@ -1,0 +1,432 @@
+/* ==============================================================================
+   PROJECT EUXISS — Official Cookie Consent Manager Styles
+   High-contrast Dark Design with Neon Cyan Accents
+   ============================================================================== */
+
+:root {
+  --cc-bg: #0a0a0a;
+  --cc-surface: #111111;
+  --cc-surface-hover: #171717;
+  --cc-text: #f2f5f7;
+  --cc-muted: #8b96a0;
+  --cc-border: #222222;
+  --cc-accent: #00f8b9;
+  --cc-accent-glow: rgba(0, 248, 185, 0.25);
+  --cc-accent-soft: rgba(0, 248, 185, 0.12);
+  --cc-btn-primary-bg: #f2f5f7;
+  --cc-btn-primary-text: #0a0a0a;
+  --cc-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  --cc-slider-off: #2a2a2a;
+  --cc-slider-on: #00f8b9;
+}
+
+/* ── Cookie Banner ── */
+.cookie-banner {
+  position: fixed !important;
+  left: 24px !important;
+  right: 24px !important;
+  bottom: 24px !important;
+  z-index: 999999 !important;
+  background: rgba(17, 17, 17, 0.94) !important;
+  border: 1px solid var(--cc-border) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--cc-shadow) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  animation: cc-banner-in 0.35s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+  font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  color: var(--cc-text) !important;
+  display: none !important;
+  box-sizing: border-box !important;
+}
+
+.cookie-banner.visible {
+  display: block !important;
+}
+
+.cookie-banner *, .cookie-modal * {
+  box-sizing: border-box !important;
+}
+
+.cookie-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 22px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.cookie-text {
+  max-width: 700px;
+}
+
+.cookie-text h2 {
+  margin: 0 0 6px !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  color: var(--cc-text) !important;
+  letter-spacing: -0.3px !important;
+}
+
+.cookie-text p {
+  margin: 0 0 6px !important;
+  color: var(--cc-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+.privacy-link {
+  color: var(--cc-accent) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  transition: opacity 0.15s ease !important;
+}
+
+.privacy-link:hover {
+  opacity: 0.85 !important;
+}
+
+.cookie-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* ── Buttons ── */
+.cookie-btn {
+  border: 0 !important;
+  min-height: 40px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  font-family: inherit !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease !important;
+}
+
+.cookie-btn:hover {
+  transform: translateY(-2px) !important;
+}
+
+.cookie-btn.primary {
+  background: var(--cc-btn-primary-bg) !important;
+  color: var(--cc-btn-primary-text) !important;
+  box-shadow: 0 0 0 1px var(--cc-btn-primary-bg), 3px 3px 0 var(--cc-accent) !important;
+}
+
+.cookie-btn.primary:hover {
+  background: #ffffff !important;
+  box-shadow: 0 0 0 1px var(--cc-btn-primary-bg), 4px 4px 0 var(--cc-accent) !important;
+}
+
+.cookie-btn.secondary {
+  background: transparent !important;
+  color: var(--cc-text) !important;
+  border: 1px solid var(--cc-border) !important;
+}
+
+.cookie-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: var(--cc-accent) !important;
+  color: var(--cc-accent) !important;
+}
+
+/* ── Preferences Modal ── */
+.cookie-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000000 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+.cookie-modal.active {
+  display: flex !important;
+}
+
+.modal-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  background: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  animation: cc-fade-in 0.2s ease !important;
+}
+
+.preferences-modal {
+  position: relative !important;
+  z-index: 1 !important;
+  width: min(620px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 40px) !important;
+  overflow-y: auto !important;
+  background: var(--cc-surface) !important;
+  border-radius: 20px !important;
+  border: 1px solid var(--cc-border) !important;
+  box-shadow: var(--cc-shadow) !important;
+  color: var(--cc-text) !important;
+  animation: cc-modal-in 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) !important;
+}
+
+.modal-header {
+  padding: 24px 28px !important;
+  border-bottom: 1px solid var(--cc-border) !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+}
+
+.modal-eyebrow {
+  display: block !important;
+  margin-bottom: 4px !important;
+  color: var(--cc-accent) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+}
+
+.modal-header h2 {
+  margin: 0 !important;
+  font-size: 21px !important;
+  font-weight: 700 !important;
+  color: var(--cc-text) !important;
+  letter-spacing: -0.4px !important;
+}
+
+.close-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border: 1px solid var(--cc-border) !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--cc-muted) !important;
+  font-size: 20px !important;
+  line-height: 1 !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease !important;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--cc-text) !important;
+  border-color: var(--cc-accent) !important;
+}
+
+.modal-body {
+  padding: 22px 28px !important;
+}
+
+.modal-description {
+  margin: 0 0 20px !important;
+  color: var(--cc-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+}
+
+.cookie-category {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  padding: 18px 0 !important;
+  border-top: 1px solid var(--cc-border) !important;
+}
+
+.category-info {
+  flex: 1 !important;
+}
+
+.category-info h3 {
+  margin: 0 0 4px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  color: var(--cc-text) !important;
+}
+
+.category-info p {
+  margin: 0 !important;
+  color: var(--cc-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+}
+
+.category-title-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+}
+
+.always-on {
+  padding: 3px 8px !important;
+  border-radius: 6px !important;
+  background: var(--cc-accent-soft) !important;
+  color: var(--cc-accent) !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.5px !important;
+}
+
+/* Switch Toggle */
+.switch {
+  position: relative !important;
+  width: 46px !important;
+  height: 26px !important;
+  flex-shrink: 0 !important;
+  display: inline-block !important;
+}
+
+.switch input {
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+}
+
+.slider {
+  position: absolute !important;
+  inset: 0 !important;
+  background: var(--cc-slider-off) !important;
+  border-radius: 999px !important;
+  cursor: pointer !important;
+  transition: 0.2s ease !important;
+}
+
+.slider::before {
+  content: "" !important;
+  position: absolute !important;
+  width: 20px !important;
+  height: 20px !important;
+  left: 3px !important;
+  top: 3px !important;
+  background: white !important;
+  border-radius: 50% !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4) !important;
+  transition: 0.2s ease !important;
+}
+
+.switch input:checked + .slider {
+  background: var(--cc-slider-on) !important;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(20px) !important;
+}
+
+.switch.disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+.switch.disabled .slider {
+  cursor: not-allowed !important;
+}
+
+.modal-footer {
+  padding: 16px 28px !important;
+  border-top: 1px solid var(--cc-border) !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  background: var(--cc-surface) !important;
+}
+
+.save-btn {
+  min-width: 160px !important;
+}
+
+/* Privacy Settings Badge Button (floating) */
+.privacy-settings {
+  position: fixed !important;
+  left: 20px !important;
+  bottom: 20px !important;
+  z-index: 99980 !important;
+  padding: 8px 14px !important;
+  border: 1px solid var(--cc-border) !important;
+  border-radius: 999px !important;
+  background: rgba(17, 17, 17, 0.9) !important;
+  color: var(--cc-muted) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  transition: all 0.2s ease !important;
+}
+
+.privacy-settings:hover {
+  color: var(--cc-text) !important;
+  border-color: var(--cc-accent) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* Animations */
+@keyframes cc-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cc-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cc-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 760px) {
+  .cookie-banner {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    border-radius: 16px !important;
+  }
+  .cookie-content {
+    padding: 18px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 16px !important;
+  }
+  .cookie-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    width: 100% !important;
+  }
+  .cookie-actions .primary {
+    grid-column: 1 / -1 !important;
+  }
+  .preferences-modal {
+    width: calc(100vw - 20px) !important;
+    max-height: calc(100vh - 20px) !important;
+  }
+}

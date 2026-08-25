@@ -6,7 +6,7 @@
  *
  * Automatically injects the clean Cookie Banner & Modal into all pages
  * - Stores consent in LocalStorage (site_cookie_consent)
- * - Necessary (Always On), Analytics, Marketing
+ * - Necessary (Always On), Analytics & Performance, Marketing & Events
  * - "accepted", "rejected", "custom"
  * ==============================================================================
  */
@@ -20,7 +20,6 @@
       if (!value) return null;
       return JSON.parse(value);
     } catch (error) {
-      console.error("[Consent] Could not read cookie consent:", error);
       return null;
     }
   }
@@ -55,8 +54,7 @@
           <div class="cookie-text">
             <h2 id="cookie-title">We use cookies</h2>
             <p>
-              We use cookies to provide essential functionality, understand
-              how our website is used, and improve your experience.
+              We use cookies to provide essential authentication, optimize low-latency server routing, and protect your account.
             </p>
             <a href="/privacy" class="privacy-link">
               Privacy Policy
@@ -111,10 +109,10 @@
           <div class="modal-header">
             <div>
               <span class="modal-eyebrow">
-                Privacy
+                Privacy Choices
               </span>
               <h2 id="preferences-title">
-                Cookie preferences
+                Cookie Preferences
               </h2>
             </div>
 
@@ -130,9 +128,7 @@
 
           <div class="modal-body">
             <p class="modal-description">
-              Choose which categories of cookies you want to allow.
-              Essential cookies are always enabled because they are
-              required for the website to function.
+              Choose which categories of cookies you want to allow. Essential cookies are always enabled because they are required for account authentication and security.
             </p>
 
             <!-- Necessary -->
@@ -145,8 +141,7 @@
                   </span>
                 </div>
                 <p>
-                  Required for security, authentication and basic
-                  website functionality.
+                  Required for secure login tokens, matchmaking routing, and DDoS protection.
                 </p>
               </div>
 
@@ -163,10 +158,9 @@
             <!-- Analytics -->
             <div class="cookie-category">
               <div class="category-info">
-                <h3>Analytics</h3>
+                <h3>Analytics & Performance</h3>
                 <p>
-                  Helps us understand website traffic and improve
-                  performance.
+                  Helps us analyze server ping, latency spikes, and player load balancing.
                 </p>
               </div>
 
@@ -182,10 +176,9 @@
             <!-- Marketing -->
             <div class="cookie-category">
               <div class="category-info">
-                <h3>Marketing</h3>
+                <h3>Marketing & Events</h3>
                 <p>
-                  Used to measure campaigns and provide more relevant
-                  marketing content.
+                  Used to measure community tournament announcements and platform updates.
                 </p>
               </div>
 
@@ -205,20 +198,11 @@
               class="cookie-btn primary save-btn"
               type="button"
             >
-              Save preferences
+              Save Preferences
             </button>
           </div>
         </div>
       </div>
-
-      <!-- Privacy Settings Trigger Button -->
-      <button
-        id="privacy-settings"
-        class="privacy-settings"
-        type="button"
-      >
-        Privacy choices
-      </button>
     `;
 
     document.body.appendChild(root);
@@ -331,7 +315,6 @@
     const saveButton = document.getElementById("save-preferences");
     const closeButton = document.getElementById("close-modal");
     const overlay = document.getElementById("modal-overlay");
-    const privacyButton = document.getElementById("privacy-settings");
 
     if (acceptButton) acceptButton.addEventListener("click", acceptAll);
     if (rejectButton) rejectButton.addEventListener("click", rejectOptional);
@@ -339,9 +322,8 @@
     if (saveButton) saveButton.addEventListener("click", saveCustomPreferences);
     if (closeButton) closeButton.addEventListener("click", closePreferences);
     if (overlay) overlay.addEventListener("click", closePreferences);
-    if (privacyButton) privacyButton.addEventListener("click", openPreferences);
 
-    // Any other button/link with privacy-choices or data-open-cookie-preferences
+    // Any button or link with privacy-choices or data-open-cookie-preferences
     document.addEventListener("click", function (e) {
       const el = e.target.closest(".privacy-choices-link, [data-open-cookie-preferences]");
       if (el) {
@@ -386,11 +368,12 @@
     closePreferences,
     acceptAll,
     rejectOptional,
+    showBanner,
     resetConsent: function () {
       try {
         localStorage.removeItem(STORAGE_KEY);
-        showBanner();
       } catch (e) {}
+      showBanner();
     }
   };
 })();
