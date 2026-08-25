@@ -88,9 +88,9 @@ function createDefaultPlayer(uid) {
 
 skateboard_id: 0,
     elite_pass: true,
-    ep_event_id: 46,
+    ep_event_id: 44,         // Badge #4 in the album
     ep_badge_count: 999,
-    ep_badge_id: 1001000046,
+    ep_badge_id: 1001000044, // = 1001000000 + 44
     game_server_id: '',
 
     // Keep wallet in sync with the headline coins/gems above so the lobby
