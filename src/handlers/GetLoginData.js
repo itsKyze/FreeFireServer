@@ -63,8 +63,8 @@ async function handleGetLoginData(reqObj, ctx) {
     is_emulator: false,
     queue_position: 0,
     need_waiting_secs: 0,
-    has_elite_pass: account.elite_pass != null ? !!account.elite_pass : true,
-    badge_id: account.ep_badge_id || 1001000046,
+    has_elite_pass: true,
+    badge_id: account.ep_badge_id || (1001000000 + (account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46)),
     badge_cnt: account.ep_badge_count || 999,
     chat_addr: chatAddr,
     game_server_node_manager: [
@@ -72,13 +72,13 @@ async function handleGetLoginData(reqObj, ctx) {
     ],
     show_rank: true,
     elite_pass_basic_info: {
-      owned_pass: account.elite_pass != null ? !!account.elite_pass : true,
-      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID),
+      owned_pass: true,          // Elite Pass (الفيرباص الأول)
+      owned_fp_challenge: true,  // Elite Pass Plus (الفيرباص الثاني)
+      ep_event_id: account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46,
       start_time: account.ep_start_time || (now - 30 * 86400),
       end_time: account.ep_end_time || (now + 365 * 86400),
-      ep_badge: account.ep_badge_id || 1001000046,
+      ep_badge: account.ep_badge_id || (1001000000 + (account.ep_event_id || Number(process.env.EP_EVENT_ID) || 46)),
       gold_limit_improved: 1000,
-      owned_fp_challenge: true,
       badge_cnt: account.ep_badge_count || 999
     },
     rank_info: {
