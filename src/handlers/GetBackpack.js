@@ -39,13 +39,15 @@ function handleGetBackpack(reqObj, ctx) {
 
     ctx.logger.info(`[backpack] GetBackpack uid=${account.uid} epBadgeId=${epBadgeId} epBadgeCount=${epBadgeCount} size=${items.length}`);
 
-    // Elite Pass season badges live at 1001000001..1001000099 (id = 1001000000 +
-    // season). items.json ships every past season, so without this the backpack
-    // surfaces several EP badges at once (the "badge shows twice" bug). Drop the
-    // whole range and re-add only the active season below → exactly one EP badge.
-    // (Megaphones 1001000001..1001000003 fall in this range but the megaphone
-    // block that follows re-adds them.)
-    items = items.filter(item => !(item.id >= 1001000001 && item.id <= 1001000099));
+    // Elite Pass season badges live in the 1001000xxx family (id = 1001000000 +
+    // season). items.json ships every past season (1001000001..1001000055) AND a
+    // special badge at 1001000100, so without this the backpack surfaces several EP
+    // badges at once (the "badge shows twice" bug). The old ..1001000099 bound let
+    // 1001000100 slip through → a second badge survived next to the active one.
+    // Drop the WHOLE 1001000001..1001000999 family and re-add only the active season
+    // below → exactly one EP badge. (Megaphones 1001000001..1001000003 fall in this
+    // range but the megaphone block that follows re-adds them.)
+    items = items.filter(item => !(item.id >= 1001000001 && item.id <= 1001000999));
 
     ctx.logger.info(`[backpack] GetBackpack uid=${account.uid} filtered size=${items.length}`);
     if (epBadgeCount > 0) {
