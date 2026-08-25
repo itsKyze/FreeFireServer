@@ -52,15 +52,36 @@ function randInt(n) {
 
 function serverUrl(ctx) {
   // Explicit override wins (e.g. behind a proxy / fixed public URL).
-  if (config.protocol && config.protocol.serverUrl) return config.protocol.serverUrl;
+  if (config.protocol && config.protocol.serverUrl) {
+    const u = config.protocol.serverUrl;
+    return u.endsWith('/') ? u.slice(0, -1) : u;
+  }
+  if (process.env.SERVER_URL) {
+    const u = process.env.SERVER_URL;
+    return u.endsWith('/') ? u.slice(0, -1) : u;
+  }
+
+  // When MAIN_DOMAIN is configured (Traefik / edge), use domain over TLS
+  const mainDomain = (config.domains && config.domains.main) || process.env.MAIN_DOMAIN || '';
+  if (mainDomain) {
+    const base = mainDomain.includes('://') ? mainDomain : `https://${mainDomain}`;
+    return base.endsWith('/') ? base.slice(0, -1) : base;
+  }
+
+  // When PUBLIC_IP is set (VPS IP setup), use public IP + mainPort
+  const PUBLIC_IP = process.env.PUBLIC_IP || process.env.TCP_PUBLIC_HOST || '';
+  const mainPort = (config.ports && config.ports.main) || 3002;
+  if (PUBLIC_IP && !PUBLIC_IP.includes('gateway') && !PUBLIC_IP.includes('match')) {
+    return `http://${PUBLIC_IP}:${mainPort}`;
+  }
+
   // Otherwise derive from the host the client connected on, but swap the port to
   // the MAIN server's port. This redirects the client off the login server
   // (3001) onto the main server (3002) after MajorLogin, and is also correct for
   // GetLoginData (which runs on main and points its log URLs at main).
-  const rawHost = (ctx.req.headers.host || '').trim();
+  const rawHost = (ctx && ctx.req && ctx.req.headers && ctx.req.headers.host ? ctx.req.headers.host : '').trim();
   if (!rawHost) return '';
   const hostNoPort = rawHost.replace(/:\d+$/, '');
-  const mainPort = (config.ports && config.ports.main) || 3002;
   return `http://${hostNoPort}:${mainPort}`;
 }
 
