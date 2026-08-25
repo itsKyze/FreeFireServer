@@ -12,6 +12,9 @@ module.exports = function renderCompletePage(redirectUrl) {
   <meta http-equiv="refresh" content="0; url=${safeUrl}">
   <title>PROJECT EUXISS — Sign-in Complete</title>
 
+  <link rel="icon" type="image/png" href="/assets/branding/logo.png">
+  <link rel="apple-touch-icon" href="/assets/branding/logo.png">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
