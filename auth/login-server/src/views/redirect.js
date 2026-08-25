@@ -22,34 +22,36 @@ module.exports = function renderCompletePage(redirectUrl) {
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --paper: #fafafa;
-      --paper-warm: #f5f5f5;
-      --paper-dark: #f0f0f0;
-      --ink: #262626;
-      --ink-soft: #434343;
-      --ink-mute: #595959;
-      --ink-faint: #8c8c8c;
+      color-scheme: dark;
+      --paper: #000000;
+      --paper-warm: #080808;
+      --paper-dark: #000000;
+      --ink: #f2f5f7;
+      --ink-soft: #c3ccd4;
+      --ink-mute: #8b96a0;
+      --ink-faint: #7d8892;
       --coral: #00f8b9;
       --coral-soft: #4effcb;
-      --bone: #ffffff;
-      --btn-bg: #262626;
-      --btn-bg-hover: #434343;
-      --btn-text: #ffffff;
+      --bone: #0d0d0d;
+      --line: #222222;
+      --btn-bg: #f2f5f7;
+      --btn-bg-hover: #ffffff;
+      --btn-text: #0a0a0a;
       --btn-hard-shadow: #00f8b9;
-      --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+      --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #0a0a0a;
-        --paper-warm: #0d0d0d;
-        --paper-dark: #111111;
+        --paper: #000000;
+        --paper-warm: #080808;
+        --paper-dark: #000000;
         --ink: #f2f5f7;
         --ink-soft: #c3ccd4;
         --ink-mute: #8b96a0;
         --ink-faint: #7d8892;
         --coral: #00f8b9;
         --coral-soft: #4effcb;
-        --bone: #111111;
+        --bone: #0d0d0d;
         --line: #222222;
         --btn-bg: #f2f5f7;
         --btn-bg-hover: #ffffff;
@@ -65,6 +67,29 @@ module.exports = function renderCompletePage(redirectUrl) {
       font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
+    }
+    /* ── Ambient Glow Background ── */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 70% 55% at 50% -5%,
+          rgba(0, 248, 185, 0.12) 0%,
+          transparent 70%
+        ),
+        radial-gradient(
+          ellipse 45% 35% at 85% 95%,
+          rgba(0, 248, 185, 0.08) 0%,
+          transparent 60%
+        ),
+        radial-gradient(
+          ellipse 30% 25% at 10% 80%,
+          rgba(0, 248, 185, 0.06) 0%,
+          transparent 60%
+        );
     }
     .page-wrap {
       position: relative; z-index: 10; min-height: 100vh;
@@ -142,6 +167,7 @@ module.exports = function renderCompletePage(redirectUrl) {
   </style>
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
   <div class="page-wrap">
     <div class="card">
       <div class="check-box">✓</div>

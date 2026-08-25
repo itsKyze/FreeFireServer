@@ -15,19 +15,24 @@ const HTML = `<!DOCTYPE html>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      --paper: #fafafa;
-      --ink: #262626;
-      --ink-mute: #595959;
-      --bone: #ffffff;
-      --line: #d9d9d9;
-      --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
+      color-scheme: dark;
+      --paper: #000000;
+      --paper-warm: #080808;
+      --paper-dark: #000000;
+      --ink: #f2f5f7;
+      --ink-mute: #8b96a0;
+      --bone: #0d0d0d;
+      --line: #222222;
+      --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #0a0a0a;
+        --paper: #000000;
+        --paper-warm: #080808;
+        --paper-dark: #000000;
         --ink: #f2f5f7;
         --ink-mute: #8b96a0;
-        --bone: #111111;
+        --bone: #0d0d0d;
         --line: #222222;
         --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
       }
@@ -39,8 +44,31 @@ const HTML = `<!DOCTYPE html>
       font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
+    /* ── Ambient Glow Background ── */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 70% 55% at 50% -5%,
+          rgba(0, 248, 185, 0.12) 0%,
+          transparent 70%
+        ),
+        radial-gradient(
+          ellipse 45% 35% at 85% 95%,
+          rgba(0, 248, 185, 0.08) 0%,
+          transparent 60%
+        ),
+        radial-gradient(
+          ellipse 30% 25% at 10% 80%,
+          rgba(0, 248, 185, 0.06) 0%,
+          transparent 60%
+        );
+    }
     .page-wrap {
-      position: relative; min-height: 100vh;
+      position: relative; z-index: 10; min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 40px 20px;
     }
@@ -64,6 +92,7 @@ const HTML = `<!DOCTYPE html>
   </style>
 </head>
 <body>
+  <div class="bg-glow" aria-hidden="true"></div>
   <div class="page-wrap">
     <div class="card">
       <h1>503 Service Unavailable</h1>
