@@ -98,7 +98,8 @@
       href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/static/site-prefs.css" onerror="this.href='../static/site-prefs.css'" />
+    <link rel="stylesheet" href="../static/site-prefs.css" />
+    <link rel="stylesheet" href="/static/site-prefs.css" />
     <style>
       *,
       *::before,
@@ -986,6 +987,11 @@
         btn.setAttribute("aria-expanded", String(open));
       }
     </script>
-    <script src="/static/site-prefs.js" onerror="var s=document.createElement('script');s.src='../static/site-prefs.js';document.body.appendChild(s);"></script>
+    <script src="../static/site-prefs.js"></script>
+    <script>
+      if (!window.CookieConsent) {
+        document.write('<script src="/static/site-prefs.js"><\/script>');
+      }
+    </script>
   </body>
 </html>
