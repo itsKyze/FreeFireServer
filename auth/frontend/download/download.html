@@ -605,72 +605,218 @@
         color: var(--accent-ink);
       }
 
-      footer {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
+      /* ── Sub-Footer (matches euxiss portal) ── */
+      .sub-footer {
         border-top: 1px solid var(--line);
-        padding: 32px 28px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 16px;
-        align-items: center;
-        justify-content: space-between;
+        background: var(--paper-warm);
+        padding: 60px 0 32px;
+        margin-top: auto;
+        position: relative;
+        z-index: 10;
+        width: 100%;
       }
 
-      .footer-brand {
+      .sub-footer .sub-footer-inner {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 0 48px;
+      }
+
+      .sub-footer-grid {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+        gap: 36px;
+        margin-bottom: 36px;
+        align-items: start;
+      }
+
+      .sub-footer-brand {
         display: flex;
         align-items: center;
         gap: 10px;
-        text-decoration: none;
+        margin-bottom: 16px;
       }
 
-      .footer-logo {
-        height: 28px;
+      .sub-footer-logo {
+        height: 32px;
+        width: auto;
       }
 
-      .footer-name {
+      .sub-footer-title {
         font-family: var(--sans);
-        font-size: 11px;
         font-weight: 800;
-        color: var(--ink);
-        letter-spacing: 2px;
+        font-size: 14px;
+        letter-spacing: 0.18em;
         text-transform: uppercase;
+        color: var(--ink);
       }
 
-      .footer-name em {
+      .sub-footer-title em {
         color: var(--accent-ink);
         font-style: normal;
-        font-weight: 600;
+        font-weight: 700;
       }
 
-      .footer-links {
+      .sub-footer-desc {
+        font-family: var(--sans);
+        font-size: 12.5px;
+        color: var(--ink-mute);
+        line-height: 1.7;
+        max-width: 320px;
+      }
+
+      .sub-footer-col h5 {
+        font-family: var(--sans);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink);
+        margin-bottom: 16px;
+        font-weight: 800;
+      }
+
+      .sub-footer-col ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
         display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
+        flex-direction: column;
+        gap: 10px;
       }
 
-      .footer-links a {
-        color: var(--ink-faint);
-        font-size: 12px;
+      .sub-footer-col a {
         text-decoration: none;
-        transition: color 0.2s;
+        color: var(--ink-soft);
+        font-size: 13.5px;
+        transition: color 0.16s ease;
       }
 
-      .footer-links a:hover {
+      .sub-footer-col a:hover {
         color: var(--accent-ink);
       }
 
-      .footer-disc {
-        width: 100%;
-        text-align: center;
-        color: var(--ink-faint);
-        font-size: 10px;
-        line-height: 1.7;
+      .foot-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
       }
 
-      .footer-disc strong {
+      .foot-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
         color: var(--ink-mute);
+      }
+
+      .foot-bar-left a {
+        color: var(--ink-soft);
+        text-decoration: none;
+      }
+
+      .foot-bar-left a:hover {
+        color: var(--accent-ink);
+        text-decoration: underline;
+      }
+
+      .foot-dot {
+        opacity: 0.5;
+      }
+
+      .foot-social {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .foot-social a {
+        color: var(--ink-mute);
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        text-decoration: none;
+        font-size: 13px;
+        transition: color 0.16s ease;
+      }
+
+      .foot-social a:hover {
+        color: var(--ink);
+      }
+
+      .foot-social .star-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        color: var(--ink-faint);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .foot-bottom-row {
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line-faint);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--ink-faint);
+      }
+
+      .foot-bottom-row p {
+        margin: 0;
+      }
+
+      .foot-bottom-row strong {
+        color: var(--ink-mute);
+      }
+
+      @media (max-width: 1080px) {
+        .sub-footer .sub-footer-inner {
+          padding: 0 28px;
+        }
+
+        .sub-footer-grid {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 28px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sub-footer-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 24px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .sub-footer {
+          padding: 40px 0 24px;
+        }
+
+        .sub-footer-grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .foot-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 14px;
+        }
+
+        .foot-bottom-row {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
       }
 
       @media (max-width: 768px) {
@@ -997,97 +1143,32 @@
       </div>
     </main>
 
-    <footer
-      role="contentinfo"
-      style="
-        background: var(--paper-dark, #0d0d0d);
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 60px 0 40px;
-      "
-    >
-      <div style="max-width: 1200px; margin: 0 auto; padding: 0 24px">
-        <!-- Mobile nav toggle -->
-        <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-          <a href="https://euxiss.11-eleven.xyz">Home</a>
-          <a href="https://download.11-eleven.xyz">Download</a>
-          <a href="https://auth.11-eleven.xyz/keys">Keys</a>
-          <a href="https://auth.11-eleven.xyz/login">Sign In</a>
-          <a href="https://auth.11-eleven.xyz/register">Register</a>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/terms">Terms of Service</a>
-          <a href="/privacy/cookies">Cookie Policy</a>
-        </nav>
-
-        <!-- Grid -->
-        <div
-          style="
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 32px;
-          "
-        >
+    <footer class="sub-footer" data-od-id="footer">
+      <div class="container sub-footer-inner">
+        <div class="sub-footer-grid">
           <!-- Brand col -->
-          <div>
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                margin-bottom: 16px;
-              "
-            >
+          <div class="sub-footer-col">
+            <div class="sub-footer-brand">
               <img
                 src="/assets/branding/logo.png"
                 alt="EUXISS"
-                style="height: 32px; width: auto"
+                class="sub-footer-logo"
               />
-              <span
-                style="
-                  font-weight: 800;
-                  font-size: 14px;
-                  letter-spacing: 0.18em;
-                "
-                >EUXISS <span style="color: #00f8b9">SERVER</span></span
-              >
+              <span class="sub-footer-title">EUXISS <em>SERVER</em></span>
             </div>
-            <p style="font-size: 12.5px; opacity: 0.6; line-height: 1.7">
+            <p class="sub-footer-desc">
               Official portal for the EUXISS Free Fire private server —
               delivering high performance, reliability, and security.
             </p>
           </div>
 
           <!-- Portals col -->
-          <div>
-            <h5
-              style="
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-                opacity: 0.5;
-                margin-bottom: 14px;
-              "
-            >
-              Portals
-            </h5>
-            <ul
-              style="
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-              "
-            >
+          <div class="sub-footer-col">
+            <h5>Portals</h5>
+            <ul>
               <li>
                 <a
                   href="https://euxiss.11-eleven.xyz"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
                   target="_blank"
                   rel="noopener"
                   >Home</a
@@ -1096,106 +1177,89 @@
               <li>
                 <a
                   href="https://download.11-eleven.xyz"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
+                  target="_blank"
+                  rel="noopener"
                   >Download APK</a
                 >
               </li>
               <li>
                 <a
                   href="https://auth.11-eleven.xyz/keys"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
+                  target="_blank"
+                  rel="noopener"
                   >Access Keys</a
                 >
               </li>
               <li>
                 <a
                   href="https://auth.11-eleven.xyz/login"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
+                  target="_blank"
+                  rel="noopener"
                   >Sign In</a
                 >
               </li>
               <li>
                 <a
                   href="https://auth.11-eleven.xyz/register"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
+                  target="_blank"
+                  rel="noopener"
                   >Register Account</a
                 >
               </li>
             </ul>
           </div>
 
+          <!-- Platforms col -->
+          <div class="sub-footer-col">
+            <h5>Platforms</h5>
+            <ul>
+              <li>
+                <a
+                  href="https://download.11-eleven.xyz"
+                  target="_blank"
+                  rel="noopener"
+                  >Android APK</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://download.11-eleven.xyz"
+                  target="_blank"
+                  rel="noopener"
+                  >BlueStacks (PC)</a
+                >
+              </li>
+              <li>
+                <a
+                  href="https://download.11-eleven.xyz"
+                  target="_blank"
+                  rel="noopener"
+                  >LDPlayer (PC)</a
+                >
+              </li>
+            </ul>
+          </div>
+
           <!-- Community col -->
-          <div>
-            <h5
-              style="
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-                opacity: 0.5;
-                margin-bottom: 14px;
-              "
-            >
-              Community
-            </h5>
-            <ul
-              style="
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-              "
-            >
+          <div class="sub-footer-col">
+            <h5>Community</h5>
+            <ul>
               <li>
                 <a
                   href="https://discord.gg/sxV9EzhMse"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
                   target="_blank"
                   rel="noopener"
                   >Discord Community</a
                 >
               </li>
               <li>
-                <a
-                  href="https://euxiss.11-eleven.xyz/#faq"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
-                  >FAQ &amp; Help</a
-                >
+                <a href="https://euxiss.11-eleven.xyz/#faq">FAQ &amp; Help</a>
               </li>
               <li>
                 <a
                   href="https://auth.11-eleven.xyz/keys"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
+                  target="_blank"
+                  rel="noopener"
                   >Key Management</a
                 >
               </li>
@@ -1203,75 +1267,17 @@
           </div>
 
           <!-- Legal col -->
-          <div>
-            <h5
-              style="
-                font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 0.12em;
-                text-transform: uppercase;
-                opacity: 0.5;
-                margin-bottom: 14px;
-              "
-            >
-              Legal
-            </h5>
-            <ul
-              style="
-                list-style: none;
-                padding: 0;
-                margin: 0;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-              "
-            >
-              <li>
-                <a
-                  href="/privacy"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
-                  >Privacy Policy</a
-                >
-              </li>
-              <li>
-                <a
-                  href="/terms"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
-                  >Terms of Service</a
-                >
-              </li>
-              <li>
-                <a
-                  href="/privacy/cookies"
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                  "
-                  >Cookie Policy</a
-                >
-              </li>
+          <div class="sub-footer-col">
+            <h5>Legal</h5>
+            <ul>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms of Service</a></li>
+              <li><a href="/privacy/cookies">Cookie Policy</a></li>
               <li>
                 <a
                   href="javascript:void(0)"
-                  onclick="
-                    window.CookieConsent &&
-                      window.CookieConsent.openPreferences()
-                  "
-                  style="
-                    font-size: 13.5px;
-                    opacity: 0.75;
-                    text-decoration: none;
-                    cursor: pointer;
-                  "
+                  onclick="window.CookieConsent && window.CookieConsent.openPreferences()"
+                  class="privacy-choices-link"
                   id="fPrivacyChoices"
                   >Privacy Choices</a
                 >
@@ -1280,26 +1286,84 @@
           </div>
         </div>
 
-        <!-- Bottom bar -->
-        <div
-          style="
-            margin-top: 48px;
-            padding-top: 24px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-          "
-        >
-          <p style="font-size: 12px; opacity: 0.4; margin: 0">
+        <!-- Foot bar (GitHub info) -->
+        <div class="foot-bar">
+          <div class="foot-bar-left">
+            <span>Built in the open</span>
+            <span class="foot-dot">&middot;</span>
+            <a href="https://github.com/euxiss" target="_blank" rel="noopener"
+              >github.com/euxiss</a
+            >
+          </div>
+          <div class="foot-social" aria-label="GitHub">
+            <a
+              href="https://github.com/euxiss"
+              target="_blank"
+              rel="noopener"
+              aria-label="euxiss on GitHub"
+              title="euxiss on GitHub"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.333-1.754-1.333-1.754-1.089-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+                />
+              </svg>
+              <span>euxiss</span>
+              <span class="star-badge">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="12"
+                  height="12"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 .587l3.668 7.431 8.204 1.193-5.936 5.787 1.401 8.168L12 19.771l-7.337 3.395 1.401-8.168L.128 9.211l8.204-1.193z"
+                  />
+                </svg>
+                <span class="star-count" data-github-stars="true"
+                  >90.1K+</span
+                >
+              </span>
+            </a>
+            <a
+              href="https://github.com/xmrfix"
+              target="_blank"
+              rel="noopener"
+              aria-label="xmrfix on GitHub"
+              title="xmrfix on GitHub"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  fill-rule="evenodd"
+                  d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.333-1.754-1.333-1.754-1.089-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+                />
+              </svg>
+              <span>xmrfix</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bottom bar (disclaimer + copyright) -->
+        <div class="foot-bottom-row">
+          <p>
             Independent community project — not affiliated with
             <strong>Garena</strong> or <strong>Free Fire</strong>.
           </p>
-          <p style="font-size: 12px; opacity: 0.4; margin: 0">
-            &copy; 2025 EUXISS Server. All rights reserved.
-          </p>
+          <p>&copy; 2025 EUXISS Server. All rights reserved.</p>
         </div>
       </div>
     </footer>
