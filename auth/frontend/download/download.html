@@ -1379,9 +1379,7 @@
     <script src="../static/site-prefs.js"></script>
     <script>
       if (!window.CookieConsent) {
-        var _s = document.createElement("script");
-        _s.src = "/static/site-prefs.js";
-        document.body.appendChild(_s);
+        document.write('<script src="/static/site-prefs.js"><\/script>');
       }
     </script>
   </body>
