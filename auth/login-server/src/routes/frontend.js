@@ -16,6 +16,13 @@ const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
 const EUXISS_SITEMAP_PATH = path.join(FRONTEND_DIR, "euxiss-sitemap.xml");
 
+// Landing-page locales. A URL like /zh/ or /pt-br serves the SAME English
+// euxiss/index.html; the client-side engine (static/euxiss-i18n.js) translates
+// the DOM in the browser based on the leading path segment. Matches an
+// optional trailing slash and nothing deeper (the language menu only links to
+// the locale root).
+const EUXISS_LOCALE_RE = /^\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i;
+
 function resolvePage(fallbackPath) {
   return fallbackPath;
 }
@@ -146,6 +153,11 @@ module.exports = function registerFrontendRoutes(app) {
       ) {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
+      // Locale landing pages (/zh/, /pt-br, /ar ...) — serve the same HTML;
+      // static/euxiss-i18n.js translates it client-side. No more 404s.
+      if (EUXISS_LOCALE_RE.test(req.path)) {
+        return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
+      }
       if (req.path === "/download" || req.path === "/download.html") {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
       }
@@ -242,6 +254,13 @@ module.exports = function registerFrontendRoutes(app) {
     res.sendFile(resolvePage(path.join(DASH_DIR, "index.html")));
   });
   app.get("/euxiss", (req, res) => {
+    res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
+  });
+
+  // Locale landing pages — /en, /zh, /pt-br, /ar ... Also works on localhost
+  // and any host, where the host-based router above doesn't match a euxiss
+  // host. The page is translated client-side by static/euxiss-i18n.js.
+  app.get(EUXISS_LOCALE_RE, (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
   });
 
