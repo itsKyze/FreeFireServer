@@ -1203,8 +1203,9 @@ body:before {
 
 .nav-links {
         display: flex;
-        gap: 38px;
+        gap: 4px;
         list-style: none;
+        align-items: center;
       }
 
 .nav-links a {
@@ -1935,7 +1936,10 @@ a.nav-mega-col-head.is-active {
         border-radius: 999px;
         background: var(--ink);
         color: var(--paper);
-        transition: background 0.16s ease, transform 0.16s ease;
+        font-weight: 600;
+        font-size: 13px;
+        transition: background 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+        box-shadow: 0 0 0 1px var(--ink), 3px 3px 0 var(--coral);
       }
 
 .nav-cta:not(.ghost):hover {
@@ -1944,6 +1948,8 @@ a.nav-mega-col-head.is-active {
 
 .nav-cta.ghost:hover {
         background: #434343;
+        transform: translate(-1px, -1px);
+        box-shadow: 0 0 0 1px var(--ink), 4px 4px 0 var(--coral);
       }
 
 .gradual-blur {
