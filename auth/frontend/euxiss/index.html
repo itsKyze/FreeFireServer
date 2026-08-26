@@ -1136,25 +1136,68 @@ body:before {
 .brand {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        font-family: var(--sans);
-        font-weight: 700;
-        letter-spacing: -0.01em;
+        gap: 10px;
         color: var(--ink);
         text-decoration: none;
-        font-size: 18px;
       }
 
 .brand-logo {
-        height: 40px;
+        height: 38px;
         width: auto;
         display: block;
         flex: 0 0 auto;
-        transition: height 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+        object-fit: contain;
+        transition: height 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
       }
 
 .site-chrome.is-condensed .brand-logo {
-        height: 33px;
+        height: 30px;
+      }
+
+.brand-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.05;
+        gap: 1px;
+        transition: all 0.36s cubic-bezier(0.22, 0.61, 0.36, 1);
+      }
+
+.brand-title {
+        font-family: var(--sans);
+        font-weight: 800;
+        font-size: 14.5px;
+        letter-spacing: 0.16em;
+        color: var(--ink);
+        text-transform: uppercase;
+        transition: font-size 0.36s ease, letter-spacing 0.36s ease;
+      }
+
+.brand-sub {
+        font-family: var(--sans);
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        color: var(--coral, #00f8b9);
+        text-transform: uppercase;
+        transition: font-size 0.36s ease, letter-spacing 0.36s ease;
+      }
+
+.site-chrome.is-condensed .brand-text {
+        flex-direction: row;
+        align-items: center;
+        gap: 6px;
+        line-height: 1;
+      }
+
+.site-chrome.is-condensed .brand-title {
+        font-size: 13.5px;
+        letter-spacing: 0.14em;
+      }
+
+.site-chrome.is-condensed .brand-sub {
+        font-size: 12px;
+        letter-spacing: 0.16em;
       }
 
 .brand-mark {
@@ -9449,38 +9492,18 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
       <div class="site-chrome" data-chrome-headroom="true">
         <header class="nav" data-od-id="nav">
           <div class="container nav-inner">
-            <a
-              href="#top"
-              class="brand"
-              style="
-                display: inline-flex;
-                align-items: center;
-                gap: 10px;
-                text-decoration: none;
-              "
-            >
+            <a href="#top" class="brand">
               <img
                 class="brand-logo"
                 src="/assets/branding/logo.png"
                 alt="EUXISS SERVER"
                 width="36"
                 height="36"
-                style="height: 36px; width: auto; object-fit: contain"
               />
-              <span
-                style="
-                  font-family: var(--sans);
-                  font-weight: 800;
-                  font-size: 15px;
-                  letter-spacing: 0.18em;
-                  color: var(--ink);
-                  text-transform: uppercase;
-                "
-                >EUXISS
-                <span style="color: var(--coral); font-weight: 600"
-                  >SERVER</span
-                ></span
-              >
+              <span class="brand-text">
+                <span class="brand-title">EUXISS</span>
+                <span class="brand-sub">SERVER</span>
+              </span>
             </a>
             <button
               type="button"
