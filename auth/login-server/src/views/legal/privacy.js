@@ -512,18 +512,58 @@ const HTML = `<!doctype html>
       <h2>9. Contact</h2>
       <p>For privacy inquiries, reach out through our official Discord server or contact support at <code>support@11-eleven.xyz</code>.</p>
 
-      <div class="footer-bar">
-        <div class="footer-links">
-          <a href="/terms">Terms of Service</a>
-          <span style="opacity:0.4;">•</span>
-          <a href="/privacy/cookies">Cookie Policy</a>
-          <span style="opacity:0.4;">•</span>
-          <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
-        </div>
-        <a class="back-btn" href="/login">← Return to Login</a>
-      </div>
+      <div style="margin-top:48px;"></div>
     </div>
   </main>
+
+  <footer style="background:#0d0d0d;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 40px;margin-top:0;">
+    <div style="max-width:900px;margin:0 auto;padding:0 24px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:32px;">
+
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+            <img src="/assets/branding/logo.png" alt="EUXISS" style="height:28px;width:auto;" />
+            <span style="font-weight:800;font-size:13px;letter-spacing:0.18em;color:#f2f5f7;">EUXISS <span style="color:#00f8b9;">SERVER</span></span>
+          </div>
+          <p style="font-size:12px;opacity:.55;line-height:1.7;color:#c3ccd4;">Official portal for the EUXISS Free Fire private server.</p>
+        </div>
+
+        <div>
+          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Portals</h5>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
+            <li><a href="https://euxiss.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Home</a></li>
+            <li><a href="https://download.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Download APK</a></li>
+            <li><a href="https://auth.11-eleven.xyz/keys" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Access Keys</a></li>
+            <li><a href="https://auth.11-eleven.xyz/login" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Sign In</a></li>
+            <li><a href="https://auth.11-eleven.xyz/register" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Register</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Community</h5>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
+            <li><a href="https://discord.gg/sxV9EzhMse" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="https://euxiss.11-eleven.xyz/#faq" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">FAQ &amp; Help</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Legal</h5>
+          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
+            <li><a href="/privacy" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Privacy Policy</a></li>
+            <li><a href="/terms" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Terms of Service</a></li>
+            <li><a href="/privacy/cookies" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Cookie Policy</a></li>
+            <li><a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;cursor:pointer;">Privacy Choices</a></li>
+          </ul>
+        </div>
+
+      </div>
+      <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <p style="font-size:11.5px;opacity:.35;margin:0;color:#8b96a0;">Independent community project — not affiliated with Garena or Free Fire.</p>
+        <a href="/login" style="font-size:12px;opacity:.55;color:#00f8b9;text-decoration:none;">← Return to Login</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="/static/site-prefs.js"></script>
 </body>
