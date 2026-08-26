@@ -36,33 +36,32 @@
   // Priority: localStorage → sessionStorage → in-memory (session only)
   // ------------------------------------------------------------------
 
- var __memoryConsent = null; // last-resort in memory fallback
+  var _memoryConsent = null; // last-resort in-memory fallback
 
- function storageGet(key) {
+  function storageGet(key) {
+    // 1. Try localStorage (persistent, survives page reload)
+    try {
+      var v = window.localStorage.getItem(key);
+      if (v !== null) return v;
+    } catch (e) {}
+    // 2. Try sessionStorage (Brave with Shields partial-block)
+    try {
+      var v2 = window.sessionStorage.getItem(key);
+      if (v2 !== null) return v2;
+    } catch (e) {}
+    // 3. In-memory fallback (lost on tab close, but banner won't reappear mid-session)
+    return _memoryConsent;
+  }
 
-  // 1. Tru localStorage (persistent, survives page reloads, Brave-friendly)
-  try {
-    var v = window.localStorage.getItem(key);
-    if (v != null) return v;
-  } catch (e) {}
-
-  // 2. Try sessionStorage (in-page session, survives reloads, slightly more privacy-friendly)
-  try {
-    var v2 = window.sessionStorage.getItem(key);
-    if (v2 != null) return v2;
-  } catch (e) {}
-
-  // 3.
-  return __memoryConsent;
-}
   function storageSet(key, value) {
     var ok = false;
-    try {window.localStorage.setItem(key, value); ok = true; } catch (e) {}
-    try {window.sessionStorage.setItem(key, value); ok = true; } catch (e) {}
-   // Alyays keep in-memory copy as last resort
-    __memoryConsent = value;
+    try { window.localStorage.setItem(key, value); ok = true; } catch (e) {}
+    try { window.sessionStorage.setItem(key, value); ok = true; } catch (e) {}
+    // Always keep in-memory copy as last resort
+    _memoryConsent = value;
     return ok;
   }
+
   function safeParse(raw) {
     try {
       return JSON.parse(raw);
