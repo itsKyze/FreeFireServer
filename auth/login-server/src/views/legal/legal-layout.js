@@ -215,7 +215,6 @@ function renderLegalLayout({
       width: 34px;
       border-radius: 8px;
       object-fit: contain;
-      box-shadow: 0 0 14px rgba(0, 248, 185, 0.35);
     }
 
     .brand-title-badge {
