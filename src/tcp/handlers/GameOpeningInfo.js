@@ -96,7 +96,7 @@ const OPEN_MODES = [
     tips: "Iron Cage",
     language: "en",
     limited_count: 0,
-    tag: 1,
+    tag: 4, // HOT badge
     difficulty: "0",
     player_count_limit: "1;2",
     visual_map: `${CDN}/assets/maps/lone_wolf.png`,
