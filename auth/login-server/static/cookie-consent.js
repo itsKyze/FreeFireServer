@@ -31,9 +31,38 @@
   var COOKIE_POLICY_URL = '/privacy/cookies';
 
   // ------------------------------------------------------------------
-  // Storage helpers
+  // Storage helpers — with sessionStorage + memory fallback for
+  // Brave Browser (Shield blocks localStorage in some privacy modes).
+  // Priority: localStorage → sessionStorage → in-memory (session only)
   // ------------------------------------------------------------------
 
+ var __memoryConsent = null; // last-resort in memory fallback
+
+ function storageGet(key) {
+
+  // 1. Tru localStorage (persistent, survives page reloads, Brave-friendly)
+  try {
+    var v = window.localStorage.getItem(key);
+    if (v != null) return v;
+  } catch (e) {}
+
+  // 2. Try sessionStorage (in-page session, survives reloads, slightly more privacy-friendly)
+  try {
+    var v2 = window.sessionStorage.getItem(key);
+    if (v2 != null) return v2;
+  } catch (e) {}
+
+  // 3.
+  return __memoryConsent;
+}
+  function storageSet(key, value) {
+    var ok = false;
+    try {window.localStorage.setItem(key, value); ok = true; } catch (e) {}
+    try {window.sessionStorage.setItem(key, value); ok = true; } catch (e) {}
+   // Alyays keep in-memory copy as last resort
+    __memoryConsent = value;
+    return ok;
+  }
   function safeParse(raw) {
     try {
       return JSON.parse(raw);
@@ -43,15 +72,7 @@
   }
 
   function readConsent() {
-    var raw;
-    try {
-      raw = window.localStorage.getItem(STORAGE_KEY);
-    } catch (e) {
-      // localStorage unavailable (privacy mode, disabled storage, etc.) —
-      // treat as "no consent" and fail gracefully; the banner will simply
-      // reappear every visit rather than throwing.
-      return null;
-    }
+    var raw = storageGet(STORAGE_KEY);
     if (!raw) return null;
 
     var parsed = safeParse(raw);
@@ -78,12 +99,7 @@
       status: partial.status,
       updatedAt: new Date().toISOString(),
     };
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-    } catch (e) {
-      // Storage write failed — nothing we can persist, but we can still
-      // apply the choice for the rest of this page view.
-    }
+    storageSet(STORAGE_KEY, JSON.stringify(record));
     return record;
   }
 
@@ -448,9 +464,9 @@
     // Developer helper — only clears the consent preference, never touches
     // authentication/session cookies or any other storage key.
     resetConsent: function () {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch (e) {}
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { window.sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      _memoryConsent = null;
       hideBanner();
       closeModal();
       showBanner();
