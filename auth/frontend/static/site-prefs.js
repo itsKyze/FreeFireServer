@@ -479,8 +479,8 @@
 
     rejectAll: function () {
       var record = writeConsent({ targeting: false, functional: false, performance: false, status: 'rejected' });
+      hideBanner();
       closeModal(false);
-      showBanner();
       notifyAndSync(record);
       return record;
     },
@@ -526,7 +526,7 @@
 
   function boot() {
     var current = readConsent();
-    if (!current || current.status === 'rejected') {
+    if (!current) {
       showBanner();
     }
   }
