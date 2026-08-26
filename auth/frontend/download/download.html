@@ -219,23 +219,34 @@
       }
 
       /* ── Language-specific font overrides ── */
-      :lang(ko), html[lang="ko"], html[lang="ko"] body, html[lang="ko"] * {
+      html[lang="ko"] body {
         font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Albert Sans", sans-serif !important;
       }
-      :lang(ja), html[lang="ja"], html[lang="ja"] body, html[lang="ja"] * {
+      html[lang="ja"] body {
         font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", "Albert Sans", sans-serif !important;
       }
-      :lang(zh), html[lang="zh"], html[lang="zh"] body, html[lang="zh"] * {
+      html[lang="zh"] body {
         font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", "Albert Sans", sans-serif !important;
       }
+      html[lang="ar"] body {
+        font-family: "Cairo", "Albert Sans", sans-serif !important;
+      }
 
-      /* ── Universal Dropdown / Menu Font Guarantee (Prevents Korean Tofu Boxes) ── */
-      .locale-menu,
-      .locale-menu *,
-      .locale-menu-item,
-      .locale-menu-label,
-      .locale-menu-code {
+      /* ── Universal Dropdown Item Fonts: Each language label renders in its native font ── */
+      .locale-menu {
         font-family: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      }
+      .locale-menu-label[lang="ko"], [lang="ko"] {
+        font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", sans-serif !important;
+      }
+      .locale-menu-label[lang="ja"], [lang="ja"] {
+        font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", sans-serif !important;
+      }
+      .locale-menu-label[lang="zh"], [lang="zh"] {
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif !important;
+      }
+      .locale-menu-label[lang="ar"], [lang="ar"] {
+        font-family: "Cairo", "Segoe UI", Tahoma, sans-serif !important;
       }
 
       /* ── Navbar RTL Protection: Keep Logo on Left & Nav/Actions on Right in Arabic ── */
@@ -1182,97 +1193,109 @@
               href="https://download.11-eleven.xyz/"
               class="locale-menu-item is-active"
               role="menuitem"
+              hreflang="en"
             >
               <span class="locale-menu-code">EN</span>
-              <span class="locale-menu-label">English</span>
+              <span class="locale-menu-label" lang="en">English</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/zh/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="zh"
             >
               <span class="locale-menu-code">ZH</span>
-              <span class="locale-menu-label">简体中文</span>
+              <span class="locale-menu-label" lang="zh">简体中文</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/ja/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="ja"
             >
               <span class="locale-menu-code">JA</span>
-              <span class="locale-menu-label">日本語</span>
+              <span class="locale-menu-label" lang="ja">日本語</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/ko/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="ko"
             >
               <span class="locale-menu-code">KO</span>
-              <span class="locale-menu-label">한국어</span>
+              <span class="locale-menu-label" lang="ko">한국어</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/de/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="de"
             >
               <span class="locale-menu-code">DE</span>
-              <span class="locale-menu-label">Deutsch</span>
+              <span class="locale-menu-label" lang="de">Deutsch</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/fr/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="fr"
             >
               <span class="locale-menu-code">FR</span>
-              <span class="locale-menu-label">Français</span>
+              <span class="locale-menu-label" lang="fr">Français</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/ru/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="ru"
             >
               <span class="locale-menu-code">RU</span>
-              <span class="locale-menu-label">Русский</span>
+              <span class="locale-menu-label" lang="ru">Русский</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/es/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="es"
             >
               <span class="locale-menu-code">ES</span>
-              <span class="locale-menu-label">Español</span>
+              <span class="locale-menu-label" lang="es">Español</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/pt-br/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="pt-BR"
             >
               <span class="locale-menu-code">PT-BR</span>
-              <span class="locale-menu-label">Português (Brasil)</span>
+              <span class="locale-menu-label" lang="pt-br">Português (Brasil)</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/it/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="it"
             >
               <span class="locale-menu-code">IT</span>
-              <span class="locale-menu-label">Italiano</span>
+              <span class="locale-menu-label" lang="it">Italiano</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/tr/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="tr"
             >
               <span class="locale-menu-code">TR</span>
-              <span class="locale-menu-label">Türkçe</span>
+              <span class="locale-menu-label" lang="tr">Türkçe</span>
             </a>
             <a
               href="https://download.11-eleven.xyz/ar/"
               class="locale-menu-item"
               role="menuitem"
+              hreflang="ar"
             >
               <span class="locale-menu-code">AR</span>
-              <span class="locale-menu-label">العربية</span>
+              <span class="locale-menu-label" lang="ar">العربية</span>
             </a>
           </div>
         </details>
