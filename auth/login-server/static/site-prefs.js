@@ -294,7 +294,10 @@
   }
 
   function showBanner() {
-    if (els.banner) return;
+    if (els.banner) {
+      els.banner.classList.add('sp-visible');
+      return;
+    }
     lastFocusedEl = document.activeElement;
 
     var banner = buildBanner();
@@ -424,14 +427,10 @@
       return record;
     },
 
-    rejectAll: function (showBannerAfter) {
+    rejectAll: function () {
       var record = writeConsent({ targeting: false, functional: false, performance: false, status: 'rejected' });
-      if (showBannerAfter) {
-        closeModal(true);
-      } else {
-        hideBanner();
-        closeModal(false);
-      }
+      closeModal(false);
+      showBanner();
       notifyAndSync(record);
       return record;
     },
@@ -476,7 +475,7 @@
 
   function boot() {
     var current = readConsent();
-    if (!current) {
+    if (!current || current.status !== 'accepted') {
       showBanner();
     }
   }
