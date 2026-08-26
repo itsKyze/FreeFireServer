@@ -253,6 +253,15 @@ module.exports = function registerFrontendRoutes(app) {
     res.redirect(authorizeUrl);
   });
 
+  app.get("/site.webmanifest", (req, res) => {
+    const manifestPath = path.join(FRONTEND_DIR, "site.webmanifest");
+    if (fs.existsSync(manifestPath)) {
+      res.type("application/manifest+json").sendFile(manifestPath);
+    } else {
+      res.status(404).end();
+    }
+  });
+
   // Root landing page -> EUXISS Portal
   app.get("/", (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));

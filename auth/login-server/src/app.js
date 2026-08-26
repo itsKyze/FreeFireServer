@@ -25,17 +25,17 @@ const STATIC_DIR = path.join(__dirname, '..', 'static');
 
 const SERVICE = 'login-server';
 
-// CSP configured to allow Google Fonts, hCaptcha, and frontend scripts/styles
+// CSP configured to allow Google Fonts, jsDelivr (remixicon), hCaptcha, Cloudflare Insights, and frontend scripts/styles
 const CSP_HEADER = [
   "default-src 'self' https: data: blob:",
   "base-uri 'self'",
   "frame-ancestors 'self'",
   "img-src 'self' data: https: blob:",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.hcaptcha.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://hcaptcha.com https://*.hcaptcha.com https://fonts.googleapis.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://*.hcaptcha.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://hcaptcha.com https://*.hcaptcha.com https://fonts.googleapis.com https://static.cloudflareinsights.com",
   "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com",
-  "connect-src 'self' https: http:",
+  "connect-src 'self' https: http: https://cloudflareinsights.com",
   "form-action 'self'",
   "object-src 'none'",
 ].join('; ');
