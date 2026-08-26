@@ -21,9 +21,9 @@
   var EXPIRY_DAYS = 180;
   var EXPIRY_MS = EXPIRY_DAYS * 24 * 60 * 60 * 1000;
 
-  var COOKIE_POLICY_URL = '/privacy/cookies';
-  var PRIVACY_POLICY_URL = '/privacy';
-  var TERMS_URL = '/terms';
+  var COOKIE_POLICY_URL = '/legal/cookie-policy';
+  var PRIVACY_POLICY_URL = '/legal/privacy-policy';
+  var TERMS_URL = '/legal/terms-of-service';
 
   var _memoryConsent = null;
 

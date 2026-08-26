@@ -91,6 +91,23 @@ module.exports = function registerFrontendRoutes(app) {
 
   // 1) Host-based Domain Router
   app.use((req, res, next) => {
+    // Legal & Policy pages — always forward to legal route handlers
+    if (
+      req.path.startsWith("/legal") ||
+      req.path === "/privacy" ||
+      req.path === "/privacy/" ||
+      req.path.startsWith("/privacy/") ||
+      req.path === "/terms" ||
+      req.path === "/terms/" ||
+      req.path === "/cookies" ||
+      req.path === "/cookies/" ||
+      req.path === "/terms-of-service" ||
+      req.path === "/privacy-policy" ||
+      req.path === "/cookie-policy"
+    ) {
+      return next();
+    }
+
     const host = getCleanHost(req);
 
     // ==========================================
