@@ -1,65 +1,36 @@
 /* eslint-disable */
 /**
- * Cookie Settings / Cookie Consent
+ * Site Privacy & Cookie Settings
  * ----------------------------------------------------------------------
- * Vanilla JS, no build step, no dependencies (kept ES5-ish so this also
- * runs fine in older in-app WebViews, same constraint as dialog.js).
- *
- * Public API (window.CookieConsent):
- *   .openPreferences()   -> open the customize modal
- *   .acceptAll()         -> accept all categories
- *   .rejectAll()         -> reject all optional categories
- *   .savePreferences(p)  -> save a specific {analytics, marketing} choice
- *   .getConsent()         -> current stored consent object, or null
- *   .hasConsent(category) -> boolean for 'analytics' | 'marketing'
- *   .resetConsent()       -> developer helper, clears consent + re-shows banner
- *
- * Storage: a single localStorage key (STORAGE_KEY). Never touches auth /
- * session cookies or any other localStorage key.
- *
- * Consumers can also listen for the 'cookieconsent:change' event on
- * `window` to know when to lazily load analytics/marketing scripts.
+ * Resilient to Brave Shields, adblockers, and strict privacy modes.
  */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'site_cookie_consent';
   var CONSENT_VERSION = '1.0';
-  var EXPIRY_DAYS = 180; // configurable — see EXPIRY_DAYS above
+  var EXPIRY_DAYS = 180;
   var EXPIRY_MS = EXPIRY_DAYS * 24 * 60 * 60 * 1000;
-
   var COOKIE_POLICY_URL = '/privacy/cookies';
 
-  // ------------------------------------------------------------------
-  // Storage helpers — with sessionStorage + memory fallback for
-  // Brave Browser (Shield blocks localStorage in some privacy modes).
-  // Priority: localStorage → sessionStorage → in-memory (session only)
-  // ------------------------------------------------------------------
-
-  var _memoryConsent = null; // last-resort in-memory fallback
+  var _memoryConsent = null;
 
   function storageGet(key) {
-    // 1. Try localStorage (persistent, survives page reload)
     try {
       var v = window.localStorage.getItem(key);
       if (v !== null) return v;
     } catch (e) {}
-    // 2. Try sessionStorage (Brave with Shields partial-block)
     try {
       var v2 = window.sessionStorage.getItem(key);
       if (v2 !== null) return v2;
     } catch (e) {}
-    // 3. In-memory fallback (lost on tab close, but banner won't reappear mid-session)
     return _memoryConsent;
   }
 
   function storageSet(key, value) {
-    var ok = false;
-    try { window.localStorage.setItem(key, value); ok = true; } catch (e) {}
-    try { window.sessionStorage.setItem(key, value); ok = true; } catch (e) {}
-    // Always keep in-memory copy as last resort
+    try { window.localStorage.setItem(key, value); } catch (e) {}
+    try { window.sessionStorage.setItem(key, value); } catch (e) {}
     _memoryConsent = value;
-    return ok;
   }
 
   function safeParse(raw) {
@@ -77,12 +48,12 @@
     var parsed = safeParse(raw);
     if (!parsed || typeof parsed !== 'object') return null;
 
-    if (parsed.version !== CONSENT_VERSION) return null; // version bump -> re-consent
+    if (parsed.version !== CONSENT_VERSION) return null;
 
     if (parsed.updatedAt) {
       var updatedAt = new Date(parsed.updatedAt).getTime();
       if (!isNaN(updatedAt) && Date.now() - updatedAt > EXPIRY_MS) {
-        return null; // expired -> re-consent, but we leave the record itself alone
+        return null;
       }
     }
 
@@ -105,23 +76,14 @@
   function notifyAndSync(record) {
     try {
       window.dispatchEvent(new CustomEvent('cookieconsent:change', { detail: record }));
-    } catch (e) {
-      // Older WebViews without CustomEvent support — degrade silently.
-    }
+    } catch (e) {}
 
-    // Best-effort sync with the server-side marker used elsewhere in this
-    // app (see /api/cookies/accept). This never blocks the UI and never
-    // touches authentication/session cookies.
     if (record.status === 'accepted') {
       try {
         fetch('/api/cookies/accept', { method: 'POST', credentials: 'same-origin' }).catch(function () {});
       } catch (e) {}
     }
   }
-
-  // ------------------------------------------------------------------
-  // DOM construction
-  // ------------------------------------------------------------------
 
   var els = {
     backdrop: null,
@@ -153,25 +115,25 @@
 
   function buildBanner() {
     var banner = el('div', {
-      class: 'cc-banner',
+      class: 'sp-banner',
       role: 'dialog',
       'aria-modal': 'false',
-      'aria-labelledby': 'cc-banner-title',
-      'aria-describedby': 'cc-banner-desc',
-      id: 'cc-banner',
+      'aria-labelledby': 'sp-banner-title',
+      'aria-describedby': 'sp-banner-desc',
+      id: 'sp-banner',
     });
 
     banner.innerHTML =
-      '<h2 class="cc-banner-title" id="cc-banner-title">Cookie settings</h2>' +
-      '<p class="cc-banner-desc" id="cc-banner-desc">' +
+      '<h2 class="sp-banner-title" id="sp-banner-title">Cookie settings</h2>' +
+      '<p class="sp-banner-desc" id="sp-banner-desc">' +
       'We use cookies to deliver and improve our services, analyze site usage, and if you agree, ' +
       'to customize or personalize your experience and market our services to you. ' +
-      'You can read our <a href="' + COOKIE_POLICY_URL + '" class="cc-link" id="cc-policy-link">Cookie Policy</a> here.' +
+      'You can read our <a href="' + COOKIE_POLICY_URL + '" class="sp-link" id="sp-policy-link">Cookie Policy</a> here.' +
       '</p>' +
-      '<button type="button" class="cc-btn cc-btn-outline cc-btn-block cc-banner-customize" id="cc-customize-btn">Customize Cookie Settings</button>' +
-      '<div class="cc-banner-actions">' +
-      '<button type="button" class="cc-btn cc-btn-outline" id="cc-reject-btn">Reject All Cookies</button>' +
-      '<button type="button" class="cc-btn cc-btn-primary" id="cc-accept-btn">Accept All Cookies</button>' +
+      '<button type="button" class="sp-btn sp-btn-outline sp-btn-block sp-banner-customize" id="sp-customize-btn">Customize Cookie Settings</button>' +
+      '<div class="sp-banner-actions">' +
+      '<button type="button" class="sp-btn sp-btn-outline" id="sp-reject-btn">Reject All Cookies</button>' +
+      '<button type="button" class="sp-btn sp-btn-primary" id="sp-accept-btn">Accept All Cookies</button>' +
       '</div>';
 
     return banner;
@@ -181,45 +143,45 @@
     var disabled = opts.locked ? ' disabled' : '';
     var checked = opts.checked ? ' checked' : '';
     return (
-      '<div class="cc-category" data-category="' + opts.key + '">' +
-      '<div class="cc-category-head">' +
+      '<div class="sp-category" data-category="' + opts.key + '">' +
+      '<div class="sp-category-head">' +
       '<div>' +
-      '<h3 class="cc-category-name">' + opts.name + '</h3>' +
-      '<span class="cc-category-status">' + opts.status + '</span>' +
+      '<h3 class="sp-category-name">' + opts.name + '</h3>' +
+      '<span class="sp-category-status">' + opts.status + '</span>' +
       '</div>' +
-      '<label class="cc-switch">' +
+      '<label class="sp-switch">' +
       '<input type="checkbox" data-category-toggle="' + opts.key + '"' + disabled + checked +
       ' aria-label="' + opts.name + '">' +
-      '<span class="cc-switch-track"></span>' +
-      '<span class="cc-switch-thumb"></span>' +
+      '<span class="sp-switch-track"></span>' +
+      '<span class="sp-switch-thumb"></span>' +
       '</label>' +
       '</div>' +
-      '<p class="cc-category-desc">' + opts.desc + '</p>' +
+      '<p class="sp-category-desc">' + opts.desc + '</p>' +
       '</div>'
     );
   }
 
   function buildModal(current) {
     var modal = el('div', {
-      class: 'cc-modal',
+      class: 'sp-modal',
       role: 'dialog',
       'aria-modal': 'true',
-      'aria-labelledby': 'cc-modal-title',
-      id: 'cc-modal',
+      'aria-labelledby': 'sp-modal-title',
+      id: 'sp-modal',
     });
 
     var analyticsOn = current ? !!current.analytics : false;
     var marketingOn = current ? !!current.marketing : false;
 
     modal.innerHTML =
-      '<div class="cc-modal-header">' +
-      '<h2 class="cc-modal-title" id="cc-modal-title">Cookie settings</h2>' +
-      '<button type="button" class="cc-modal-close" id="cc-modal-close" aria-label="Close cookie preferences">' +
+      '<div class="sp-modal-header">' +
+      '<h2 class="sp-modal-title" id="sp-modal-title">Cookie settings</h2>' +
+      '<button type="button" class="sp-modal-close" id="sp-modal-close" aria-label="Close cookie preferences">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
       '</button>' +
       '</div>' +
-      '<div class="cc-modal-body">' +
-      '<p class="cc-modal-intro">Choose which cookies we\'re allowed to use. Necessary cookies are always on because the site can\'t function without them. You can change these choices at any time.</p>' +
+      '<div class="sp-modal-body">' +
+      '<p class="sp-modal-intro">Choose which cookies we\'re allowed to use. Necessary cookies are always on because the site can\'t function without them. You can change these choices at any time.</p>' +
       categoryBlock({
         key: 'necessary',
         name: 'Necessary Cookies',
@@ -245,17 +207,13 @@
         checked: marketingOn,
       }) +
       '</div>' +
-      '<div class="cc-modal-footer">' +
-      '<button type="button" class="cc-btn cc-btn-outline" id="cc-modal-reject">Reject All</button>' +
-      '<button type="button" class="cc-btn cc-btn-primary" id="cc-modal-save">Save Preferences</button>' +
+      '<div class="sp-modal-footer">' +
+      '<button type="button" class="sp-btn sp-btn-outline" id="sp-modal-reject">Reject All</button>' +
+      '<button type="button" class="sp-btn sp-btn-primary" id="sp-modal-save">Save Preferences</button>' +
       '</div>';
 
     return modal;
   }
-
-  // ------------------------------------------------------------------
-  // Focus trap / a11y helpers
-  // ------------------------------------------------------------------
 
   function focusableEls(container) {
     var selector = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -279,17 +237,13 @@
   }
 
   function lockScroll() {
-    document.body.classList.add('cc-lock-scroll');
+    document.body.classList.add('sp-lock-scroll');
   }
   function unlockScroll() {
     if (!els.banner && !els.modal) {
-      document.body.classList.remove('cc-lock-scroll');
+      document.body.classList.remove('sp-lock-scroll');
     }
   }
-
-  // ------------------------------------------------------------------
-  // Banner lifecycle
-  // ------------------------------------------------------------------
 
   function showBanner() {
     if (els.banner) return;
@@ -299,20 +253,19 @@
     document.body.appendChild(banner);
     els.banner = banner;
 
-    banner.querySelector('#cc-accept-btn').addEventListener('click', function () {
+    banner.querySelector('#sp-accept-btn').addEventListener('click', function () {
       CookieConsent.acceptAll();
     });
-    banner.querySelector('#cc-reject-btn').addEventListener('click', function () {
+    banner.querySelector('#sp-reject-btn').addEventListener('click', function () {
       CookieConsent.rejectAll();
     });
-    banner.querySelector('#cc-customize-btn').addEventListener('click', function () {
+    banner.querySelector('#sp-customize-btn').addEventListener('click', function () {
       CookieConsent.openPreferences();
     });
 
-    // rAF so the transition actually animates in from its initial state.
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
-        banner.classList.add('cc-visible');
+        banner.classList.add('sp-visible');
       });
     });
   }
@@ -320,16 +273,12 @@
   function hideBanner() {
     if (!els.banner) return;
     var banner = els.banner;
-    banner.classList.remove('cc-visible');
+    banner.classList.remove('sp-visible');
     els.banner = null;
     window.setTimeout(function () {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
     }, 320);
   }
-
-  // ------------------------------------------------------------------
-  // Modal lifecycle
-  // ------------------------------------------------------------------
 
   function onModalKeydown(evt) {
     if (evt.key === 'Escape') {
@@ -344,7 +293,7 @@
     if (els.modal) return;
     lastFocusedEl = document.activeElement;
 
-    var backdrop = el('div', { class: 'cc-backdrop', id: 'cc-backdrop' });
+    var backdrop = el('div', { class: 'sp-backdrop', id: 'sp-backdrop' });
     document.body.appendChild(backdrop);
     els.backdrop = backdrop;
     backdrop.addEventListener('click', closeModal);
@@ -354,11 +303,11 @@
     document.body.appendChild(modal);
     els.modal = modal;
 
-    modal.querySelector('#cc-modal-close').addEventListener('click', closeModal);
-    modal.querySelector('#cc-modal-reject').addEventListener('click', function () {
+    modal.querySelector('#sp-modal-close').addEventListener('click', closeModal);
+    modal.querySelector('#sp-modal-reject').addEventListener('click', function () {
       CookieConsent.rejectAll();
     });
-    modal.querySelector('#cc-modal-save').addEventListener('click', function () {
+    modal.querySelector('#sp-modal-save').addEventListener('click', function () {
       var analyticsInput = modal.querySelector('[data-category-toggle="analytics"]');
       var marketingInput = modal.querySelector('[data-category-toggle="marketing"]');
       CookieConsent.savePreferences({
@@ -372,9 +321,9 @@
 
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () {
-        backdrop.classList.add('cc-visible');
-        modal.classList.add('cc-visible');
-        var closeBtn = modal.querySelector('#cc-modal-close');
+        backdrop.classList.add('sp-visible');
+        modal.classList.add('sp-visible');
+        var closeBtn = modal.querySelector('#sp-modal-close');
         if (closeBtn) closeBtn.focus();
       });
     });
@@ -385,8 +334,8 @@
     var modal = els.modal;
     var backdrop = els.backdrop;
 
-    modal.classList.remove('cc-visible');
-    if (backdrop) backdrop.classList.remove('cc-visible');
+    modal.classList.remove('sp-visible');
+    if (backdrop) backdrop.classList.remove('sp-visible');
     els.modal = null;
     els.backdrop = null;
 
@@ -402,17 +351,10 @@
       lastFocusedEl.focus();
     }
 
-    // If neither the banner nor a stored consent exists (e.g. user hit
-    // Escape without choosing anything), bring the banner back so the
-    // choice isn't silently skipped.
     if (!readConsent() && !els.banner) {
       showBanner();
     }
   }
-
-  // ------------------------------------------------------------------
-  // Public API
-  // ------------------------------------------------------------------
 
   var CookieConsent = {
     openPreferences: function () {
@@ -460,8 +402,6 @@
       return !!record[category];
     },
 
-    // Developer helper — only clears the consent preference, never touches
-    // authentication/session cookies or any other storage key.
     resetConsent: function () {
       try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       try { window.sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -473,10 +413,7 @@
   };
 
   window.CookieConsent = CookieConsent;
-
-  // ------------------------------------------------------------------
-  // Boot
-  // ------------------------------------------------------------------
+  window.SitePreferences = CookieConsent;
 
   function boot() {
     var current = readConsent();

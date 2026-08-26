@@ -11,7 +11,7 @@ const HTML = `<!doctype html>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/cookie-consent.css">
+  <link rel="stylesheet" href="/static/site-prefs.css">
 
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -525,7 +525,7 @@ const HTML = `<!doctype html>
     </div>
   </main>
 
-  <script src="/static/cookie-consent.js"></script>
+  <script src="/static/site-prefs.js"></script>
 </body>
 </html>`;
 
