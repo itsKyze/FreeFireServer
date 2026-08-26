@@ -310,16 +310,17 @@ function renderLegalLayout({
     }
 
     .locale-trigger:hover .locale-trigger-icon,
-    .locale-switch[open] > .locale-trigger .locale-trigger-icon {
+    .locale-switch[open] > .locale-trigger .locale-trigger-icon,
+    .locale-switch:hover > .locale-trigger .locale-trigger-icon {
       color: var(--primary);
     }
 
     .locale-menu {
       position: absolute;
-      top: calc(100% + 10px);
+      top: calc(100% + 8px);
       right: 0;
       z-index: 999;
-      display: grid;
+      display: none;
       grid-template-columns: repeat(2, minmax(168px, 1fr));
       gap: 2px 4px;
       padding: 10px;
@@ -332,6 +333,21 @@ function renderLegalLayout({
       text-transform: none;
       animation: locale-menu-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
       backdrop-filter: blur(16px);
+    }
+
+    .locale-switch[open] > .locale-menu,
+    .locale-switch:hover > .locale-menu,
+    .locale-switch:focus-within > .locale-menu {
+      display: grid;
+    }
+
+    .locale-menu:before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
     }
 
     @keyframes locale-menu-in {
@@ -1619,14 +1635,64 @@ function renderLegalLayout({
       });
     })();
 
-    // Language dropdown auto-close on click outside
+    // Language dropdown: hover reveal, click-outside, and dynamic URL/active state sync
     (function initLocaleDropdown() {
       var localeSwitch = document.getElementById('legalLocaleSwitch');
       if (!localeSwitch) return;
+
+      // Hover handlers for smooth desktop UX
+      var closeTimer = null;
+      localeSwitch.addEventListener('mouseenter', function() {
+        clearTimeout(closeTimer);
+        localeSwitch.open = true;
+      });
+      localeSwitch.addEventListener('mouseleave', function() {
+        closeTimer = setTimeout(function() {
+          localeSwitch.open = false;
+        }, 120);
+      });
+
+      // Click outside handler
       document.addEventListener('click', function(e) {
         if (localeSwitch.open && !localeSwitch.contains(e.target)) {
           localeSwitch.open = false;
         }
+      });
+
+      // Active language detector from URL pathname or ?lang= parameter
+      var path = window.location.pathname.toLowerCase();
+      var urlParams = new URLSearchParams(window.location.search);
+      var langParam = (urlParams.get('lang') || '').toLowerCase();
+      var savedLang = (localStorage.getItem('euxiss_lang') || '').toLowerCase();
+
+      var currentLang = 'en';
+      if (path.includes('/pt-br')) currentLang = 'pt-br';
+      else if (path.includes('/zh')) currentLang = 'zh';
+      else if (path.includes('/ja')) currentLang = 'ja';
+      else if (path.includes('/ko')) currentLang = 'ko';
+      else if (path.includes('/de')) currentLang = 'de';
+      else if (path.includes('/fr')) currentLang = 'fr';
+      else if (path.includes('/ru')) currentLang = 'ru';
+      else if (path.includes('/es')) currentLang = 'es';
+      else if (path.includes('/it')) currentLang = 'it';
+      else if (path.includes('/tr')) currentLang = 'tr';
+      else if (path.includes('/ar')) currentLang = 'ar';
+      else if (langParam) currentLang = langParam;
+      else if (savedLang) currentLang = savedLang;
+
+      var items = localeSwitch.querySelectorAll('.locale-menu-item');
+      items.forEach(function(item) {
+        var codeEl = item.querySelector('.locale-menu-code');
+        var code = codeEl ? codeEl.textContent.trim().toLowerCase() : '';
+        if (code === currentLang || (currentLang === 'zh-cn' && code === 'zh')) {
+          item.classList.add('is-active');
+        } else {
+          item.classList.remove('is-active');
+        }
+
+        item.addEventListener('click', function() {
+          localStorage.setItem('euxiss_lang', code);
+        });
       });
     })();
   </script>

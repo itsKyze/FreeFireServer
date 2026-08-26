@@ -432,10 +432,10 @@
 
       .locale-menu {
         position: absolute;
-        top: calc(100% + 10px);
+        top: calc(100% + 8px);
         right: 0;
         z-index: 999;
-        display: grid;
+        display: none;
         grid-template-columns: repeat(2, minmax(168px, 1fr));
         gap: 2px 4px;
         padding: 10px;
@@ -448,6 +448,21 @@
         text-transform: none;
         animation: locale-menu-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
         backdrop-filter: blur(16px);
+      }
+
+      .locale-switch[open] > .locale-menu,
+      .locale-switch:hover > .locale-menu,
+      .locale-switch:focus-within > .locale-menu {
+        display: grid;
+      }
+
+      .locale-menu:before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 0;
+        right: 0;
+        height: 12px;
       }
 
       @keyframes locale-menu-in {
@@ -1645,14 +1660,64 @@
         btn.setAttribute("aria-expanded", String(open));
       }
 
-      // Language dropdown auto-close on click outside
+      // Language dropdown: hover reveal, click-outside, and dynamic URL/active state sync
       (() => {
         const localeSwitch = document.getElementById("navLocaleSwitch");
         if (!localeSwitch) return;
+
+        // Hover handlers for smooth desktop UX
+        let closeTimer = null;
+        localeSwitch.addEventListener("mouseenter", () => {
+          clearTimeout(closeTimer);
+          localeSwitch.open = true;
+        });
+        localeSwitch.addEventListener("mouseleave", () => {
+          closeTimer = setTimeout(() => {
+            localeSwitch.open = false;
+          }, 120);
+        });
+
+        // Click outside handler
         document.addEventListener("click", (e) => {
           if (localeSwitch.open && !localeSwitch.contains(e.target)) {
             localeSwitch.open = false;
           }
+        });
+
+        // Active language detector from URL pathname or ?lang= parameter
+        const path = window.location.pathname.toLowerCase();
+        const urlParams = new URLSearchParams(window.location.search);
+        const langParam = (urlParams.get("lang") || "").toLowerCase();
+        const savedLang = (localStorage.getItem("euxiss_lang") || "").toLowerCase();
+
+        let currentLang = "en";
+        if (path.includes("/pt-br")) currentLang = "pt-br";
+        else if (path.includes("/zh")) currentLang = "zh";
+        else if (path.includes("/ja")) currentLang = "ja";
+        else if (path.includes("/ko")) currentLang = "ko";
+        else if (path.includes("/de")) currentLang = "de";
+        else if (path.includes("/fr")) currentLang = "fr";
+        else if (path.includes("/ru")) currentLang = "ru";
+        else if (path.includes("/es")) currentLang = "es";
+        else if (path.includes("/it")) currentLang = "it";
+        else if (path.includes("/tr")) currentLang = "tr";
+        else if (path.includes("/ar")) currentLang = "ar";
+        else if (langParam) currentLang = langParam;
+        else if (savedLang) currentLang = savedLang;
+
+        const items = localeSwitch.querySelectorAll(".locale-menu-item");
+        items.forEach((item) => {
+          const codeEl = item.querySelector(".locale-menu-code");
+          const code = codeEl ? codeEl.textContent.trim().toLowerCase() : "";
+          if (code === currentLang || (currentLang === "zh-cn" && code === "zh")) {
+            item.classList.add("is-active");
+          } else {
+            item.classList.remove("is-active");
+          }
+
+          item.addEventListener("click", () => {
+            localStorage.setItem("euxiss_lang", code);
+          });
         });
       })();
     </script>
