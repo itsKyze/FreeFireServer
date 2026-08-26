@@ -81,12 +81,12 @@ function renderLegalLayout({
       --bg-surface: #ffffff;
       --bg-surface-alt: #f1f5f9;
       --bg-surface-raised: #e2e8f0;
-      
+
       --text-main: #0f172a;
       --text-muted: #334155;
       --text-subtle: #64748b;
       --text-faint: #94a3b8;
-      
+
       --primary: #00bf8a;
       --primary-hover: #00a877;
       --primary-subtle: rgba(0, 191, 138, 0.08);
@@ -101,10 +101,10 @@ function renderLegalLayout({
       --topbar-h: 70px;
       --legal-tabs-h: 56px;
       --topbar-bg: rgba(248, 250, 252, 0.82);
-      
+
       --card-radius: 16px;
       --pill-radius: 9999px;
-      
+
       --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
       --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
       --shadow-lg: 0 20px 30px -10px rgba(0, 0, 0, 0.07), 0 10px 10px -5px rgba(0, 0, 0, 0.04);

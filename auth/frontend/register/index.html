@@ -68,24 +68,24 @@
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg:           #0a0a0a;
-          --bg-card:      #111111;
-          --bg-input:     #0d0d0d;
-          --header-bg:    rgba(10, 10, 10, 0.92);
-          --accent:       #00f8b9;
-          --border:       #222222;
-          --text:         #f2f5f7;
-          --text-muted:   #c3ccd4;
-          --text-dim:     #8b96a0;
-          --danger:       #f87171;
-          --danger-bg:    rgba(248, 113, 113, 0.08);
-          --danger-border:#3d1e1e;
-          --success-bg:   rgba(0, 248, 185, 0.08);
-          --success-border:#1a3d32;
-          --btn-bg:       #f2f5f7;
-          --btn-hover:    #fff;
-          --btn-text:     #0a0a0a;
-          --shadow:       0 12px 40px -12px rgba(0, 0, 0, 0.7);
+          --bg: #0a0a0a;
+          --bg-card: #111111;
+          --bg-input: #0d0d0d;
+          --header-bg: rgba(10, 10, 10, 0.92);
+          --accent: #00f8b9;
+          --border: #222222;
+          --text: #f2f5f7;
+          --text-muted: #c3ccd4;
+          --text-dim: #8b96a0;
+          --danger: #f87171;
+          --danger-bg: rgba(248, 113, 113, 0.08);
+          --danger-border: #3d1e1e;
+          --success-bg: rgba(0, 248, 185, 0.08);
+          --success-border: #1a3d32;
+          --btn-bg: #f2f5f7;
+          --btn-hover: #fff;
+          --btn-text: #0a0a0a;
+          --shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.7);
         }
       }
       html,
@@ -895,7 +895,13 @@
             <div class="dot-sep"></div>
             <a href="/legal/cookie-policy">Cookies</a>
             <div class="dot-sep"></div>
-            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
+            <a
+              href="javascript:void(0)"
+              onclick="
+                window.CookieConsent && window.CookieConsent.openPreferences()
+              "
+              >Privacy Choices</a
+            >
           </div>
         </div>
 
