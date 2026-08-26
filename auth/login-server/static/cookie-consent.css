@@ -1,19 +1,46 @@
 :root {
-  --sp-bg: #000000;
-  --sp-bg-raised: #0d0d0d;
-  --sp-text: #f5f5f5;
-  --sp-text-dim: #c8c6c1;
+  /* Light mode defaults */
+  --sp-bg: #ffffff;
+  --sp-bg-raised: #f5f5f5;
+  --sp-text: #111111;
+  --sp-text-dim: #444444;
   --sp-text-faint: #8c8c8c;
-  --sp-border: rgba(255, 255, 255, 0.14);
-  --sp-border-strong: rgba(255, 255, 255, 0.28);
-  --sp-accent: #00f8b9;
-  --sp-btn-primary-bg: #f5f5f0;
-  --sp-btn-primary-text: #111111;
+  --sp-border: rgba(0, 0, 0, 0.12);
+  --sp-border-strong: rgba(0, 0, 0, 0.24);
+  --sp-accent: #00bf8a;
+  --sp-btn-primary-bg: #111111;
+  --sp-btn-primary-text: #ffffff;
+  --sp-btn-outline-hover-bg: rgba(0, 0, 0, 0.06);
+  --sp-btn-outline-hover-border: rgba(0, 0, 0, 0.4);
+  --sp-switch-track-off: rgba(0, 0, 0, 0.14);
+  --sp-switch-thumb: #555555;
+  --sp-switch-thumb-checked: #ffffff;
   --sp-radius-lg: 16px;
   --sp-radius-md: 10px;
   --sp-radius-sm: 6px;
-  --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.15);
   --sp-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-bg: #000000;
+    --sp-bg-raised: #0d0d0d;
+    --sp-text: #f5f5f5;
+    --sp-text-dim: #c8c6c1;
+    --sp-text-faint: #8c8c8c;
+    --sp-border: rgba(255, 255, 255, 0.14);
+    --sp-border-strong: rgba(255, 255, 255, 0.28);
+    --sp-accent: #00f8b9;
+    --sp-btn-primary-bg: #f5f5f0;
+    --sp-btn-primary-text: #111111;
+    --sp-btn-outline-hover-bg: rgba(255, 255, 255, 0.06);
+    --sp-btn-outline-hover-border: rgba(255, 255, 255, 0.4);
+    --sp-switch-track-off: rgba(255, 255, 255, 0.16);
+    --sp-switch-thumb: #f5f5f5;
+    --sp-switch-thumb-checked: #08110d;
+    --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  }
 }
 
 .sp-visually-hidden {
@@ -122,8 +149,8 @@ body.sp-lock-scroll {
   border: 1px solid var(--sp-border-strong);
 }
 .sp-btn-outline:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: var(--sp-btn-outline-hover-bg);
+  border-color: var(--sp-btn-outline-hover-border);
 }
 
 .sp-btn-primary {
@@ -132,7 +159,7 @@ body.sp-lock-scroll {
   border: 1px solid var(--sp-btn-primary-bg);
 }
 .sp-btn-primary:hover {
-  background: #ffffff;
+  opacity: 0.88;
 }
 
 .sp-btn-block {
@@ -341,7 +368,7 @@ body.sp-lock-scroll {
 .sp-switch-track {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--sp-switch-track-off);
   border: 1px solid var(--sp-border-strong);
   border-radius: 999px;
   transition: background 0.18s var(--sp-ease), border-color 0.18s var(--sp-ease);
@@ -352,7 +379,7 @@ body.sp-lock-scroll {
   left: 2px;
   width: 18px;
   height: 18px;
-  background: #f5f5f5;
+  background: var(--sp-switch-thumb);
   border-radius: 50%;
   transition: transform 0.18s var(--sp-ease);
 }
@@ -362,7 +389,7 @@ body.sp-lock-scroll {
 }
 .sp-switch input:checked ~ .sp-switch-thumb {
   transform: translateX(18px);
-  background: #08110d;
+  background: var(--sp-switch-thumb-checked);
 }
 .sp-switch input:disabled ~ .sp-switch-track {
   background: rgba(0, 248, 185, 0.35);
