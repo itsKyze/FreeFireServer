@@ -37,6 +37,23 @@ function renderLegalLayout({
   return `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
+  <script>
+    (function () {
+      var S = ["en","zh","ja","ko","de","fr","ru","es","pt-br","it","tr","ar"];
+      function norm(r){ if(!r) return ""; r=String(r).toLowerCase().trim();
+        if(r==="zh-cn"||r==="zh-hans"||r==="zh_cn") return "zh";
+        if(r==="pt"||r==="pt-pt"||r==="pt_br") return "pt-br"; return r; }
+      var loc = "";
+      var seg = norm((location.pathname||"/").toLowerCase().split("/")[1]||"");
+      if (S.indexOf(seg)!==-1) loc = seg;
+      if (!loc){ try{ var q=norm(new URLSearchParams(location.search).get("lang")||""); if(S.indexOf(q)!==-1) loc=q; }catch(e){} }
+      if (!loc){ try{ var sv=norm(localStorage.getItem("euxiss_lang")||""); if(S.indexOf(sv)!==-1) loc=sv; }catch(e){} }
+      if (!loc) loc = "en";
+      var h = document.documentElement;
+      h.setAttribute("lang", loc==="pt-br" ? "pt-BR" : loc);
+      h.setAttribute("dir", loc==="ar" ? "rtl" : "ltr");
+    })();
+  </script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa">
@@ -1702,6 +1719,7 @@ function renderLegalLayout({
     })();
   </script>
 
+  <script src="/static/legal-i18n.js"></script>
   <script src="/static/site-prefs.js"></script>
   <script src="/static/cookie-consent.js"></script>
 </body>

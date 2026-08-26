@@ -125,7 +125,8 @@ module.exports = function registerFrontendRoutes(app) {
         req.path === "/" ||
         req.path === "/index.html" ||
         req.path === "/download" ||
-        req.path === "/download.html"
+        req.path === "/download.html" ||
+        EUXISS_LOCALE_RE.test(req.path)
       ) {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
       }
@@ -245,6 +246,9 @@ module.exports = function registerFrontendRoutes(app) {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
   });
   app.get("/download/download.html", (req, res) => {
+    res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+  });
+  app.get(/^\/download\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i, (req, res) => {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
   });
   app.get("/dash", (req, res) => {
