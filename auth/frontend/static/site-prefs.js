@@ -203,7 +203,9 @@
       '<p class="sp-banner-desc" id="sp-banner-desc">' +
       'We use cookies to deliver and improve our services, analyze site usage, and if you agree, ' +
       'to customize or personalize your experience and market our services to you. ' +
-      'You can read our <a href="' + COOKIE_POLICY_URL + '" class="sp-link" id="sp-policy-link">Cookie Policy</a> here.' +
+      'You can read our <a href="' + COOKIE_POLICY_URL + '" class="sp-link" id="sp-policy-link">Cookie Policy</a>, ' +
+      '<a href="' + PRIVACY_POLICY_URL + '" class="sp-link">Privacy Policy</a>, and ' +
+      '<a href="' + TERMS_URL + '" class="sp-link">Terms of Service</a>.' +
       '</p>' +
       '<button type="button" class="sp-btn sp-btn-outline sp-btn-block sp-banner-customize" id="sp-customize-btn">Customize Cookie Settings</button>' +
       '<div class="sp-banner-actions">' +
