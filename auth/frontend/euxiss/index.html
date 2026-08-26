@@ -13101,5 +13101,48 @@ html.home-campaign-banner-dismissed .home-campaign-banner {
       })();
     </script>
     <script src="/static/site-prefs.js"></script>
+    <script>
+      // ── Headroom: condense navbar on scroll, hide on rapid scroll-down ──
+      (() => {
+        const chrome = document.querySelector(".site-chrome");
+        if (!chrome) return;
+        let lastY = window.scrollY;
+        let ticking = false;
+        const CONDENSE_AT = 80;   // px before pill shape kicks in
+        const HIDE_DELTA  = 80;   // px scrolled down before hiding
+
+        const update = () => {
+          const y = window.scrollY;
+          const delta = y - lastY;
+
+          // Condense (pill) mode
+          if (y > CONDENSE_AT) {
+            chrome.classList.add("is-condensed");
+          } else {
+            chrome.classList.remove("is-condensed");
+            chrome.classList.remove("is-hidden");
+          }
+
+          // Hide on fast scroll-down, reveal on any scroll-up
+          if (y > CONDENSE_AT) {
+            if (delta > HIDE_DELTA) {
+              chrome.classList.add("is-hidden");
+            } else if (delta < 0) {
+              chrome.classList.remove("is-hidden");
+            }
+          }
+
+          lastY = y;
+          ticking = false;
+        };
+
+        window.addEventListener("scroll", () => {
+          if (!ticking) {
+            requestAnimationFrame(update);
+            ticking = true;
+          }
+        }, { passive: true });
+      })();
+    </script>
   </body>
 </html>
