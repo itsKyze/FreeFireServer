@@ -324,7 +324,98 @@ const HTML = `<!doctype html>
       justify-content: space-between;
       gap: 16px;
     }
-    .pref-callout p { margin: 0; font-size: 13.5px; }
+    code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--paper-warm);
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+    .site-footer {
+      background: var(--paper-warm);
+      border-top: 1px solid var(--line);
+      padding: 60px 0 40px;
+      margin-top: 0;
+      color: var(--ink-soft);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .site-footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 32px;
+    }
+    .site-footer-brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+    }
+    .site-footer-brand-title span {
+      color: var(--coral);
+    }
+    .site-footer-brand-desc {
+      font-size: 12px;
+      color: var(--ink-mute);
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+    .site-footer-col h5 {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .site-footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .site-footer-links a {
+      font-size: 13px;
+      color: var(--ink-mute);
+      text-decoration: none;
+      transition: color 0.16s ease;
+    }
+    .site-footer-links a:hover {
+      color: var(--coral);
+      text-decoration: none;
+    }
+    .site-footer-bottom {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .site-footer-bottom p {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin: 0;
+    }
+    .site-footer-bottom a {
+      font-size: 12px;
+      color: var(--coral);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .site-footer-bottom a:hover {
+      text-decoration: underline;
+    }
     .footer-bar {
       margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
@@ -516,51 +607,51 @@ const HTML = `<!doctype html>
     </div>
   </main>
 
-  <footer style="background:#0d0d0d;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 40px;margin-top:0;">
-    <div style="max-width:900px;margin:0 auto;padding:0 24px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:32px;">
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-grid">
 
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
             <img src="/assets/branding/logo.png" alt="EUXISS" style="height:28px;width:auto;" />
-            <span style="font-weight:800;font-size:13px;letter-spacing:0.18em;color:#f2f5f7;">EUXISS <span style="color:#00f8b9;">SERVER</span></span>
+            <span class="site-footer-brand-title">EUXISS <span>SERVER</span></span>
           </div>
-          <p style="font-size:12px;opacity:.55;line-height:1.7;color:#c3ccd4;">Official portal for the EUXISS Free Fire private server.</p>
+          <p class="site-footer-brand-desc">Official portal for the EUXISS Free Fire private server.</p>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Portals</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="https://euxiss.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Home</a></li>
-            <li><a href="https://download.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Download APK</a></li>
-            <li><a href="https://auth.11-eleven.xyz/keys" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Access Keys</a></li>
-            <li><a href="https://auth.11-eleven.xyz/login" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Sign In</a></li>
-            <li><a href="https://auth.11-eleven.xyz/register" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Register</a></li>
+        <div class="site-footer-col">
+          <h5>Portals</h5>
+          <ul class="site-footer-links">
+            <li><a href="https://euxiss.11-eleven.xyz" target="_blank" rel="noopener">Home</a></li>
+            <li><a href="https://download.11-eleven.xyz">Download APK</a></li>
+            <li><a href="https://auth.11-eleven.xyz/keys">Access Keys</a></li>
+            <li><a href="https://auth.11-eleven.xyz/login">Sign In</a></li>
+            <li><a href="https://auth.11-eleven.xyz/register">Register</a></li>
           </ul>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Community</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="https://discord.gg/sxV9EzhMse" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Discord</a></li>
-            <li><a href="https://euxiss.11-eleven.xyz/#faq" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">FAQ &amp; Help</a></li>
+        <div class="site-footer-col">
+          <h5>Community</h5>
+          <ul class="site-footer-links">
+            <li><a href="https://discord.gg/sxV9EzhMse" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="https://euxiss.11-eleven.xyz/#faq">FAQ &amp; Help</a></li>
           </ul>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Legal</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="/privacy" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Privacy Policy</a></li>
-            <li><a href="/terms" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Terms of Service</a></li>
-            <li><a href="/privacy/cookies" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Cookie Policy</a></li>
-            <li><a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;cursor:pointer;">Privacy Choices</a></li>
+        <div class="site-footer-col">
+          <h5>Legal</h5>
+          <ul class="site-footer-links">
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy/cookies">Cookie Policy</a></li>
+            <li><a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" style="cursor:pointer;">Privacy Choices</a></li>
           </ul>
         </div>
 
       </div>
-      <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <p style="font-size:11.5px;opacity:.35;margin:0;color:#8b96a0;">Independent community project — not affiliated with Garena or Free Fire.</p>
-        <a href="/login" style="font-size:12px;opacity:.55;color:#00f8b9;text-decoration:none;">← Return to Login</a>
+      <div class="site-footer-bottom">
+        <p>Independent community project — not affiliated with Garena or Free Fire.</p>
+        <a href="/login">← Return to Login</a>
       </div>
     </div>
   </footer>

@@ -325,11 +325,129 @@ const HTML = `<!doctype html>
       gap: 16px;
     }
     .pref-callout p { margin: 0; font-size: 13.5px; }
-    .footer-bar {
-      margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+    code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--paper-warm);
+      color: var(--ink);
+      border: 1px solid var(--line);
     }
-    .footer-links { display: flex; gap: 14px; font-size: 13px; }
+    .cookie-table-wrap {
+      overflow-x: auto;
+      margin: 18px 0 22px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bone);
+    }
+    .cookie-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    .cookie-table thead {
+      background: var(--paper-warm);
+      border-bottom: 1px solid var(--line);
+    }
+    .cookie-table th {
+      padding: 12px 14px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .cookie-table td {
+      padding: 12px 14px;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    .cookie-table tr:last-child td {
+      border-bottom: none;
+    }
+    .site-footer {
+      background: var(--paper-warm);
+      border-top: 1px solid var(--line);
+      padding: 60px 0 40px;
+      margin-top: 0;
+      color: var(--ink-soft);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .site-footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .site-footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 32px;
+    }
+    .site-footer-brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: var(--ink);
+    }
+    .site-footer-brand-title span {
+      color: var(--coral);
+    }
+    .site-footer-brand-desc {
+      font-size: 12px;
+      color: var(--ink-mute);
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+    .site-footer-col h5 {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+    .site-footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .site-footer-links a {
+      font-size: 13px;
+      color: var(--ink-mute);
+      text-decoration: none;
+      transition: color 0.16s ease;
+    }
+    .site-footer-links a:hover {
+      color: var(--coral);
+      text-decoration: none;
+    }
+    .site-footer-bottom {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .site-footer-bottom p {
+      font-size: 11.5px;
+      color: var(--ink-faint);
+      margin: 0;
+    }
+    .site-footer-bottom a {
+      font-size: 12px;
+      color: var(--coral);
+      text-decoration: none;
+      font-weight: 600;
+    }
     .back-btn {
       display: inline-flex;
       align-items: center;
@@ -475,38 +593,38 @@ const HTML = `<!doctype html>
 
       <h2>3. Necessary Cookies</h2>
       <p>These cookies are always active because the site cannot function properly without them. They cannot be disabled through the cookie preferences panel.</p>
-      <div style="overflow-x:auto; margin: 16px 0;">
-        <table style="width:100%; border-collapse: collapse; font-size: 13px;">
+      <div class="cookie-table-wrap">
+        <table class="cookie-table">
           <thead>
-            <tr style="text-align:left; border-bottom: 1px solid var(--line);">
-              <th style="padding: 8px 10px; color: var(--ink); font-weight:700;">Cookie Name</th>
-              <th style="padding: 8px 10px; color: var(--ink); font-weight:700;">Purpose</th>
-              <th style="padding: 8px 10px; color: var(--ink); font-weight:700;">Type</th>
-              <th style="padding: 8px 10px; color: var(--ink); font-weight:700;">Provider</th>
-              <th style="padding: 8px 10px; color: var(--ink); font-weight:700;">Duration</th>
+            <tr>
+              <th>Cookie Name</th>
+              <th>Purpose</th>
+              <th>Type</th>
+              <th>Provider</th>
+              <th>Duration</th>
             </tr>
           </thead>
           <tbody>
-            <tr style="border-bottom: 1px solid var(--line);">
-              <td style="padding: 8px 10px;"><code>euxiss_session</code></td>
-              <td style="padding: 8px 10px;">Keeps you signed in and links your browser to an authenticated session.</td>
-              <td style="padding: 8px 10px;">HTTP cookie</td>
-              <td style="padding: 8px 10px;">First-party</td>
-              <td style="padding: 8px 10px;">Session</td>
-            </tr>
-            <tr style="border-bottom: 1px solid var(--line);">
-              <td style="padding: 8px 10px;"><code>cookie_consent</code></td>
-              <td style="padding: 8px 10px;">Records that you accepted cookies, used as a lightweight server-side signal.</td>
-              <td style="padding: 8px 10px;">HTTP cookie</td>
-              <td style="padding: 8px 10px;">First-party</td>
-              <td style="padding: 8px 10px;">1 year</td>
+            <tr>
+              <td><code>euxiss_session</code></td>
+              <td>Keeps you signed in and links your browser to an authenticated session.</td>
+              <td>HTTP cookie</td>
+              <td>First-party</td>
+              <td>Session</td>
             </tr>
             <tr>
-              <td style="padding: 8px 10px;"><code>site_cookie_consent</code></td>
-              <td style="padding: 8px 10px;">Stores your detailed cookie category choices (necessary / analytics / marketing) locally in your browser.</td>
-              <td style="padding: 8px 10px;">Local storage</td>
-              <td style="padding: 8px 10px;">First-party</td>
-              <td style="padding: 8px 10px;">180 days, or until changed</td>
+              <td><code>cookie_consent</code></td>
+              <td>Records that you accepted cookies, used as a lightweight server-side signal.</td>
+              <td>HTTP cookie</td>
+              <td>First-party</td>
+              <td>1 year</td>
+            </tr>
+            <tr>
+              <td><code>site_cookie_consent</code></td>
+              <td>Stores your detailed cookie category choices (necessary / analytics / marketing) locally in your browser.</td>
+              <td>Local storage</td>
+              <td>First-party</td>
+              <td>180 days, or until changed</td>
             </tr>
           </tbody>
         </table>
@@ -540,51 +658,51 @@ const HTML = `<!doctype html>
     </div>
   </main>
 
-  <footer style="background:#0d0d0d;border-top:1px solid rgba(255,255,255,0.08);padding:60px 0 40px;margin-top:0;">
-    <div style="max-width:900px;margin:0 auto;padding:0 24px;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:32px;">
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-grid">
 
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
             <img src="/assets/branding/logo.png" alt="EUXISS" style="height:28px;width:auto;" />
-            <span style="font-weight:800;font-size:13px;letter-spacing:0.18em;color:#f2f5f7;">EUXISS <span style="color:#00f8b9;">SERVER</span></span>
+            <span class="site-footer-brand-title">EUXISS <span>SERVER</span></span>
           </div>
-          <p style="font-size:12px;opacity:.55;line-height:1.7;color:#c3ccd4;">Official portal for the EUXISS Free Fire private server.</p>
+          <p class="site-footer-brand-desc">Official portal for the EUXISS Free Fire private server.</p>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Portals</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="https://euxiss.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Home</a></li>
-            <li><a href="https://download.11-eleven.xyz" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Download APK</a></li>
-            <li><a href="https://auth.11-eleven.xyz/keys" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Access Keys</a></li>
-            <li><a href="https://auth.11-eleven.xyz/login" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Sign In</a></li>
-            <li><a href="https://auth.11-eleven.xyz/register" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Register</a></li>
+        <div class="site-footer-col">
+          <h5>Portals</h5>
+          <ul class="site-footer-links">
+            <li><a href="https://euxiss.11-eleven.xyz" target="_blank" rel="noopener">Home</a></li>
+            <li><a href="https://download.11-eleven.xyz">Download APK</a></li>
+            <li><a href="https://auth.11-eleven.xyz/keys">Access Keys</a></li>
+            <li><a href="https://auth.11-eleven.xyz/login">Sign In</a></li>
+            <li><a href="https://auth.11-eleven.xyz/register">Register</a></li>
           </ul>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Community</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="https://discord.gg/sxV9EzhMse" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;" target="_blank" rel="noopener">Discord</a></li>
-            <li><a href="https://euxiss.11-eleven.xyz/#faq" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">FAQ &amp; Help</a></li>
+        <div class="site-footer-col">
+          <h5>Community</h5>
+          <ul class="site-footer-links">
+            <li><a href="https://discord.gg/sxV9EzhMse" target="_blank" rel="noopener">Discord</a></li>
+            <li><a href="https://euxiss.11-eleven.xyz/#faq">FAQ &amp; Help</a></li>
           </ul>
         </div>
 
-        <div>
-          <h5 style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.45;margin-bottom:12px;color:#f2f5f7;">Legal</h5>
-          <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;">
-            <li><a href="/privacy" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Privacy Policy</a></li>
-            <li><a href="/terms" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Terms of Service</a></li>
-            <li><a href="/privacy/cookies" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;">Cookie Policy</a></li>
-            <li><a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" style="font-size:13px;opacity:.7;text-decoration:none;color:#c3ccd4;cursor:pointer;">Privacy Choices</a></li>
+        <div class="site-footer-col">
+          <h5>Legal</h5>
+          <ul class="site-footer-links">
+            <li><a href="/privacy">Privacy Policy</a></li>
+            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy/cookies">Cookie Policy</a></li>
+            <li><a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()" style="cursor:pointer;">Privacy Choices</a></li>
           </ul>
         </div>
 
       </div>
-      <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <p style="font-size:11.5px;opacity:.35;margin:0;color:#8b96a0;">Independent community project — not affiliated with Garena or Free Fire.</p>
-        <a href="/login" style="font-size:12px;opacity:.55;color:#00f8b9;text-decoration:none;">← Return to Login</a>
+      <div class="site-footer-bottom">
+        <p>Independent community project — not affiliated with Garena or Free Fire.</p>
+        <a href="/login">← Return to Login</a>
       </div>
     </div>
   </footer>
