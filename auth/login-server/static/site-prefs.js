@@ -79,7 +79,7 @@
       targeting: !!partial.targeting,
       functional: !!partial.functional,
       performance: !!partial.performance,
-      // Backward compatibility aliases:
+      // Backward compatibility aliases
       marketing: !!partial.targeting,
       analytics: !!partial.performance,
       status: partial.status || 'custom',
@@ -110,7 +110,7 @@
   var lastFocusedEl = null;
 
   var chevronSvg = '<svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
-  var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+  var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -132,9 +132,6 @@
     return node;
   }
 
-  /* ==========================================================================
-     Banner Construction
-     ========================================================================== */
   function buildBanner() {
     var banner = el('div', {
       class: 'sp-banner',
@@ -146,67 +143,54 @@
     });
 
     banner.innerHTML =
-      '<div class="sp-banner-header">' +
-      '  <h2 class="sp-banner-title" id="sp-banner-title">Cookie Preferences</h2>' +
-      '  <button type="button" class="sp-banner-close" id="sp-banner-close" aria-label="Close">' +
-      closeSvg +
-      '  </button>' +
-      '</div>' +
+      '<h2 class="sp-banner-title" id="sp-banner-title">Cookie settings</h2>' +
       '<p class="sp-banner-desc" id="sp-banner-desc">' +
-      'Essential cookies keep the site working and stay on. Optional cookies help with performance and advertising — accept, reject, or manage them. Learn more in our ' +
-      '<a href="' + COOKIE_POLICY_URL + '" class="sp-link">Cookie Policy</a>, ' +
-      '<a href="' + PRIVACY_POLICY_URL + '" class="sp-link">Privacy Policy</a>, and ' +
-      '<a href="' + TERMS_URL + '" class="sp-link">Terms of Service</a>.' +
+      'We use cookies to deliver and improve our services, analyze site usage, and if you agree, ' +
+      'to customize or personalize your experience and market our services to you. ' +
+      'You can read our <a href="' + COOKIE_POLICY_URL + '" class="sp-link" id="sp-policy-link">Cookie Policy</a> here.' +
       '</p>' +
+      '<button type="button" class="sp-btn sp-btn-outline sp-btn-block sp-banner-customize" id="sp-customize-btn">Customize Cookie Settings</button>' +
       '<div class="sp-banner-actions">' +
-      '  <button type="button" class="sp-btn sp-btn-dark sp-btn-block" id="sp-customize-btn">Customize Cookie Settings</button>' +
-      '  <div class="sp-banner-btn-row">' +
-      '    <button type="button" class="sp-btn sp-btn-dark" id="sp-banner-reject">Reject All</button>' +
-      '    <button type="button" class="sp-btn sp-btn-light" id="sp-banner-accept">Accept all</button>' +
-      '  </div>' +
+      '<button type="button" class="sp-btn sp-btn-outline" id="sp-reject-btn">Reject All Cookies</button>' +
+      '<button type="button" class="sp-btn sp-btn-primary" id="sp-accept-btn">Accept All Cookies</button>' +
       '</div>';
 
     return banner;
   }
 
-  /* ==========================================================================
-     Modal Category Accordion
-     ========================================================================== */
-  function categoryAccordionItem(opts) {
+  function categoryBlock(opts) {
     var rightControl = '';
-    if (opts.alwaysActive) {
-      rightControl = '<span class="sp-status-always">Always Active</span>';
+    if (opts.locked) {
+      rightControl = '<span class="sp-category-status">Always Active</span>';
     } else {
-      var checkedAttr = opts.checked ? ' checked' : '';
+      var checked = opts.checked ? ' checked' : '';
       rightControl =
         '<label class="sp-switch" aria-label="' + opts.name + '">' +
-        '<input type="checkbox" data-category-toggle="' + opts.key + '"' + checkedAttr + '>' +
+        '<input type="checkbox" data-category-toggle="' + opts.key + '"' + checked + '>' +
         '<span class="sp-switch-track"></span>' +
         '<span class="sp-switch-thumb"></span>' +
         '</label>';
     }
 
     return (
-      '<div class="sp-accordion-item" data-category="' + opts.key + '">' +
-      '  <div class="sp-accordion-head">' +
-      '    <button type="button" class="sp-accordion-trigger" aria-expanded="false">' +
+      '<div class="sp-category" data-category="' + opts.key + '">' +
+      '  <div class="sp-category-head">' +
+      '    <div class="sp-category-title-wrap">' +
       chevronSvg +
-      '      <span class="sp-accordion-name">' + opts.name + '</span>' +
-      '    </button>' +
-      '    <div class="sp-accordion-right">' +
-      rightControl +
+      '      <div>' +
+      '        <h3 class="sp-category-name">' + opts.name + '</h3>' +
+      (opts.status ? '<span class="sp-category-status">' + opts.status + '</span>' : '') +
+      '      </div>' +
       '    </div>' +
+      rightControl +
       '  </div>' +
-      '  <div class="sp-accordion-content">' +
-      '    <p class="sp-accordion-desc">' + opts.desc + '</p>' +
+      '  <div class="sp-category-content">' +
+      '    <p class="sp-category-desc">' + opts.desc + '</p>' +
       '  </div>' +
       '</div>'
     );
   }
 
-  /* ==========================================================================
-     Modal Construction
-     ========================================================================== */
   function buildModal(current) {
     var modal = el('div', {
       class: 'sp-modal',
@@ -222,64 +206,56 @@
 
     modal.innerHTML =
       '<div class="sp-modal-header">' +
-      '  <h2 class="sp-modal-title" id="sp-modal-title">Cookie Preferences</h2>' +
-      '  <button type="button" class="sp-modal-close" id="sp-modal-close" aria-label="Close">' +
+      '<h2 class="sp-modal-title" id="sp-modal-title">Cookie settings</h2>' +
+      '<button type="button" class="sp-modal-close" id="sp-modal-close" aria-label="Close cookie preferences">' +
       closeSvg +
-      '  </button>' +
+      '</button>' +
       '</div>' +
       '<div class="sp-modal-body">' +
-      '  <p class="sp-modal-intro">' +
-      'We use cookies and similar technologies to provide our services, measure performance, and support advertising. Essential cookies are required for the site to work and cannot be turned off. You can allow or reject optional cookies below. Learn more in our ' +
-      '<a href="' + COOKIE_POLICY_URL + '" class="sp-link">Cookie Policy</a>, ' +
-      '<a href="' + PRIVACY_POLICY_URL + '" class="sp-link">Privacy Policy</a>, and ' +
-      '<a href="' + TERMS_URL + '" class="sp-link">Terms of Service</a>.' +
-      '  </p>' +
-      '  <div class="sp-accordion-list">' +
-      categoryAccordionItem({
+      '<p class="sp-modal-intro">Choose which cookies we\'re allowed to use. Necessary cookies are always on because the site can\'t function without them. Learn more in our <a href="' + COOKIE_POLICY_URL + '" class="sp-link">Cookie Policy</a>, <a href="' + PRIVACY_POLICY_URL + '" class="sp-link">Privacy Policy</a>, and <a href="' + TERMS_URL + '" class="sp-link">Terms of Service</a>.</p>' +
+      categoryBlock({
         key: 'necessary',
         name: 'Strictly Necessary Cookies',
-        alwaysActive: true,
         desc: 'These cookies are necessary for the website to function and cannot be switched off in our systems. They are usually only set in response to actions made by you which amount to a request for services, such as setting your privacy preferences, logging in or filling in forms. You can set your browser to block or alert you about these cookies, but some parts of the site will not then work. These cookies do not store any personally identifiable information.',
+        locked: true,
       }) +
-      categoryAccordionItem({
+      categoryBlock({
         key: 'targeting',
         name: 'Targeting Cookies',
-        checked: targetingOn,
+        status: 'Optional',
         desc: 'These cookies may be set through our site by our advertising partners. They may be used by those companies to build a profile of your interests and show you relevant adverts on other sites. They do not store directly personal information, but are based on uniquely identifying your browser and internet device. If you do not allow these cookies, you will experience less targeted advertising.',
+        locked: false,
+        checked: targetingOn,
       }) +
-      categoryAccordionItem({
+      categoryBlock({
         key: 'functional',
         name: 'Functional Cookies',
-        checked: functionalOn,
+        status: 'Optional',
         desc: 'These cookies enable the website to provide enhanced functionality and personalisation. They may be set by us or by third party providers whose services we have added to our pages. If you do not allow these cookies then some or all of these services may not function properly.',
+        locked: false,
+        checked: functionalOn,
       }) +
-      categoryAccordionItem({
+      categoryBlock({
         key: 'performance',
         name: 'Performance Cookies',
-        checked: performanceOn,
+        status: 'Optional',
         desc: 'These cookies allow us to count visits and traffic sources so we can measure and improve the performance of our site. They help us to know which pages are the most and least popular and see how visitors move around the site. All information these cookies collect is aggregated and therefore anonymous. If you do not allow these cookies we will not know when you have visited our site, and will not be able to monitor its performance.',
+        locked: false,
+        checked: performanceOn,
       }) +
-      '  </div>' +
       '</div>' +
       '<div class="sp-modal-footer">' +
-      '  <div class="sp-footer-left">' +
-      '    <button type="button" class="sp-btn sp-btn-dark" id="sp-modal-reject">Reject All</button>' +
-      '    <button type="button" class="sp-btn sp-btn-dark" id="sp-modal-accept">Accept all</button>' +
-      '  </div>' +
-      '  <div class="sp-footer-right">' +
-      '    <button type="button" class="sp-btn sp-btn-light" id="sp-modal-save">Save preferences</button>' +
-      '  </div>' +
+      '<button type="button" class="sp-btn sp-btn-outline" id="sp-modal-reject">Reject All</button>' +
+      '<button type="button" class="sp-btn sp-btn-primary" id="sp-modal-save">Save Preferences</button>' +
       '</div>';
 
-    // Attach Accordion Toggle Click Handlers
-    var triggers = modal.querySelectorAll('.sp-accordion-trigger');
-    triggers.forEach(function (trigger) {
-      trigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var item = trigger.closest('.sp-accordion-item');
-        if (item) {
-          var isExpanded = item.classList.toggle('sp-expanded');
-          trigger.setAttribute('aria-expanded', String(isExpanded));
+    // Accordion expand/collapse
+    var wraps = modal.querySelectorAll('.sp-category-title-wrap');
+    wraps.forEach(function (wrap) {
+      wrap.addEventListener('click', function () {
+        var cat = wrap.closest('.sp-category');
+        if (cat) {
+          cat.classList.toggle('sp-expanded');
         }
       });
     });
@@ -325,17 +301,14 @@
     document.body.appendChild(banner);
     els.banner = banner;
 
-    banner.querySelector('#sp-banner-close').addEventListener('click', function () {
-      hideBanner();
+    banner.querySelector('#sp-accept-btn').addEventListener('click', function () {
+      CookieConsent.acceptAll();
+    });
+    banner.querySelector('#sp-reject-btn').addEventListener('click', function () {
+      CookieConsent.rejectAll();
     });
     banner.querySelector('#sp-customize-btn').addEventListener('click', function () {
       CookieConsent.openPreferences();
-    });
-    banner.querySelector('#sp-banner-reject').addEventListener('click', function () {
-      CookieConsent.rejectAll();
-    });
-    banner.querySelector('#sp-banner-accept').addEventListener('click', function () {
-      CookieConsent.acceptAll();
     });
 
     window.requestAnimationFrame(function () {
@@ -352,7 +325,7 @@
     els.banner = null;
     window.setTimeout(function () {
       if (banner.parentNode) banner.parentNode.removeChild(banner);
-    }, 300);
+    }, 320);
   }
 
   function onModalKeydown(evt) {
@@ -381,9 +354,6 @@
     modal.querySelector('#sp-modal-close').addEventListener('click', closeModal);
     modal.querySelector('#sp-modal-reject').addEventListener('click', function () {
       CookieConsent.rejectAll();
-    });
-    modal.querySelector('#sp-modal-accept').addEventListener('click', function () {
-      CookieConsent.acceptAll();
     });
     modal.querySelector('#sp-modal-save').addEventListener('click', function () {
       var targetingInput = modal.querySelector('[data-category-toggle="targeting"]');
@@ -425,7 +395,7 @@
     window.setTimeout(function () {
       if (modal.parentNode) modal.parentNode.removeChild(modal);
       if (backdrop && backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
-    }, 250);
+    }, 260);
 
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
       lastFocusedEl.focus();

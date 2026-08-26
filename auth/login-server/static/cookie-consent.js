@@ -3,15 +3,27 @@
  * Site Privacy & Cookie Settings
  * ----------------------------------------------------------------------
  * Resilient to Brave Shields, adblockers, and strict privacy modes.
+ *
+ * Public API (window.CookieConsent / window.SitePreferences):
+ *   .openPreferences()   -> open the customize modal
+ *   .acceptAll()         -> accept all categories
+ *   .rejectAll()         -> reject all optional categories
+ *   .savePreferences(p)  -> save a specific choice
+ *   .getConsent()        -> current stored consent object, or null
+ *   .hasConsent(cat)     -> boolean for category
+ *   .resetConsent()      -> clears consent + re-shows banner
  */
 (function () {
   'use strict';
 
   var STORAGE_KEY = 'site_cookie_consent';
-  var CONSENT_VERSION = '1.0';
+  var CONSENT_VERSION = '2.0';
   var EXPIRY_DAYS = 180;
   var EXPIRY_MS = EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+
   var COOKIE_POLICY_URL = '/privacy/cookies';
+  var PRIVACY_POLICY_URL = '/privacy';
+  var TERMS_URL = '/terms';
 
   var _memoryConsent = null;
 
@@ -64,9 +76,13 @@
     var record = {
       version: CONSENT_VERSION,
       necessary: true,
-      analytics: !!partial.analytics,
-      marketing: !!partial.marketing,
-      status: partial.status,
+      targeting: !!partial.targeting,
+      functional: !!partial.functional,
+      performance: !!partial.performance,
+      // Backward compatibility aliases
+      marketing: !!partial.targeting,
+      analytics: !!partial.performance,
+      status: partial.status || 'custom',
       updatedAt: new Date().toISOString(),
     };
     storageSet(STORAGE_KEY, JSON.stringify(record));
@@ -92,6 +108,9 @@
   };
 
   var lastFocusedEl = null;
+
+  var chevronSvg = '<svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+  var closeSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
 
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
@@ -140,23 +159,34 @@
   }
 
   function categoryBlock(opts) {
-    var disabled = opts.locked ? ' disabled' : '';
-    var checked = opts.checked ? ' checked' : '';
+    var rightControl = '';
+    if (opts.locked) {
+      rightControl = '<span class="sp-category-status">Always Active</span>';
+    } else {
+      var checked = opts.checked ? ' checked' : '';
+      rightControl =
+        '<label class="sp-switch" aria-label="' + opts.name + '">' +
+        '<input type="checkbox" data-category-toggle="' + opts.key + '"' + checked + '>' +
+        '<span class="sp-switch-track"></span>' +
+        '<span class="sp-switch-thumb"></span>' +
+        '</label>';
+    }
+
     return (
       '<div class="sp-category" data-category="' + opts.key + '">' +
-      '<div class="sp-category-head">' +
-      '<div>' +
-      '<h3 class="sp-category-name">' + opts.name + '</h3>' +
-      '<span class="sp-category-status">' + opts.status + '</span>' +
-      '</div>' +
-      '<label class="sp-switch">' +
-      '<input type="checkbox" data-category-toggle="' + opts.key + '"' + disabled + checked +
-      ' aria-label="' + opts.name + '">' +
-      '<span class="sp-switch-track"></span>' +
-      '<span class="sp-switch-thumb"></span>' +
-      '</label>' +
-      '</div>' +
-      '<p class="sp-category-desc">' + opts.desc + '</p>' +
+      '  <div class="sp-category-head">' +
+      '    <div class="sp-category-title-wrap">' +
+      chevronSvg +
+      '      <div>' +
+      '        <h3 class="sp-category-name">' + opts.name + '</h3>' +
+      (opts.status ? '<span class="sp-category-status">' + opts.status + '</span>' : '') +
+      '      </div>' +
+      '    </div>' +
+      rightControl +
+      '  </div>' +
+      '  <div class="sp-category-content">' +
+      '    <p class="sp-category-desc">' + opts.desc + '</p>' +
+      '  </div>' +
       '</div>'
     );
   }
@@ -170,47 +200,65 @@
       id: 'sp-modal',
     });
 
-    var analyticsOn = current ? !!current.analytics : false;
-    var marketingOn = current ? !!current.marketing : false;
+    var targetingOn = current ? (current.targeting !== undefined ? !!current.targeting : !!current.marketing) : false;
+    var functionalOn = current ? !!current.functional : false;
+    var performanceOn = current ? (current.performance !== undefined ? !!current.performance : !!current.analytics) : false;
 
     modal.innerHTML =
       '<div class="sp-modal-header">' +
       '<h2 class="sp-modal-title" id="sp-modal-title">Cookie settings</h2>' +
       '<button type="button" class="sp-modal-close" id="sp-modal-close" aria-label="Close cookie preferences">' +
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>' +
+      closeSvg +
       '</button>' +
       '</div>' +
       '<div class="sp-modal-body">' +
-      '<p class="sp-modal-intro">Choose which cookies we\'re allowed to use. Necessary cookies are always on because the site can\'t function without them. You can change these choices at any time.</p>' +
+      '<p class="sp-modal-intro">Choose which cookies we\'re allowed to use. Necessary cookies are always on because the site can\'t function without them. Learn more in our <a href="' + COOKIE_POLICY_URL + '" class="sp-link">Cookie Policy</a>, <a href="' + PRIVACY_POLICY_URL + '" class="sp-link">Privacy Policy</a>, and <a href="' + TERMS_URL + '" class="sp-link">Terms of Service</a>.</p>' +
       categoryBlock({
         key: 'necessary',
-        name: 'Necessary Cookies',
-        status: 'Always Active',
-        desc: 'These cookies are required for essential functionality such as authentication, security, sessions, and basic site preferences.',
+        name: 'Strictly Necessary Cookies',
+        desc: 'These cookies are necessary for the website to function and cannot be switched off in our systems. They are usually only set in response to actions made by you which amount to a request for services, such as setting your privacy preferences, logging in or filling in forms. You can set your browser to block or alert you about these cookies, but some parts of the site will not then work. These cookies do not store any personally identifiable information.',
         locked: true,
-        checked: true,
       }) +
       categoryBlock({
-        key: 'analytics',
-        name: 'Analytics Cookies',
+        key: 'targeting',
+        name: 'Targeting Cookies',
         status: 'Optional',
-        desc: 'These cookies help us understand website usage, traffic, performance, and how users interact with the service.',
+        desc: 'These cookies may be set through our site by our advertising partners. They may be used by those companies to build a profile of your interests and show you relevant adverts on other sites. They do not store directly personal information, but are based on uniquely identifying your browser and internet device. If you do not allow these cookies, you will experience less targeted advertising.',
         locked: false,
-        checked: analyticsOn,
+        checked: targetingOn,
       }) +
       categoryBlock({
-        key: 'marketing',
-        name: 'Marketing Cookies',
+        key: 'functional',
+        name: 'Functional Cookies',
         status: 'Optional',
-        desc: 'These cookies may be used to measure marketing campaigns, understand campaign performance, and provide more relevant marketing experiences.',
+        desc: 'These cookies enable the website to provide enhanced functionality and personalisation. They may be set by us or by third party providers whose services we have added to our pages. If you do not allow these cookies then some or all of these services may not function properly.',
         locked: false,
-        checked: marketingOn,
+        checked: functionalOn,
+      }) +
+      categoryBlock({
+        key: 'performance',
+        name: 'Performance Cookies',
+        status: 'Optional',
+        desc: 'These cookies allow us to count visits and traffic sources so we can measure and improve the performance of our site. They help us to know which pages are the most and least popular and see how visitors move around the site. All information these cookies collect is aggregated and therefore anonymous. If you do not allow these cookies we will not know when you have visited our site, and will not be able to monitor its performance.',
+        locked: false,
+        checked: performanceOn,
       }) +
       '</div>' +
       '<div class="sp-modal-footer">' +
       '<button type="button" class="sp-btn sp-btn-outline" id="sp-modal-reject">Reject All</button>' +
       '<button type="button" class="sp-btn sp-btn-primary" id="sp-modal-save">Save Preferences</button>' +
       '</div>';
+
+    // Accordion expand/collapse
+    var wraps = modal.querySelectorAll('.sp-category-title-wrap');
+    wraps.forEach(function (wrap) {
+      wrap.addEventListener('click', function () {
+        var cat = wrap.closest('.sp-category');
+        if (cat) {
+          cat.classList.toggle('sp-expanded');
+        }
+      });
+    });
 
     return modal;
   }
@@ -308,11 +356,13 @@
       CookieConsent.rejectAll();
     });
     modal.querySelector('#sp-modal-save').addEventListener('click', function () {
-      var analyticsInput = modal.querySelector('[data-category-toggle="analytics"]');
-      var marketingInput = modal.querySelector('[data-category-toggle="marketing"]');
+      var targetingInput = modal.querySelector('[data-category-toggle="targeting"]');
+      var functionalInput = modal.querySelector('[data-category-toggle="functional"]');
+      var performanceInput = modal.querySelector('[data-category-toggle="performance"]');
       CookieConsent.savePreferences({
-        analytics: analyticsInput ? analyticsInput.checked : false,
-        marketing: marketingInput ? marketingInput.checked : false,
+        targeting: targetingInput ? targetingInput.checked : false,
+        functional: functionalInput ? functionalInput.checked : false,
+        performance: performanceInput ? performanceInput.checked : false,
       });
     });
 
@@ -363,7 +413,7 @@
     },
 
     acceptAll: function () {
-      var record = writeConsent({ analytics: true, marketing: true, status: 'accepted' });
+      var record = writeConsent({ targeting: true, functional: true, performance: true, status: 'accepted' });
       hideBanner();
       closeModal();
       notifyAndSync(record);
@@ -371,7 +421,7 @@
     },
 
     rejectAll: function () {
-      var record = writeConsent({ analytics: false, marketing: false, status: 'rejected' });
+      var record = writeConsent({ targeting: false, functional: false, performance: false, status: 'rejected' });
       hideBanner();
       closeModal();
       notifyAndSync(record);
@@ -381,8 +431,9 @@
     savePreferences: function (prefs) {
       prefs = prefs || {};
       var record = writeConsent({
-        analytics: !!prefs.analytics,
-        marketing: !!prefs.marketing,
+        targeting: !!prefs.targeting,
+        functional: !!prefs.functional,
+        performance: !!prefs.performance,
         status: 'custom',
       });
       hideBanner();
