@@ -176,7 +176,7 @@ function renderLegalLayout({
       min-height: 100vh;
       background-color: var(--bg-base);
       color: var(--text-muted);
-      font-family: 'Albert Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Albert Sans', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', 'Dotum', 'Noto Sans JP', 'Meiryo', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       font-size: 15.5px;
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
@@ -185,9 +185,39 @@ function renderLegalLayout({
     }
 
     /* ── Language-specific font overrides ── */
-    html[lang="ko"] body, html[lang="ko"] * { font-family: 'Noto Sans KR', 'Albert Sans', sans-serif; }
-    html[lang="ja"] body, html[lang="ja"] * { font-family: 'Noto Sans JP', 'Albert Sans', sans-serif; }
-    html[lang="zh"] body, html[lang="zh"] * { font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Albert Sans', sans-serif; }
+    :lang(ko), html[lang="ko"], html[lang="ko"] body, html[lang="ko"] * {
+      font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', 'Dotum', 'Albert Sans', sans-serif !important;
+    }
+    :lang(ja), html[lang="ja"], html[lang="ja"] body, html[lang="ja"] * {
+      font-family: 'Noto Sans JP', 'Meiryo', 'Hiragino Sans', 'Albert Sans', sans-serif !important;
+    }
+    :lang(zh), html[lang="zh"], html[lang="zh"] body, html[lang="zh"] * {
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'SimHei', 'Albert Sans', sans-serif !important;
+    }
+
+    /* ── Universal Dropdown / Menu Font Guarantee (Prevents Korean Tofu Boxes) ── */
+    .locale-menu,
+    .locale-menu *,
+    .locale-menu-item,
+    .locale-menu-label,
+    .locale-menu-code {
+      font-family: 'Albert Sans', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', 'NanumGothic', 'Dotum', 'Noto Sans JP', 'Meiryo', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }
+
+    /* ── Navbar RTL Protection: Keep Logo on Left & Nav/Actions on Right in Arabic ── */
+    html[dir="rtl"] .topbar,
+    html[dir="rtl"] .topbar-nav,
+    html[dir="rtl"] .topbar-brand,
+    html[dir="rtl"] .legal-nav-strip,
+    html[dir="rtl"] .legal-nav-inner {
+      direction: ltr !important;
+    }
+    html[dir="rtl"] .locale-menu {
+      direction: ltr !important;
+      text-align: left !important;
+      right: 0 !important;
+      left: auto !important;
+    }
 
     /* ── Ambient Background Lighting ── */
     .bg-mesh {
