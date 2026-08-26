@@ -70,16 +70,22 @@
   }
 
   function storageGet(key) {
-    try {
-      var v = window.localStorage.getItem(key);
-      if (v !== null) return v;
-    } catch (e) {}
+    // The consent cookie is scoped to the root domain (see getRootDomain), so it
+    // is shared across every subdomain — whereas localStorage/sessionStorage are
+    // per-origin and diverge between subdomains. Read the shared cookie FIRST so a
+    // choice made on one subdomain (e.g. "Reject All" on euxiss.*) is honoured on
+    // the others (download.*), and self-heal any stale per-origin copy left behind.
     try {
       var cookieVal = getCookie(key);
       if (cookieVal !== null) {
         try { window.localStorage.setItem(key, cookieVal); } catch (e) {}
+        try { window.sessionStorage.setItem(key, cookieVal); } catch (e) {}
         return cookieVal;
       }
+    } catch (e) {}
+    try {
+      var v = window.localStorage.getItem(key);
+      if (v !== null) return v;
     } catch (e) {}
     try {
       var v2 = window.sessionStorage.getItem(key);
