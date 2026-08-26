@@ -662,18 +662,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        color: var(--ink);
+        color: var(--ink-mute, #8c8c8c);
         transition: color 0.16s ease;
       }
 
-      .locale-trigger-icon:before {
-        font-family: Remix Icon;
-        content: "";
-        font-style: normal;
-        font-weight: 400;
-        font-size: 18px;
-        line-height: 1;
-        -webkit-font-smoothing: antialiased;
+      .locale-trigger-icon svg {
+        display: block;
       }
 
       .locale-trigger-iconic {
@@ -683,7 +677,7 @@
       .locale-trigger-iconic:hover .locale-trigger-icon,
       .locale-switch[open] > .locale-trigger-iconic .locale-trigger-icon,
       .locale-trigger-iconic:focus-visible .locale-trigger-icon {
-        color: var(--coral);
+        color: var(--coral, #00f8b9);
       }
 
       .locale-trigger-caret {
@@ -704,19 +698,20 @@
         position: absolute;
         top: calc(100% + var(--nav-flyout-gap, 12px));
         right: 0;
-        z-index: 60;
+        z-index: 999;
         display: grid;
         grid-template-columns: repeat(2, minmax(168px, 1fr));
         gap: 2px 4px;
         padding: 10px;
-        background: var(--paper);
-        border: 1px solid rgba(26, 26, 26, 0.12);
-        border-radius: 8px;
-        box-shadow: 0 12px 36px #1a1a1a14;
+        background: var(--paper, #ffffff);
+        border: 1px solid var(--line, rgba(26, 26, 26, 0.12));
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
         font-family: var(--sans);
         letter-spacing: normal;
         text-transform: none;
         animation: locale-menu-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+        backdrop-filter: blur(16px);
       }
 
       @keyframes locale-menu-in {
@@ -742,12 +737,12 @@
 
       .locale-menu-item {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: 12px;
         padding: 8px 12px;
         color: var(--ink);
         text-decoration: none;
-        font-size: 12.5px;
+        font-size: 13px;
         line-height: 1.2;
         border-radius: 6px;
         transition:
@@ -756,28 +751,30 @@
       }
 
       .locale-menu-item:hover {
-        background: var(--coral-tint);
+        background: var(--coral-tint, rgba(0, 248, 185, 0.12));
         color: var(--ink);
       }
 
       .locale-menu-item:hover .locale-menu-code {
-        color: var(--ink-faint);
+        color: var(--coral-soft, #00a37e);
       }
 
       .locale-menu-item.is-active {
-        background: #1a1a1a0a;
+        background: var(--coral-tint, rgba(0, 248, 185, 0.12));
         color: var(--ink);
+        font-weight: 600;
       }
 
       .locale-menu-item.is-active .locale-menu-code {
-        color: var(--ink-faint);
+        color: var(--coral-soft, #00a37e);
       }
 
       .locale-menu-code {
         flex-shrink: 0;
         min-width: 46px;
-        font-size: 9.5px;
-        letter-spacing: 0.18em;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--ink-faint);
         transition: color 0.14s ease;
@@ -9445,6 +9442,163 @@
                     </span>
                   </div>
                 </div>
+
+                <div class="nav-social-item">
+                  <a
+                    class="nav-social-link"
+                    href="https://x.com/euxiss"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    aria-label="Follow on X / Twitter"
+                    title="Follow on X"
+                  >
+                    <svg
+                      class="nav-social-icon"
+                      viewBox="0 0 24 24"
+                      width="18"
+                      height="18"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                      ></path>
+                    </svg>
+                  </a>
+                </div>
+
+                <div class="nav-social-item">
+                  <details
+                    class="locale-switch nav-locale-switch"
+                    id="navLocaleSwitch"
+                  >
+                    <summary
+                      class="locale-trigger nav-locale-trigger locale-trigger-iconic"
+                      aria-label="Change language"
+                      title="Change language"
+                    >
+                      <span class="locale-trigger-icon" aria-hidden="true">
+                        <svg
+                          viewBox="0 0 24 24"
+                          width="20"
+                          height="20"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.8"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="m5 8 6 6"></path>
+                          <path d="m4 14 6-6 2-3"></path>
+                          <path d="M2 5h12"></path>
+                          <path d="M7 2h1"></path>
+                          <path d="m22 22-5-10-5 10"></path>
+                          <path d="M14 18h6"></path>
+                        </svg>
+                      </span>
+                    </summary>
+                    <div class="locale-menu" role="menu">
+                      <a
+                        href="https://euxiss.11-eleven.xyz/"
+                        class="locale-menu-item is-active"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">EN</span>
+                        <span class="locale-menu-label">English</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/zh/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">ZH</span>
+                        <span class="locale-menu-label">简体中文</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/ja/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">JA</span>
+                        <span class="locale-menu-label">日本語</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/ko/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">KO</span>
+                        <span class="locale-menu-label">한국어</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/de/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">DE</span>
+                        <span class="locale-menu-label">Deutsch</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/fr/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">FR</span>
+                        <span class="locale-menu-label">Français</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/ru/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">RU</span>
+                        <span class="locale-menu-label">Русский</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/es/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">ES</span>
+                        <span class="locale-menu-label">Español</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/pt-br/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">PT-BR</span>
+                        <span class="locale-menu-label"
+                          >Português (Brasil)</span
+                        >
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/it/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">IT</span>
+                        <span class="locale-menu-label">Italiano</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/tr/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">TR</span>
+                        <span class="locale-menu-label">Türkçe</span>
+                      </a>
+                      <a
+                        href="https://euxiss.11-eleven.xyz/"
+                        class="locale-menu-item"
+                        role="menuitem"
+                      >
+                        <span class="locale-menu-code">AR</span>
+                        <span class="locale-menu-label">العربية</span>
+                      </a>
+                    </div>
+                  </details>
+                </div>
               </div>
               <a
                 class="nav-cta ghost"
@@ -13016,6 +13170,18 @@
         // Pointer: anywhere on the poster. Keyboard: the labelled <button> is
         // the only focusable control and its native activation fires `click`.
         frame.addEventListener("click", play);
+      })();
+    </script>
+    <script>
+      // Language dropdown auto-close on click outside
+      (() => {
+        const localeSwitch = document.getElementById("navLocaleSwitch");
+        if (!localeSwitch) return;
+        document.addEventListener("click", (e) => {
+          if (localeSwitch.open && !localeSwitch.contains(e.target)) {
+            localeSwitch.open = false;
+          }
+        });
       })();
     </script>
     <script src="../static/site-prefs.js"></script>
