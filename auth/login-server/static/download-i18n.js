@@ -41,6 +41,10 @@
       "footer.keys": "访问密钥",
       "footer.signIn": "登录",
       "footer.register": "注册账户",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Discord 社区",
       "footer.faq": "常见问题与帮助",
       "footer.keyMgmt": "密钥管理",
       "footer.privacy": "隐私政策",
@@ -83,6 +87,10 @@
       "footer.keys": "アクセスキー",
       "footer.signIn": "サインイン",
       "footer.register": "アカウント登録",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Discord コミュニティ",
       "footer.faq": "FAQ & ヘルプ",
       "footer.keyMgmt": "キー管理",
       "footer.privacy": "プライバシーポリシー",
@@ -125,6 +133,10 @@
       "footer.keys": "액세스 키",
       "footer.signIn": "로그인",
       "footer.register": "계정 등록",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Discord 커뮤니티",
       "footer.faq": "자주 묻는 질문 및 도움말",
       "footer.keyMgmt": "키 관리",
       "footer.privacy": "개인정보 처리방침",
@@ -167,6 +179,10 @@
       "footer.keys": "Zugangsschlüssel",
       "footer.signIn": "Anmelden",
       "footer.register": "Konto registrieren",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Discord Community",
       "footer.faq": "FAQ & Hilfe",
       "footer.keyMgmt": "Schlüsselverwaltung",
       "footer.privacy": "Datenschutzerklärung",
@@ -209,6 +225,10 @@
       "footer.keys": "Clés d'accès",
       "footer.signIn": "Connexion",
       "footer.register": "Créer un compte",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Communauté Discord",
       "footer.faq": "FAQ & Aide",
       "footer.keyMgmt": "Gestion des clés",
       "footer.privacy": "Politique de confidentialité",
@@ -251,6 +271,10 @@
       "footer.keys": "Ключи доступа",
       "footer.signIn": "Вход",
       "footer.register": "Регистрация",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Сообщество Discord",
       "footer.faq": "FAQ и Помощь",
       "footer.keyMgmt": "Управление ключами",
       "footer.privacy": "Политика конфиденциальности",
@@ -293,6 +317,10 @@
       "footer.keys": "Claves de acceso",
       "footer.signIn": "Iniciar sesión",
       "footer.register": "Registrar cuenta",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Comunidad Discord",
       "footer.faq": "Preguntas frecuentes",
       "footer.keyMgmt": "Gestión de claves",
       "footer.privacy": "Política de privacidad",
@@ -335,6 +363,10 @@
       "footer.keys": "Chaves de Acesso",
       "footer.signIn": "Entrar",
       "footer.register": "Criar Conta",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Comunidade Discord",
       "footer.faq": "FAQ e Ajuda",
       "footer.keyMgmt": "Gerenciamento de Chaves",
       "footer.privacy": "Política de Privacidade",
@@ -377,6 +409,10 @@
       "footer.keys": "Chiavi di accesso",
       "footer.signIn": "Accedi",
       "footer.register": "Registra account",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Community Discord",
       "footer.faq": "FAQ e Supporto",
       "footer.keyMgmt": "Gestione chiavi",
       "footer.privacy": "Informativa sulla privacy",
@@ -419,6 +455,10 @@
       "footer.keys": "Erişim Anahtarları",
       "footer.signIn": "Giriş Yap",
       "footer.register": "Kayıt Ol",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (PC)",
+      "footer.ldplayer": "LDPlayer (PC)",
+      "footer.discord": "Discord Topluluğu",
       "footer.faq": "SSS ve Yardım",
       "footer.keyMgmt": "Anahtar Yönetimi",
       "footer.privacy": "Gizlilik Politikası",
@@ -461,6 +501,10 @@
       "footer.keys": "مفاتيح الوصول",
       "footer.signIn": "تسجيل الدخول",
       "footer.register": "إنشاء حساب",
+      "footer.androidApk": "Android APK",
+      "footer.bluestacks": "BlueStacks (حاسوب)",
+      "footer.ldplayer": "LDPlayer (حاسوب)",
+      "footer.discord": "مجتمع Discord",
       "footer.faq": "الأسئلة الشائعة والدعم",
       "footer.keyMgmt": "إدارة المفاتيح",
       "footer.privacy": "سياسة الخصوصية",
@@ -553,6 +597,20 @@
       if (dict["footer.legal"]) cols[3].textContent = dict["footer.legal"];
     }
 
+    var footerLinks = document.querySelectorAll(".sub-footer-col ul li a");
+    var linkKeys = [
+      "footer.home", "footer.download", "footer.keys", "footer.signIn", "footer.register",
+      "footer.androidApk", "footer.bluestacks", "footer.ldplayer",
+      "footer.discord", "footer.faq", "footer.keyMgmt",
+      "footer.privacy", "footer.terms", "footer.cookies"
+    ];
+    for (var i = 0; i < footerLinks.length && i < linkKeys.length; i++) {
+      var k = linkKeys[i];
+      if (k && dict[k] && footerLinks[i]) {
+        footerLinks[i].textContent = dict[k];
+      }
+    }
+
     var fChoices = document.getElementById("fPrivacyChoices");
     if (fChoices && dict["footer.privacyChoices"]) fChoices.textContent = dict["footer.privacyChoices"];
 
@@ -583,4 +641,5 @@
   } else {
     init();
   }
+  window.addEventListener("load", init);
 })();
