@@ -129,7 +129,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="../static/site-prefs.css" />
@@ -161,7 +161,7 @@
         --line-soft: #f0f0f0;
         --line-faint: rgba(38, 38, 38, 0.1);
         --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
-        --sans: "Albert Sans", sans-serif;
+        --sans: "Albert Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
         --r: 18px;
         --topbar-h: 68px;
         --accent-dim: var(--accent-tint);
@@ -200,6 +200,11 @@
           --btn-contrast: #0a0a0a;
         }
       }
+
+      /* ── Language-specific font overrides ── */
+      html[lang="ko"] body, html[lang="ko"] * { font-family: "Noto Sans KR", "Albert Sans", sans-serif; }
+      html[lang="ja"] body, html[lang="ja"] * { font-family: "Noto Sans JP", "Albert Sans", sans-serif; }
+      html[lang="zh"] body, html[lang="zh"] * { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Albert Sans", sans-serif; }
 
       html,
       body {
@@ -1129,7 +1134,7 @@
           </summary>
           <div class="locale-menu" role="menu">
             <a
-              href="https://euxiss.11-eleven.xyz/"
+              href="https://download.11-eleven.xyz/"
               class="locale-menu-item is-active"
               role="menuitem"
             >
@@ -1137,7 +1142,7 @@
               <span class="locale-menu-label">English</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/zh/"
+              href="https://download.11-eleven.xyz/zh/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1145,7 +1150,7 @@
               <span class="locale-menu-label">简体中文</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/ja/"
+              href="https://download.11-eleven.xyz/ja/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1153,7 +1158,7 @@
               <span class="locale-menu-label">日本語</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/ko/"
+              href="https://download.11-eleven.xyz/ko/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1161,7 +1166,7 @@
               <span class="locale-menu-label">한국어</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/de/"
+              href="https://download.11-eleven.xyz/de/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1169,7 +1174,7 @@
               <span class="locale-menu-label">Deutsch</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/fr/"
+              href="https://download.11-eleven.xyz/fr/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1177,7 +1182,7 @@
               <span class="locale-menu-label">Français</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/ru/"
+              href="https://download.11-eleven.xyz/ru/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1185,7 +1190,7 @@
               <span class="locale-menu-label">Русский</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/es/"
+              href="https://download.11-eleven.xyz/es/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1193,7 +1198,7 @@
               <span class="locale-menu-label">Español</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/pt-br/"
+              href="https://download.11-eleven.xyz/pt-br/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1201,7 +1206,7 @@
               <span class="locale-menu-label">Português (Brasil)</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/it/"
+              href="https://download.11-eleven.xyz/it/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1209,7 +1214,7 @@
               <span class="locale-menu-label">Italiano</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/tr/"
+              href="https://download.11-eleven.xyz/tr/"
               class="locale-menu-item"
               role="menuitem"
             >
@@ -1217,7 +1222,7 @@
               <span class="locale-menu-label">Türkçe</span>
             </a>
             <a
-              href="https://euxiss.11-eleven.xyz/"
+              href="https://download.11-eleven.xyz/ar/"
               class="locale-menu-item"
               role="menuitem"
             >

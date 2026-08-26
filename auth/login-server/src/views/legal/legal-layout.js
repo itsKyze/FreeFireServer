@@ -64,7 +64,7 @@ function renderLegalLayout({
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="${escapeHtml(config.logoUrl)}">
 
   <!-- Cookie / Privacy Preferences System -->
@@ -159,13 +159,18 @@ function renderLegalLayout({
       min-height: 100vh;
       background-color: var(--bg-base);
       color: var(--text-muted);
-      font-family: 'Albert Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Albert Sans', 'Noto Sans KR', 'Noto Sans JP', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       font-size: 15.5px;
       line-height: 1.75;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       position: relative;
     }
+
+    /* ── Language-specific font overrides ── */
+    html[lang="ko"] body, html[lang="ko"] * { font-family: 'Noto Sans KR', 'Albert Sans', sans-serif; }
+    html[lang="ja"] body, html[lang="ja"] * { font-family: 'Noto Sans JP', 'Albert Sans', sans-serif; }
+    html[lang="zh"] body, html[lang="zh"] * { font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Albert Sans', sans-serif; }
 
     /* ── Ambient Background Lighting ── */
     .bg-mesh {
@@ -1313,51 +1318,51 @@ function renderLegalLayout({
           </span>
         </summary>
         <div class="locale-menu" role="menu">
-          <a href="https://euxiss.11-eleven.xyz/" class="locale-menu-item is-active" role="menuitem">
+          <a href="?lang=en" class="locale-menu-item is-active" role="menuitem">
             <span class="locale-menu-code">EN</span>
             <span class="locale-menu-label">English</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/zh/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=zh" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">ZH</span>
             <span class="locale-menu-label">简体中文</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/ja/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=ja" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">JA</span>
             <span class="locale-menu-label">日本語</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/ko/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=ko" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">KO</span>
             <span class="locale-menu-label">한국어</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/de/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=de" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">DE</span>
             <span class="locale-menu-label">Deutsch</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/fr/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=fr" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">FR</span>
             <span class="locale-menu-label">Français</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/ru/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=ru" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">RU</span>
             <span class="locale-menu-label">Русский</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/es/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=es" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">ES</span>
             <span class="locale-menu-label">Español</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/pt-br/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=pt-br" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">PT-BR</span>
             <span class="locale-menu-label">Português (Brasil)</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/it/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=it" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">IT</span>
             <span class="locale-menu-label">Italiano</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/tr/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=tr" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">TR</span>
             <span class="locale-menu-label">Türkçe</span>
           </a>
-          <a href="https://euxiss.11-eleven.xyz/" class="locale-menu-item" role="menuitem">
+          <a href="?lang=ar" class="locale-menu-item" role="menuitem">
             <span class="locale-menu-code">AR</span>
             <span class="locale-menu-label">العربية</span>
           </a>

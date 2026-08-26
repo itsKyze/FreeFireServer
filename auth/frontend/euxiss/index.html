@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Cairo:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Cairo:wght@400;600;700;900&family=Orbitron:wght@600;800;900&family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Sans+SC:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;600;700;900&display=swap"
       rel="stylesheet"
     />
 
@@ -311,10 +311,10 @@
         --line-soft: #f0f0f0;
         --line-faint: rgba(38, 38, 38, 0.08);
         --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
-        --serif: "Albert Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --sans: "Albert Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --body: "Albert Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --mono: "Albert Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --serif: "Albert Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --sans: "Albert Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --body: "Albert Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --mono: "Albert Sans", "Noto Sans KR", "Noto Sans JP", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
         --spacing-2: 2px;
         --spacing-4: 4px;
         --spacing-6: 6px;
@@ -369,6 +369,17 @@
           --nav-bg: rgba(0, 0, 0, 0.88);
           --card-glass: rgba(10, 10, 10, 0.88);
         }
+      }
+
+      /* ── Language-specific font overrides ── */
+      html[lang="ko"] body, html[lang="ko"] * {
+        font-family: "Noto Sans KR", "Albert Sans", sans-serif;
+      }
+      html[lang="ja"] body, html[lang="ja"] * {
+        font-family: "Noto Sans JP", "Albert Sans", sans-serif;
+      }
+      html[lang="zh"] body, html[lang="zh"] * {
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Albert Sans", sans-serif;
       }
 
       * {
