@@ -27,10 +27,59 @@
 
   var _memoryConsent = null;
 
+  function getRootDomain() {
+    var host = window.location.hostname;
+    if (!host || host === 'localhost' || /^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+      return '';
+    }
+    var parts = host.split('.');
+    if (parts.length > 2) {
+      return '.' + parts.slice(-2).join('.');
+    }
+    if (parts.length === 2) {
+      return '.' + host;
+    }
+    return '';
+  }
+
+  function getCookie(name) {
+    try {
+      var match = document.cookie.match(new RegExp('(^|;\\s*)' + name + '=([^;]*)'));
+      return match ? decodeURIComponent(match[2]) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setCookie(name, value, days) {
+    try {
+      var rootDomain = getRootDomain();
+      var domainAttr = rootDomain ? '; domain=' + rootDomain : '';
+      var maxAge = days ? '; max-age=' + (days * 24 * 60 * 60) : '; max-age=' + (180 * 24 * 60 * 60);
+      var secure = window.location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = name + '=' + encodeURIComponent(value) + '; path=/' + domainAttr + maxAge + '; SameSite=Lax' + secure;
+    } catch (e) {}
+  }
+
+  function deleteCookie(name) {
+    try {
+      var rootDomain = getRootDomain();
+      var domainAttr = rootDomain ? '; domain=' + rootDomain : '';
+      document.cookie = name + '=; path=/; max-age=0' + domainAttr;
+    } catch (e) {}
+  }
+
   function storageGet(key) {
     try {
       var v = window.localStorage.getItem(key);
       if (v !== null) return v;
+    } catch (e) {}
+    try {
+      var cookieVal = getCookie(key);
+      if (cookieVal !== null) {
+        try { window.localStorage.setItem(key, cookieVal); } catch (e) {}
+        return cookieVal;
+      }
     } catch (e) {}
     try {
       var v2 = window.sessionStorage.getItem(key);
@@ -42,6 +91,7 @@
   function storageSet(key, value) {
     try { window.localStorage.setItem(key, value); } catch (e) {}
     try { window.sessionStorage.setItem(key, value); } catch (e) {}
+    try { setCookie(key, value, EXPIRY_DAYS); } catch (e) {}
     _memoryConsent = value;
   }
 
@@ -463,6 +513,7 @@
     resetConsent: function () {
       try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       try { window.sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { deleteCookie(STORAGE_KEY); } catch (e) {}
       _memoryConsent = null;
       hideBanner();
       closeModal();
@@ -475,7 +526,7 @@
 
   function boot() {
     var current = readConsent();
-    if (!current || current.status !== 'accepted') {
+    if (!current) {
       showBanner();
     }
   }
