@@ -351,9 +351,13 @@
     document.body.appendChild(modal);
     els.modal = modal;
 
-    modal.querySelector('#sp-modal-close').addEventListener('click', closeModal);
+    modal.querySelector('#sp-modal-close').addEventListener('click', function () {
+      closeModal(true);
+    });
     modal.querySelector('#sp-modal-reject').addEventListener('click', function () {
-      CookieConsent.rejectAll();
+      var record = writeConsent({ targeting: false, functional: false, performance: false, status: 'rejected' });
+      closeModal(true);
+      notifyAndSync(record);
     });
     modal.querySelector('#sp-modal-save').addEventListener('click', function () {
       var targetingInput = modal.querySelector('[data-category-toggle="targeting"]');
@@ -379,7 +383,7 @@
     });
   }
 
-  function closeModal() {
+  function closeModal(reopenBanner) {
     if (!els.modal) return;
     var modal = els.modal;
     var backdrop = els.backdrop;
@@ -401,7 +405,7 @@
       lastFocusedEl.focus();
     }
 
-    if (!readConsent() && !els.banner) {
+    if (reopenBanner || (!readConsent() && !els.banner)) {
       showBanner();
     }
   }
@@ -415,15 +419,19 @@
     acceptAll: function () {
       var record = writeConsent({ targeting: true, functional: true, performance: true, status: 'accepted' });
       hideBanner();
-      closeModal();
+      closeModal(false);
       notifyAndSync(record);
       return record;
     },
 
-    rejectAll: function () {
+    rejectAll: function (showBannerAfter) {
       var record = writeConsent({ targeting: false, functional: false, performance: false, status: 'rejected' });
-      hideBanner();
-      closeModal();
+      if (showBannerAfter) {
+        closeModal(true);
+      } else {
+        hideBanner();
+        closeModal(false);
+      }
       notifyAndSync(record);
       return record;
     },
