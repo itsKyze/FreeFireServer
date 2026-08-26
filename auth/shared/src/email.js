@@ -105,6 +105,8 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
   <title>${title}</title>
   <style type="text/css">
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
@@ -115,14 +117,36 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
       .email-container { width: 100% !important; padding: 8px !important; }
       .otp-digit { font-size: 30px !important; letter-spacing: 8px !important; padding-left: 8px !important; }
     }
+    /* ── Dark Mode ── */
+    @media (prefers-color-scheme: dark) {
+      body, .em-body-outer { background-color: #0a0a0a !important; color: #f0f0f0 !important; }
+      .em-container { background: #111111 !important; border-color: #2a2a2a !important; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.6) !important; }
+      .em-header { background: #111111 !important; border-bottom-color: #1e1e1e !important; }
+      .em-brand-name { color: #f0f0f0 !important; }
+      .em-badge { background-color: #0d2318 !important; border-color: #1a4a30 !important; color: #00f8b9 !important; }
+      .em-body-cell { background: #111111 !important; }
+      .em-heading { color: #f0f0f0 !important; }
+      .em-paragraph { color: #b0b8c1 !important; }
+      .em-strong { color: #f0f0f0 !important; }
+      .em-code-box { background: #0a0a0a !important; border-color: #1a4a30 !important; }
+      .em-code-label { color: #8b96a0 !important; }
+      .em-code-value { color: #00f8b9 !important; }
+      .em-code-badge { background-color: #0d2318 !important; border-color: #1a4a30 !important; color: #00f8b9 !important; }
+      .em-notice-box { background: #0d0d0d !important; border-color: #1e1e1e !important; color: #8b96a0 !important; }
+      .em-notice-strong { color: #f0f0f0 !important; }
+      .em-footer { background-color: #0d0d0d !important; border-top-color: #1e1e1e !important; }
+      .em-footer-link { color: #8b96a0 !important; }
+      .em-footer-text { color: #4a5568 !important; }
+      .em-footer-dot { color: #333 !important; }
+    }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f1f5f9; color: #1e293b;">
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #f1f5f9; min-height: 100vh;">
+<body class="em-body-outer" style="margin: 0; padding: 0; background-color: #f1f5f9; color: #1e293b;">
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-body-outer" style="background-color: #f1f5f9; min-height: 100vh;">
     <tr>
       <td align="center" style="padding: 40px 16px 40px;">
         <!-- Container -->
-        <table role="presentation" class="email-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.07);">
+        <table role="presentation" class="email-container em-container" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.07);">
 
           <!-- Top Gradient Accent Bar -->
           <tr>
@@ -131,7 +155,7 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
 
           <!-- Header / Brand -->
           <tr>
-            <td align="center" style="padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
+            <td align="center" class="em-header" style="padding: 32px 32px 24px; text-align: center; border-bottom: 1px solid #f1f5f9; background: #ffffff;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                 <!-- Logo -->
                 <tr>
@@ -144,7 +168,7 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
                 <!-- Server Name -->
                 <tr>
                   <td align="center" style="padding-bottom: 8px;">
-                    <div style="font-size: 17px; font-weight: 800; letter-spacing: 3px; color: #0f172a; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+                    <div class="em-brand-name" style="font-size: 17px; font-weight: 800; letter-spacing: 3px; color: #0f172a; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
                       EUXISS <span style="color: #00a37e;">SERVER</span>
                     </div>
                   </td>
@@ -152,7 +176,7 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
                 <!-- Badge -->
                 <tr>
                   <td align="center">
-                    <div style="display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #008f6e; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px;">
+                    <div class="em-badge" style="display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #008f6e; background-color: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 20px;">
                       ${badge}
                     </div>
                   </td>
@@ -163,26 +187,26 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
 
           <!-- Body Content -->
           <tr>
-            <td style="padding: 32px 32px 28px;">
+            <td class="em-body-cell" style="padding: 32px 32px 28px; background: #ffffff;">
               ${content}
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style="padding: 24px 32px; background-color: #f8fafc; border-top: 1px solid #f1f5f9; text-align: center;">
+            <td class="em-footer" style="padding: 24px 32px; background-color: #f8fafc; border-top: 1px solid #f1f5f9; text-align: center;">
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td align="center" style="padding-bottom: 14px;">
-                    <a href="https://auth.11-eleven.xyz/login" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
-                    <span style="color: #cbd5e1;">&bull;</span>
-                    <a href="https://download.11-eleven.xyz/" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
-                    <span style="color: #cbd5e1;">&bull;</span>
-                    <a href="https://auth.11-eleven.xyz/keys" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
+                    <a href="https://auth.11-eleven.xyz/login" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
+                    <span class="em-footer-dot" style="color: #cbd5e1;">&bull;</span>
+                    <a href="https://download.11-eleven.xyz/" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
+                    <span class="em-footer-dot" style="color: #cbd5e1;">&bull;</span>
+                    <a href="https://auth.11-eleven.xyz/keys" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
                   </td>
                 </tr>
                 <tr>
-                  <td align="center" style="font-size: 11px; line-height: 1.6; color: #94a3b8;">
+                  <td align="center" class="em-footer-text" style="font-size: 11px; line-height: 1.6; color: #94a3b8;">
                     &copy; 2026 Project EUXISS. All rights reserved.<br>
                     Official Free Fire Private Server Network &bull; Automated Security Mail
                   </td>
@@ -204,24 +228,24 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
  */
 async function sendOtpEmail({ to, code, username }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 class="em-heading" style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Verify Your Email
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
+    <p class="em-paragraph" style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
+      Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
     </p>
 
     <!-- OTP Code Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 22px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-code-box" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 22px;">
       <tr>
         <td align="center" style="padding: 24px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">
+          <div class="em-code-label" style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 8px;">
             VERIFICATION CODE
           </div>
-          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
+          <div class="otp-digit em-code-value" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
             ${code}
           </div>
-          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 8px;">
+          <div class="em-code-badge" style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 8px;">
             🕒 Expires in 10 minutes
           </div>
         </td>
@@ -229,10 +253,10 @@ async function sendOtpEmail({ to, code, username }) {
     </table>
 
     <!-- Security Tips -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a37e; border-radius: 8px; margin-bottom: 12px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-notice-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a37e; border-radius: 8px; margin-bottom: 12px;">
       <tr>
         <td style="padding: 14px 16px; font-size: 12.5px; line-height: 1.5; color: #475569;">
-          <strong style="color: #0f172a;">🛡️ Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
+          <strong class="em-notice-strong" style="color: #0f172a;">🛡️ Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
         </td>
       </tr>
     </table>
@@ -251,24 +275,24 @@ async function sendOtpEmail({ to, code, username }) {
  */
 async function sendWelcomeEmail({ to, username, uid }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 class="em-heading" style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Welcome to EUXISS! 🎮
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
+    <p class="em-paragraph" style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
+      Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
     </p>
 
     <!-- UID Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 24px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-code-box" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 24px;">
       <tr>
         <td align="center" style="padding: 22px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">
+          <div class="em-code-label" style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">
             YOUR ACCOUNT UID
           </div>
-          <div style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #008f6e;">
+          <div class="em-code-value" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 32px; font-weight: 900; letter-spacing: 4px; color: #008f6e;">
             ${uid}
           </div>
-          <div style="font-size: 11.5px; color: #64748b; margin-top: 6px;">
+          <div class="em-code-label" style="font-size: 11.5px; color: #64748b; margin-top: 6px;">
             Keep your UID safe • Used for matchmaking
           </div>
         </td>
@@ -299,31 +323,31 @@ async function sendWelcomeEmail({ to, username, uid }) {
  */
 async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
   const content = `
-    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
+    <h2 class="em-heading" style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
       Reset Your Password
     </h2>
-    <p style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
-      Hello <strong style="color: #0f172a;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
+    <p class="em-paragraph" style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
+      Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, we received a request to reset your password. Use this code to continue:
     </p>
 
     <!-- Reset Code Box -->
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 22px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-code-box" style="background: #f8fafc; border: 1.5px solid #a7f3d0; border-radius: 14px; margin-bottom: 22px;">
       <tr>
         <td align="center" style="padding: 22px 16px;">
-          <div style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">
+          <div class="em-code-label" style="font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #64748b; margin-bottom: 6px;">
             RESET CODE
           </div>
-          <div class="otp-digit" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
+          <div class="otp-digit em-code-value" style="font-family: 'Space Grotesk', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 40px; font-weight: 900; letter-spacing: 12px; padding-left: 12px; color: #008f6e; margin: 8px 0;">
             ${code}
           </div>
-          <div style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 6px;">
+          <div class="em-code-badge" style="display: inline-block; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 20px; padding: 4px 14px; font-size: 11.5px; color: #059669; font-weight: 600; margin-top: 6px;">
             🕒 Valid for 15 minutes
           </div>
         </td>
       </tr>
     </table>
 
-    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-notice-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
       <tr>
         <td style="padding: 14px 16px; font-size: 12.5px; line-height: 1.5; color: #475569;">
           If you did not request a password reset, please ignore this email. Your password remains unchanged.

@@ -15,26 +15,26 @@ const HTML = `<!DOCTYPE html>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      color-scheme: dark;
-      --paper: #000000;
-      --paper-warm: #080808;
-      --paper-dark: #000000;
-      --ink: #f2f5f7;
-      --ink-mute: #8b96a0;
-      --bone: #0d0d0d;
-      --line: #222222;
-      --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+      color-scheme: light dark;
+      --paper: #fafafa;
+      --paper-warm: #f5f5f5;
+      --ink: #111111;
+      --ink-mute: #595959;
+      --bone: #ffffff;
+      --line: #e0e0e0;
+      --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.12);
+      --glow-opacity: 0.06;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --paper: #000000;
         --paper-warm: #080808;
-        --paper-dark: #000000;
         --ink: #f2f5f7;
         --ink-mute: #8b96a0;
         --bone: #0d0d0d;
         --line: #222222;
         --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+        --glow-opacity: 0.12;
       }
     }
     html, body {
@@ -53,17 +53,12 @@ const HTML = `<!DOCTYPE html>
       background:
         radial-gradient(
           ellipse 70% 55% at 50% -5%,
-          rgba(0, 248, 185, 0.12) 0%,
+          rgba(0, 200, 150, var(--glow-opacity)) 0%,
           transparent 70%
         ),
         radial-gradient(
           ellipse 45% 35% at 85% 95%,
-          rgba(0, 248, 185, 0.08) 0%,
-          transparent 60%
-        ),
-        radial-gradient(
-          ellipse 30% 25% at 10% 80%,
-          rgba(0, 248, 185, 0.06) 0%,
+          rgba(0, 200, 150, calc(var(--glow-opacity) * 0.65)) 0%,
           transparent 60%
         );
     }

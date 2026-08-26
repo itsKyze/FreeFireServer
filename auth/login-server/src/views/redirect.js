@@ -22,29 +22,28 @@ module.exports = function renderCompletePage(redirectUrl) {
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
-      color-scheme: dark;
-      --paper: #000000;
-      --paper-warm: #080808;
-      --paper-dark: #000000;
-      --ink: #f2f5f7;
-      --ink-soft: #c3ccd4;
-      --ink-mute: #8b96a0;
-      --ink-faint: #7d8892;
-      --coral: #00f8b9;
-      --coral-soft: #4effcb;
-      --bone: #0d0d0d;
-      --line: #222222;
-      --btn-bg: #f2f5f7;
-      --btn-bg-hover: #ffffff;
-      --btn-text: #0a0a0a;
-      --btn-hard-shadow: #00f8b9;
-      --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+      color-scheme: light dark;
+      --paper: #fafafa;
+      --paper-warm: #f5f5f5;
+      --ink: #111111;
+      --ink-soft: #343434;
+      --ink-mute: #595959;
+      --ink-faint: #8c8c8c;
+      --coral: #00bf8a;
+      --coral-soft: #00e0a0;
+      --bone: #ffffff;
+      --line: #e0e0e0;
+      --btn-bg: #111111;
+      --btn-bg-hover: #262626;
+      --btn-text: #ffffff;
+      --btn-hard-shadow: rgba(0, 0, 0, 0.25);
+      --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.12);
+      --glow-opacity: 0.06;
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --paper: #000000;
         --paper-warm: #080808;
-        --paper-dark: #000000;
         --ink: #f2f5f7;
         --ink-soft: #c3ccd4;
         --ink-mute: #8b96a0;
@@ -58,6 +57,7 @@ module.exports = function renderCompletePage(redirectUrl) {
         --btn-text: #0a0a0a;
         --btn-hard-shadow: #00f8b9;
         --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+        --glow-opacity: 0.12;
       }
     }
     html, body {
@@ -77,17 +77,12 @@ module.exports = function renderCompletePage(redirectUrl) {
       background:
         radial-gradient(
           ellipse 70% 55% at 50% -5%,
-          rgba(0, 248, 185, 0.12) 0%,
+          rgba(0, 200, 150, var(--glow-opacity)) 0%,
           transparent 70%
         ),
         radial-gradient(
           ellipse 45% 35% at 85% 95%,
-          rgba(0, 248, 185, 0.08) 0%,
-          transparent 60%
-        ),
-        radial-gradient(
-          ellipse 30% 25% at 10% 80%,
-          rgba(0, 248, 185, 0.06) 0%,
+          rgba(0, 200, 150, calc(var(--glow-opacity) * 0.65)) 0%,
           transparent 60%
         );
     }
