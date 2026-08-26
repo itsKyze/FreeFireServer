@@ -190,7 +190,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         const existsResp = {
           success: false,
           code: 'USERNAME_TAKEN',
-          message: 'اسم المستخدم مستعمل بالفعل، يرجى اختيار اسم آخر. (Username is already taken)',
+          message: 'Username is already taken, please choose another username.',
         };
         return res.status(400).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
       }
@@ -204,7 +204,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         success: false,
         code: 'EMAIL_EXISTS',
         username,
-        message: 'هذا البريد الإلكتروني مسجل بالفعل، يرجى تسجيل الدخول. (Email already registered)',
+        message: 'This email is already registered, please sign in.',
       };
       return res.status(400).json(sessionKey ? encryptResponse(existsResp, sessionKey) : existsResp);
     }
@@ -554,11 +554,11 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const key = (req.body && req.body.key ? String(req.body.key) : '').trim();
 
     if (!username || username.length < 3) {
-      return res.status(400).json({ success: false, message: 'اسم المستخدم يجب أن يكون 3 أحرف على الأقل.' });
+      return res.status(400).json({ success: false, message: 'Username must be at least 3 characters.' });
     }
 
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return res.status(400).json({ success: false, message: 'يرجى إدخال بريد إلكتروني صالح.' });
+      return res.status(400).json({ success: false, message: 'Please enter a valid email address.' });
     }
 
     // 1. Check if Username already exists in the database
@@ -568,7 +568,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         return res.status(400).json({
           success: false,
           code: 'USERNAME_TAKEN',
-          message: 'اسم المستخدم مستعمل بالفعل، يرجى اختيار اسم آخر.',
+          message: 'Username is already taken, please choose another username.',
         });
       }
     }
@@ -579,7 +579,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(400).json({
         success: false,
         code: 'EMAIL_EXISTS',
-        message: 'هذا البريد الإلكتروني مسجل بالفعل، يرجى تسجيل الدخول أو استعادة كلمة المرور.',
+        message: 'This email is already registered, please sign in or reset your password.',
       });
     }
 
@@ -590,14 +590,14 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         return res.status(400).json({
           success: false,
           code: 'INVALID_KEY',
-          message: 'مفتاح الدخول غير صالح.',
+          message: 'Invalid access key.',
         });
       }
       if (keyDoc.status !== 'unused') {
         return res.status(400).json({
           success: false,
           code: 'KEY_ALREADY_USED',
-          message: 'هذا المفتاح تم استخدامه من قبل، يرجى الحصول على مفتاح جديد من الديسكورد.',
+          message: 'This access key has already been used. Please get a new key from Discord.',
         });
       }
     }
@@ -609,13 +609,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     try {
       await emailService.sendOtpEmail({ to: email, code, username });
       req.log && req.log.info({ email }, 'verification OTP email sent');
-      return res.status(200).json({ success: true, message: 'تم إرسال رمز التحقق إلى بريدك الإلكتروني.' });
+      return res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
     } catch (err) {
       req.log && req.log.error({ err: err.message, email }, 'failed to send OTP email via Resend');
       
-      let userMsg = 'فشل إرسال البريد الإلكتروني. يرجى التحقق من صحة البريد والمحاولة مجدداً.';
+      let userMsg = 'Failed to send email. Please verify your email address and try again.';
       if (err.message && err.message.includes('only send testing emails to your own email address')) {
-        userMsg = 'في الوضع التجريبي لـ Resend، يمكنك فقط الإرسال إلى إيميلك المسجل في Resend (fdhisjrahmedfkff@gmail.com). لتفعيل إرسال الرسائل لجميع الإيميلات، قم بتأكيد الدومين في resend.com/domains';
+        userMsg = 'In Resend test mode, you can only send emails to your verified account email (fdhisjrahmedfkff@gmail.com). To enable sending to all emails, verify your domain at resend.com/domains';
       }
       return res.status(400).json({ success: false, message: userMsg });
     }
