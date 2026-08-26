@@ -526,7 +526,7 @@
 
   function boot() {
     var current = readConsent();
-    if (!current) {
+    if (!current || current.status !== 'accepted') {
       showBanner();
     }
   }
