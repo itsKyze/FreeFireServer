@@ -269,6 +269,140 @@ function renderLegalLayout({
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     }
 
+    /* ── Language Switcher & Locale Menu ── */
+    .locale-switch {
+      display: inline-block;
+      position: relative;
+    }
+
+    .locale-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-subtle);
+      list-style: none;
+      padding: 7px 12px;
+      border-radius: var(--pill-radius);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      user-select: none;
+      outline: none;
+    }
+
+    .locale-trigger::-webkit-details-marker {
+      display: none;
+    }
+
+    .locale-trigger:hover,
+    .locale-switch[open] > .locale-trigger {
+      color: var(--text-main);
+      background: var(--bg-surface-alt);
+      border-color: var(--border-subtle);
+    }
+
+    .locale-trigger-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-subtle);
+      transition: color 0.16s ease;
+    }
+
+    .locale-trigger:hover .locale-trigger-icon,
+    .locale-switch[open] > .locale-trigger .locale-trigger-icon {
+      color: var(--primary);
+    }
+
+    .locale-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      z-index: 999;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(168px, 1fr));
+      gap: 2px 4px;
+      padding: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      font-family: 'Albert Sans', sans-serif;
+      letter-spacing: normal;
+      text-transform: none;
+      animation: locale-menu-in 0.18s cubic-bezier(0.23, 1, 0.32, 1);
+      backdrop-filter: blur(16px);
+    }
+
+    @keyframes locale-menu-in {
+      0% {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .locale-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.2;
+      border-radius: 6px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .locale-menu-item:hover {
+      background: var(--primary-subtle);
+      color: var(--text-main);
+    }
+
+    .locale-menu-item:hover .locale-menu-code {
+      color: var(--primary);
+    }
+
+    .locale-menu-item.is-active {
+      background: var(--primary-subtle);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .locale-menu-item.is-active .locale-menu-code {
+      color: var(--primary);
+    }
+
+    .locale-menu-code {
+      flex-shrink: 0;
+      min-width: 46px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      transition: color 0.14s ease;
+    }
+
+    .locale-menu-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .locale-menu {
+        grid-template-columns: 1fr;
+        min-width: 240px;
+      }
+    }
+
     .hamburger-btn {
       display: none;
       background: transparent;
@@ -1143,6 +1277,76 @@ function renderLegalLayout({
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
         <span>Register</span>
       </a>
+      <a href="${escapeHtml(config.discordUrl)}" class="nav-item" target="_blank" rel="noopener" aria-label="Join Discord" title="Join Discord">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127c-.598.349-1.22.645-1.873.891a.076.076 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      </a>
+      <a href="${escapeHtml(config.twitterUrl || 'https://x.com/lonowin')}" class="nav-item" target="_blank" rel="noopener" aria-label="Follow on X / Twitter" title="Follow on X">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+      </a>
+      <details class="locale-switch" id="legalLocaleSwitch">
+        <summary class="locale-trigger" aria-label="Change language" title="Change language">
+          <span class="locale-trigger-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m5 8 6 6"></path>
+              <path d="m4 14 6-6 2-3"></path>
+              <path d="M2 5h12"></path>
+              <path d="M7 2h1"></path>
+              <path d="m22 22-5-10-5 10"></path>
+              <path d="M14 18h6"></path>
+            </svg>
+          </span>
+        </summary>
+        <div class="locale-menu" role="menu">
+          <a href="https://euxiss.11-eleven.xyz/" class="locale-menu-item is-active" role="menuitem">
+            <span class="locale-menu-code">EN</span>
+            <span class="locale-menu-label">English</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/zh/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">ZH</span>
+            <span class="locale-menu-label">简体中文</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/ja/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">JA</span>
+            <span class="locale-menu-label">日本語</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/ko/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">KO</span>
+            <span class="locale-menu-label">한국어</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/de/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">DE</span>
+            <span class="locale-menu-label">Deutsch</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/fr/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">FR</span>
+            <span class="locale-menu-label">Français</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/ru/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">RU</span>
+            <span class="locale-menu-label">Русский</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/es/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">ES</span>
+            <span class="locale-menu-label">Español</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/pt-br/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">PT-BR</span>
+            <span class="locale-menu-label">Português (Brasil)</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/it/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">IT</span>
+            <span class="locale-menu-label">Italiano</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/tr/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">TR</span>
+            <span class="locale-menu-label">Türkçe</span>
+          </a>
+          <a href="https://euxiss.11-eleven.xyz/" class="locale-menu-item" role="menuitem">
+            <span class="locale-menu-code">AR</span>
+            <span class="locale-menu-label">العربية</span>
+          </a>
+        </div>
+      </details>
     </nav>
 
     <button class="hamburger-btn" id="mobileMenuToggle" aria-label="Toggle navigation menu" onclick="document.getElementById('mobileMenuDrawer').classList.toggle('open')">
@@ -1321,6 +1525,7 @@ function renderLegalLayout({
           <h5>Community</h5>
           <ul class="footer-links">
             <li><a href="${escapeHtml(config.discordUrl)}" target="_blank" rel="noopener noreferrer">Official Discord</a></li>
+            <li><a href="${escapeHtml(config.twitterUrl || 'https://x.com/lonowin')}" target="_blank" rel="noopener noreferrer">Follow on X (@lonowin)</a></li>
             <li><a href="${escapeHtml(config.homeUrl)}#faq">Server Status &amp; FAQ</a></li>
             <li><a href="mailto:${escapeHtml(config.supportEmail)}">Email Support</a></li>
           </ul>
@@ -1411,6 +1616,17 @@ function renderLegalLayout({
 
       sections.forEach(function(section) {
         observer.observe(section);
+      });
+    })();
+
+    // Language dropdown auto-close on click outside
+    (function initLocaleDropdown() {
+      var localeSwitch = document.getElementById('legalLocaleSwitch');
+      if (!localeSwitch) return;
+      document.addEventListener('click', function(e) {
+        if (localeSwitch.open && !localeSwitch.contains(e.target)) {
+          localeSwitch.open = false;
+        }
       });
     })();
   </script>

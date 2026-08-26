@@ -25,6 +25,7 @@ module.exports = {
   legalEmail: 'legal@11-eleven.xyz',
   privacyEmail: 'privacy@11-eleven.xyz',
   discordUrl: 'https://discord.gg/sxV9EzhMse',
+  twitterUrl: 'https://x.com/lonowin',
   
   // Domains & URLs
   homeUrl: 'https://euxiss.11-eleven.xyz',
