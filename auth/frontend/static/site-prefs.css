@@ -1,19 +1,35 @@
 :root {
-  --sp-bg: #000000;
-  --sp-bg-raised: #0d0d0d;
-  --sp-text: #f5f5f5;
-  --sp-text-dim: #c8c6c1;
+  --sp-bg: #ffffff;
+  --sp-bg-raised: #f5f5f5;
+  --sp-text: #1f2429;
+  --sp-text-dim: #57606a;
   --sp-text-faint: #8c8c8c;
-  --sp-border: rgba(255, 255, 255, 0.14);
-  --sp-border-strong: rgba(255, 255, 255, 0.28);
-  --sp-accent: #00f8b9;
-  --sp-btn-primary-bg: #f5f5f0;
-  --sp-btn-primary-text: #111111;
+  --sp-border: rgba(0, 0, 0, 0.12);
+  --sp-border-strong: rgba(0, 0, 0, 0.24);
+  --sp-accent: #00bf8a;
+  --sp-btn-primary-bg: #111111;
+  --sp-btn-primary-text: #ffffff;
   --sp-radius-lg: 16px;
   --sp-radius-md: 10px;
   --sp-radius-sm: 6px;
-  --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.15);
   --sp-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sp-bg: #000000;
+    --sp-bg-raised: #0d0d0d;
+    --sp-text: #f5f5f5;
+    --sp-text-dim: #c8c6c1;
+    --sp-text-faint: #8c8c8c;
+    --sp-border: rgba(255, 255, 255, 0.14);
+    --sp-border-strong: rgba(255, 255, 255, 0.28);
+    --sp-accent: #00f8b9;
+    --sp-btn-primary-bg: #f5f5f0;
+    --sp-btn-primary-text: #111111;
+    --sp-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.6);
+  }
 }
 
 .sp-visually-hidden {
