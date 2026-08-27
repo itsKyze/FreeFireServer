@@ -823,19 +823,9 @@
         btn.disabled = true;
 
         try {
-          // Attempt verification completion via challenge endpoint
-          const res = await fetch("/api/keys/complete-challenge", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "same-origin",
-          });
-          const data = await res.json();
-
-          if (res.ok && data.isVerified) {
-            await fetchSession();
-          } else {
-            showError(data.message || "Please complete the required verification steps first.");
-            await fetchSession();
+          const session = await fetchSession();
+          if (!session || !session.isVerified) {
+            showError("Blog verification incomplete. You must visit the unlock portal and complete all required steps before your key is unlocked.");
           }
         } catch (err) {
           showError("Network connection error. Please try again.");

@@ -175,7 +175,7 @@ function getVerificationTransaction(transactionId) {
  * Validates blog requirements completion using a one-time cryptographic challenge token
  * or server-side completion signal.
  */
-function completeRequirementsChallenge(transactionId, providedToken, { minSeconds = 12 } = {}) {
+function completeRequirementsChallenge(transactionId, providedToken, { minSeconds = 12, isRedirectReturn = false } = {}) {
   const tx = getVerificationTransaction(transactionId);
   if (!tx) {
     return { ok: false, reason: 'INVALID_TRANSACTION', message: 'No active verification session found. Please reconnect Discord.' };
@@ -200,6 +200,17 @@ function completeRequirementsChallenge(transactionId, providedToken, { minSecond
   if (Date.now() > tx.challengeExpiresAt) {
     tx.status = TransactionState.EXPIRED;
     return { ok: false, reason: 'VERIFICATION_EXPIRED', message: 'Verification challenge has expired. Please start again.' };
+  }
+
+  // Mandatory proof of completion: must either be a redirect return from the blog destination URL
+  // or provide the matching single-use challenge token.
+  if (!isRedirectReturn && (!providedToken || typeof providedToken !== 'string')) {
+    tx.attempts++;
+    return {
+      ok: false,
+      reason: 'BLOG_INCOMPLETE',
+      message: 'You have not completed the required steps. Please complete the unlock page steps first.',
+    };
   }
 
   // If a token was provided, validate it via constant-time comparison
