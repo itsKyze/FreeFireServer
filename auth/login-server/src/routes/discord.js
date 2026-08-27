@@ -75,10 +75,8 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
     const pairId = stateResult.pair_id;
 
     // ---- /keys purpose: start access key verification flow after Discord login ----
-    // We identify the Discord user and initialize a secure verification session in
-    // a tamper-proof cookie. NO key is issued yet. The user is redirected to the
-    // blog / shortlink. Only upon completing the verification will /api/keys/verify
-    // generate the access key.
+    // We identify the Discord user and initialize a secure verification transaction in
+    // a tamper-proof cookie. NO key is issued yet. Status is set to REQUIREMENTS_PENDING.
     if (stateResult.purpose === 'keys') {
       let discordUser;
       try {
@@ -96,14 +94,14 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
         }));
       }
 
-      // Create a verification session (no key created upfront)
-      const verifySession = createVerificationSession(discordUser.id, discordUser);
-      const verifyCookie = buildVerifyCookie(verifySession.sessionId, config.isProduction);
-      req.log && req.log.info({ dc_id: discordUser.id, session_id: verifySession.sessionId.slice(0, 8) }, 'access key verification session created');
+      // Create a strict verification transaction
+      const verifyTx = createVerificationTransaction(discordUser.id, discordUser);
+      const verifyCookie = buildVerifyCookie(verifyTx.id, config.isProduction);
+      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'access key verification transaction created');
 
       res.setHeader('Set-Cookie', verifyCookie);
 
-      // Redirect through the configured monetized link shortener or blog
+      // Redirect through the configured link shortener or blog
       if (config.KEYS_ALPHAREDE_LINK) {
         return res.redirect(config.KEYS_ALPHAREDE_LINK);
       }
@@ -111,8 +109,8 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
         return res.redirect(config.KEYS_BLOG_URL);
       }
 
-      // Fallback if neither is configured
-      return res.redirect('/keys?verify=1');
+      // Standard return to keys page
+      return res.redirect('/keys');
     }
 
     // ---- /admin purpose: sign in to the admin panel -----------------------

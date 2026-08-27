@@ -54,31 +54,8 @@ function getCleanHost(req) {
   return raw.split(",")[0].trim().split(":")[0].toLowerCase();
 }
 
-const {
-  extractVerifySessionId,
-  markRouteCompleted,
-} = require("../verification-store");
-
-// Serve the keys page HTML for any /keys/* path
+// Serve the keys page HTML for /keys paths
 function serveKeysPage(req, res) {
-  if (
-    req.query &&
-    (req.query.verify || req.query.verified || req.query.complete)
-  ) {
-    const sessionId = extractVerifySessionId(req);
-    if (sessionId) {
-      markRouteCompleted(sessionId);
-    }
-  }
-  return res.sendFile(resolvePage(path.join(KEYS_DIR, "index.html")));
-}
-
-// Serve /keys/verify — mark session as route-completed, THEN serve HTML
-function serveKeysVerify(req, res) {
-  const sessionId = extractVerifySessionId(req);
-  if (sessionId) {
-    markRouteCompleted(sessionId);
-  }
   return res.sendFile(resolvePage(path.join(KEYS_DIR, "index.html")));
 }
 
@@ -270,8 +247,8 @@ module.exports = function registerFrontendRoutes(app) {
 
   // All /keys/* paths serve the same keys SPA — verification is handled via API
   app.get("/keys", serveKeysPage);
-  app.get("/keys/verify", serveKeysVerify); // marks routeCompleted!
-  app.get("/keys/complete", serveKeysVerify); // marks routeCompleted!
+  app.get("/keys/verify", serveKeysPage);
+  app.get("/keys/complete", serveKeysPage);
   app.use("/keys", express.static(KEYS_DIR, { index: "index.html" }));
 
   app.get("/login", (req, res) => {

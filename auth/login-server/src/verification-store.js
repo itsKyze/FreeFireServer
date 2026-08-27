@@ -1,19 +1,48 @@
 'use strict';
 
 const crypto = require('crypto');
+let logger = console;
+try {
+  logger = require('@auth/shared').logger || console;
+} catch {}
 
 // ---------------------------------------------------------------------------
-// Keys Verification Store
-// Manages the secure verification workflow before access keys are issued.
-// No key is ever created upfront.
-// A session is ONLY verified when the user returns via the completed redirect
-// (/keys/verify or /keys/complete) AND minimum elapsed time has passed.
+// Keys Verification Transaction Engine (v2.0)
+// ===========================================================================
+// Provides cryptographically bound, multi-state verification transactions.
+//
+// Core Principles:
+// 1. Transaction Authority: ONLY the server can transition states.
+// 2. Cryptographic Binding: Each verification attempt issues a single-use
+//    challenge token (verifyToken) that must be presented to advance to VERIFIED.
+// 3. One-Time Use & Replay Defense: Tokens and OAuth states expire quickly and
+//    are instantly invalidated upon consumption.
+// 4. Concurrency & Double-Claim Lock: Atomic mutex locks prevent race conditions,
+//    duplicate clicks, or multi-tab simultaneous key claims.
 // ---------------------------------------------------------------------------
 
-const VERIFY_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const VERIFY_TTL_MS = 15 * 60 * 1000; // 15 minutes transaction TTL
+const CHALLENGE_TTL_MS = 10 * 60 * 1000; // 10 minutes challenge TTL
 const COOKIE_NAME = 'euxiss_verify_session';
 
-const sessions = new Map();
+// State Machine Enum
+const TransactionState = Object.freeze({
+  STARTED: 'STARTED',
+  OAUTH_PENDING: 'OAUTH_PENDING',
+  OAUTH_VERIFIED: 'OAUTH_VERIFIED',
+  REQUIREMENTS_PENDING: 'REQUIREMENTS_PENDING',
+  VERIFIED: 'VERIFIED',
+  KEY_ISSUED: 'KEY_ISSUED',
+  FAILED: 'FAILED',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED',
+});
+
+// In-memory verification transaction store: transactionId -> Transaction Object
+const transactions = new Map();
+
+// Active claim locks for atomic key issuance: transactionId -> Promise
+const claimLocks = new Set();
 
 function getDiscordAvatarUrl(dcId, avatarHash) {
   if (avatarHash) {
@@ -28,10 +57,10 @@ function getDiscordAvatarUrl(dcId, avatarHash) {
   }
 }
 
-function buildVerifyCookie(sessionId, secure) {
+function buildVerifyCookie(transactionId, secure) {
   const maxAge = VERIFY_TTL_MS / 1000;
   const flags = `Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
-  return `${COOKIE_NAME}=${sessionId}; ${flags}`;
+  return `${COOKIE_NAME}=${transactionId}; ${flags}`;
 }
 
 function extractVerifySessionId(req) {
@@ -44,111 +73,164 @@ function extractVerifySessionId(req) {
   return match.split('=')[1]?.trim() || null;
 }
 
-function createVerificationSession(dcId, dcUser = {}) {
-  const sessionId = crypto.randomBytes(32).toString('hex');
+/**
+ * Creates a new verification transaction bound to an authenticated Discord user.
+ */
+function createVerificationTransaction(dcId, dcUser = {}) {
+  const transactionId = crypto.randomBytes(32).toString('hex');
   const now = Date.now();
   const avatarUrl = getDiscordAvatarUrl(dcId, dcUser.avatar);
 
-  const session = {
-    sessionId,
-    dcId,
+  // Generate a cryptographically secure one-time challenge token
+  const verifyChallenge = crypto.randomBytes(24).toString('hex');
+
+  const transaction = {
+    id: transactionId,
+    dcId: String(dcId),
     dcUsername: dcUser.global_name || dcUser.username || 'Discord User',
     dcHandle: dcUser.username || '',
     dcAvatar: avatarUrl,
     createdAt: now,
     expiresAt: now + VERIFY_TTL_MS,
-    status: 'pending', // 'pending' | 'verified' | 'claimed'
-    issuedKey: null,
+    status: TransactionState.REQUIREMENTS_PENDING,
+    verifyChallenge, // Expected secret token to complete verification
+    challengeExpiresAt: now + CHALLENGE_TTL_MS,
+    requirementsCompletedAt: null,
     verifiedAt: null,
-    routeCompleted: false, // set to true ONLY when user hits /keys/verify
+    issuedKey: null,
+    attempts: 0,
   };
-  sessions.set(sessionId, session);
-  return session;
+
+  transactions.set(transactionId, transaction);
+  logger.info({ dc_id: dcId, tx_id: transactionId.slice(0, 10) }, 'verification transaction created');
+  return transaction;
 }
 
-function getVerificationSession(sessionId) {
-  if (!sessionId) return null;
-  const session = sessions.get(sessionId);
-  if (!session) return null;
-  if (Date.now() > session.expiresAt) {
-    sessions.delete(sessionId);
+/**
+ * Retrieves an active transaction, ensuring it hasn't expired.
+ */
+function getVerificationTransaction(transactionId) {
+  if (!transactionId) return null;
+  const tx = transactions.get(transactionId);
+  if (!tx) return null;
+
+  if (Date.now() > tx.expiresAt) {
+    tx.status = TransactionState.EXPIRED;
+    transactions.delete(transactionId);
     return null;
   }
-  return session;
+  return tx;
 }
 
-// Complete verification ONLY when user arrived via completed destination or valid code
-function verifySessionCompletion(sessionId, { minSeconds = 15, isCompleteRoute = false, code = '' } = {}) {
-  const session = getVerificationSession(sessionId);
-  if (!session) {
-    return { ok: false, reason: 'no_session', message: 'No active verification session found. Please reconnect Discord.' };
+/**
+ * Validates requirements completion using a one-time cryptographic challenge token.
+ */
+function completeRequirementsChallenge(transactionId, providedToken, { minSeconds = 12 } = {}) {
+  const tx = getVerificationTransaction(transactionId);
+  if (!tx) {
+    return { ok: false, reason: 'INVALID_TRANSACTION', message: 'No active verification transaction found.' };
   }
 
-  // If already claimed, return the issued key directly
-  if (session.status === 'claimed' && session.issuedKey) {
-    return { ok: true, session, alreadyClaimed: true };
+  if (tx.status === TransactionState.KEY_ISSUED && tx.issuedKey) {
+    return { ok: true, tx, alreadyIssued: true };
   }
 
-  // Must arrive from the completed route or provide valid code
-  if (!isCompleteRoute && !code) {
-    return {
-      ok: false,
-      reason: 'not_completed',
-      message: 'You have not completed the blog / link steps yet. Please visit the link to complete verification.',
-    };
+  if (tx.status === TransactionState.VERIFIED) {
+    return { ok: true, tx, alreadyIssued: false };
   }
 
-  const elapsedSec = (Date.now() - session.createdAt) / 1000;
+  if (tx.status !== TransactionState.REQUIREMENTS_PENDING) {
+    return { ok: false, reason: 'INVALID_STATE', message: 'Verification transaction is not in a valid state.' };
+  }
+
+  if (Date.now() > tx.challengeExpiresAt) {
+    tx.status = TransactionState.EXPIRED;
+    return { ok: false, reason: 'VERIFICATION_EXPIRED', message: 'Verification challenge has expired. Please start again.' };
+  }
+
+  // Constant-time comparison of the challenge token to prevent timing attacks
+  if (!providedToken || typeof providedToken !== 'string') {
+    tx.attempts++;
+    return { ok: false, reason: 'INVALID_CHALLENGE', message: 'Invalid verification token.' };
+  }
+
+  const expectedBuf = Buffer.from(tx.verifyChallenge, 'utf8');
+  const providedBuf = Buffer.from(providedToken, 'utf8');
+
+  if (expectedBuf.length !== providedBuf.length || !crypto.timingSafeEqual(expectedBuf, providedBuf)) {
+    tx.attempts++;
+    return { ok: false, reason: 'INVALID_CHALLENGE', message: 'Invalid verification token.' };
+  }
+
+  const elapsedSec = (Date.now() - tx.createdAt) / 1000;
   if (elapsedSec < minSeconds) {
     const remaining = Math.max(1, Math.ceil(minSeconds - elapsedSec));
     return {
       ok: false,
-      reason: 'too_fast',
+      reason: 'TOO_FAST',
       elapsed: Math.round(elapsedSec),
       remaining,
       required: minSeconds,
-      message: `Verification incomplete (${remaining}s remaining). You must complete all steps on the link.`,
+      message: `Verification steps are still in progress (${remaining}s remaining).`,
     };
   }
 
-  session.status = 'verified';
-  session.verifiedAt = Date.now();
-  return { ok: true, session };
+  // Successfully verified! Invalidate the challenge token immediately
+  tx.verifyChallenge = null;
+  tx.requirementsCompletedAt = Date.now();
+  tx.status = TransactionState.VERIFIED;
+  tx.verifiedAt = Date.now();
+
+  logger.info({ dc_id: tx.dcId, tx_id: tx.id.slice(0, 10) }, 'requirements challenge verified successfully');
+  return { ok: true, tx };
 }
 
-// Mark the session as having completed the verify route (user arrived at /keys/verify)
-function markRouteCompleted(sessionId) {
-  const session = getVerificationSession(sessionId);
-  if (!session) return null;
-  session.routeCompleted = true;
-  return session;
+/**
+ * Atomically marks the transaction as KEY_ISSUED and stores the minted key.
+ */
+function recordKeyIssued(transactionId, key) {
+  const tx = getVerificationTransaction(transactionId);
+  if (!tx) return null;
+
+  tx.status = TransactionState.KEY_ISSUED;
+  tx.issuedKey = key;
+  return tx;
 }
 
-function markSessionClaimed(sessionId, key) {
-  const session = getVerificationSession(sessionId);
-  if (!session) return null;
-  session.status = 'claimed';
-  session.issuedKey = key;
-  return session;
+/**
+ * Executes an atomic claim action protected by transaction mutex lock.
+ */
+async function runWithClaimLock(transactionId, fn) {
+  if (claimLocks.has(transactionId)) {
+    throw new Error('CONCURRENT_CLAIM_IN_PROGRESS');
+  }
+  claimLocks.add(transactionId);
+  try {
+    return await fn();
+  } finally {
+    claimLocks.delete(transactionId);
+  }
 }
 
-// Periodic cleanup of expired sessions
+// Periodic cleanup of expired transactions
 setInterval(() => {
   const now = Date.now();
-  for (const [id, s] of sessions) {
-    if (now > s.expiresAt) sessions.delete(id);
+  for (const [id, tx] of transactions.entries()) {
+    if (now > tx.expiresAt) transactions.delete(id);
   }
 }, 60_000).unref();
 
 module.exports = {
   VERIFY_TTL_MS,
+  CHALLENGE_TTL_MS,
   COOKIE_NAME,
+  TransactionState,
   getDiscordAvatarUrl,
   buildVerifyCookie,
   extractVerifySessionId,
-  createVerificationSession,
-  getVerificationSession,
-  verifySessionCompletion,
-  markRouteCompleted,
-  markSessionClaimed,
+  createVerificationTransaction,
+  getVerificationTransaction,
+  completeRequirementsChallenge,
+  recordKeyIssued,
+  runWithClaimLock,
 };

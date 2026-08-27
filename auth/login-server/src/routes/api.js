@@ -429,119 +429,147 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   const { issueKey } = require('../key-flow');
   const {
     extractVerifySessionId,
-    getVerificationSession,
-    verifySessionCompletion,
-    markSessionClaimed,
-    markRouteCompleted,
+    getVerificationTransaction,
+    completeRequirementsChallenge,
+    recordKeyIssued,
+    runWithClaimLock,
+    TransactionState,
   } = require('../verification-store');
 
-  // Check current session status — NO auto-issue here, key only via /api/keys/verify
-  app.get('/api/keys/session', asyncHandler(async (req, res) => {
-    const sessionId = extractVerifySessionId(req) || req.query.token;
-    const session = getVerificationSession(sessionId);
+  const keysRateLimit = createRateLimiter({
+    windowMs: 60_000,
+    max: 20,
+    blockMs: 60_000,
+  });
 
-    if (!session) {
+  // Check current session & transaction status
+  app.get('/api/keys/session', asyncHandler(async (req, res) => {
+    const txId = extractVerifySessionId(req) || (req.query && req.query.token);
+    const tx = getVerificationTransaction(txId);
+
+    if (!tx) {
       return res.status(200).json({
         authenticated: false,
         status: 'unauthenticated',
+        state: 'UNAUTHENTICATED',
         key: null,
       });
     }
 
-    const elapsed = Math.round((Date.now() - session.createdAt) / 1000);
+    const elapsed = Math.round((Date.now() - tx.createdAt) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
     return res.status(200).json({
       authenticated: true,
-      status: session.status,
-      routeCompleted: !!session.routeCompleted,
+      status: tx.status,
+      state: tx.status,
       user: {
-        id: session.dcId,
-        username: session.dcUsername,
-        handle: session.dcHandle,
-        avatar: session.dcAvatar,
+        id: tx.dcId,
+        username: tx.dcUsername,
+        handle: tx.dcHandle,
+        avatar: tx.dcAvatar,
       },
       elapsed,
       minSeconds,
       remaining: Math.max(0, minSeconds - elapsed),
       blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
-      isVerified: !!session.issuedKey,
-      key: session.issuedKey || null,
+      isVerified: tx.status === TransactionState.KEY_ISSUED || tx.status === TransactionState.VERIFIED,
+      key: tx.issuedKey || null,
     });
   }));
 
-  // Mark route as completed (user returned from alpharede/blog)
-  app.post('/api/keys/mark-complete', asyncHandler(async (req, res) => {
-    const sessionId = extractVerifySessionId(req);
-    const session = getVerificationSession(sessionId);
-    if (!session) {
-      return res.status(401).json({ success: false, reason: 'no_session' });
+  // Complete requirement challenge (Only with valid cryptographic token)
+  app.post('/api/keys/complete-challenge', keysRateLimit, asyncHandler(async (req, res) => {
+    const txId = extractVerifySessionId(req);
+    const token = req.body && req.body.token;
+    if (!txId || !token) {
+      return res.status(400).json({ success: false, reason: 'INVALID_REQUEST' });
     }
-    markRouteCompleted(sessionId);
-    req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'verification route completed');
-    return res.status(200).json({ success: true });
+
+    const result = completeRequirementsChallenge(txId, token, {
+      minSeconds: config.KEYS_MIN_VERIFY_SECONDS || 12,
+    });
+
+    if (!result.ok) {
+      return res.status(400).json({ success: false, reason: result.reason, message: result.message });
+    }
+
+    return res.status(200).json({ success: true, state: result.tx.status });
   }));
 
-  // Verify and redeem access key — requires routeCompleted
-  const handleKeyVerification = asyncHandler(async (req, res) => {
-    const sessionId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
-    const session = getVerificationSession(sessionId);
+  // Atomic key verification & claim handler
+  const handleKeyClaim = asyncHandler(async (req, res) => {
+    const txId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
+    const tx = getVerificationTransaction(txId);
 
-    if (!session) {
+    if (!tx) {
       return res.status(401).json({
         success: false,
-        reason: 'no_session',
+        reason: 'VERIFICATION_REQUIRED',
         message: 'No active verification session found. Please reconnect Discord.',
       });
     }
 
-    // If key already issued, return it
-    if (session.issuedKey) {
+    // If key already issued for this transaction, return it idempotently
+    if (tx.issuedKey) {
       return res.status(200).json({
         success: true,
-        key: session.issuedKey,
+        key: tx.issuedKey,
         alreadyClaimed: true,
-        user: { username: session.dcUsername, avatar: session.dcAvatar },
+        user: { username: tx.dcUsername, avatar: tx.dcAvatar },
       });
     }
 
-    // Must have completed the verification route (alpharede/blog)
-    if (!session.routeCompleted) {
-      return res.status(403).json({
-        success: false,
-        reason: 'not_completed',
-        message: 'You must complete the verification link before claiming your key.',
-      });
-    }
-
+    // Enforce minimum required verification time
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
-    const elapsed = (Date.now() - session.createdAt) / 1000;
+    const elapsed = (Date.now() - tx.createdAt) / 1000;
 
     if (elapsed < minSeconds) {
       const remaining = Math.max(1, Math.ceil(minSeconds - elapsed));
       return res.status(400).json({
         success: false,
-        reason: 'too_fast',
+        reason: 'TOO_FAST',
         remaining,
-        message: `Verification incomplete (${remaining}s remaining).`,
+        message: `Verification steps in progress (${remaining}s remaining).`,
       });
     }
 
-    // Mint the key
-    const key = await issueKey(keys, { dcId: session.dcId, log: req.log });
-    markSessionClaimed(sessionId, key);
-    req.log && req.log.info({ dc_id: session.dcId, session_id: sessionId.slice(0, 8) }, 'access key verified and issued');
+    // Execute atomic claim protected by mutex lock
+    try {
+      const key = await runWithClaimLock(txId, async () => {
+        // Double-check inside lock
+        if (tx.issuedKey) return tx.issuedKey;
 
-    return res.status(200).json({
-      success: true,
-      key,
-      user: { username: session.dcUsername, avatar: session.dcAvatar },
-    });
+        // Mint the access key
+        const newKey = await issueKey(keys, { dcId: tx.dcId, log: req.log });
+        recordKeyIssued(txId, newKey);
+        return newKey;
+      });
+
+      req.log && req.log.info({ dc_id: tx.dcId, tx_id: txId.slice(0, 8) }, 'access key verified and issued atomically');
+
+      return res.status(200).json({
+        success: true,
+        key,
+        user: { username: tx.dcUsername, avatar: tx.dcAvatar },
+      });
+    } catch (err) {
+      if (err.message === 'CONCURRENT_CLAIM_IN_PROGRESS') {
+        return res.status(429).json({
+          success: false,
+          reason: 'CONCURRENT_CLAIM',
+          message: 'A claim request is already processing. Please wait.',
+        });
+      }
+      req.log && req.log.error({ err }, 'failed to issue key');
+      return res.status(500).json({ success: false, reason: 'INTERNAL_ERROR' });
+    }
   });
 
-  app.post('/api/keys/verify', rateLimit, handleKeyVerification);
-  app.post('/api/keys/redeem', rateLimit, handleKeyVerification);
-  app.get('/api/keys/verify', rateLimit, handleKeyVerification);
+  app.post('/api/keys/verify', keysRateLimit, handleKeyClaim);
+  app.post('/api/keys/claim', keysRateLimit, handleKeyClaim);
+  app.post('/api/keys/redeem', keysRateLimit, handleKeyClaim);
+  app.get('/api/keys/verify', keysRateLimit, handleKeyClaim);
 
   // -------------------------------------------------------------------------
   // Resend Email API Endpoints (OTP Verification & Password Reset)

@@ -616,6 +616,7 @@
     <script>
       function copyKey() {
         const key = document.getElementById("keyCode").textContent.trim();
+        if (!key) return;
         navigator.clipboard.writeText(key).then(() => {
           const el = document.getElementById("keyCode");
           const orig = el.textContent;
@@ -651,13 +652,13 @@
           initialConnectBox.style.display = "block";
           keyCard.classList.remove("active");
           pendingBox.classList.remove("active");
-        } else if (state === "pending") {
+        } else if (state === "pending" || state === "REQUIREMENTS_PENDING") {
           if (data.user) showUserInfo(data.user);
           stepsBox.classList.remove("active");
           initialConnectBox.style.display = "none";
           keyCard.classList.remove("active");
           pendingBox.classList.add("active");
-        } else if (state === "verified") {
+        } else if (state === "verified" || state === "KEY_ISSUED") {
           if (data.user) showUserInfo(data.user);
           document.getElementById("keyCode").textContent = data.key;
           document.getElementById("btnRegister").href =
@@ -669,48 +670,47 @@
         }
       }
 
-      try {
-        const cachedState = localStorage.getItem("euxiss_cached_state");
-        const cachedUserData = JSON.parse(
-          localStorage.getItem("euxiss_cached_user") || "null",
-        );
-        if (cachedUserData) {
-          renderState(cachedState || "pending", { user: cachedUserData });
-        }
-      } catch (e) {}
+      let isClaiming = false;
 
       async function claimKey() {
+        if (isClaiming) return;
+        isClaiming = true;
         const statusMsg = document.getElementById("statusMsg");
         if (statusMsg) {
-          statusMsg.textContent = "Verifying your key...";
+          statusMsg.textContent = "Validating verification with server...";
           statusMsg.className = "status-msg";
         }
 
         try {
-          const res = await fetch("/api/keys/verify", {
+          const res = await fetch("/api/keys/claim", {
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
           });
           const data = await res.json();
+          isClaiming = false;
 
           if (res.ok && data.key) {
-            localStorage.setItem("euxiss_cached_state", "verified");
-            sessionStorage.removeItem("euxiss_blog_redirected");
             renderState("verified", { key: data.key, user: data.user });
-          } else if (data.reason === "too_fast" && data.remaining > 0) {
-            setTimeout(claimKey, (data.remaining + 1) * 1000);
+          } else if (data.reason === "TOO_FAST" && data.remaining > 0) {
+            if (statusMsg) {
+              statusMsg.textContent = `Validating steps (${data.remaining}s remaining)...`;
+            }
+            setTimeout(() => {
+              claimKey();
+            }, Math.max(1000, (data.remaining + 1) * 1000));
           } else {
             if (statusMsg) {
               statusMsg.textContent =
                 data.message ||
-                "Please complete the verification link to claim your key.";
+                "Verification requirement not satisfied. Please try again.";
             }
           }
         } catch (err) {
+          isClaiming = false;
           if (statusMsg) {
             statusMsg.textContent =
-              "Please complete the verification link to claim your key.";
+              "Network connection error. Please try again in a moment.";
           }
         }
       }
@@ -723,60 +723,21 @@
           if (res.ok) {
             const data = await res.json();
             if (data.authenticated) {
-              localStorage.setItem(
-                "euxiss_cached_user",
-                JSON.stringify(data.user),
-              );
-
               if (data.key) {
-                localStorage.setItem("euxiss_cached_state", "verified");
-                sessionStorage.removeItem("euxiss_blog_redirected");
                 renderState("verified", data);
                 return;
               }
 
-              if (
-                data.blogUrl &&
-                !data.routeCompleted &&
-                !sessionStorage.getItem("euxiss_blog_redirected")
-              ) {
-                sessionStorage.setItem("euxiss_blog_redirected", "1");
-                window.location.href = data.blogUrl;
-                return;
-              }
-
               renderState("pending", data);
-
-              if (!data.routeCompleted) {
-                try {
-                  const markRes = await fetch("/api/keys/mark-complete", {
-                    method: "POST",
-                    credentials: "same-origin",
-                    headers: { "Content-Type": "application/json" },
-                  });
-                  if (markRes.ok) {
-                    await claimKey();
-                    return;
-                  }
-                } catch (e) {}
-                const statusMsg = document.getElementById("statusMsg");
-                if (statusMsg) {
-                  statusMsg.textContent =
-                    "Please complete the verification link to claim your key.";
-                }
-              } else {
-                await claimKey();
-              }
+              await claimKey();
             } else {
-              localStorage.removeItem("euxiss_cached_user");
-              localStorage.removeItem("euxiss_cached_state");
               renderState("unauthenticated", {});
             }
           } else {
             renderState("unauthenticated", {});
           }
         } catch (e) {
-          // Leave current state
+          renderState("unauthenticated", {});
         }
       })();
     </script>
