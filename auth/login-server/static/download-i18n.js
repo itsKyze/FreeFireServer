@@ -634,6 +634,13 @@
     if (locale !== "en") {
       applyTranslations(locale);
     }
+
+    try {
+      window.dispatchEvent(new CustomEvent("i18n:langchange", { detail: { lang: locale } }));
+      if (window.CookieConsent && window.CookieConsent.setLanguage) {
+        window.CookieConsent.setLanguage(locale);
+      }
+    } catch (e) {}
   }
 
   if (document.readyState === "loading") {

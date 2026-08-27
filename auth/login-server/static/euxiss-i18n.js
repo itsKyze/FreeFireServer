@@ -1046,6 +1046,12 @@
       var loc = resolveLocale();
       setDocLang(loc);
       translate(loc);
+      try {
+        window.dispatchEvent(new CustomEvent("i18n:langchange", { detail: { lang: loc } }));
+        if (window.CookieConsent && window.CookieConsent.setLanguage) {
+          window.CookieConsent.setLanguage(loc);
+        }
+      } catch (e) {}
       return loc;
     }
   };
