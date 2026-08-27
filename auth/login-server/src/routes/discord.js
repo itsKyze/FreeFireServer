@@ -10,7 +10,7 @@ const {
 
 const { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
-const { createVerificationSession, buildVerifyCookie } = require('../verification-store');
+const { createVerificationTransaction, buildVerifyCookie } = require('../verification-store');
 const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
