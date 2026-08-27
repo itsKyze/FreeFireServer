@@ -1,9 +1,9 @@
-'use strict';
+"use strict";
 
-const { escapeHtml } = require('./_util');
+const { escapeHtml } = require("./_util");
 
 /**
- * Sign-in Complete / Redirect Page - Liquid Glass Edition
+ * Sign-in Complete / Redirect Page - EUXISS Style
  */
 module.exports = function renderCompletePage(redirectUrl) {
   const safeUrl = escapeHtml(redirectUrl);
@@ -24,8 +24,8 @@ module.exports = function renderCompletePage(redirectUrl) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Liquid Glass Master Stylesheet -->
-  <link rel="stylesheet" href="/static/liquid-glass.css">
+
+  <link rel="stylesheet" href="/static/euxiss-ui.css">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -97,7 +97,7 @@ module.exports = function renderCompletePage(redirectUrl) {
   <main class="page-wrap">
     <div class="card-wrap">
       <div class="lg-glass-3 lg-glass-highlight complete-card">
-        
+
         <div class="check-box">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <polyline points="20 6 9 17 4 12"></polyline>

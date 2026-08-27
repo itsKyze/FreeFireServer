@@ -1,7 +1,7 @@
-'use strict';
+"use strict";
 
 /**
- * 503 Service Unavailable View - Liquid Glass Edition
+ * 503 Service Unavailable View - EUXISS Style
  */
 const HTML = `<!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -9,7 +9,7 @@ const HTML = `<!DOCTYPE html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>503 Service Unavailable | PROJECT EUXISS</title>
-  
+
   <link rel="icon" type="image/png" href="/assets/branding/logo.png">
   <link rel="apple-touch-icon" href="/assets/branding/logo.png">
 
@@ -18,8 +18,8 @@ const HTML = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Liquid Glass Master Stylesheet -->
-  <link rel="stylesheet" href="/static/liquid-glass.css">
+  <!-- EUXISS Master Stylesheet -->
+  <link rel="stylesheet" href="/static/euxiss-ui.css">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -91,7 +91,7 @@ const HTML = `<!DOCTYPE html>
   <main class="page-wrap">
     <div class="card-wrap">
       <div class="lg-glass-3 lg-glass-highlight status-card">
-        
+
         <div class="status-icon-box">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>

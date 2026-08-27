@@ -1,13 +1,15 @@
-'use strict';
+"use strict";
 
-const { escapeHtml } = require('./_util');
+const { escapeHtml } = require("./_util");
 
 /**
- * Error Page View - Liquid Glass Edition
+ * Error Page View - EUXISS Style
  */
 module.exports = function renderErrorPage({ title, message }) {
-  const safeTitle = escapeHtml(title || 'Authentication Error');
-  const safeMessage = escapeHtml(message || 'An error occurred during authentication.');
+  const safeTitle = escapeHtml(title || "Authentication Error");
+  const safeMessage = escapeHtml(
+    message || "An error occurred during authentication.",
+  );
 
   return `<!doctype html>
 <html lang="en" dir="ltr">
@@ -24,8 +26,8 @@ module.exports = function renderErrorPage({ title, message }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- Liquid Glass Master Stylesheet -->
-  <link rel="stylesheet" href="/static/liquid-glass.css">
+  <!-- EUXISS Master Stylesheet -->
+  <link rel="stylesheet" href="/static/euxiss-ui.css">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -97,7 +99,7 @@ module.exports = function renderErrorPage({ title, message }) {
   <main class="page-wrap">
     <div class="card-wrap">
       <div class="lg-glass-3 lg-glass-highlight error-card">
-        
+
         <div class="error-icon-box">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="10"></circle>

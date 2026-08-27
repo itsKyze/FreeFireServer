@@ -1,7 +1,7 @@
-'use strict';
+"use strict";
 
-const config = require('./config');
-const { escapeHtml } = require('../_util');
+const config = require("./config");
+const { escapeHtml } = require("../_util");
 
 /**
  * Shared Legal Layout Generator
@@ -20,18 +20,18 @@ function renderLegalLayout({
   title,
   subtitle,
   pageDescription,
-  readingTime = '6 min read',
+  readingTime = "6 min read",
   toc = [], // Array of { id: string, title: string, badge?: string }
-  contentHtml = '',
+  contentHtml = "",
   prevDoc = null, // { title: string, href: string, label: string }
   nextDoc = null, // { title: string, href: string, label: string }
 }) {
-  const currentCanonicalUrl = `${config.homeUrl}${config.routes[activePage] || ''}`;
+  const currentCanonicalUrl = `${config.homeUrl}${config.routes[activePage] || ""}`;
 
   const navItems = [
-    { key: 'terms', label: 'Terms of Service', href: config.routes.terms },
-    { key: 'privacy', label: 'Privacy Policy', href: config.routes.privacy },
-    { key: 'cookies', label: 'Cookie Policy', href: config.routes.cookies },
+    { key: "terms", label: "Terms of Service", href: config.routes.terms },
+    { key: "privacy", label: "Privacy Policy", href: config.routes.privacy },
+    { key: "cookies", label: "Cookie Policy", href: config.routes.cookies },
   ];
 
   return `<!doctype html>
@@ -86,7 +86,7 @@ function renderLegalLayout({
 
   <!-- Cookie / Privacy Preferences System -->
   <link rel="stylesheet" href="/static/site-prefs.css">
-  <link rel="stylesheet" href="/static/liquid-glass.css">
+  <link rel="stylesheet" href="/static/euxiss-ui.css">
   <link rel="stylesheet" href="/static/cookie-consent.css">
 
   <style>
@@ -1323,8 +1323,8 @@ function renderLegalLayout({
         page-break-inside: avoid;
       }
     }
-  
-    /* ── Liquid Glass Enhancements ── */
+
+
     .topbar {
       background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
       backdrop-filter: blur(24px) !important;
@@ -1434,7 +1434,7 @@ function renderLegalLayout({
       <a href="${escapeHtml(config.discordUrl)}" class="nav-item" target="_blank" rel="noopener" aria-label="Join Discord" title="Join Discord">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127c-.598.349-1.22.645-1.873.891a.076.076 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
       </a>
-      <a href="${escapeHtml(config.twitterUrl || 'https://x.com/lonowin')}" class="nav-item" target="_blank" rel="noopener" aria-label="Follow on X / Twitter" title="Follow on X">
+      <a href="${escapeHtml(config.twitterUrl || "https://x.com/lonowin")}" class="nav-item" target="_blank" rel="noopener" aria-label="Follow on X / Twitter" title="Follow on X">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
       </a>
       <details class="locale-switch" id="legalLocaleSwitch">
@@ -1529,14 +1529,18 @@ function renderLegalLayout({
       </div>
 
       <div class="legal-tabs" role="tablist">
-        ${navItems.map(item => `
-          <a href="${escapeHtml(item.href)}" class="legal-tab-pill ${item.key === activePage ? 'active' : ''}" role="tab" aria-selected="${item.key === activePage ? 'true' : 'false'}">
-            ${item.key === 'terms' ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` : ''}
-            ${item.key === 'privacy' ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` : ''}
-            ${item.key === 'cookies' ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="14" cy="9" r="0.8" fill="currentColor"/><circle cx="13" cy="14" r="0.8" fill="currentColor"/></svg>` : ''}
+        ${navItems
+          .map(
+            (item) => `
+          <a href="${escapeHtml(item.href)}" class="legal-tab-pill ${item.key === activePage ? "active" : ""}" role="tab" aria-selected="${item.key === activePage ? "true" : "false"}">
+            ${item.key === "terms" ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` : ""}
+            ${item.key === "privacy" ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` : ""}
+            ${item.key === "cookies" ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="0.8" fill="currentColor"/><circle cx="14" cy="9" r="0.8" fill="currentColor"/><circle cx="13" cy="14" r="0.8" fill="currentColor"/></svg>` : ""}
             <span>${escapeHtml(item.label)}</span>
           </a>
-        `).join('')}
+        `,
+          )
+          .join("")}
       </div>
     </div>
   </nav>
@@ -1549,7 +1553,7 @@ function renderLegalLayout({
         <span>FreeFireServer Legal Documentation</span>
       </div>
       <h1 class="doc-title">${escapeHtml(title)}</h1>
-      ${subtitle ? `<p class="doc-subtitle">${escapeHtml(subtitle)}</p>` : ''}
+      ${subtitle ? `<p class="doc-subtitle">${escapeHtml(subtitle)}</p>` : ""}
 
       <div class="doc-meta-strip">
         <div class="doc-meta-group">
@@ -1590,13 +1594,17 @@ function renderLegalLayout({
         </div>
 
         <ul class="toc-list" id="desktopTocList">
-          ${toc.map((item, idx) => `
+          ${toc
+            .map(
+              (item, idx) => `
             <li class="toc-item">
-              <a href="#${escapeHtml(item.id)}" class="toc-link ${idx === 0 ? 'active' : ''}" data-target="${escapeHtml(item.id)}">
+              <a href="#${escapeHtml(item.id)}" class="toc-link ${idx === 0 ? "active" : ""}" data-target="${escapeHtml(item.id)}">
                 ${escapeHtml(item.title)}
               </a>
             </li>
-          `).join('')}
+          `,
+            )
+            .join("")}
         </ul>
 
         <div class="sidebar-help-card">
@@ -1618,11 +1626,15 @@ function renderLegalLayout({
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
           <div class="mobile-toc-panel" id="mobileTocPanel">
-            ${toc.map((item) => `
+            ${toc
+              .map(
+                (item) => `
               <a href="#${escapeHtml(item.id)}" class="toc-link" onclick="toggleMobileToc(false)">
                 ${escapeHtml(item.title)}
               </a>
-            `).join('')}
+            `,
+              )
+              .join("")}
           </div>
         </div>
 
@@ -1630,22 +1642,34 @@ function renderLegalLayout({
         ${contentHtml}
 
         <!-- Pagination / Next-Prev Cards -->
-        ${(prevDoc || nextDoc) ? `
+        ${
+          prevDoc || nextDoc
+            ? `
           <nav class="doc-nav-grid" aria-label="Legal Document Navigation">
-            ${prevDoc ? `
+            ${
+              prevDoc
+                ? `
               <a href="${escapeHtml(prevDoc.href)}" class="doc-nav-card" style="text-align: left;">
                 <span class="doc-nav-label">← Previous Policy</span>
                 <span class="doc-nav-title">${escapeHtml(prevDoc.title)}</span>
               </a>
-            ` : '<div></div>'}
-            ${nextDoc ? `
+            `
+                : "<div></div>"
+            }
+            ${
+              nextDoc
+                ? `
               <a href="${escapeHtml(nextDoc.href)}" class="doc-nav-card" style="text-align: right; align-items: flex-end;">
                 <span class="doc-nav-label">Next Policy →</span>
                 <span class="doc-nav-title">${escapeHtml(nextDoc.title)}</span>
               </a>
-            ` : ''}
+            `
+                : ""
+            }
           </nav>
-        ` : ''}
+        `
+            : ""
+        }
       </article>
     </div>
   </main>
@@ -1679,7 +1703,7 @@ function renderLegalLayout({
           <h5>Community</h5>
           <ul class="footer-links">
             <li><a href="${escapeHtml(config.discordUrl)}" target="_blank" rel="noopener noreferrer">Official Discord</a></li>
-            <li><a href="${escapeHtml(config.twitterUrl || 'https://x.com/lonowin')}" target="_blank" rel="noopener noreferrer">Follow on X (@lonowin)</a></li>
+            <li><a href="${escapeHtml(config.twitterUrl || "https://x.com/lonowin")}" target="_blank" rel="noopener noreferrer">Follow on X (@lonowin)</a></li>
             <li><a href="${escapeHtml(config.homeUrl)}#faq">Server Status &amp; FAQ</a></li>
             <li><a href="mailto:${escapeHtml(config.supportEmail)}">Email Support</a></li>
           </ul>

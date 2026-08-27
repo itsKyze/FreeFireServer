@@ -6,19 +6,50 @@
       // (esp. RTL Arabic) locale doesn't flash the LTR/English layout first.
       // Mirrors the resolution order in /static/euxiss-i18n.js.
       (function () {
-        var S = ["en","zh","ja","ko","de","fr","ru","es","pt-br","it","tr","ar"];
-        function norm(r){ if(!r) return ""; r=String(r).toLowerCase().trim();
-          if(r==="zh-cn"||r==="zh-hans"||r==="zh_cn") return "zh";
-          if(r==="pt"||r==="pt-pt"||r==="pt_br") return "pt-br"; return r; }
+        var S = [
+          "en",
+          "zh",
+          "ja",
+          "ko",
+          "de",
+          "fr",
+          "ru",
+          "es",
+          "pt-br",
+          "it",
+          "tr",
+          "ar",
+        ];
+        function norm(r) {
+          if (!r) return "";
+          r = String(r).toLowerCase().trim();
+          if (r === "zh-cn" || r === "zh-hans" || r === "zh_cn") return "zh";
+          if (r === "pt" || r === "pt-pt" || r === "pt_br") return "pt-br";
+          return r;
+        }
         var loc = "";
-        var seg = norm((location.pathname||"/").toLowerCase().split("/")[1]||"");
-        if (S.indexOf(seg)!==-1) loc = seg;
-        if (!loc){ try{ var q=norm(new URLSearchParams(location.search).get("lang")||""); if(S.indexOf(q)!==-1) loc=q; }catch(e){} }
-        if (!loc){ try{ var sv=norm(localStorage.getItem("euxiss_lang")||""); if(S.indexOf(sv)!==-1) loc=sv; }catch(e){} }
+        var seg = norm(
+          (location.pathname || "/").toLowerCase().split("/")[1] || "",
+        );
+        if (S.indexOf(seg) !== -1) loc = seg;
+        if (!loc) {
+          try {
+            var q = norm(
+              new URLSearchParams(location.search).get("lang") || "",
+            );
+            if (S.indexOf(q) !== -1) loc = q;
+          } catch (e) {}
+        }
+        if (!loc) {
+          try {
+            var sv = norm(localStorage.getItem("euxiss_lang") || "");
+            if (S.indexOf(sv) !== -1) loc = sv;
+          } catch (e) {}
+        }
         if (!loc) loc = "en";
         var h = document.documentElement;
-        h.setAttribute("lang", loc==="pt-br" ? "pt-BR" : loc);
-        h.setAttribute("dir", loc==="ar" ? "rtl" : "ltr");
+        h.setAttribute("lang", loc === "pt-br" ? "pt-BR" : loc);
+        h.setAttribute("dir", loc === "ar" ? "rtl" : "ltr");
       })();
     </script>
     <!-- Google Fonts -->
@@ -311,10 +342,22 @@
         --line-soft: #f0f0f0;
         --line-faint: rgba(38, 38, 38, 0.08);
         --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
-        --serif: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --sans: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --body: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
-        --mono: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        --serif:
+          "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo",
+          "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC",
+          "PingFang SC", "Microsoft YaHei", sans-serif;
+        --sans:
+          "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo",
+          "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC",
+          "PingFang SC", "Microsoft YaHei", sans-serif;
+        --body:
+          "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo",
+          "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC",
+          "PingFang SC", "Microsoft YaHei", sans-serif;
+        --mono:
+          "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo",
+          "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC",
+          "PingFang SC", "Microsoft YaHei", sans-serif;
         --spacing-2: 2px;
         --spacing-4: 4px;
         --spacing-6: 6px;
@@ -373,13 +416,18 @@
 
       /* ── Language-specific font overrides ── */
       html[lang="ko"] body {
-        font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic",
+          "Dotum", "Albert Sans", sans-serif !important;
       }
       html[lang="ja"] body {
-        font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans JP", "Meiryo", "Hiragino Sans", "Albert Sans", sans-serif !important;
       }
       html[lang="zh"] body {
-        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei",
+          "Albert Sans", sans-serif !important;
       }
       html[lang="ar"] body {
         font-family: "Cairo", "Albert Sans", sans-serif !important;
@@ -387,18 +435,42 @@
 
       /* ── Universal Dropdown Item Fonts: Each language label renders in its native font ── */
       .locale-menu {
-        font-family: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        font-family:
+          "Albert Sans",
+          "Noto Sans KR",
+          "Malgun Gothic",
+          "Apple SD Gothic Neo",
+          "NanumGothic",
+          "Dotum",
+          "Noto Sans JP",
+          "Meiryo",
+          "Noto Sans SC",
+          "PingFang SC",
+          "Microsoft YaHei",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif !important;
       }
-      .locale-menu-label[lang="ko"], [lang="ko"] {
-        font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", sans-serif !important;
+      .locale-menu-label[lang="ko"],
+      [lang="ko"] {
+        font-family:
+          "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic",
+          "Dotum", sans-serif !important;
       }
-      .locale-menu-label[lang="ja"], [lang="ja"] {
-        font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", sans-serif !important;
+      .locale-menu-label[lang="ja"],
+      [lang="ja"] {
+        font-family:
+          "Noto Sans JP", "Meiryo", "Hiragino Sans", sans-serif !important;
       }
-      .locale-menu-label[lang="zh"], [lang="zh"] {
-        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif !important;
+      .locale-menu-label[lang="zh"],
+      [lang="zh"] {
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif !important;
       }
-      .locale-menu-label[lang="ar"], [lang="ar"] {
+      .locale-menu-label[lang="ar"],
+      [lang="ar"] {
         font-family: "Cairo", "Segoe UI", Tahoma, sans-serif !important;
       }
 
@@ -9589,7 +9661,9 @@
                         hreflang="zh"
                       >
                         <span class="locale-menu-code">ZH</span>
-                        <span class="locale-menu-label" lang="zh">简体中文</span>
+                        <span class="locale-menu-label" lang="zh"
+                          >简体中文</span
+                        >
                       </a>
                       <a
                         href="https://euxiss.11-eleven.xyz/ja/"
@@ -9625,7 +9699,9 @@
                         hreflang="fr"
                       >
                         <span class="locale-menu-code">FR</span>
-                        <span class="locale-menu-label" lang="fr">Français</span>
+                        <span class="locale-menu-label" lang="fr"
+                          >Français</span
+                        >
                       </a>
                       <a
                         href="https://euxiss.11-eleven.xyz/ru/"
@@ -9652,7 +9728,9 @@
                         hreflang="pt-BR"
                       >
                         <span class="locale-menu-code">PT-BR</span>
-                        <span class="locale-menu-label" lang="pt-br">Português (Brasil)</span>
+                        <span class="locale-menu-label" lang="pt-br"
+                          >Português (Brasil)</span
+                        >
                       </a>
                       <a
                         href="https://euxiss.11-eleven.xyz/it/"
@@ -9661,7 +9739,9 @@
                         hreflang="it"
                       >
                         <span class="locale-menu-code">IT</span>
-                        <span class="locale-menu-label" lang="it">Italiano</span>
+                        <span class="locale-menu-label" lang="it"
+                          >Italiano</span
+                        >
                       </a>
                       <a
                         href="https://euxiss.11-eleven.xyz/tr/"
@@ -9703,7 +9783,7 @@
             height="0"
           >
             <defs>
-              <filter id="nav-liquid-glass" color-interpolation-filters="sRGB">
+              <filter id="nav-euxiss-ui" color-interpolation-filters="sRGB">
                 <feImage
                   x="0"
                   y="0"
@@ -11345,9 +11425,7 @@
             const navBar = chrome.querySelector(".nav");
             const glassMap = chrome.querySelector("[data-nav-glass-map]");
 
-            // Liquid Glass displacement map — ported 1:1 from Inspira UI's
-            // LiquidGlass.vue `displacementImage` computed (radius 16, border
-            // 0.07, lightness 50, alpha 0.93, blur 11, blend "difference").
+            // EUXISS Glass displacement map
             // Built at the live bar's pixel size so the edge refraction
             // tracks the bar as it condenses; mirrors the component's
             // ResizeObserver-driven data URI.
@@ -13286,7 +13364,9 @@
         const path = window.location.pathname.toLowerCase();
         const urlParams = new URLSearchParams(window.location.search);
         const langParam = (urlParams.get("lang") || "").toLowerCase();
-        const savedLang = (localStorage.getItem("euxiss_lang") || "").toLowerCase();
+        const savedLang = (
+          localStorage.getItem("euxiss_lang") || ""
+        ).toLowerCase();
 
         let currentLang = "en";
         if (path.includes("/pt-br")) currentLang = "pt-br";
@@ -13307,7 +13387,10 @@
         items.forEach((item) => {
           const codeEl = item.querySelector(".locale-menu-code");
           const code = codeEl ? codeEl.textContent.trim().toLowerCase() : "";
-          if (code === currentLang || (currentLang === "zh-cn" && code === "zh")) {
+          if (
+            code === currentLang ||
+            (currentLang === "zh-cn" && code === "zh")
+          ) {
             item.classList.add("is-active");
           } else {
             item.classList.remove("is-active");
