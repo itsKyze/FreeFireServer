@@ -10,7 +10,8 @@ const {
 
 const { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
-const { createVerificationTransaction, buildVerifyCookie } = require('../verification-store');
+const { issueKey } = require('../key-flow');
+const { createVerificationTransaction, buildVerifyCookie, recordKeyIssued } = require('../verification-store');
 const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
@@ -74,9 +75,7 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
     const redirectUri = stateResult.redirect_uri;
     const pairId = stateResult.pair_id;
 
-    // ---- /keys purpose: start access key verification flow after Discord login ----
-    // We identify the Discord user and initialize a secure verification transaction in
-    // a tamper-proof cookie. NO key is issued yet. Status is set to REQUIREMENTS_PENDING.
+    // ---- /keys purpose: direct instant access key issuance after Discord login ----
     if (stateResult.purpose === 'keys') {
       let discordUser;
       try {
@@ -94,22 +93,17 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
         }));
       }
 
-      // Create a strict verification transaction
+      // Create transaction and immediately mint single-use key
       const verifyTx = createVerificationTransaction(discordUser.id, discordUser);
+      const mintedKey = await issueKey(keys, { dcId: discordUser.id, log: req.log });
+      recordKeyIssued(verifyTx.id, mintedKey);
+
       const verifyCookie = buildVerifyCookie(verifyTx.id, config.isProduction);
-      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'access key verification transaction created');
+      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'access key issued directly on discord login');
 
       res.setHeader('Set-Cookie', verifyCookie);
 
-      // Redirect through the configured link shortener or blog
-      if (config.KEYS_ALPHAREDE_LINK) {
-        return res.redirect(config.KEYS_ALPHAREDE_LINK);
-      }
-      if (config.KEYS_BLOG_URL) {
-        return res.redirect(config.KEYS_BLOG_URL);
-      }
-
-      // Standard return to keys page
+      // Return directly to keys page with key instantly ready
       return res.redirect('/keys');
     }
 

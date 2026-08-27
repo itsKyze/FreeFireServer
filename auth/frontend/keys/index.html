@@ -257,30 +257,67 @@
       }
 
       .key-code-wrap {
-        margin: 14px 0;
+        margin: 16px 0 12px;
+        width: 100%;
+        display: flex;
+        justify-content: center;
       }
 
-      .key-code {
-        display: inline-block;
-        font-family: "JetBrains Mono", monospace;
-        font-size: 20px;
-        font-weight: 700;
-        letter-spacing: 2px;
-        color: var(--lg-accent);
-        padding: 14px 20px;
-        background: rgba(0, 0, 0, 0.65);
-        border: 1px dashed var(--lg-accent);
-        border-radius: var(--lg-radius-md);
+      .key-code-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        max-width: 100%;
+        padding: 12px 14px;
+        background: rgba(0, 0, 0, 0.72);
+        border: 1px solid rgba(0, 245, 160, 0.35);
+        border-radius: var(--lg-radius-md, 14px);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 18px -4px var(--lg-accent-glow);
         cursor: pointer;
-        user-select: all;
-        transition:
-          transform 0.15s ease,
-          background 0.15s ease;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
       }
 
-      .key-code:hover {
-        background: rgba(0, 0, 0, 0.85);
-        transform: scale(1.02);
+      .key-code-container:hover {
+        background: rgba(0, 0, 0, 0.88);
+        border-color: var(--lg-accent);
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 24px -2px var(--lg-accent-glow);
+        transform: translateY(-1px);
+      }
+
+      .key-code-text {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.6px;
+        color: var(--lg-accent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        user-select: all;
+        text-align: left;
+        flex: 1;
+      }
+
+      .key-copy-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        background: var(--lg-accent-soft);
+        color: var(--lg-accent);
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+      }
+
+      .key-code-container:hover .key-copy-badge {
+        background: var(--lg-accent);
+        color: var(--lg-text-inverse);
       }
 
       .key-hint {
@@ -513,11 +550,19 @@
             </div>
             <div class="key-code-wrap">
               <div
-                class="key-code"
-                id="keyCode"
+                class="key-code-container"
                 onclick="copyKey()"
-                title="Click to copy"
-              ></div>
+                title="Click to copy access key"
+              >
+                <span class="key-code-text" id="keyCode"></span>
+                <span class="key-copy-badge" id="copyBadge">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span id="copyText">COPY</span>
+                </span>
+              </div>
             </div>
             <p class="key-hint">
               Click the code to copy, then proceed to registration.
@@ -543,15 +588,8 @@
             <div class="step-item">
               <span class="step-num">2</span>
               <div class="step-text">
-                <strong>Complete Verification:</strong> Visit the verification
-                portal and follow steps.
-              </div>
-            </div>
-            <div class="step-item">
-              <span class="step-num">3</span>
-              <div class="step-text">
                 <strong>Claim Key:</strong> Receive your private access key
-                automatically.
+                instantly.
               </div>
             </div>
           </div>
@@ -615,15 +653,22 @@
     <script src="/static/cookie-consent.js"></script>
     <script>
       function copyKey() {
-        const key = document.getElementById("keyCode").textContent.trim();
+        const keyEl = document.getElementById("keyCode");
+        const key = keyEl ? keyEl.textContent.trim() : "";
         if (!key) return;
         navigator.clipboard.writeText(key).then(() => {
-          const el = document.getElementById("keyCode");
-          const orig = el.textContent;
-          el.textContent = "✓ COPIED!";
-          setTimeout(() => {
-            el.textContent = orig;
-          }, 1600);
+          const badge = document.getElementById("copyBadge");
+          const copyText = document.getElementById("copyText");
+          if (badge && copyText) {
+            copyText.textContent = "COPIED!";
+            badge.style.background = "var(--lg-accent)";
+            badge.style.color = "var(--lg-text-inverse)";
+            setTimeout(() => {
+              copyText.textContent = "COPY";
+              badge.style.background = "";
+              badge.style.color = "";
+            }, 1800);
+          }
         });
       }
 
@@ -675,11 +720,6 @@
       async function claimKey() {
         if (isClaiming) return;
         isClaiming = true;
-        const statusMsg = document.getElementById("statusMsg");
-        if (statusMsg) {
-          statusMsg.textContent = "Validating verification with server...";
-          statusMsg.className = "status-msg";
-        }
 
         try {
           const res = await fetch("/api/keys/claim", {
@@ -692,26 +732,16 @@
 
           if (res.ok && data.key) {
             renderState("verified", { key: data.key, user: data.user });
-          } else if (data.reason === "TOO_FAST" && data.remaining > 0) {
-            if (statusMsg) {
-              statusMsg.textContent = `Validating steps (${data.remaining}s remaining)...`;
-            }
-            setTimeout(() => {
-              claimKey();
-            }, Math.max(1000, (data.remaining + 1) * 1000));
           } else {
+            const statusMsg = document.getElementById("statusMsg");
             if (statusMsg) {
               statusMsg.textContent =
                 data.message ||
-                "Verification requirement not satisfied. Please try again.";
+                "Failed to generate key. Please reconnect Discord.";
             }
           }
         } catch (err) {
           isClaiming = false;
-          if (statusMsg) {
-            statusMsg.textContent =
-              "Network connection error. Please try again in a moment.";
-          }
         }
       }
 

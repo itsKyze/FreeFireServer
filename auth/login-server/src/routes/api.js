@@ -520,20 +520,6 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    // Enforce minimum required verification time
-    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
-    const elapsed = (Date.now() - tx.createdAt) / 1000;
-
-    if (elapsed < minSeconds) {
-      const remaining = Math.max(1, Math.ceil(minSeconds - elapsed));
-      return res.status(400).json({
-        success: false,
-        reason: 'TOO_FAST',
-        remaining,
-        message: `Verification steps in progress (${remaining}s remaining).`,
-      });
-    }
-
     // Execute atomic claim protected by mutex lock
     try {
       const key = await runWithClaimLock(txId, async () => {
