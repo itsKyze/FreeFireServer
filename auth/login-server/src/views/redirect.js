@@ -2,8 +2,12 @@
 
 const { escapeHtml } = require('./_util');
 
+/**
+ * Sign-in Complete / Redirect Page - Liquid Glass Edition
+ */
 module.exports = function renderCompletePage(redirectUrl) {
   const safeUrl = escapeHtml(redirectUrl);
+
   return `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
@@ -15,166 +19,105 @@ module.exports = function renderCompletePage(redirectUrl) {
   <link rel="icon" type="image/png" href="/assets/branding/logo.png">
   <link rel="apple-touch-icon" href="/assets/branding/logo.png">
 
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- Liquid Glass Master Stylesheet -->
+  <link rel="stylesheet" href="/static/liquid-glass.css">
 
   <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    :root {
-      color-scheme: light dark;
-      --paper: #fafafa;
-      --paper-warm: #f5f5f5;
-      --ink: #111111;
-      --ink-soft: #343434;
-      --ink-mute: #595959;
-      --ink-faint: #8c8c8c;
-      --coral: #00bf8a;
-      --coral-soft: #00e0a0;
-      --bone: #ffffff;
-      --line: #e0e0e0;
-      --btn-bg: #111111;
-      --btn-bg-hover: #262626;
-      --btn-text: #ffffff;
-      --btn-hard-shadow: rgba(0, 0, 0, 0.25);
-      --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.12);
-      --glow-opacity: 0.06;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --paper: #000000;
-        --paper-warm: #080808;
-        --ink: #f2f5f7;
-        --ink-soft: #c3ccd4;
-        --ink-mute: #8b96a0;
-        --ink-faint: #7d8892;
-        --coral: #00f8b9;
-        --coral-soft: #4effcb;
-        --bone: #0d0d0d;
-        --line: #222222;
-        --btn-bg: #f2f5f7;
-        --btn-bg-hover: #ffffff;
-        --btn-text: #0a0a0a;
-        --btn-hard-shadow: #00f8b9;
-        --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
-        --glow-opacity: 0.12;
-      }
-    }
-    html, body {
-      min-height: 100%;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background-color: var(--lg-bg-base, #06080a);
+      color: var(--lg-text-primary, #f2f5f8);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-    }
-    /* ── Ambient Glow Background ── */
-    .bg-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(
-          ellipse 70% 55% at 50% -5%,
-          rgba(0, 200, 150, var(--glow-opacity)) 0%,
-          transparent 70%
-        ),
-        radial-gradient(
-          ellipse 45% 35% at 85% 95%,
-          rgba(0, 200, 150, calc(var(--glow-opacity) * 0.65)) 0%,
-          transparent 60%
-        );
+      display: flex;
+      flex-direction: column;
     }
     .page-wrap {
-      position: relative; z-index: 10; min-height: 100vh;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       padding: 40px 20px;
     }
-    .card {
-      position: relative; width: 100%; max-width: 440px;
-      background: var(--bone);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 40px 32px;
-      box-shadow: var(--shadow);
+    .card-wrap {
+      width: 100%;
+      max-width: 460px;
+      animation: cardFloatIn 0.65s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
+    }
+    @keyframes cardFloatIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .complete-card {
+      padding: 44px 36px 38px;
       text-align: center;
     }
     .check-box {
-      width: 68px; height: 68px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(34, 197, 94, 0.08));
-      border: 1px solid rgba(34, 197, 94, 0.3);
-      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.1);
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 16px;
-      color: #22c55e;
-      font-size: 32px;
-      font-weight: 700;
-    }
-    .brand-tag {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 11px; font-weight: 700; letter-spacing: 2px;
-      text-transform: uppercase; color: var(--coral); margin-bottom: 8px;
-    }
-    .title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
-      color: var(--ink); margin-bottom: 6px;
-    }
-    .desc {
-      font-size: 14px; line-height: 1.65; color: var(--ink-mute); margin-bottom: 24px;
-    }
-    .btn-return {
-      position: relative;
-      width: 100%;
-      height: 48px;
-      margin-top: 8px;
-      background: var(--btn-bg);
-      border: 1px solid var(--btn-bg);
-      border-radius: 999px;
-      color: var(--btn-text);
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 650;
-      letter-spacing: -0.005em;
-      text-decoration: none;
-      cursor: pointer;
-      overflow: hidden;
+      width: 68px;
+      height: 68px;
+      border-radius: var(--lg-radius-md, 14px);
+      background: var(--lg-success-bg, rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--lg-success-border, rgba(16, 185, 129, 0.35));
+      color: var(--lg-success, #10b981);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-      box-shadow: 0 0 0 1px var(--btn-bg), 4px 4px 0 var(--btn-hard-shadow), 0 18px 30px -19px rgba(0, 0, 0, 0.4);
+      margin: 0 auto 18px;
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.25);
     }
-    .btn-return:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 0 0 0 1px var(--btn-bg), 6px 6px 0 var(--btn-hard-shadow), 0 20px 32px -18px rgba(0, 0, 0, 0.5);
-      background: var(--btn-bg-hover);
+    .title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--lg-text-primary, #f2f5f8);
+      margin: 14px 0 8px;
     }
-    .btn-return:active {
-      transform: translate(0, 0);
-      box-shadow: 0 0 0 1px var(--btn-bg), 2px 2px 0 var(--btn-hard-shadow);
-    }
-    .hint {
-      margin-top: 22px; color: var(--ink-faint); font-size: 12px; line-height: 1.5;
+    .desc {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--lg-text-secondary, #a0aec0);
+      margin-bottom: 28px;
     }
   </style>
 </head>
 <body>
-  <div class="bg-glow" aria-hidden="true"></div>
-  <div class="page-wrap">
-    <div class="card">
-      <div class="check-box">✓</div>
-      <div class="brand-tag">PROJECT EUXISS</div>
-      <h1 class="title">Sign-in Complete</h1>
-      <p class="desc">Your account has been authorized. You can return to the game now.</p>
-      <a class="btn-return" href="${safeUrl}">Return to Game</a>
-      <div class="hint">
-        If the game does not resume automatically, you can safely close this browser window.
+  <!-- Ambient Atmospheric Canvas -->
+  <div class="lg-ambient-canvas" aria-hidden="true"></div>
+
+  <main class="page-wrap">
+    <div class="card-wrap">
+      <div class="lg-glass-3 lg-glass-highlight complete-card">
+        
+        <div class="check-box">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+
+        <div class="lg-badge">
+          <span class="lg-pulse-dot"></span>
+          AUTHENTICATION SUCCESSFUL
+        </div>
+
+        <h1 class="title">Sign-in Complete</h1>
+        <p class="desc">You have successfully authenticated with EUXISS Server. Returning to your destination...</p>
+
+        <a href="${safeUrl}" class="lg-btn lg-btn-primary lg-btn-block">
+          <span>Click here if not redirected →</span>
+        </a>
       </div>
     </div>
-  </div>
+  </main>
 </body>
 </html>`;
 };
