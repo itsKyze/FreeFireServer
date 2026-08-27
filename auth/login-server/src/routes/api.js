@@ -456,34 +456,34 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    const elapsed = Math.round((Date.now() - tx.createdAt) / 1000);
+    const elapsed = Math.round((Date.now() - (tx.blogOpenedAt || tx.createdAt)) / 1000);
     const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
 
     return res.status(200).json({
-      authenticated: true,
+      authenticated: Boolean(tx.dcId),
       status: tx.status,
       state: tx.status,
-      user: {
+      user: tx.dcId ? {
         id: tx.dcId,
         username: tx.dcUsername,
         handle: tx.dcHandle,
         avatar: tx.dcAvatar,
-      },
+      } : null,
       elapsed,
       minSeconds,
       remaining: Math.max(0, minSeconds - elapsed),
       blogUrl: config.KEYS_ALPHAREDE_LINK || config.KEYS_BLOG_URL || '',
-      isVerified: tx.status === TransactionState.KEY_ISSUED || tx.status === TransactionState.VERIFIED,
+      isVerified: tx.status === TransactionState.VERIFIED || tx.status === TransactionState.KEY_ISSUED,
       key: tx.issuedKey || null,
     });
   }));
 
-  // Complete requirement challenge (Only with valid cryptographic token)
+  // Complete requirement challenge (Only server verifiable completion / token)
   app.post('/api/keys/complete-challenge', keysRateLimit, asyncHandler(async (req, res) => {
-    const txId = extractVerifySessionId(req);
-    const token = req.body && req.body.token;
-    if (!txId || !token) {
-      return res.status(400).json({ success: false, reason: 'INVALID_REQUEST' });
+    const txId = extractVerifySessionId(req) || (req.body && req.body.txId);
+    const token = (req.body && req.body.token) || req.query.token || req.query.vtok;
+    if (!txId) {
+      return res.status(400).json({ success: false, reason: 'INVALID_REQUEST', message: 'No active verification session.' });
     }
 
     const result = completeRequirementsChallenge(txId, token, {
@@ -491,10 +491,29 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     });
 
     if (!result.ok) {
-      return res.status(400).json({ success: false, reason: result.reason, message: result.message });
+      return res.status(400).json({ success: false, reason: result.reason, message: result.message, remaining: result.remaining });
     }
 
-    return res.status(200).json({ success: true, state: result.tx.status });
+    return res.status(200).json({ success: true, state: result.tx.status, isVerified: true });
+  }));
+
+  // Complete blog endpoint (alias for webhooks / redirect landing)
+  app.post('/api/keys/complete', keysRateLimit, asyncHandler(async (req, res) => {
+    const txId = extractVerifySessionId(req) || (req.body && req.body.txId);
+    const token = (req.body && req.body.token) || req.query.token || req.query.vtok;
+    if (!txId) {
+      return res.status(400).json({ success: false, reason: 'INVALID_REQUEST', message: 'No active verification session.' });
+    }
+
+    const result = completeRequirementsChallenge(txId, token, {
+      minSeconds: config.KEYS_MIN_VERIFY_SECONDS || 12,
+    });
+
+    if (!result.ok) {
+      return res.status(400).json({ success: false, reason: result.reason, message: result.message, remaining: result.remaining });
+    }
+
+    return res.status(200).json({ success: true, state: result.tx.status, isVerified: true });
   }));
 
   // Atomic key verification & claim handler
@@ -502,6 +521,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const txId = extractVerifySessionId(req) || (req.body && req.body.token) || req.query.token;
     const tx = getVerificationTransaction(txId);
 
+    // Condition 1 & 4: Active transaction exists
     if (!tx) {
       return res.status(401).json({
         success: false,
@@ -510,8 +530,35 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    // If key already issued for this transaction, return it idempotently
-    if (tx.issuedKey) {
+    // Condition 2 & 3: Discord verified
+    if (!tx.dcId || tx.status === TransactionState.STARTED || tx.status === TransactionState.DISCORD_PENDING) {
+      return res.status(403).json({
+        success: false,
+        reason: 'DISCORD_INCOMPLETE',
+        message: 'Discord verification is not completed.',
+      });
+    }
+
+    // Condition 5: Transaction not expired
+    if (Date.now() > tx.expiresAt || tx.status === TransactionState.EXPIRED) {
+      return res.status(403).json({
+        success: false,
+        reason: 'VERIFICATION_EXPIRED',
+        message: 'Verification session has expired. Please start again.',
+      });
+    }
+
+    // Condition 6 & 7: Blog & unlock requirements must be completed
+    if (tx.status === TransactionState.BLOG_PENDING) {
+      return res.status(403).json({
+        success: false,
+        reason: 'BLOG_INCOMPLETE',
+        message: 'Please complete the required verification steps first.',
+      });
+    }
+
+    // If key already issued for this transaction, return it idempotently (Condition 8 & 10)
+    if (tx.issuedKey || tx.status === TransactionState.KEY_ISSUED) {
       return res.status(200).json({
         success: true,
         key: tx.issuedKey,
@@ -520,7 +567,16 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
-    // Execute atomic claim protected by mutex lock
+    // Only allow issuance if state is strictly VERIFIED
+    if (tx.status !== TransactionState.VERIFIED) {
+      return res.status(403).json({
+        success: false,
+        reason: 'INVALID_STATE',
+        message: 'Verification steps are not complete.',
+      });
+    }
+
+    // Condition 8, 9, 10: Execute atomic claim protected by mutex lock
     try {
       const key = await runWithClaimLock(txId, async () => {
         // Double-check inside lock
@@ -548,7 +604,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         });
       }
       req.log && req.log.error({ err }, 'failed to issue key');
-      return res.status(500).json({ success: false, reason: 'INTERNAL_ERROR' });
+      return res.status(500).json({ success: false, reason: 'INTERNAL_ERROR', message: 'Server error. Please try again.' });
     }
   });
 

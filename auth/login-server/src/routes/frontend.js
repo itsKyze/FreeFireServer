@@ -28,12 +28,22 @@ function resolvePage(fallbackPath) {
 }
 
 
-function buildDiscordAuthorizeUrl(pairId, purpose) {
+const {
+  createInitialTransaction,
+  buildVerifyCookie,
+  extractVerifySessionId,
+  completeRequirementsChallenge,
+  getVerificationTransaction,
+  TransactionState,
+} = require("../verification-store");
+
+function buildDiscordAuthorizeUrl(pairId, purpose, txId) {
   const state = signState(
     {
       redirect_uri: "fbconnect://success",
       pair_id: pairId || crypto.randomUUID(),
       ...(purpose ? { purpose } : {}),
+      ...(txId ? { tx_id: txId } : {}),
     },
     { secret: config.OAUTH_STATE_SECRET },
   );
@@ -57,6 +67,20 @@ function getCleanHost(req) {
 // Serve the keys page HTML for /keys paths
 function serveKeysPage(req, res) {
   return res.sendFile(resolvePage(path.join(KEYS_DIR, "index.html")));
+}
+
+// Handle GET return from blog / unlock link shorteners
+function handleBlogCompletionReturn(req, res) {
+  const txId = extractVerifySessionId(req) || (req.query && req.query.token);
+  const token = (req.query && (req.query.token || req.query.vtok || req.query.code)) || null;
+
+  if (txId) {
+    completeRequirementsChallenge(txId, token, {
+      minSeconds: config.KEYS_MIN_VERIFY_SECONDS || 12,
+    });
+  }
+
+  return res.redirect("/keys");
 }
 
 module.exports = function registerFrontendRoutes(app) {
@@ -140,7 +164,7 @@ module.exports = function registerFrontendRoutes(app) {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
       }
       if (req.path === "/keys/verify" || req.path === "/keys/complete") {
-        return serveKeysVerify(req, res);
+        return handleBlogCompletionReturn(req, res);
       }
       if (req.path.startsWith("/keys")) {
         return serveKeysPage(req, res);
@@ -187,7 +211,7 @@ module.exports = function registerFrontendRoutes(app) {
         return res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
       }
       if (req.path === "/keys/verify" || req.path === "/keys/complete") {
-        return serveKeysVerify(req, res);
+        return handleBlogCompletionReturn(req, res);
       }
       if (req.path.startsWith("/keys")) {
         return serveKeysPage(req, res);
@@ -245,10 +269,10 @@ module.exports = function registerFrontendRoutes(app) {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
   });
 
-  // All /keys/* paths serve the same keys SPA — verification is handled via API
+  // All /keys/* paths serve the keys SPA or process completion returns
   app.get("/keys", serveKeysPage);
-  app.get("/keys/verify", serveKeysPage);
-  app.get("/keys/complete", serveKeysPage);
+  app.get("/keys/verify", handleBlogCompletionReturn);
+  app.get("/keys/complete", handleBlogCompletionReturn);
   app.use("/keys", express.static(KEYS_DIR, { index: "index.html" }));
 
   app.get("/login", (req, res) => {
@@ -266,7 +290,10 @@ module.exports = function registerFrontendRoutes(app) {
 
   // /keys page: Discord OAuth callback for keys
   app.get("/auth/discord/keys", (req, res) => {
-    const authorizeUrl = buildDiscordAuthorizeUrl(null, "keys");
+    const tx = createInitialTransaction();
+    const verifyCookie = buildVerifyCookie(tx.id, config.isProduction);
+    res.setHeader("Set-Cookie", verifyCookie);
+    const authorizeUrl = buildDiscordAuthorizeUrl(null, "keys", tx.id);
     res.redirect(authorizeUrl);
   });
 

@@ -10,8 +10,7 @@ const {
 
 const { exchangeCode, fetchUser, fetchGuildMember, DiscordApiError } = require('../discord-client');
 const { completeDiscordLogin } = require('../login-flow');
-const { issueKey } = require('../key-flow');
-const { createVerificationTransaction, buildVerifyCookie, recordKeyIssued } = require('../verification-store');
+const { recordDiscordSuccess, buildVerifyCookie } = require('../verification-store');
 const { createAdminSession } = require('./admin');
 const renderErrorPage = require('../views/error');
 const renderCompletePage = require('../views/redirect');
@@ -75,7 +74,7 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
     const redirectUri = stateResult.redirect_uri;
     const pairId = stateResult.pair_id;
 
-    // ---- /keys purpose: direct instant access key issuance after Discord login ----
+    // ---- /keys purpose: Discord verification completed -> proceed to BLOG_PENDING ----
     if (stateResult.purpose === 'keys') {
       let discordUser;
       try {
@@ -93,17 +92,20 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
         }));
       }
 
-      // Create transaction and immediately mint single-use key
-      const verifyTx = createVerificationTransaction(discordUser.id, discordUser);
-      const mintedKey = await issueKey(keys, { dcId: discordUser.id, log: req.log });
-      recordKeyIssued(verifyTx.id, mintedKey);
-
+      // Update state machine: DISCORD_COMPLETED -> BLOG_PENDING (NO key minted here!)
+      const verifyTx = recordDiscordSuccess(discordUser.id, discordUser, stateResult.tx_id);
       const verifyCookie = buildVerifyCookie(verifyTx.id, config.isProduction);
-      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'access key issued directly on discord login');
+      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'discord verified, redirected to blog unlock portal');
 
       res.setHeader('Set-Cookie', verifyCookie);
 
-      // Return directly to keys page with key instantly ready
+      // Redirect to the configured monetized blog/unlock portal or return to /keys in BLOG_PENDING state
+      if (config.KEYS_ALPHAREDE_LINK) {
+        return res.redirect(config.KEYS_ALPHAREDE_LINK);
+      }
+      if (config.KEYS_BLOG_URL) {
+        return res.redirect(config.KEYS_BLOG_URL);
+      }
       return res.redirect('/keys');
     }
 

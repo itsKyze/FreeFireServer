@@ -22,7 +22,7 @@ const DEFAULT_MAX_AGE_SECONDS = 600;
 // (u) lets a single OAuth round-trip signal what the callback should do
 // (e.g. 'keys' for the /keys Discord-login key generator vs the default game
 // pairing flow).
-function signState({ redirect_uri, pair_id, purpose }, { secret, now = Math.floor(Date.now() / 1000) } = {}) {
+function signState({ redirect_uri, pair_id, purpose, tx_id }, { secret, now = Math.floor(Date.now() / 1000) } = {}) {
   const body = {
     r: redirect_uri,
     n: crypto.randomBytes(12).toString('base64url'),
@@ -30,6 +30,7 @@ function signState({ redirect_uri, pair_id, purpose }, { secret, now = Math.floo
   };
   if (pair_id) body.p = pair_id;
   if (purpose) body.u = purpose;
+  if (tx_id) body.x = tx_id;
   const encoded = base64UrlNoPad(Buffer.from(JSON.stringify(body), 'utf8'));
   const sig = base64UrlNoPad(crypto.createHmac('sha256', secret).update(encoded).digest());
   return `${encoded}.${sig}`;
@@ -61,7 +62,9 @@ function verifyState(state, { secret, maxAgeSeconds = DEFAULT_MAX_AGE_SECONDS, n
 
   const pair_id = typeof body.p === 'string' && body.p.length > 0 ? body.p : null;
   const purpose = typeof body.u === 'string' && body.u.length > 0 ? body.u : null;
-  return { ok: true, redirect_uri: body.r, pair_id, purpose };
+  const tx_id = typeof body.x === 'string' && body.x.length > 0 ? body.x : null;
+  return { ok: true, redirect_uri: body.r, pair_id, purpose, tx_id };
 }
 
 module.exports = { signState, verifyState };
+

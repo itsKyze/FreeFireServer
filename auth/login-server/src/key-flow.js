@@ -1,7 +1,15 @@
 'use strict';
 
 const crypto = require('crypto');
-const { logger } = require('@auth/shared');
+
+let logger = console;
+try {
+  logger = require('@auth/shared').logger || console;
+} catch {
+  try {
+    logger = require('../../shared/src').logger || console;
+  } catch {}
+}
 
 // Key generation for the /keys page. After a Discord OAuth login, we mint a
 // single-use access key owned by that Discord account, store it, and hand it

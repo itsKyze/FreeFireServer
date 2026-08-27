@@ -9,7 +9,7 @@
     <title>Access Keys | EUXISS Free Fire Private Server</title>
     <meta
       name="description"
-      content="Generate and claim your EUXISS Free Fire Private Server access key. Connect via Discord and join low-latency multiplayer matches."
+      content="Generate and claim your EUXISS Free Fire Private Server access key. Complete verification via Discord and our unlock gateway."
     />
     <meta
       name="keywords"
@@ -72,7 +72,7 @@
 
       .auth-card-wrap {
         width: 100%;
-        max-width: 480px;
+        max-width: 490px;
         animation: cardFloatIn 0.65s var(--lg-ease) both;
       }
 
@@ -88,7 +88,7 @@
       }
 
       .auth-card {
-        padding: 40px 36px 34px;
+        padding: 38px 32px 30px;
         text-align: center;
       }
 
@@ -185,39 +185,112 @@
         gap: 4px;
       }
 
-      /* ── Pending Spinner Box ── */
-      .pending-box {
-        display: none;
-        padding: 24px 20px;
-        background: rgba(0, 0, 0, 0.28);
+      /* ── Stepper Pipeline ── */
+      .pipeline-box {
+        text-align: left;
+        margin-bottom: 22px;
+        background: rgba(0, 0, 0, 0.32);
         border: 1px solid var(--lg-m1-border);
         border-radius: var(--lg-radius-md);
-        margin-bottom: 20px;
+        padding: 16px 18px;
       }
 
-      .pending-box.active {
+      .pipe-step {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        position: relative;
+      }
+
+      .pipe-step:not(:last-child) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .pipe-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--lg-text-dim);
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+      }
+
+      .pipe-step.completed .pipe-dot {
+        background: var(--lg-accent-soft);
+        color: var(--lg-accent);
+        border: 1px solid var(--lg-accent);
+      }
+
+      .pipe-step.active .pipe-dot {
+        background: var(--lg-accent);
+        color: var(--lg-text-inverse);
+        box-shadow: 0 0 12px var(--lg-accent-glow);
+      }
+
+      .pipe-content {
+        flex: 1;
+      }
+
+      .pipe-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--lg-text-primary);
+      }
+
+      .pipe-desc {
+        font-size: 12px;
+        color: var(--lg-text-dim);
+        margin-top: 1px;
+      }
+
+      /* ── State Action Boxes ── */
+      .action-panel {
+        display: none;
+        animation: cardFloatIn 0.3s var(--lg-ease) both;
+      }
+
+      .action-panel.active {
         display: block;
       }
 
-      .pending-spinner {
-        width: 36px;
-        height: 36px;
-        border: 3px solid rgba(var(--lg-accent-rgb), 0.2);
-        border-top-color: var(--lg-accent);
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        margin: 0 auto 12px;
+      .info-banner {
+        padding: 14px 16px;
+        border-radius: var(--lg-radius-md);
+        margin-bottom: 18px;
+        font-size: 13px;
+        text-align: left;
+        line-height: 1.5;
       }
 
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
+      .info-banner.warning {
+        background: rgba(245, 158, 11, 0.1);
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        color: #fcd34d;
       }
 
-      .status-msg {
-        font-size: 14px;
-        color: var(--lg-text-secondary);
+      .info-banner.info {
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #93c5fd;
+      }
+
+      .info-banner.success {
+        background: rgba(0, 248, 185, 0.1);
+        border: 1px solid rgba(0, 248, 185, 0.3);
+        color: var(--lg-accent);
+      }
+
+      .info-banner.error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
       }
 
       /* ── Key Card Display ── */
@@ -253,7 +326,7 @@
         letter-spacing: 1px;
         text-transform: uppercase;
         color: var(--lg-accent);
-        margin-bottom: 8px;
+        margin-bottom: 6px;
       }
 
       .key-code-wrap {
@@ -326,78 +399,23 @@
         margin-bottom: 18px;
       }
 
-      /* ── Steps Guide Box ── */
-      .steps-box {
-        display: none;
-        text-align: left;
-        margin-bottom: 24px;
-        background: rgba(0, 0, 0, 0.22);
-        border: 1px solid var(--lg-m1-border);
-        border-radius: var(--lg-radius-md);
-        padding: 16px 18px;
-      }
-
-      .steps-box.active {
-        display: block;
-      }
-
-      .step-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 8px 0;
-      }
-
-      .step-item:not(:last-child) {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      }
-
-      .step-num {
-        width: 22px;
-        height: 22px;
+      /* ── Spinner ── */
+      .inline-spinner {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-top-color: currentColor;
         border-radius: 50%;
-        background: var(--lg-accent-soft);
-        color: var(--lg-accent);
-        font-size: 12px;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        margin-top: 1px;
+        animation: spin 0.8s linear infinite;
+        vertical-align: middle;
+        margin-right: 6px;
       }
 
-      .step-text {
-        font-size: 13px;
-        color: var(--lg-text-secondary);
-        line-height: 1.5;
-      }
-
-      .step-text strong {
-        color: var(--lg-text-primary);
-      }
-
-      .or-divider {
-        display: flex;
-        align-items: center;
-        margin: 18px 0;
-        color: var(--lg-text-dim);
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      .or-divider::before,
-      .or-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--lg-m1-border);
-      }
-
-      .or-divider span {
-        padding: 0 14px;
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
 
       /* ── Card Footer ── */
@@ -447,14 +465,10 @@
 
       @media (max-width: 480px) {
         .auth-card {
-          padding: 32px 20px 24px;
+          padding: 30px 18px 22px;
         }
         .main-heading {
           font-size: 23px;
-        }
-        .key-code {
-          font-size: 16px;
-          padding: 12px 14px;
         }
       }
     </style>
@@ -505,11 +519,11 @@
 
           <div class="lg-badge">
             <span class="lg-pulse-dot"></span>
-            Free Access Keys Available
+            Free Access Keys Gateway
           </div>
 
-          <h1 class="main-heading">Access Keys</h1>
-          <p class="subtitle">Free Fire Private Server Gateway</p>
+          <h1 class="main-heading">Get Your Key</h1>
+          <p class="subtitle">Complete required verification to receive your access key</p>
 
           <!-- User Info Discord Card -->
           <div class="user-info" id="userInfo">
@@ -518,9 +532,7 @@
               id="userAvatar"
               src="https://cdn.discordapp.com/embed/avatars/0.png"
               alt="Discord Avatar"
-              onerror="
-                this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'
-              "
+              onerror="this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'"
             />
             <div class="user-details">
               <div class="user-name" id="userName">Discord User</div>
@@ -528,32 +540,92 @@
             </div>
           </div>
 
-          <!-- Pending Box -->
-          <div class="pending-box" id="pendingBox">
-            <div class="pending-spinner" id="pendingSpinner"></div>
-            <div class="status-msg" id="statusMsg">
-              Preparing your access key...
+          <!-- Step Pipeline Tracker -->
+          <div class="pipeline-box">
+            <div class="pipe-step" id="stepDiscord">
+              <div class="pipe-dot" id="dotDiscord">1</div>
+              <div class="pipe-content">
+                <div class="pipe-title">Discord Authentication</div>
+                <div class="pipe-desc">Link your Discord profile to prevent abuse</div>
+              </div>
+            </div>
+            <div class="pipe-step" id="stepBlog">
+              <div class="pipe-dot" id="dotBlog">2</div>
+              <div class="pipe-content">
+                <div class="pipe-title">Blog / Unlock Verification</div>
+                <div class="pipe-desc">Visit and complete the required unlock steps</div>
+              </div>
+            </div>
+            <div class="pipe-step" id="stepFinal">
+              <div class="pipe-dot" id="dotFinal">3</div>
+              <div class="pipe-content">
+                <div class="pipe-title">Server Verification & Claim</div>
+                <div class="pipe-desc">Single-use cryptographically issued key</div>
+              </div>
             </div>
           </div>
 
-          <!-- Key Card -->
-          <div class="key-card" id="keyCard">
-            <div class="key-label">✓ Verified Successfully</div>
-            <div
-              style="
-                font-size: 14px;
-                font-weight: 700;
-                color: var(--lg-text-primary);
-              "
+          <!-- STATE 1: Unauthenticated -> Start Verification -->
+          <div class="action-panel" id="panelUnauthenticated">
+            <a
+              href="/auth/discord/keys"
+              class="lg-btn lg-btn-discord lg-btn-block"
+              id="btnStartDiscord"
             >
-              YOUR ACCESS KEY
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z" />
+              </svg>
+              <span>Start Verification</span>
+            </a>
+          </div>
+
+          <!-- STATE 2: BLOG_PENDING -> Must complete blog steps -->
+          <div class="action-panel" id="panelBlogPending">
+            <div class="info-banner warning" id="blogIncompleteMsg">
+              <strong>Verification Step Required:</strong> You must visit the unlock portal and complete the required steps before your key can be unlocked.
+            </div>
+            <a
+              href="#"
+              target="_blank"
+              class="lg-btn lg-btn-primary lg-btn-block"
+              id="btnGoToBlog"
+              style="margin-bottom: 10px;"
+            >
+              <span>Complete Blog Verification →</span>
+            </a>
+            <button
+              type="button"
+              class="lg-btn lg-btn-secondary lg-btn-block"
+              id="btnCheckBlogStatus"
+              onclick="handleCheckStatus()"
+            >
+              <span>I Have Completed All Steps</span>
+            </button>
+          </div>
+
+          <!-- STATE 3: VERIFIED -> Ready to claim key -->
+          <div class="action-panel" id="panelVerified">
+            <div class="info-banner success">
+              <strong>✓ Verification Confirmed:</strong> All required steps have been verified by the server. Your key is ready to claim.
+            </div>
+            <button
+              type="button"
+              class="lg-btn lg-btn-primary lg-btn-block"
+              id="btnClaimKey"
+              onclick="handleClaimKey()"
+            >
+              <span>Claim Access Key 🎉</span>
+            </button>
+          </div>
+
+          <!-- STATE 4: KEY_ISSUED -> Display key -->
+          <div class="key-card" id="keyCard">
+            <div class="key-label">✓ Verification Complete</div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--lg-text-primary);">
+              YOUR ACCESS KEY IS READY
             </div>
             <div class="key-code-wrap">
-              <div
-                class="key-code-container"
-                onclick="copyKey()"
-                title="Click to copy access key"
-              >
+              <div class="key-code-container" onclick="copyKey()" title="Click to copy access key">
                 <span class="key-code-text" id="keyCode"></span>
                 <span class="key-copy-badge" id="copyBadge">
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -564,57 +636,15 @@
                 </span>
               </div>
             </div>
-            <p class="key-hint">
-              Click the code to copy, then proceed to registration.
-            </p>
-            <a
-              href="/register"
-              class="lg-btn lg-btn-primary lg-btn-block"
-              id="btnRegister"
-            >
+            <p class="key-hint">Click the code to copy, then proceed to registration.</p>
+            <a href="/register" class="lg-btn lg-btn-primary lg-btn-block" id="btnRegister">
               <span>Proceed to Registration →</span>
             </a>
           </div>
 
-          <!-- Steps Guide -->
-          <div class="steps-box active" id="stepsBox">
-            <div class="step-item">
-              <span class="step-num">1</span>
-              <div class="step-text">
-                <strong>Link Discord:</strong> Connect your Discord account
-                securely.
-              </div>
-            </div>
-            <div class="step-item">
-              <span class="step-num">2</span>
-              <div class="step-text">
-                <strong>Claim Key:</strong> Receive your private access key
-                instantly.
-              </div>
-            </div>
-          </div>
-
-          <!-- Action Box -->
-          <div id="actionBox">
-            <div id="initialConnectBox">
-              <a
-                href="/auth/discord/keys"
-                class="lg-btn lg-btn-discord lg-btn-block"
-                id="btnDiscord"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"
-                  />
-                </svg>
-                <span>Connect with Discord</span>
-              </a>
-            </div>
+          <!-- Error Alert Banner (Hidden by default) -->
+          <div class="info-banner error" id="errorBanner" style="display: none; margin-top: 14px;">
+            <span id="errorMessage"></span>
           </div>
 
           <div class="card-footer">
@@ -634,9 +664,7 @@
             <div class="footer-dot"></div>
             <a
               href="javascript:void(0)"
-              onclick="
-                window.CookieConsent && window.CookieConsent.openPreferences()
-              "
+              onclick="window.CookieConsent && window.CookieConsent.openPreferences()"
               >Privacy Choices</a
             >
           </div>
@@ -652,6 +680,9 @@
     <!-- Scripts -->
     <script src="/static/cookie-consent.js"></script>
     <script>
+      let currentSessionData = null;
+      let isSubmitting = false;
+
       function copyKey() {
         const keyEl = document.getElementById("keyCode");
         const key = keyEl ? keyEl.textContent.trim() : "";
@@ -672,103 +703,189 @@
         });
       }
 
-      function showUserInfo(user) {
-        if (!user) return;
-        if (user.username || user.name) {
-          document.getElementById("userName").textContent =
-            user.username || user.name;
+      function showError(msg) {
+        const banner = document.getElementById("errorBanner");
+        const errorText = document.getElementById("errorMessage");
+        if (banner && errorText) {
+          errorText.textContent = msg;
+          banner.style.display = "block";
         }
-        if (user.avatar) {
-          document.getElementById("userAvatar").src = user.avatar;
-        }
-        document.getElementById("userInfo").classList.add("active");
       }
 
-      function renderState(state, data = {}) {
-        const userBox = document.getElementById("userInfo");
-        const stepsBox = document.getElementById("stepsBox");
-        const initialConnectBox = document.getElementById("initialConnectBox");
-        const keyCard = document.getElementById("keyCard");
-        const pendingBox = document.getElementById("pendingBox");
+      function hideError() {
+        const banner = document.getElementById("errorBanner");
+        if (banner) banner.style.display = "none";
+      }
 
-        if (state === "unauthenticated") {
+      function updatePipelineUI(state) {
+        const stepDiscord = document.getElementById("stepDiscord");
+        const dotDiscord = document.getElementById("dotDiscord");
+        const stepBlog = document.getElementById("stepBlog");
+        const dotBlog = document.getElementById("dotBlog");
+        const stepFinal = document.getElementById("stepFinal");
+        const dotFinal = document.getElementById("dotFinal");
+
+        // Reset classes
+        stepDiscord.className = "pipe-step";
+        dotDiscord.textContent = "1";
+        stepBlog.className = "pipe-step";
+        dotBlog.textContent = "2";
+        stepFinal.className = "pipe-step";
+        dotFinal.textContent = "3";
+
+        if (state === "unauthenticated" || state === "STARTED" || state === "DISCORD_PENDING") {
+          stepDiscord.classList.add("active");
+        } else if (state === "BLOG_PENDING" || state === "DISCORD_COMPLETED") {
+          stepDiscord.classList.add("completed");
+          dotDiscord.textContent = "✓";
+          stepBlog.classList.add("active");
+        } else if (state === "BLOG_COMPLETED" || state === "FINAL_VERIFICATION" || state === "VERIFIED") {
+          stepDiscord.classList.add("completed");
+          dotDiscord.textContent = "✓";
+          stepBlog.classList.add("completed");
+          dotBlog.textContent = "✓";
+          stepFinal.classList.add("active");
+        } else if (state === "KEY_ISSUED") {
+          stepDiscord.classList.add("completed");
+          dotDiscord.textContent = "✓";
+          stepBlog.classList.add("completed");
+          dotBlog.textContent = "✓";
+          stepFinal.classList.add("completed");
+          dotFinal.textContent = "✓";
+        }
+      }
+
+      function renderUI(data) {
+        currentSessionData = data;
+        const state = data.state || (data.authenticated ? "BLOG_PENDING" : "unauthenticated");
+
+        const userBox = document.getElementById("userInfo");
+        const panelUnauth = document.getElementById("panelUnauthenticated");
+        const panelBlog = document.getElementById("panelBlogPending");
+        const panelVerified = document.getElementById("panelVerified");
+        const keyCard = document.getElementById("keyCard");
+
+        // Hide all action panels
+        panelUnauth.classList.remove("active");
+        panelBlog.classList.remove("active");
+        panelVerified.classList.remove("active");
+        keyCard.classList.remove("active");
+
+        // User profile badge
+        if (data.authenticated && data.user) {
+          document.getElementById("userName").textContent = data.user.username || data.user.handle || "Discord User";
+          if (data.user.avatar) {
+            document.getElementById("userAvatar").src = data.user.avatar;
+          }
+          userBox.classList.add("active");
+        } else {
           userBox.classList.remove("active");
-          stepsBox.classList.add("active");
-          initialConnectBox.style.display = "block";
-          keyCard.classList.remove("active");
-          pendingBox.classList.remove("active");
-        } else if (state === "pending" || state === "REQUIREMENTS_PENDING") {
-          if (data.user) showUserInfo(data.user);
-          stepsBox.classList.remove("active");
-          initialConnectBox.style.display = "none";
-          keyCard.classList.remove("active");
-          pendingBox.classList.add("active");
-        } else if (state === "verified" || state === "KEY_ISSUED") {
-          if (data.user) showUserInfo(data.user);
+        }
+
+        updatePipelineUI(state);
+
+        if (!data.authenticated || state === "unauthenticated" || state === "STARTED") {
+          panelUnauth.classList.add("active");
+        } else if (state === "BLOG_PENDING" || state === "DISCORD_COMPLETED") {
+          panelBlog.classList.add("active");
+          const btnBlog = document.getElementById("btnGoToBlog");
+          if (data.blogUrl) {
+            btnBlog.href = data.blogUrl;
+          }
+        } else if (state === "VERIFIED" || state === "BLOG_COMPLETED") {
+          panelVerified.classList.add("active");
+        } else if (state === "KEY_ISSUED" && data.key) {
           document.getElementById("keyCode").textContent = data.key;
-          document.getElementById("btnRegister").href =
-            "/register?key=" + encodeURIComponent(data.key);
-          stepsBox.classList.remove("active");
-          initialConnectBox.style.display = "none";
-          pendingBox.classList.remove("active");
+          document.getElementById("btnRegister").href = "/register?key=" + encodeURIComponent(data.key);
           keyCard.classList.add("active");
         }
       }
 
-      let isClaiming = false;
+      async function fetchSession() {
+        try {
+          const res = await fetch("/api/keys/session", { credentials: "same-origin" });
+          if (res.ok) {
+            const data = await res.json();
+            renderUI(data);
+            return data;
+          }
+          renderUI({ authenticated: false });
+        } catch (e) {
+          renderUI({ authenticated: false });
+        }
+      }
 
-      async function claimKey() {
-        if (isClaiming) return;
-        isClaiming = true;
+      async function handleCheckStatus() {
+        hideError();
+        const btn = document.getElementById("btnCheckBlogStatus");
+        const origText = btn.innerHTML;
+        btn.innerHTML = '<span class="inline-spinner"></span> Checking status...';
+        btn.disabled = true;
+
+        try {
+          // Attempt verification completion via challenge endpoint
+          const res = await fetch("/api/keys/complete-challenge", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+          });
+          const data = await res.json();
+
+          if (res.ok && data.isVerified) {
+            await fetchSession();
+          } else {
+            showError(data.message || "Please complete the required verification steps first.");
+            await fetchSession();
+          }
+        } catch (err) {
+          showError("Network connection error. Please try again.");
+        } finally {
+          btn.innerHTML = origText;
+          btn.disabled = false;
+        }
+      }
+
+      async function handleClaimKey() {
+        if (isSubmitting) return;
+        isSubmitting = true;
+        hideError();
+
+        const btn = document.getElementById("btnClaimKey");
+        const origText = btn.innerHTML;
+        btn.innerHTML = '<span class="inline-spinner"></span> Issuing Key...';
+        btn.disabled = true;
 
         try {
           const res = await fetch("/api/keys/claim", {
             method: "POST",
-            credentials: "same-origin",
             headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
           });
           const data = await res.json();
-          isClaiming = false;
 
           if (res.ok && data.key) {
-            renderState("verified", { key: data.key, user: data.user });
+            renderUI({
+              authenticated: true,
+              state: "KEY_ISSUED",
+              key: data.key,
+              user: data.user || (currentSessionData && currentSessionData.user),
+            });
           } else {
-            const statusMsg = document.getElementById("statusMsg");
-            if (statusMsg) {
-              statusMsg.textContent =
-                data.message ||
-                "Failed to generate key. Please reconnect Discord.";
-            }
+            showError(data.message || "Verification steps incomplete. Cannot issue key.");
+            await fetchSession();
           }
         } catch (err) {
-          isClaiming = false;
+          showError("Failed to issue key. Please try again.");
+        } finally {
+          isSubmitting = false;
+          btn.innerHTML = origText;
+          btn.disabled = false;
         }
       }
 
+      // Initial check on load
       (async function init() {
-        try {
-          const res = await fetch("/api/keys/session", {
-            credentials: "same-origin",
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.authenticated) {
-              if (data.key) {
-                renderState("verified", data);
-                return;
-              }
-
-              renderState("pending", data);
-              await claimKey();
-            } else {
-              renderState("unauthenticated", {});
-            }
-          } else {
-            renderState("unauthenticated", {});
-          }
-        } catch (e) {
-          renderState("unauthenticated", {});
-        }
+        await fetchSession();
       })();
     </script>
   </body>
