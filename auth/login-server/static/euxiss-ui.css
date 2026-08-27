@@ -116,6 +116,43 @@
 
 /* Light Mode Overrides */
 [data-theme="light"],
+:root[data-theme="light"] {
+  --ex-bg-base: #f4f6f9;
+  --ex-bg-surface: rgba(255, 255, 255, 0.82);
+  --ex-text-primary: #0f172a;
+  --ex-text-secondary: #475569;
+  --ex-text-dim: #64748b;
+  --ex-text-inverse: #ffffff;
+
+  --ex-accent: #00bf8a;
+  --ex-accent-rgb: 0, 191, 138;
+  --ex-accent-glow: rgba(0, 191, 138, 0.22);
+  --ex-accent-hover: #00a87a;
+  --ex-accent-soft: rgba(0, 191, 138, 0.1);
+
+  --ex-m1-bg: rgba(255, 255, 255, 0.72);
+  --ex-m1-border: rgba(0, 0, 0, 0.08);
+  --ex-m1-blur: 24px;
+
+  --ex-m2-bg: rgba(255, 255, 255, 0.78);
+  --ex-m2-border: rgba(0, 0, 0, 0.08);
+  --ex-m2-border-top: rgba(255, 255, 255, 0.9);
+  --ex-m2-blur: 28px;
+  --ex-m2-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08);
+
+  --ex-m3-bg: rgba(255, 255, 255, 0.92);
+  --ex-m3-border: rgba(0, 0, 0, 0.1);
+  --ex-m3-border-top: rgba(255, 255, 255, 1);
+  --ex-m3-blur: 36px;
+  --ex-m3-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+
+  --ex-m4-bg: rgba(0, 0, 0, 0.04);
+  --ex-m4-bg-hover: rgba(0, 0, 0, 0.08);
+  --ex-m4-border: rgba(0, 0, 0, 0.08);
+  --ex-m4-border-hover: rgba(0, 0, 0, 0.16);
+  --ex-m4-blur: 16px;
+}
+
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --ex-bg-base: #f4f6f9;
@@ -311,6 +348,31 @@
 .ex-btn-block,
 .lg-btn-block {
   width: 100%;
+}
+
+.ex-btn-discord,
+.lg-btn-discord {
+  background: #5865f2;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  font-weight: 700;
+  font-size: 15px;
+  height: 48px;
+  box-shadow: 0 8px 24px -4px rgba(88, 101, 242, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ex-btn-discord:hover,
+.lg-btn-discord:hover {
+  background: #4752c4;
+  color: #ffffff;
+  box-shadow: 0 12px 30px -4px rgba(88, 101, 242, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.ex-btn-discord svg,
+.lg-btn-discord svg {
+  flex-shrink: 0;
+  fill: currentColor;
 }
 
 /* ========================================================================== */

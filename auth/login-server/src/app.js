@@ -45,13 +45,71 @@ function createApp({ guests, accounts, pairings, keys }) {
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
 
-  app.use(express.urlencoded({ extended: false }));
-  app.use(express.json());
+  // Security Headers Middleware
   app.use(createSecurityHeaders({ isProduction: config.isProduction }));
   app.use((req, res, next) => {
     res.setHeader('Content-Security-Policy', CSP_HEADER);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('X-XSS-Protection', '1; mode=block');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.setHeader('X-DNS-Prefetch-Control', 'off');
+    res.setHeader('X-Download-Options', 'noopen');
     next();
   });
+
+  // ── Web Application Firewall & Directory Traversal Shield ──
+  app.use((req, res, next) => {
+    const rawUrl = req.url || '';
+    let decodedPath = '';
+    try {
+      decodedPath = decodeURIComponent(req.path || '');
+    } catch {
+      return res.status(400).type('text/html').send('<!DOCTYPE html><html><head><title>400 Bad Request</title></head><body><h1>400 Bad Request</h1><p>Malformed URI sequence.</p></body></html>');
+    }
+
+    const lowerPath = decodedPath.toLowerCase();
+
+    // 1. Block Null Bytes & Path Traversal
+    if (
+      rawUrl.includes('\0') ||
+      rawUrl.includes('%00') ||
+      decodedPath.includes('\0') ||
+      decodedPath.includes('..') ||
+      rawUrl.includes('..') ||
+      rawUrl.includes('%2e%2e') ||
+      rawUrl.includes('%2E%2E')
+    ) {
+      return res.status(400).type('text/html').send('<!DOCTYPE html><html><head><title>400 Bad Request</title></head><body><h1>400 Bad Request</h1><p>Invalid request path.</p></body></html>');
+    }
+
+    // 2. Block Hidden / Sensitive Files & Environment configurations
+    if (
+      /(?:^|\/)\.(?!well-known)/.test(decodedPath) ||
+      /(?:^|\/)(?:\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|web\.config|package\.json|package-lock\.json|docker-compose|id_rsa|database\.yml)/i.test(decodedPath)
+    ) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested resource was not found on this server.</p></body></html>');
+    }
+
+    // 3. Block Known Automated Exploit Probes & Vulnerability Scanners
+    if (
+      /(?:\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.old|\.swp)$/i.test(decodedPath) ||
+      /^(?:\/wp-|\/phpmyadmin|\/pma|\/mysql|\/adminer|\/actuator|\/swagger|\/cgi-bin|\/eval-stdin)/i.test(lowerPath)
+    ) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>');
+    }
+
+    // 4. Block Direct Directory Browsing of static asset directories
+    if (['/static', '/static/', '/cdn', '/cdn/', '/assets', '/assets/', '/downloads', '/downloads/'].includes(lowerPath)) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>');
+    }
+
+    next();
+  });
+
+  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(express.json({ limit: '1mb' }));
 
   // Request context.
   app.use((req, res, next) => {
@@ -62,12 +120,24 @@ function createApp({ guests, accounts, pairings, keys }) {
     next();
   });
 
-  // Serve the polling script under /static/.
+  // Serve static assets with strict permissions, no directory listing, and immutable cache
   app.use('/static', express.static(STATIC_DIR, {
     maxAge: '1h',
     fallthrough: false,
     index: false,
+    dotfiles: 'deny',
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
   }));
+
+  // Handle static missing files gracefully
+  app.use('/static', (err, req, res, next) => {
+    if (err) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested static file was not found.</p></body></html>');
+    }
+    next();
+  });
 
   // Serve CDN assets — /cdn, /assets, and /downloads all map to the cdn/ folder
   const cdnCandidates = [
@@ -78,9 +148,19 @@ function createApp({ guests, accounts, pairings, keys }) {
     path.resolve(process.cwd(), 'cdn')
   ];
   const CDN_DIR = cdnCandidates.find(c => fs.existsSync(c)) || path.resolve(__dirname, '../../../cdn');
-  app.use('/cdn', express.static(CDN_DIR));
-  app.use('/assets', express.static(path.join(CDN_DIR, 'assets')));
-  app.use('/downloads', express.static(path.join(CDN_DIR, 'downloads')));
+  
+  const cdnStaticOpts = {
+    maxAge: '1d',
+    index: false,
+    dotfiles: 'deny',
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
+  };
+
+  app.use('/cdn', express.static(CDN_DIR, cdnStaticOpts));
+  app.use('/assets', express.static(path.join(CDN_DIR, 'assets'), cdnStaticOpts));
+  app.use('/downloads', express.static(path.join(CDN_DIR, 'downloads'), cdnStaticOpts));
 
   // Smart asset fallback for /assets and /downloads
   app.use((req, res, next) => {
@@ -88,15 +168,17 @@ function createApp({ guests, accounts, pairings, keys }) {
     if (!req.path.startsWith('/assets/') && !req.path.startsWith('/downloads/') && !req.path.startsWith('/cdn/')) {
       return next();
     }
-    const cleanPath = decodeURIComponent(req.path.replace(/^\/+/, ''));
+    const cleanPath = path.normalize(decodeURIComponent(req.path.replace(/^\/+/, ''))).replace(/^(\.\.(\/|\\|$))+/, '');
     const candidates = [
       path.join(CDN_DIR, cleanPath),
       path.join(CDN_DIR, 'assets', cleanPath.replace(/^assets[\\/]/, '')),
       path.join(CDN_DIR, 'downloads', cleanPath.replace(/^downloads[\\/]/, ''))
     ];
     for (const p of candidates) {
-      if (fs.existsSync(p) && fs.statSync(p).isFile()) {
-        return res.sendFile(path.resolve(p));
+      // Ensure resolved path stays strictly within CDN_DIR
+      const resolvedP = path.resolve(p);
+      if (resolvedP.startsWith(path.resolve(CDN_DIR)) && fs.existsSync(resolvedP) && fs.statSync(resolvedP).isFile()) {
+        return res.sendFile(resolvedP);
       }
     }
     next();
@@ -116,7 +198,7 @@ function createApp({ guests, accounts, pairings, keys }) {
   // Admin Panel
   registerAdminRoutes(app, { guests, accounts, keys, pairings });
 
-  // 404 fallback.
+  // 404 fallback (clean and sanitized).
   app.use((req, res) => {
     res
       .status(404)
@@ -129,14 +211,13 @@ function createApp({ guests, accounts, pairings, keys }) {
       );
   });
 
-  // Global error handler.
+  // Global error handler (Masks internal stack traces and secrets from external clients).
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {
     const log = req.log || logger;
     log.error({ err }, 'unhandled request error');
     if (res.headersSent) return;
-    // If the client asked for JSON, respond in kind; otherwise render the
-    // generic error page.
+    
     const acceptsHtml = (req.get('Accept') || '').includes('text/html');
     if (acceptsHtml) {
       return res.status(500).type('html').send(renderErrorPage({
