@@ -67,6 +67,8 @@ function loginServerUrl(req, localIp) {
   return "http://" + localIp + ":" + loginPort + "/";
 }
 
+
+
 const DEFAULT_GAMEVAR =
   "var_name,comment,var_type,var_value,var_region,var_platform\n" +
   "var_name,comment,var_type,var_value,var_region,var_platform\n" +
