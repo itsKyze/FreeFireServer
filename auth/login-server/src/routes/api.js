@@ -456,8 +456,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       });
     }
 
+    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
     const elapsed = Math.round((Date.now() - (tx.blogOpenedAt || tx.createdAt)) / 1000);
-    const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 12;
+
+    // If in BLOG_PENDING, check if the required time has elapsed to auto-verify
+    if (tx.status === TransactionState.BLOG_PENDING && elapsed >= minSeconds) {
+      completeRequirementsChallenge(tx.id, null, { minSeconds });
+    }
 
     return res.status(200).json({
       authenticated: Boolean(tx.dcId),
@@ -550,11 +555,18 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
 
     // Condition 6 & 7: Blog & unlock requirements must be completed
     if (tx.status === TransactionState.BLOG_PENDING) {
-      return res.status(403).json({
-        success: false,
-        reason: 'BLOG_INCOMPLETE',
-        message: 'Please complete the required verification steps first.',
-      });
+      const minSeconds = config.KEYS_MIN_VERIFY_SECONDS || 15;
+      const elapsed = Math.round((Date.now() - (tx.blogOpenedAt || tx.createdAt)) / 1000);
+      if (elapsed >= minSeconds) {
+        completeRequirementsChallenge(tx.id, null, { minSeconds });
+      } else {
+        const remaining = Math.max(1, minSeconds - elapsed);
+        return res.status(403).json({
+          success: false,
+          reason: 'BLOG_INCOMPLETE',
+          message: `Please complete the required verification steps first (${remaining}s remaining).`,
+        });
+      }
     }
 
     // If key already issued for this transaction, return it idempotently (Condition 8 & 10)

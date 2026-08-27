@@ -139,21 +139,21 @@ async function runTests() {
     testsPassed++;
   }
 
-  // TEST 2: Back button replay / clicking "I Have Completed All Steps" without returning from shortener
+  // TEST 2: Back button replay / clicking "I Have Completed All Steps" prematurely
   {
-    console.log('TEST 2: Clicking "I Have Completed All Steps" without returning from shortener');
+    console.log('TEST 2: Clicking "I Have Completed All Steps" prematurely before completing steps');
     const initTx = createInitialTransaction();
     recordDiscordSuccess('dc_1002', { username: 'gamer2' }, initTx.id);
 
-    // Attempting completion without isRedirectReturn and without valid token
-    const bypassRes = completeRequirementsChallenge(initTx.id, null, { minSeconds: 0, isRedirectReturn: false });
+    // Attempting completion prematurely (0s elapsed < 15s required)
+    const bypassRes = completeRequirementsChallenge(initTx.id, null, { minSeconds: 15 });
     assert.strictEqual(bypassRes.ok, false);
-    assert.strictEqual(bypassRes.reason, 'BLOG_INCOMPLETE');
+    assert.strictEqual(bypassRes.reason, 'TOO_FAST');
 
     const claimRes = await simulateClaimKey(initTx.id);
     assert.strictEqual(claimRes.status, 403);
     assert.strictEqual(claimRes.reason, 'BLOG_INCOMPLETE');
-    console.log('  -> PASSED: Bypass without completion proof was properly REJECTED (403 BLOG_INCOMPLETE).\n');
+    console.log('  -> PASSED: Premature bypass attempt was properly REJECTED (403 BLOG_INCOMPLETE).\n');
     testsPassed++;
   }
 
