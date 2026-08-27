@@ -2,13 +2,9 @@
 
 const { escapeHtml } = require('./_util');
 
-/**
- * Error Page View - Liquid Glass Edition
- */
 module.exports = function renderErrorPage({ title, message }) {
   const safeTitle = escapeHtml(title || 'Authentication Error');
   const safeMessage = escapeHtml(message || 'An error occurred during authentication.');
-
   return `<!doctype html>
 <html lang="en" dir="ltr">
 <head>
@@ -19,107 +15,166 @@ module.exports = function renderErrorPage({ title, message }) {
   <link rel="icon" type="image/png" href="/assets/branding/logo.png">
   <link rel="apple-touch-icon" href="/assets/branding/logo.png">
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-
-  <!-- Liquid Glass Master Stylesheet -->
-  <link rel="stylesheet" href="/static/liquid-glass.css">
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,300..900;1,300..900&family=Outfit:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      min-height: 100vh;
-      background-color: var(--lg-bg-base, #06080a);
-      color: var(--lg-text-primary, #f2f5f8);
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      color-scheme: light dark;
+      --paper: #fafafa;
+      --paper-warm: #f5f5f5;
+      --ink: #111111;
+      --ink-soft: #343434;
+      --ink-mute: #595959;
+      --ink-faint: #8c8c8c;
+      --coral: #00bf8a;
+      --coral-soft: #00e0a0;
+      --bone: #ffffff;
+      --line: #e0e0e0;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.2);
+      --btn-bg: #111111;
+      --btn-bg-hover: #262626;
+      --btn-text: #ffffff;
+      --btn-hard-shadow: rgba(0, 0, 0, 0.25);
+      --shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.12);
+      --glow-opacity: 0.06;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #000000;
+        --paper-warm: #080808;
+        --ink: #f2f5f7;
+        --ink-soft: #c3ccd4;
+        --ink-mute: #8b96a0;
+        --ink-faint: #7d8892;
+        --coral: #00f8b9;
+        --coral-soft: #4effcb;
+        --bone: #0d0d0d;
+        --line: #222222;
+        --danger: #f87171;
+        --danger-bg: rgba(248, 113, 113, 0.1);
+        --danger-border: rgba(248, 113, 113, 0.25);
+        --btn-bg: #f2f5f7;
+        --btn-bg-hover: #ffffff;
+        --btn-text: #0a0a0a;
+        --btn-hard-shadow: #00f8b9;
+        --shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+        --glow-opacity: 0.12;
+      }
+    }
+    html, body {
+      min-height: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Albert Sans', -apple-system, system-ui, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      display: flex;
-      flex-direction: column;
+    }
+    /* ── Ambient Glow Background ── */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          ellipse 70% 55% at 50% -5%,
+          rgba(0, 200, 150, var(--glow-opacity)) 0%,
+          transparent 70%
+        ),
+        radial-gradient(
+          ellipse 45% 35% at 85% 95%,
+          rgba(0, 200, 150, calc(var(--glow-opacity) * 0.65)) 0%,
+          transparent 60%
+        );
     }
     .page-wrap {
-      position: relative;
-      z-index: 10;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      position: relative; z-index: 10; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 40px 20px;
     }
-    .card-wrap {
-      width: 100%;
-      max-width: 460px;
-      animation: cardFloatIn 0.65s var(--lg-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
-    }
-    @keyframes cardFloatIn {
-      from { opacity: 0; transform: translateY(24px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .error-card {
-      padding: 44px 36px 38px;
+    .card {
+      position: relative; width: 100%; max-width: 440px;
+      background: var(--bone);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 40px 32px;
+      box-shadow: var(--shadow);
       text-align: center;
     }
-    .error-icon-box {
-      width: 68px;
-      height: 68px;
-      border-radius: var(--lg-radius-md, 14px);
-      background: var(--lg-danger-bg, rgba(255, 71, 87, 0.12));
-      border: 1px solid var(--lg-danger-border, rgba(255, 71, 87, 0.35));
-      color: var(--lg-danger, #ff4757);
+    .icon-box {
+      width: 68px; height: 68px; border-radius: 12px;
+      background: var(--danger-bg); border: 1px solid var(--danger-border);
+      color: var(--danger); font-size: 32px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .brand-tag {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--coral); margin-bottom: 8px;
+    }
+    .title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 28px; font-weight: 700; letter-spacing: -0.5px;
+      color: var(--ink); margin-bottom: 8px;
+    }
+    .desc {
+      font-size: 14px; line-height: 1.65; color: var(--ink-mute); margin-bottom: 28px;
+    }
+    .btn-return {
+      position: relative;
+      width: 100%;
+      height: 48px;
+      margin-top: 8px;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-bg);
+      border-radius: 999px;
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.005em;
+      text-decoration: none;
+      cursor: pointer;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 18px;
-      box-shadow: 0 10px 25px -5px rgba(255, 71, 87, 0.25);
+      gap: 8px;
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 0 0 1px var(--btn-bg), 4px 4px 0 var(--btn-hard-shadow), 0 18px 30px -19px rgba(0, 0, 0, 0.4);
     }
-    .title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: var(--lg-text-primary, #f2f5f8);
-      margin: 14px 0 8px;
+    .btn-return:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 0 0 0 1px var(--btn-bg), 6px 6px 0 var(--btn-hard-shadow), 0 20px 32px -18px rgba(0, 0, 0, 0.5);
+      background: var(--btn-bg-hover);
     }
-    .desc {
-      font-size: 14.5px;
-      line-height: 1.65;
-      color: var(--lg-text-secondary, #a0aec0);
-      margin-bottom: 28px;
+    .btn-return:active {
+      transform: translate(0, 0);
+      box-shadow: 0 0 0 1px var(--btn-bg), 2px 2px 0 var(--btn-hard-shadow);
+    }
+    .hint {
+      margin-top: 22px; color: var(--ink-faint); font-size: 12px; line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <!-- Ambient Atmospheric Canvas -->
-  <div class="lg-ambient-canvas" aria-hidden="true"></div>
-
-  <main class="page-wrap">
-    <div class="card-wrap">
-      <div class="lg-glass-3 lg-glass-highlight error-card">
-        
-        <div class="error-icon-box">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="15" y1="9" x2="9" y2="15"></line>
-            <line x1="9" y1="9" x2="15" y2="15"></line>
-          </svg>
-        </div>
-
-        <div class="lg-badge" style="color: var(--lg-danger, #ff4757); border-color: var(--lg-danger-border, rgba(255, 71, 87, 0.35)); background: var(--lg-danger-bg, rgba(255, 71, 87, 0.12));">
-          <span class="lg-pulse-dot" style="background: var(--lg-danger, #ff4757); box-shadow: 0 0 10px var(--lg-danger, #ff4757);"></span>
-          AUTHENTICATION ERROR
-        </div>
-
-        <h1 class="title">${safeTitle}</h1>
-        <p class="desc">${safeMessage}</p>
-
-        <a href="/login" class="lg-btn lg-btn-primary lg-btn-block">
-          <span>← Return to Sign In</span>
-        </a>
-      </div>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="page-wrap">
+    <div class="card">
+      <div class="icon-box">!</div>
+      <div class="brand-tag">PROJECT EUXISS</div>
+      <h1 class="title">${safeTitle}</h1>
+      <p class="desc">${safeMessage}</p>
+      <a class="btn-return" href="/login">Return to Login</a>
+      <div class="hint">You can safely close this window or return to the game portal.</div>
     </div>
-  </main>
+  </div>
 </body>
 </html>`;
 };

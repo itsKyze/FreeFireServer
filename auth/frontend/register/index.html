@@ -6,729 +6,374 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Create Account | EUXISS Free Fire Private Server</title>
+    <title>Create Account | EUXISS Free Fire Server</title>
     <meta
       name="description"
-      content="Register your account for the EUXISS Free Fire Private Server. Get access keys and play on high performance servers."
+      content="Create a new account for EUXISS Free Fire Private Server using your access key."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://auth.11-eleven.xyz/register" />
+    <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fafafa"
     />
     <meta
-      name="keywords"
-      content="Free Fire Register, Free Fire Account, EUXISS Register, Free Fire Private Server"
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#0a0a0a"
     />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="author" content="EUXISS SERVER" />
-    <link rel="canonical" href="https://auth.11-eleven.xyz/register" />
-    <meta name="theme-color" content="#06080a" />
-
-    <!-- Favicon & Icons -->
-    <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
-    <link rel="apple-touch-icon" href="/assets/branding/logo.png" />
-
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-
-    <!-- Unified Liquid Glass Stylesheet -->
     <link rel="stylesheet" href="/static/liquid-glass.css" />
-    <link rel="stylesheet" href="/static/cookie-consent.css" />
-
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      body {
-        min-height: 100vh;
-        background-color: var(--lg-bg-base);
-        color: var(--lg-text-primary);
-        font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-        display: flex;
-        flex-direction: column;
-      }
-
-      .page-wrap {
-        position: relative;
-        z-index: 10;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 100px 20px 48px;
-      }
-
-      .auth-card-wrap {
-        width: 100%;
-        max-width: 500px;
-        animation: cardFloatIn 0.65s var(--lg-ease) both;
-      }
-
-      @keyframes cardFloatIn {
-        from { opacity: 0; transform: translateY(24px) scale(0.97); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-
-      .auth-card {
-        padding: 40px 38px 36px;
-        text-align: center;
-      }
-
-      .logo-aura-box {
-        position: relative;
-        width: 68px;
-        height: 68px;
-        margin: 0 auto 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .logo-aura-glow {
-        position: absolute;
-        inset: -6px;
-        background: radial-gradient(circle, var(--lg-accent-glow) 0%, transparent 70%);
-        border-radius: 50%;
-        filter: blur(10px);
-        animation: auraPulse 3s infinite ease-in-out;
-      }
-
-      @keyframes auraPulse {
-        0%, 100% { transform: scale(1); opacity: 0.7; }
-        50% { transform: scale(1.15); opacity: 1; }
-      }
-
-      .logo-aura-box img {
-        position: relative;
-        z-index: 2;
-        border-radius: 14px;
-      }
-
-      .main-heading {
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        color: var(--lg-text-primary);
-        margin: 10px 0 6px;
-      }
-
-      .subtitle {
-        font-size: 14px;
-        color: var(--lg-text-dim);
-        margin-bottom: 24px;
-      }
-
-      /* ── Steps Pill Indicator ── */
-      .steps-indicator {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 26px;
-      }
-
-      .step-pill {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--lg-text-dim);
-        padding: 6px 14px;
-        border-radius: var(--lg-radius-pill);
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid var(--lg-m1-border);
-        transition: all 0.3s var(--lg-ease);
-      }
-
-      .step-pill.active {
-        background: var(--lg-accent-soft);
-        color: var(--lg-accent);
-        border-color: rgba(var(--lg-accent-rgb), 0.3);
-      }
-
-      .step-pill.done {
-        color: var(--lg-accent);
-        opacity: 0.6;
-      }
-
-      .step-num {
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.1);
-        color: inherit;
-        font-size: 10.5px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .step-pill.active .step-num {
-        background: var(--lg-accent);
-        color: #06080a;
-        font-weight: 700;
-      }
-
-      /* ── Alert Banner ── */
-      .alert-banner {
-        display: none;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        border-radius: var(--lg-radius-sm);
-        margin-bottom: 20px;
-        font-size: 13px;
-        font-weight: 500;
-        text-align: left;
-        animation: slideDown 0.3s var(--lg-ease);
-      }
-
-      .alert-banner.show-error {
-        display: flex;
-        background: var(--lg-danger-bg);
-        border: 1px solid var(--lg-danger-border);
-        color: var(--lg-danger);
-      }
-
-      .alert-banner.show-success {
-        display: flex;
-        background: var(--lg-success-bg);
-        border: 1px solid var(--lg-success-border);
-        color: var(--lg-success);
-      }
-
-      @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-8px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      /* ── Input Icons & Feedback ── */
-      .input-icon {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 18px;
-        height: 18px;
-        color: var(--lg-text-dim);
-        pointer-events: none;
-        transition: color var(--lg-transition-fast);
-      }
-
-      .lg-input {
-        padding-left: 44px;
-        padding-right: 44px;
-      }
-
-      .lg-input:focus ~ .input-icon {
-        color: var(--lg-accent);
-      }
-
-      .toggle-pass-btn {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        color: var(--lg-text-dim);
-        cursor: pointer;
-        padding: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--lg-radius-xs);
-      }
-
-      .input-feedback {
-        font-size: 11.5px;
-        margin-top: 5px;
-        min-height: 16px;
-        display: block;
-        text-align: left;
-      }
-
-      .input-feedback.err { color: var(--lg-danger); }
-      .input-feedback.ok { color: var(--lg-success); }
-
-      /* ── Password Strength Bar ── */
-      .strength-bar {
-        height: 4px;
-        background: rgba(255, 255, 255, 0.08);
-        border-radius: 4px;
-        margin: 8px 0;
-        overflow: hidden;
-      }
-
-      .strength-fill {
-        height: 100%;
-        width: 0%;
-        transition: width 0.3s ease, background 0.3s ease;
-        border-radius: 4px;
-      }
-
-      .strength-label {
-        font-size: 11px;
-        font-weight: 600;
-        text-align: right;
-        display: block;
-        margin-top: 2px;
-      }
-
-      .pw-reqs {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px 10px;
-        margin-top: 8px;
-        text-align: left;
-      }
-
-      .pw-req {
-        font-size: 11px;
-        color: var(--lg-text-dim);
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        transition: color 0.2s;
-      }
-
-      .pw-req.pass {
-        color: var(--lg-success);
-      }
-
-      .pw-req.pass::before {
-        content: "✓";
-        font-weight: 700;
-      }
-
-      .pw-req:not(.pass)::before {
-        content: "·";
-        font-weight: 900;
-        font-size: 14px;
-      }
-
-      /* ── OTP Step 2 ── */
-      #otpPanel {
-        display: none;
-      }
-
-      .otp-inputs {
-        display: flex;
-        gap: 8px;
-        justify-content: center;
-        margin: 22px 0 16px;
-      }
-
-      .otp-digit {
-        width: 48px;
-        height: 56px;
-        font-size: 22px;
-        font-weight: 700;
-        font-family: "JetBrains Mono", monospace;
-        text-align: center;
-        background: rgba(0, 0, 0, 0.35);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: var(--lg-radius-sm);
-        color: var(--lg-accent);
-        outline: none;
-        transition: border-color 0.2s, box-shadow 0.2s;
-      }
-
-      .otp-digit:focus {
-        border-color: var(--lg-accent);
-        box-shadow: 0 0 0 3px var(--lg-accent-glow);
-        background: rgba(0, 0, 0, 0.55);
-      }
-
-      .otp-timer {
-        font-size: 12.5px;
-        color: var(--lg-text-dim);
-        margin-bottom: 14px;
-      }
-
-      .otp-timer strong {
-        color: var(--lg-text-primary);
-        font-family: "JetBrains Mono", monospace;
-      }
-
-      .resend-btn {
-        background: none;
-        border: none;
-        color: var(--lg-accent);
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: underline;
-        padding: 4px;
-      }
-
-      .resend-btn:disabled {
-        color: var(--lg-text-dim);
-        cursor: not-allowed;
-        text-decoration: none;
-      }
-
-      .btn-back {
-        background: none;
-        border: none;
-        color: var(--lg-text-dim);
-        font-size: 13px;
-        cursor: pointer;
-        margin-top: 14px;
-        text-decoration: underline;
-      }
-
-      .btn-back:hover {
-        color: var(--lg-text-primary);
-      }
-
-      /* ── Or Divider ── */
-      .or-divider {
-        display: flex;
-        align-items: center;
-        margin: 20px 0;
-        color: var(--lg-text-dim);
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      .or-divider::before,
-      .or-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--lg-m1-border);
-      }
-
-      .or-divider span {
-        padding: 0 14px;
-      }
-
-      /* ── Card Footer ── */
-      .card-footer {
-        margin-top: 26px;
-        padding-top: 20px;
-        border-top: 1px solid var(--lg-m1-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .card-footer a {
-        font-size: 12.5px;
-        font-weight: 500;
-        color: var(--lg-text-dim);
-        text-decoration: none;
-        transition: color var(--lg-transition-fast);
-      }
-
-      .card-footer a:hover {
-        color: var(--lg-accent);
-      }
-
-      .footer-dot {
-        width: 3px;
-        height: 3px;
-        background: var(--lg-text-dim);
-        border-radius: 50%;
-        opacity: 0.4;
-      }
-
-      .disclaimer-text {
-        margin-top: 24px;
-        font-size: 12px;
-        color: var(--lg-text-dim);
-        text-align: center;
-        max-width: 440px;
-        line-height: 1.6;
-      }
-
-      .disclaimer-text strong {
-        color: var(--lg-text-secondary);
-      }
-
-      @media (max-width: 480px) {
-        .auth-card {
-          padding: 30px 20px 24px;
-        }
-        .main-heading {
-          font-size: 23px;
-        }
-        .otp-digit {
-          width: 40px;
-          height: 48px;
-          font-size: 18px;
-        }
-      }
-    </style>
   </head>
-
   <body>
-    <!-- Ambient Atmospheric Canvas -->
-    <div class="lg-ambient-canvas" aria-hidden="true"></div>
-
-    <!-- Floating Liquid Glass Navbar -->
-    <header class="lg-navbar-wrap" role="banner">
-      <nav class="lg-navbar">
-        <a href="/" class="lg-nav-brand">
-          <img
-            src="/assets/branding/logo.png"
-            alt="EUXISS Logo"
-            width="28"
-            height="28"
-            style="border-radius: 7px;"
-          />
-          <span>EUXISS</span> SERVER
-        </a>
-        <div class="lg-nav-actions">
-          <a href="/login" class="lg-nav-link">Sign In</a>
-          <a href="/keys" class="lg-btn lg-btn-secondary lg-btn-pill" style="padding: 6px 14px; font-size: 13px;">Get Key</a>
-        </div>
-      </nav>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <header class="header-bar">
+      <a href="/" class="brand-link">
+        <img
+          src="/assets/branding/logo.png"
+          alt="Euxiss"
+          width="28"
+          height="28"
+          style="border-radius: 7px; object-fit: contain"
+        />
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
+      </a>
     </header>
-
-    <!-- Main Container -->
-    <main class="page-wrap">
-      <div class="auth-card-wrap">
-        <div class="lg-glass-3 lg-glass-highlight auth-card">
-          
-          <div class="logo-aura-box">
-            <div class="logo-aura-glow"></div>
-            <img
-              src="/assets/branding/logo.png"
-              alt="EUXISS"
-              width="54"
-              height="54"
-            />
+    <main class="page-container">
+      <div class="auth-card">
+        <div class="logo-wrap">
+          <img src="/assets/branding/logo.png" alt="Project Euxiss" />
+        </div>
+        <div class="brand-badge">PROJECT EUXISS</div>
+        <h1 class="main-heading" id="cardHeading">Create Account</h1>
+        <p class="subtitle" id="cardSubtitle">
+          Fill in the details below to get started
+        </p>
+        <div class="steps-indicator">
+          <div class="step-pill active" id="step1Pill">
+            <span class="step-num">1</span>Your Info
           </div>
-
-          <div class="lg-badge">
-            <span class="lg-pulse-dot"></span>
-            PROJECT EUXISS
+          <div class="step-line"></div>
+          <div class="step-pill" id="step2Pill">
+            <span class="step-num">2</span>Verify Email
           </div>
+        </div>
+        <div class="alert-banner" id="alertBanner" role="alert">
+          <span id="alertMsg"></span>
+        </div>
 
-          <h1 class="main-heading">Create Account</h1>
-          <p class="subtitle">Join the EUXISS private server network</p>
-
-          <div class="steps-indicator">
-            <div class="step-pill active" id="step1Pill">
-              <span class="step-num">1</span> Account Details
-            </div>
-            <div class="step-pill" id="step2Pill">
-              <span class="step-num">2</span> Verify OTP
-            </div>
-          </div>
-
-          <div class="alert-banner" id="alertBanner" role="alert">
-            <span id="alertMsg"></span>
-          </div>
-
-          <!-- STEP 1: Registration Form -->
-          <div id="step1Panel">
-            <form id="regForm" onsubmit="handleRegisterSubmit(event)">
-              
-              <div class="lg-form-group">
-                <label class="lg-label" for="username">Username</label>
-                <div class="lg-input-wrapper">
-                  <input
-                    type="text"
-                    id="username"
-                    name="username"
-                    class="lg-input"
-                    required
-                    autocomplete="username"
-                    placeholder="Choose a username"
-                    oninput="validateUsername()"
-                  />
-                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </div>
-                <span class="input-feedback" id="usernameFb"></span>
+        <!-- STEP 1 -->
+        <div id="registerPanel">
+          <form
+            id="registerForm"
+            onsubmit="handleRegisterSubmit(event)"
+            novalidate
+          >
+            <div class="form-group">
+              <label class="form-label" for="username"
+                >Username
+                <span class="label-hint"
+                  >3-20 chars, letters/numbers/_</span
+                ></label
+              >
+              <div class="input-wrapper">
+                <svg
+                  class="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <input
+                  type="text"
+                  id="username"
+                  class="glass-input"
+                  autocomplete="username"
+                  placeholder="GamerName123"
+                  oninput="validateUsername()"
+                />
               </div>
-
-              <div class="lg-form-group">
-                <label class="lg-label" for="email">Email Address</label>
-                <div class="lg-input-wrapper">
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    class="lg-input"
-                    required
-                    autocomplete="email"
-                    placeholder="you@email.com"
-                    oninput="validateEmail()"
+              <div class="input-feedback" id="usernameFb"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address</label>
+              <div class="input-wrapper">
+                <svg
+                  class="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
                   />
-                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                    <polyline points="22,6 12,13 2,6"></polyline>
-                  </svg>
-                </div>
-                <span class="input-feedback" id="emailFb"></span>
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
+                <input
+                  type="email"
+                  id="email"
+                  class="glass-input"
+                  autocomplete="email"
+                  placeholder="you@gmail.com"
+                  oninput="validateEmail()"
+                />
               </div>
-
-              <div class="lg-form-group">
-                <label class="lg-label" for="password">Password</label>
-                <div class="lg-input-wrapper">
-                  <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    class="lg-input"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Min 8 characters"
-                    oninput="updateStrength()"
-                  />
-                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              <div class="input-feedback" id="emailFb"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="password"
+                >Password <span class="label-hint">min 8 chars</span></label
+              >
+              <div class="input-wrapper">
+                <svg
+                  class="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <input
+                  type="password"
+                  id="password"
+                  class="glass-input"
+                  autocomplete="new-password"
+                  placeholder="Min 8 characters"
+                  oninput="updateStrength()"
+                />
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  id="togglePw1"
+                  tabindex="-1"
+                >
+                  <svg
+                    id="eye1"
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
-                  <button type="button" class="toggle-pass-btn" id="togglePw1" aria-label="Toggle Password Visibility">
-                    <svg id="eye1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                  </button>
+                </button>
+              </div>
+              <div class="strength-wrap">
+                <div class="strength-track">
+                  <div class="strength-fill" id="strFill"></div>
                 </div>
-                <div class="strength-bar"><div class="strength-fill" id="strFill"></div></div>
                 <span class="strength-label" id="strLabel"></span>
-                <div class="pw-reqs">
-                  <span class="pw-req" id="req-len">8+ characters</span>
-                  <span class="pw-req" id="req-upper">Uppercase letter</span>
-                  <span class="pw-req" id="req-num">Number</span>
-                  <span class="pw-req" id="req-special">Special character</span>
+              </div>
+              <div class="req-list">
+                <div class="req-item" id="req-len">
+                  <span class="dot"></span>8+ characters
+                </div>
+                <div class="req-item" id="req-upper">
+                  <span class="dot"></span>Uppercase letter
+                </div>
+                <div class="req-item" id="req-num">
+                  <span class="dot"></span>Number (0-9)
+                </div>
+                <div class="req-item" id="req-special">
+                  <span class="dot"></span>Special char
                 </div>
               </div>
-
-              <div class="lg-form-group">
-                <label class="lg-label" for="confirmPassword">Confirm Password</label>
-                <div class="lg-input-wrapper">
-                  <input
-                    type="password"
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    class="lg-input"
-                    required
-                    autocomplete="new-password"
-                    placeholder="Repeat password"
-                    oninput="validateConfirm()"
-                  />
-                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword"
+                >Confirm Password</label
+              >
+              <div class="input-wrapper">
+                <svg
+                  class="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  class="glass-input"
+                  autocomplete="new-password"
+                  placeholder="Repeat password"
+                  oninput="validateConfirm()"
+                />
+                <button
+                  type="button"
+                  class="toggle-btn"
+                  id="togglePw2"
+                  tabindex="-1"
+                >
+                  <svg
+                    id="eye2"
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
                   </svg>
-                  <button type="button" class="toggle-pass-btn" id="togglePw2" aria-label="Toggle Confirm Password Visibility">
-                    <svg id="eye2" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                  </button>
-                </div>
-                <span class="input-feedback" id="confirmFb"></span>
+                </button>
               </div>
-
-              <div class="lg-form-group">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                  <label class="lg-label" for="accessKey" style="margin-bottom: 0;">Access Key</label>
-                  <a href="/keys" style="font-size: 12px; color: var(--lg-accent); text-decoration: none;">Don't have a key?</a>
-                </div>
-                <div class="lg-input-wrapper">
-                  <input
-                    type="text"
-                    id="accessKey"
-                    name="accessKey"
-                    class="lg-input"
-                    required
-                    placeholder="XXXX-XXXX-XXXX-XXXX"
-                    style="font-family: 'JetBrains Mono', monospace; letter-spacing: 1px;"
-                    oninput="validateKey()"
+              <div class="input-feedback" id="confirmFb"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="accessKey"
+                >Access Key
+                <span class="label-hint">from Discord /getkey</span></label
+              >
+              <div class="input-wrapper">
+                <svg
+                  class="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
                   />
-                  <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 2l-2 2m-2-2l2 2m0 0l-4 4m4-4l-4-4M3 21l9-9M12 12l2 2-2 2 2 2"></path>
-                  </svg>
-                </div>
-                <span class="input-feedback" id="keyFb"></span>
+                </svg>
+                <input
+                  type="text"
+                  id="accessKey"
+                  class="glass-input"
+                  autocomplete="off"
+                  placeholder="Paste your access key here"
+                  oninput="validateKey()"
+                />
               </div>
-
-              <button type="submit" class="lg-btn lg-btn-primary lg-btn-block" id="btnRegister" style="margin-top: 10px;">
-                <span class="btn-label-wrap">Continue to Verification →</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- STEP 2: OTP Panel -->
-          <div id="otpPanel">
-            <div style="font-size: 32px; margin-bottom: 8px;">📩</div>
-            <p style="font-size: 14px; color: var(--lg-text-secondary); margin-bottom: 6px;">
-              A 6-digit verification code was sent to:
-            </p>
-            <div id="otpEmailDisplay" style="font-weight: 700; color: var(--lg-accent); margin-bottom: 16px; font-size: 15px;"></div>
-            
-            <div class="otp-inputs">
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d0" />
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d1" />
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d2" />
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d3" />
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d4" />
-              <input class="otp-digit" maxlength="1" inputmode="numeric" id="d5" />
+              <div class="input-feedback" id="keyFb"></div>
             </div>
-
-            <div class="otp-timer" id="otpTimer">
-              Code expires in <strong id="timerDisplay">10:00</strong>
-            </div>
-
-            <div style="margin-bottom: 18px;">
-              <button class="resend-btn" id="resendBtn" onclick="resendOtp()">Resend code</button>
-            </div>
-
-            <button class="lg-btn lg-btn-primary lg-btn-block" id="btnVerifyOtp" onclick="handleVerifyOtp()" disabled>
-              <span class="btn-label-wrap">Verify & Create Account</span>
+            <button type="submit" class="btn-submit" id="btnRegister">
+              <span class="spinner"></span
+              ><span class="btn-label">Continue to Verify Email</span>
             </button>
-
-            <button class="btn-back" onclick="goBack()">← Go back and change details</button>
-          </div>
-
+          </form>
           <div class="card-footer">
             <a href="/login">Sign In</a>
-            <div class="footer-dot"></div>
-            <a href="/register">Create Account</a>
-            <div class="footer-dot"></div>
+            <div class="dot-sep"></div>
             <a href="/keys">Get Key</a>
-            <div class="footer-dot"></div>
+            <div class="dot-sep"></div>
             <a href="/download">Download</a>
-            <div class="footer-dot"></div>
+            <div class="dot-sep"></div>
             <a href="/legal/privacy-policy">Privacy</a>
-            <div class="footer-dot"></div>
+            <div class="dot-sep"></div>
             <a href="/legal/terms-of-service">Terms</a>
-            <div class="footer-dot"></div>
+            <div class="dot-sep"></div>
             <a href="/legal/cookie-policy">Cookies</a>
-            <div class="footer-dot"></div>
-            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
+            <div class="dot-sep"></div>
+            <a
+              href="javascript:void(0)"
+              onclick="
+                window.CookieConsent && window.CookieConsent.openPreferences()
+              "
+              >Privacy Choices</a
+            >
           </div>
         </div>
-      </div>
 
-      <p class="disclaimer-text">
-        Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
+        <!-- STEP 2 OTP -->
+        <div id="otpPanel">
+          <div class="otp-icon">&#128231;</div>
+          <p
+            style="
+              font-size: 14px;
+              color: var(--text-muted);
+              margin-bottom: 10px;
+            "
+          >
+            A 6-digit code was sent to:
+          </p>
+          <div class="otp-email-display" id="otpEmailDisplay"></div>
+          <div class="otp-inputs">
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d0"
+            />
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d1"
+            />
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d2"
+            />
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d3"
+            />
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d4"
+            />
+            <input
+              class="otp-digit"
+              maxlength="1"
+              inputmode="numeric"
+              id="d5"
+            />
+          </div>
+          <div class="otp-timer" id="otpTimer">
+            Code expires in <strong id="timerDisplay">10:00</strong>
+          </div>
+          <div style="text-align: center; margin-bottom: 20px">
+            <button class="resend-btn" id="resendBtn" onclick="resendOtp()">
+              Resend code
+            </button>
+          </div>
+          <button
+            class="btn-submit"
+            id="btnVerifyOtp"
+            onclick="handleVerifyOtp()"
+            disabled
+          >
+            <span class="spinner"></span
+            ><span class="btn-label">Verify and Create Account</span>
+          </button>
+          <button class="btn-back" onclick="goBack()">
+            Go back and change details
+          </button>
+        </div>
+      </div>
+      <p class="disclaimer">
+        Independent community project. Not affiliated with
+        <strong>Garena</strong> or <strong>Free Fire</strong>.
       </p>
     </main>
-
-    <!-- Scripts -->
-    <script src="/static/cookie-consent.js"></script>
     <script>
       (function () {
         document.getElementById("togglePw1").onclick = function () {
@@ -746,27 +391,31 @@
           }
         }
       })();
-
       var timerInterval = null,
         timerSeconds = 600;
-
       function showAlert(t, m) {
         var b = document.getElementById("alertBanner");
-        b.className = "alert-banner " + (t === "error" ? "show-error" : "show-success");
+        b.className =
+          "alert-banner " + (t === "error" ? "show-error" : "show-success");
         document.getElementById("alertMsg").textContent = m;
       }
-
       function hideAlert() {
         document.getElementById("alertBanner").className = "alert-banner";
       }
-
       function setFeedback(id, t, m) {
         var el = document.getElementById(id);
-        if (!el) return;
         el.className = "input-feedback" + (t ? " " + t : "");
         el.textContent = m;
+        var w = el.previousElementSibling;
+        if (w) {
+          var inp = w.querySelector("input");
+          if (inp) {
+            inp.classList.remove("input-error", "input-ok");
+            if (t === "err") inp.classList.add("input-error");
+            if (t === "ok") inp.classList.add("input-ok");
+          }
+        }
       }
-
       function togglePass(a, b) {
         var i = document.getElementById(a),
           ic = document.getElementById(b);
@@ -776,25 +425,40 @@
           ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
           : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/>';
       }
-
       function validateUsername() {
         var v = document.getElementById("username").value.trim();
-        if (!v) { setFeedback("usernameFb", "", ""); return false; }
-        if (v.length < 3) { setFeedback("usernameFb", "err", "Minimum 3 characters"); return false; }
-        if (v.length > 20) { setFeedback("usernameFb", "err", "Maximum 20 characters"); return false; }
-        if (!/^[A-Za-z0-9_]+$/.test(v)) { setFeedback("usernameFb", "err", "Letters, numbers and _ only"); return false; }
-        setFeedback("usernameFb", "ok", "✓ Looks good");
+        if (!v) {
+          setFeedback("usernameFb", "", "");
+          return false;
+        }
+        if (v.length < 3) {
+          setFeedback("usernameFb", "err", "Minimum 3 characters");
+          return false;
+        }
+        if (v.length > 20) {
+          setFeedback("usernameFb", "err", "Maximum 20 characters");
+          return false;
+        }
+        if (!/^[A-Za-z0-9_]+$/.test(v)) {
+          setFeedback("usernameFb", "err", "Letters, numbers and _ only");
+          return false;
+        }
+        setFeedback("usernameFb", "ok", "Looks good");
         return true;
       }
-
       function validateEmail() {
         var v = document.getElementById("email").value.trim();
-        if (!v) { setFeedback("emailFb", "", ""); return false; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setFeedback("emailFb", "err", "Enter a valid email address"); return false; }
-        setFeedback("emailFb", "ok", "✓ Valid email");
+        if (!v) {
+          setFeedback("emailFb", "", "");
+          return false;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+          setFeedback("emailFb", "err", "Enter a valid email address");
+          return false;
+        }
+        setFeedback("emailFb", "ok", "Valid email");
         return true;
       }
-
       function getPasswordScore(v) {
         var s = 0;
         if (v.length >= 8) s++;
@@ -803,38 +467,33 @@
         if (/[^A-Za-z0-9]/.test(v)) s++;
         return s;
       }
-
       function updateStrength() {
         var v = document.getElementById("password").value,
           sc = getPasswordScore(v),
           f = document.getElementById("strFill"),
           l = document.getElementById("strLabel");
-
         function r(id, p) {
-          var el = document.getElementById(id);
-          if (el) el.classList.toggle("pass", p);
+          document.getElementById(id).classList.toggle("pass", p);
         }
         r("req-len", v.length >= 8);
         r("req-upper", /[A-Z]/.test(v));
         r("req-num", /[0-9]/.test(v));
         r("req-special", /[^A-Za-z0-9]/.test(v));
-
         if (!v) {
           f.style.width = "0%";
           f.style.background = "";
           l.textContent = "";
+          l.style.color = "";
           return;
         }
-
         f.style.width = (sc / 4) * 100 + "%";
-        var c = ["", "var(--lg-danger)", "#f59e0b", "#3b82f6", "var(--lg-accent)"],
+        var c = ["", "var(--danger)", "#f59e0b", "#3b82f6", "var(--cyan)"],
           lb = ["", "Weak", "Fair", "Good", "Strong"];
         f.style.background = c[sc];
         l.textContent = lb[sc];
-        l.style.color = sc === 4 ? "var(--lg-accent)" : c[sc];
+        l.style.color = sc === 4 ? "var(--accent)" : c[sc];
         validateConfirm();
       }
-
       function validatePassword() {
         var v = document.getElementById("password").value;
         if (v.length < 8) {
@@ -842,46 +501,58 @@
           return false;
         }
         if (getPasswordScore(v) < 2) {
-          showAlert("error", "Password too weak. Add uppercase letters or numbers.");
+          showAlert(
+            "error",
+            "Password too weak. Add uppercase letters or numbers.",
+          );
           return false;
         }
         return true;
       }
-
       function validateConfirm() {
         var p = document.getElementById("password").value,
           c = document.getElementById("confirmPassword").value;
-        if (!c) { setFeedback("confirmFb", "", ""); return false; }
-        if (p !== c) { setFeedback("confirmFb", "err", "Passwords do not match"); return false; }
-        setFeedback("confirmFb", "ok", "✓ Passwords match");
+        if (!c) {
+          setFeedback("confirmFb", "", "");
+          return false;
+        }
+        if (p !== c) {
+          setFeedback("confirmFb", "err", "Passwords do not match");
+          return false;
+        }
+        setFeedback("confirmFb", "ok", "Passwords match");
         return true;
       }
-
       function validateKey() {
         var v = document.getElementById("accessKey").value.trim();
-        if (!v) { setFeedback("keyFb", "", ""); return false; }
-        if (v.length < 10) { setFeedback("keyFb", "err", "Key seems too short"); return false; }
-        setFeedback("keyFb", "ok", "✓ Key entered");
+        if (!v) {
+          setFeedback("keyFb", "", "");
+          return false;
+        }
+        if (v.length < 10) {
+          setFeedback("keyFb", "err", "Key seems too short");
+          return false;
+        }
+        setFeedback("keyFb", "ok", "Key entered");
         return true;
       }
-
       async function handleRegisterSubmit(e) {
         e.preventDefault();
         hideAlert();
-        if (!validateUsername()) return showAlert("error", "Fix the username field.");
-        if (!validateEmail()) return showAlert("error", "Enter a valid email address.");
+        if (!validateUsername())
+          return showAlert("error", "Fix the username field.");
+        if (!validateEmail())
+          return showAlert("error", "Enter a valid email address.");
         if (!validatePassword()) return;
-        if (!validateConfirm()) return showAlert("error", "Passwords do not match.");
+        if (!validateConfirm())
+          return showAlert("error", "Passwords do not match.");
         if (!validateKey()) return showAlert("error", "Enter your access key.");
-
         var em = document.getElementById("email").value.trim().toLowerCase(),
           un = document.getElementById("username").value.trim(),
           k = document.getElementById("accessKey").value.trim(),
           btn = document.getElementById("btnRegister");
-
+        btn.classList.add("loading");
         btn.disabled = true;
-        btn.querySelector(".btn-label-wrap").textContent = "Sending verification code...";
-
         try {
           var res = await fetch("/api/auth/send-otp", {
             method: "POST",
@@ -890,165 +561,231 @@
           });
           var data = await res.json();
           if (!res.ok || !data.success) {
-            showAlert("error", data.message || "Failed to send verification email.");
+            showAlert(
+              "error",
+              data.message || "Failed to send verification email.",
+            );
             if (data.code === "USERNAME_TAKEN") {
               setFeedback("usernameFb", "err", data.message);
               document.getElementById("username").focus();
             } else if (data.code === "EMAIL_EXISTS") {
               setFeedback("emailFb", "err", data.message);
               document.getElementById("email").focus();
-            } else if (data.code === "INVALID_KEY" || data.code === "KEY_ALREADY_USED") {
+            } else if (
+              data.code === "INVALID_KEY" ||
+              data.code === "KEY_ALREADY_USED"
+            ) {
               setFeedback("keyFb", "err", data.message);
               document.getElementById("accessKey").focus();
             }
+            btn.classList.remove("loading");
             btn.disabled = false;
-            btn.querySelector(".btn-label-wrap").textContent = "Continue to Verification →";
             return;
           }
           goToOtpStep(em);
         } catch (err) {
           showAlert("error", "Network error. Please check your connection.");
+          btn.classList.remove("loading");
           btn.disabled = false;
-          btn.querySelector(".btn-label-wrap").textContent = "Continue to Verification →";
         }
       }
-
-      function goToOtpStep(email) {
-        document.getElementById("step1Panel").style.display = "none";
+      function goToOtpStep(em) {
+        document.getElementById("registerPanel").style.display = "none";
         document.getElementById("otpPanel").style.display = "block";
+        document.getElementById("cardHeading").textContent = "Verify Email";
+        document.getElementById("cardSubtitle").textContent =
+          "Enter the 6-digit code sent to your inbox";
+        document.getElementById("otpEmailDisplay").textContent = em;
         document.getElementById("step1Pill").className = "step-pill done";
         document.getElementById("step2Pill").className = "step-pill active";
-        document.getElementById("otpEmailDisplay").textContent = email;
-        setupOtpInputs();
+        hideAlert();
         startTimer();
+        initOtpInputs();
+        document.getElementById("d0").focus();
       }
-
       function goBack() {
+        clearInterval(timerInterval);
+        document.getElementById("registerPanel").style.display = "block";
         document.getElementById("otpPanel").style.display = "none";
-        document.getElementById("step1Panel").style.display = "block";
+        document.getElementById("cardHeading").textContent = "Create Account";
+        document.getElementById("cardSubtitle").textContent =
+          "Fill in the details below to get started";
         document.getElementById("step1Pill").className = "step-pill active";
         document.getElementById("step2Pill").className = "step-pill";
-        var btn = document.getElementById("btnRegister");
-        btn.disabled = false;
-        btn.querySelector(".btn-label-wrap").textContent = "Continue to Verification →";
-        clearInterval(timerInterval);
+        document.getElementById("btnRegister").classList.remove("loading");
+        document.getElementById("btnRegister").disabled = false;
+        hideAlert();
       }
-
-      function setupOtpInputs() {
-        var digits = [
-          document.getElementById("d0"),
-          document.getElementById("d1"),
-          document.getElementById("d2"),
-          document.getElementById("d3"),
-          document.getElementById("d4"),
-          document.getElementById("d5")
-        ];
-
-        digits.forEach(function (input, idx) {
-          input.value = "";
-          input.oninput = function (e) {
-            if (input.value && idx < 5) digits[idx + 1].focus();
-            checkOtpComplete();
+      function initOtpInputs() {
+        var digits = document.querySelectorAll(".otp-digit");
+        digits.forEach(function (inp, i) {
+          inp.value = "";
+          inp.classList.remove("filled");
+          inp.oninput = function () {
+            var v = inp.value.replace(/\D/g, "");
+            inp.value = v.slice(-1);
+            inp.classList.toggle("filled", !!inp.value);
+            if (inp.value && i < digits.length - 1) digits[i + 1].focus();
+            checkOtpReady();
           };
-          input.onkeydown = function (e) {
-            if (e.key === "Backspace" && !input.value && idx > 0) {
-              digits[idx - 1].focus();
+          inp.onkeydown = function (ev) {
+            if (ev.key === "Backspace" && !inp.value && i > 0) {
+              digits[i - 1].focus();
+              digits[i - 1].value = "";
+              digits[i - 1].classList.remove("filled");
+              checkOtpReady();
             }
+            if (ev.key === "ArrowLeft" && i > 0) digits[i - 1].focus();
+            if (ev.key === "ArrowRight" && i < digits.length - 1)
+              digits[i + 1].focus();
           };
-          input.onpaste = function (e) {
-            e.preventDefault();
-            var paste = (e.clipboardData || window.clipboardData).getData("text").trim();
-            if (/^\d{6}$/.test(paste)) {
-              for (var i = 0; i < 6; i++) digits[i].value = paste[i];
-              checkOtpComplete();
-            }
+          inp.onpaste = function (ev) {
+            ev.preventDefault();
+            var p = (ev.clipboardData || window.clipboardData)
+              .getData("text")
+              .replace(/\D/g, "");
+            p.slice(0, 6)
+              .split("")
+              .forEach(function (ch, j) {
+                if (digits[j]) {
+                  digits[j].value = ch;
+                  digits[j].classList.add("filled");
+                }
+              });
+            digits[Math.min(p.length, 5)].focus();
+            checkOtpReady();
           };
         });
-        digits[0].focus();
       }
-
-      function checkOtpComplete() {
-        var digits = ["d0","d1","d2","d3","d4","d5"].map(function(id){ return document.getElementById(id).value; });
-        var complete = digits.every(function(d){ return /^\d$/.test(d); });
-        document.getElementById("btnVerifyOtp").disabled = !complete;
+      function getOtpCode() {
+        return Array.from(document.querySelectorAll(".otp-digit"))
+          .map(function (d) {
+            return d.value;
+          })
+          .join("");
       }
-
+      function checkOtpReady() {
+        document.getElementById("btnVerifyOtp").disabled =
+          getOtpCode().length < 6;
+      }
       function startTimer() {
-        clearInterval(timerInterval);
         timerSeconds = 600;
-        var display = document.getElementById("timerDisplay");
-        var resend = document.getElementById("resendBtn");
-        resend.disabled = true;
-
+        document.getElementById("resendBtn").classList.remove("visible");
+        document.getElementById("otpTimer").style.display = "block";
+        updateTimerDisplay();
+        clearInterval(timerInterval);
         timerInterval = setInterval(function () {
           timerSeconds--;
-          var m = Math.floor(timerSeconds / 60);
-          var s = timerSeconds % 60;
-          display.textContent = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+          updateTimerDisplay();
           if (timerSeconds <= 0) {
             clearInterval(timerInterval);
-            display.textContent = "00:00 (Expired)";
-            resend.disabled = false;
+            document.getElementById("otpTimer").style.display = "none";
+            document.getElementById("resendBtn").classList.add("visible");
           }
         }, 1000);
       }
-
+      function updateTimerDisplay() {
+        var m = String(Math.floor(timerSeconds / 60)).padStart(2, "0"),
+          s = String(timerSeconds % 60).padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = m + ":" + s;
+      }
       async function resendOtp() {
-        var em = document.getElementById("email").value.trim().toLowerCase(),
+        var em = document.getElementById("otpEmailDisplay").textContent,
           un = document.getElementById("username").value.trim(),
-          k = document.getElementById("accessKey").value.trim();
-
-        showAlert("success", "Sending a new code...");
+          rb = document.getElementById("resendBtn");
+        rb.textContent = "Sending...";
         try {
           var res = await fetch("/api/auth/send-otp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: em, username: un, key: k }),
+            body: JSON.stringify({ email: em, username: un }),
           });
           var data = await res.json();
-          if (res.ok && data.success) {
-            showAlert("success", "A new code has been sent!");
+          if (data.success) {
+            showAlert("success", "New code sent! Check your email.");
             startTimer();
+            rb.textContent = "Resend code";
+            document.querySelectorAll(".otp-digit").forEach(function (d) {
+              d.value = "";
+              d.classList.remove("filled");
+            });
+            document.getElementById("d0").focus();
+            checkOtpReady();
           } else {
-            showAlert("error", data.message || "Failed to resend code.");
+            showAlert("error", data.message || "Failed to resend.");
+            rb.textContent = "Resend code";
           }
         } catch (e) {
           showAlert("error", "Network error.");
+          rb.textContent = "Resend code";
         }
       }
-
       async function handleVerifyOtp() {
-        var digits = ["d0","d1","d2","d3","d4","d5"].map(function(id){ return document.getElementById(id).value; }).join("");
-        var em = document.getElementById("email").value.trim().toLowerCase();
-        var un = document.getElementById("username").value.trim();
-        var pw = document.getElementById("password").value;
-        var k = document.getElementById("accessKey").value.trim();
+        var code = getOtpCode(),
+          em = document.getElementById("otpEmailDisplay").textContent,
+          un = document.getElementById("username").value.trim(),
+          pw = document.getElementById("password").value,
+          k = document.getElementById("accessKey").value.trim();
+        if (code.length < 6) {
+          showAlert("error", "Please enter the full 6-digit code.");
+          return;
+        }
         var btn = document.getElementById("btnVerifyOtp");
-
+        btn.classList.add("loading");
         btn.disabled = true;
-        btn.querySelector(".btn-label-wrap").textContent = "Creating Account...";
-
+        hideAlert();
         try {
-          var res = await fetch("/api/auth/register", {
+          var vr = await fetch("/api/auth/verify-otp", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: em, username: un, password: pw, key: k, otp: digits }),
+            body: JSON.stringify({ email: em, code: code }),
           });
-          var data = await res.json();
-          if (res.ok && data.success) {
-            showAlert("success", "Account created successfully! Redirecting to login...");
-            setTimeout(function () {
-              window.location.href = "/login?registered=1";
-            }, 1200);
-          } else {
-            showAlert("error", data.message || "Verification failed.");
+          var vd = await vr.json();
+          if (!vr.ok || !vd.success) {
+            showAlert("error", vd.message || "Invalid or expired code.");
+            btn.classList.remove("loading");
             btn.disabled = false;
-            btn.querySelector(".btn-label-wrap").textContent = "Verify & Create Account";
+            return;
           }
         } catch (e) {
-          showAlert("error", "Network error during registration.");
+          showAlert("error", "Network error. Please try again.");
+          btn.classList.remove("loading");
           btn.disabled = false;
-          btn.querySelector(".btn-label-wrap").textContent = "Verify & Create Account";
+          return;
+        }
+        try {
+          var rr = await fetch("/api/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: un,
+              email: em,
+              password: pw,
+              key: k,
+            }),
+          });
+          var rd = await rr.json();
+          if (rr.ok && rd.success !== false) {
+            clearInterval(timerInterval);
+            showAlert("success", "Account created! Redirecting to login...");
+            btn.classList.remove("loading");
+            setTimeout(function () {
+              window.location.href = "/login";
+            }, 2000);
+          } else {
+            showAlert(
+              "error",
+              rd.message ||
+                rd.error ||
+                "Registration failed. Please try again.",
+            );
+            btn.classList.remove("loading");
+            btn.disabled = false;
+          }
+        } catch (e) {
+          showAlert("error", "Network error. Please try again.");
+          btn.classList.remove("loading");
+          btn.disabled = false;
         }
       }
     </script>

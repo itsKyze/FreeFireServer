@@ -6,490 +6,293 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Sign In | EUXISS Free Fire Private Server</title>
+    <title>Sign In | EUXISS Free Fire Server Sign In</title>
     <meta
       name="description"
-      content="Sign in to your EUXISS Free Fire Private Server account. Manage your account and profile."
+      content="Sign in to your EUXISS Free Fire Private Server account. Manage your account and profile. Sign in to your EUXISS Free Fire Private Server account."
     />
     <meta
       name="keywords"
-      content="Free Fire Login, Free Fire Private Server, Free Fire Account, EUXISS Login, Free Fire Server Login"
+      content="Free Fire Login, Free Fire Private Server, Free Fire Account, EUXISS Login, Free Fire Server Login, Free Fire Private Server Login, EUXISS Account, Free Fire Private Server Sign In"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta
+      name="google-site-verification"
+      content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY"
+    />
     <meta name="author" content="EUXISS SERVER" />
     <link rel="canonical" href="https://auth.11-eleven.xyz/login" />
-    <meta name="theme-color" content="#06080a" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#fafafa"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#0a0a0a"
+    />
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
     <link rel="apple-touch-icon" href="/assets/branding/logo.png" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph / Facebook / Discord -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="EUXISS Free Fire Private Server" />
-    <meta property="og:title" content="Sign In | EUXISS Free Fire Sign In" />
-    <meta property="og:description" content="Sign in to your EUXISS Free Fire Private Server account." />
+    <meta
+      property="og:title"
+      content="Sign In | EUXISS Free Fire Sign In"
+    />
+    <meta
+      property="og:description"
+      content="Sign in to your EUXISS Free Fire Private Server account."
+    />
     <meta property="og:url" content="https://auth.11-eleven.xyz/login" />
     <meta property="og:image" content="/assets/branding/banner-main.png" />
+    <meta
+      property="og:image:secure_url"
+      content="/assets/branding/banner-main.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="EUXISS Free Fire Private Server Banner 1"
+    />
+    <meta property="og:image" content="/assets/branding/banner-secondary.png" />
+    <meta
+      property="og:image:secure_url"
+      content="/assets/branding/banner-secondary.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="EUXISS Free Fire Private Server Banner 2"
+    />
+    <meta property="og:image" content="/assets/branding/euxiss_baner2.png" />
+    <meta
+      property="og:image:secure_url"
+      content="/assets/branding/euxiss_baner2.png"
+    />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="EUXISS Free Fire Private Server Banner 3"
+    />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:locale:alternate" content="en_US" />
 
-    <!-- Fonts -->
+    <!-- Twitter / Discord Rich Embeds -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sign In | EUXISS Sign In" />
+    <meta
+      name="twitter:description"
+      content="Sign in to your EUXISS Free Fire Private Server account."
+    />
+    <meta name="twitter:image" content="/assets/branding/banner-main.png" />
+
+    <!-- Google Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "EUXISS Free Fire Sign In",
+        "alternateName": "Free Fire Server Sign In",
+        "url": "https://auth.11-eleven.xyz/login"
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Unified Liquid Glass Stylesheet -->
     <link rel="stylesheet" href="/static/liquid-glass.css" />
-    <link rel="stylesheet" href="/static/cookie-consent.css" />
-
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      body {
-        min-height: 100vh;
-        background-color: var(--lg-bg-base);
-        color: var(--lg-text-primary);
-        font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-        display: flex;
-        flex-direction: column;
-      }
-
-      /* ── Page Layout ── */
-      .page-wrap {
-        position: relative;
-        z-index: 10;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 100px 20px 48px;
-      }
-
-      /* ── Liquid Glass Authentication Card ── */
-      .auth-card-wrap {
-        width: 100%;
-        max-width: 460px;
-        animation: cardFloatIn 0.65s var(--lg-ease) both;
-      }
-
-      @keyframes cardFloatIn {
-        from {
-          opacity: 0;
-          transform: translateY(24px) scale(0.97);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-
-      .auth-card {
-        padding: 42px 38px 36px;
-        text-align: center;
-      }
-
-      .logo-aura-box {
-        position: relative;
-        width: 68px;
-        height: 68px;
-        margin: 0 auto 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .logo-aura-glow {
-        position: absolute;
-        inset: -6px;
-        background: radial-gradient(circle, var(--lg-accent-glow) 0%, transparent 70%);
-        border-radius: 50%;
-        filter: blur(10px);
-        animation: auraPulse 3s infinite ease-in-out;
-      }
-
-      @keyframes auraPulse {
-        0%, 100% { transform: scale(1); opacity: 0.7; }
-        50% { transform: scale(1.15); opacity: 1; }
-      }
-
-      .logo-aura-box img {
-        position: relative;
-        z-index: 2;
-        border-radius: 14px;
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-      }
-
-      .main-heading {
-        font-size: 26px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        color: var(--lg-text-primary);
-        margin: 10px 0 6px;
-      }
-
-      .subtitle {
-        font-size: 14px;
-        color: var(--lg-text-dim);
-        margin-bottom: 26px;
-      }
-
-      /* ── Alert Banner ── */
-      .alert-banner {
-        display: none;
-        align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        border-radius: var(--lg-radius-sm);
-        margin-bottom: 20px;
-        font-size: 13.5px;
-        font-weight: 500;
-        text-align: left;
-        animation: slideDown 0.3s var(--lg-ease);
-      }
-
-      .alert-banner.error {
-        display: flex;
-        background: var(--lg-danger-bg);
-        border: 1px solid var(--lg-danger-border);
-        color: var(--lg-danger);
-      }
-
-      @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-8px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      /* ── Inputs ── */
-      .input-icon {
-        position: absolute;
-        left: 15px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 18px;
-        height: 18px;
-        color: var(--lg-text-dim);
-        pointer-events: none;
-        transition: color var(--lg-transition-fast);
-      }
-
-      .lg-input {
-        padding-left: 44px;
-        padding-right: 44px;
-      }
-
-      .lg-input:focus ~ .input-icon {
-        color: var(--lg-accent);
-      }
-
-      .toggle-pass-btn {
-        position: absolute;
-        right: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        background: transparent;
-        border: none;
-        color: var(--lg-text-dim);
-        cursor: pointer;
-        padding: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--lg-radius-xs);
-        transition: color var(--lg-transition-fast);
-      }
-
-      .toggle-pass-btn:hover {
-        color: var(--lg-text-primary);
-      }
-
-      /* ── Or Divider ── */
-      .or-divider {
-        display: flex;
-        align-items: center;
-        margin: 20px 0;
-        color: var(--lg-text-dim);
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      }
-
-      .or-divider::before,
-      .or-divider::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: var(--lg-m1-border);
-      }
-
-      .or-divider span {
-        padding: 0 14px;
-      }
-
-      /* ── Spinner ── */
-      .btn-spinner {
-        display: none;
-        width: 18px;
-        height: 18px;
-        border: 2px solid rgba(0, 0, 0, 0.25);
-        border-top-color: #000;
-        border-radius: 50%;
-        animation: lgSpin 0.7s linear infinite;
-      }
-
-      .btn-submit.loading .btn-spinner {
-        display: inline-block;
-      }
-      .btn-submit.loading .btn-label-wrap {
-        display: none;
-      }
-
-      @keyframes lgSpin {
-        to { transform: rotate(360deg); }
-      }
-
-      /* ── Card Footer ── */
-      .card-footer {
-        margin-top: 26px;
-        padding-top: 20px;
-        border-top: 1px solid var(--lg-m1-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        flex-wrap: wrap;
-      }
-
-      .card-footer a {
-        font-size: 12.5px;
-        font-weight: 500;
-        color: var(--lg-text-dim);
-        text-decoration: none;
-        transition: color var(--lg-transition-fast);
-      }
-
-      .card-footer a:hover {
-        color: var(--lg-accent);
-      }
-
-      .footer-dot {
-        width: 3px;
-        height: 3px;
-        background: var(--lg-text-dim);
-        border-radius: 50%;
-        opacity: 0.4;
-      }
-
-      .disclaimer-text {
-        margin-top: 24px;
-        font-size: 12px;
-        color: var(--lg-text-dim);
-        text-align: center;
-        max-width: 440px;
-        line-height: 1.6;
-      }
-
-      .disclaimer-text strong {
-        color: var(--lg-text-secondary);
-      }
-
-      @media (max-width: 480px) {
-        .auth-card {
-          padding: 32px 22px 26px;
-        }
-        .main-heading {
-          font-size: 23px;
-        }
-      }
-    </style>
   </head>
 
   <body>
-    <!-- Ambient Atmospheric Canvas -->
-    <div class="lg-ambient-canvas" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
 
-    <!-- Floating Liquid Glass Navbar -->
-    <header class="lg-navbar-wrap" role="banner">
-      <nav class="lg-navbar">
-        <a href="/" class="lg-nav-brand">
+    <header class="header-bar" role="banner">
+      <a href="/" class="brand-link">
+        <div class="brand-icon-wrapper">
           <img
             src="/assets/branding/logo.png"
-            alt="EUXISS Logo"
-            width="28"
-            height="28"
-            style="border-radius: 7px;"
+            alt="Euxiss"
+            width="24"
+            height="24"
+            style="object-fit: contain; border-radius: 6px"
           />
-          <span>EUXISS</span> SERVER
-        </a>
-        <div class="lg-nav-actions">
-          <a href="/register" class="lg-nav-link">Register</a>
-          <a href="/keys" class="lg-btn lg-btn-secondary lg-btn-pill" style="padding: 6px 14px; font-size: 13px;">Get Key</a>
         </div>
-      </nav>
+        <div class="brand-title">EUXISS <span>SERVER</span></div>
+      </a>
     </header>
 
-    <!-- Main Container -->
-    <main class="page-wrap">
-      <div class="auth-card-wrap">
-        <div class="lg-glass-3 lg-glass-highlight auth-card">
-          
-          <div class="logo-aura-box">
-            <div class="logo-aura-glow"></div>
+    <main class="page-container">
+      <div class="auth-card">
+        <div class="logo-wrapper">
+          <div class="logo-glow"></div>
+          <div class="logo-container">
             <img
               src="/assets/branding/logo.png"
-              alt="EUXISS"
-              width="54"
-              height="54"
+              alt="Euxiss"
+              width="48"
+              height="48"
+              style="object-fit: contain; border-radius: 10px"
             />
           </div>
+        </div>
 
-          <div class="lg-badge">
-            <span class="lg-pulse-dot"></span>
-            PROJECT EUXISS
+        <div class="brand-badge">PROJECT EUXISS</div>
+        <h1 class="main-heading">Welcome Back</h1>
+        <p class="subtitle">Sign in to your account</p>
+
+        <div class="alert-banner" id="alertBanner" role="alert">
+          <span id="alertMessage"></span>
+        </div>
+
+        <form
+          id="loginForm"
+          method="POST"
+          action="/panel/login"
+          onsubmit="handleSubmit(event)"
+        >
+          <input type="hidden" name="pair_id" id="pairIdField" value="" />
+
+          <div class="form-group">
+            <label class="form-label" for="userEmail">Email Address</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                ></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <input
+                type="email"
+                id="userEmail"
+                name="username"
+                class="glass-input"
+                required
+                placeholder="you@email.com"
+              />
+            </div>
           </div>
 
-          <h1 class="main-heading">Welcome Back</h1>
-          <p class="subtitle">Sign in to your private server account</p>
-
-          <div class="alert-banner" id="alertBanner" role="alert">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <line x1="12" y1="8" x2="12" y2="12"></line>
-              <line x1="12" y1="16" x2="12.01" y2="16"></line>
-            </svg>
-            <span id="alertMessage"></span>
+          <div class="form-group">
+            <label class="form-label" for="userPassword">Password</label>
+            <div class="input-wrapper">
+              <svg
+                class="input-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <input
+                type="password"
+                id="userPassword"
+                name="password"
+                class="glass-input"
+                required
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                onclick="togglePassVisibility()"
+                aria-label="Toggle Password"
+              >
+                <svg
+                  id="eyeIcon"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <form
-            id="loginForm"
-            method="POST"
-            action="/panel/login"
-            onsubmit="handleSubmit(event)"
+          <button type="submit" class="btn-submit" id="btnSubmit">
+            <span class="btn-spinner"></span>
+            <span class="btn-label">
+              <svg
+                class="btn-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                <polyline points="10 17 15 12 10 7"></polyline>
+                <line x1="15" y1="12" x2="3" y2="12"></line>
+              </svg>
+              Enter Game Server
+            </span>
+          </button>
+        </form>
+
+        <div class="card-footer">
+          <a href="/login">Sign In</a>
+          <div class="footer-dot"></div>
+          <a href="/register">Create Account</a>
+          <div class="footer-dot"></div>
+          <a href="/keys">Get Key</a>
+          <div class="footer-dot"></div>
+          <a href="/download">Download</a>
+          <div class="footer-dot"></div>
+          <a href="/legal/privacy-policy">Privacy</a>
+          <div class="footer-dot"></div>
+          <a href="/legal/terms-of-service">Terms</a>
+          <div class="footer-dot"></div>
+          <a href="/legal/cookie-policy">Cookies</a>
+          <div class="footer-dot"></div>
+          <a
+            href="javascript:void(0)"
+            onclick="
+              window.CookieConsent && window.CookieConsent.openPreferences()
+            "
+            >Privacy Choices</a
           >
-            <input type="hidden" name="pair_id" id="pairIdField" value="" />
-
-            <div class="lg-form-group">
-              <label class="lg-label" for="userEmail">Email Address</label>
-              <div class="lg-input-wrapper">
-                <input
-                  type="email"
-                  id="userEmail"
-                  name="username"
-                  class="lg-input"
-                  required
-                  autocomplete="username"
-                  placeholder="you@email.com"
-                />
-                <svg
-                  class="input-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </div>
-            </div>
-
-            <div class="lg-form-group">
-              <label class="lg-label" for="userPassword">Password</label>
-              <div class="lg-input-wrapper">
-                <input
-                  type="password"
-                  id="userPassword"
-                  name="password"
-                  class="lg-input"
-                  required
-                  autocomplete="current-password"
-                  placeholder="••••••••"
-                />
-                <svg
-                  class="input-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                </svg>
-                <button
-                  type="button"
-                  class="toggle-pass-btn"
-                  onclick="togglePassVisibility()"
-                  aria-label="Toggle Password Visibility"
-                >
-                  <svg
-                    id="eyeIcon"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <button type="submit" class="lg-btn lg-btn-primary lg-btn-block btn-submit" id="btnSubmit">
-              <span class="btn-spinner"></span>
-              <span class="btn-label-wrap" style="display: inline-flex; align-items: center; gap: 8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                  <polyline points="10 17 15 12 10 7"></polyline>
-                  <line x1="15" y1="12" x2="3" y2="12"></line>
-                </svg>
-                Enter Game Server
-              </span>
-            </button>
-          </form>
-
-          <div class="card-footer">
-            <a href="/login">Sign In</a>
-            <div class="footer-dot"></div>
-            <a href="/register">Create Account</a>
-            <div class="footer-dot"></div>
-            <a href="/keys">Get Key</a>
-            <div class="footer-dot"></div>
-            <a href="/download">Download</a>
-            <div class="footer-dot"></div>
-            <a href="/legal/privacy-policy">Privacy</a>
-            <div class="footer-dot"></div>
-            <a href="/legal/terms-of-service">Terms</a>
-            <div class="footer-dot"></div>
-            <a href="/legal/cookie-policy">Cookies</a>
-            <div class="footer-dot"></div>
-            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
-          </div>
         </div>
       </div>
 
       <p class="disclaimer-text">
-        Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
+        Independent community project. Not affiliated with
+        <strong>Garena</strong> or <strong>Free Fire</strong>.
       </p>
     </main>
 
-    <!-- Scripts -->
-    <script src="/static/cookie-consent.js"></script>
     <script>
       function togglePassVisibility() {
-        var passInput = document.getElementById("userPassword");
-        var eyeIcon = document.getElementById("eyeIcon");
+        const passInput = document.getElementById("userPassword");
+        const eyeIcon = document.getElementById("eyeIcon");
         if (passInput.type === "password") {
           passInput.type = "text";
           eyeIcon.innerHTML =
@@ -502,22 +305,22 @@
       }
 
       function handleSubmit(e) {
-        var btn = document.getElementById("btnSubmit");
+        const btn = document.getElementById("btnSubmit");
         btn.classList.add("loading");
       }
 
-      var params = new URLSearchParams(window.location.search);
+      const params = new URLSearchParams(window.location.search);
       if (params.get("error") === "invalid") {
-        var b = document.getElementById("alertBanner");
+        const b = document.getElementById("alertBanner");
         b.className = "alert-banner error";
         document.getElementById("alertMessage").textContent =
           "Invalid email or password.";
       }
 
-      var oauthAttr = document.body.getAttribute("data-oauth");
+      const oauthAttr = document.body.getAttribute("data-oauth");
       if (oauthAttr) {
         try {
-          var parsed = JSON.parse(decodeURIComponent(oauthAttr));
+          const parsed = JSON.parse(decodeURIComponent(oauthAttr));
           if (parsed.pairId)
             document.getElementById("pairIdField").value = parsed.pairId;
         } catch (e) {}
