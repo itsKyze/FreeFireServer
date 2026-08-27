@@ -6,301 +6,532 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <title>Free Fire Server Access Keys | EUXISS Free Fire Access Keys Portal</title>
+    <title>Access Keys | EUXISS Free Fire Private Server</title>
     <meta
       name="description"
-      content="Access key portal for EUXISS Free Fire Private Server. Generate and redeem access keys for free via Discord. Generate or redeem access keys for Free Fire private server."
+      content="Generate and claim your EUXISS Free Fire Private Server access key. Connect via Discord and join low-latency multiplayer matches."
     />
     <meta
       name="keywords"
-      content="Free Fire Keys, Free Fire Codes, Free Fire Private Server, Free Fire Server Keys, Free Fire Keys, Free Fire Server Key, Free Fire Access Code, Free Fire Access Key, EUXISS Keys, Free Fire Discord Key"
+      content="Free Fire Access Keys, EUXISS Keys, Free Fire Server Key, Free Fire Private Server Key"
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta
-      name="google-site-verification"
-      content="nF8rdtzKETyyq9_RdekOSq6cE2DRxfTnZWhJKCTy9tY"
-    />
     <meta name="author" content="EUXISS SERVER" />
-    <link rel="canonical" href="https://auth.11-eleven.xyz/keys" />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#fafafa"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#0a0a0a"
-    />
+    <link rel="canonical" href="https://keys.11-eleven.xyz/" />
+    <meta name="theme-color" content="#06080a" />
 
     <!-- Favicon & Icons -->
     <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
     <link rel="apple-touch-icon" href="/assets/branding/logo.png" />
 
-    <!-- Open Graph / Facebook / Discord -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="EUXISS Free Fire Private Server" />
-    <meta
-      property="og:title"
-      content="Free Fire Server Access Keys | EUXISS Access Keys"
-    />
-    <meta
-      property="og:description"
-      content="Generate and redeem access keys for EUXISS Free Fire Private Server for free. Generate and redeem access keys."
-    />
-    <meta property="og:url" content="https://auth.11-eleven.xyz/keys" />
-    <meta property="og:image" content="/assets/branding/banner-main.png" />
-    <meta
-      property="og:image:secure_url"
-      content="/assets/branding/banner-main.png"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="EUXISS Free Fire Private Server Banner 1"
-    />
-    <meta property="og:image" content="/assets/branding/banner-secondary.png" />
-    <meta
-      property="og:image:secure_url"
-      content="/assets/branding/banner-secondary.png"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="EUXISS Free Fire Private Server Banner 2"
-    />
-    <meta property="og:image" content="/assets/branding/euxiss_baner2.png" />
-    <meta
-      property="og:image:secure_url"
-      content="/assets/branding/euxiss_baner2.png"
-    />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="EUXISS Free Fire Private Server Banner 3"
-    />
-    <meta property="og:locale" content="ar_AR" />
-    <meta property="og:locale:alternate" content="en_US" />
-
-    <!-- Twitter / Discord Rich Embeds -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Free Fire Server Access Keys | EUXISS Access Keys"
-    />
-    <meta
-      name="twitter:description"
-      content="Generate and redeem access keys for EUXISS Free Fire Private Server for free. Generate and redeem access keys."
-    />
-    <meta name="twitter:image" content="/assets/branding/banner-main.png" />
-
-    <!-- Google Structured Data (Schema.org JSON-LD) -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "EUXISS Free Fire Access Keys",
-        "alternateName": "Free Fire Private Server Access Keys",
-        "description": "Page for generating and redeeming exclusive access keys for EUXISS Free Fire Private Server.",
-        "url": "https://auth.11-eleven.xyz/keys"
-      }
-    </script>
-
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
       rel="stylesheet"
     />
 
+    <!-- Unified Liquid Glass Stylesheet -->
     <link rel="stylesheet" href="/static/liquid-glass.css" />
+    <link rel="stylesheet" href="/static/cookie-consent.css" />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background-color: var(--lg-bg-base);
+        color: var(--lg-text-primary);
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .page-wrap {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 100px 20px 48px;
+      }
+
+      .auth-card-wrap {
+        width: 100%;
+        max-width: 480px;
+        animation: cardFloatIn 0.65s var(--lg-ease) both;
+      }
+
+      @keyframes cardFloatIn {
+        from { opacity: 0; transform: translateY(24px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      .auth-card {
+        padding: 40px 36px 34px;
+        text-align: center;
+      }
+
+      .logo-aura-box {
+        position: relative;
+        width: 68px;
+        height: 68px;
+        margin: 0 auto 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-aura-glow {
+        position: absolute;
+        inset: -6px;
+        background: radial-gradient(circle, var(--lg-accent-glow) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(10px);
+        animation: auraPulse 3s infinite ease-in-out;
+      }
+
+      @keyframes auraPulse {
+        0%, 100% { transform: scale(1); opacity: 0.7; }
+        50% { transform: scale(1.15); opacity: 1; }
+      }
+
+      .logo-aura-box img {
+        position: relative;
+        z-index: 2;
+        border-radius: 14px;
+      }
+
+      .main-heading {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: var(--lg-text-primary);
+        margin: 12px 0 4px;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        color: var(--lg-text-dim);
+        margin-bottom: 20px;
+      }
+
+      /* ── User Avatar Info Card ── */
+      .user-info {
+        display: none;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--lg-m4-bg);
+        border: 1px solid var(--lg-m4-border);
+        border-radius: var(--lg-radius-md);
+        margin-bottom: 20px;
+        text-align: left;
+      }
+
+      .user-info.active {
+        display: flex;
+      }
+
+      .user-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid var(--lg-accent);
+      }
+
+      .user-name {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--lg-text-primary);
+      }
+
+      .user-tag {
+        font-size: 12px;
+        color: var(--lg-accent);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* ── Pending Spinner Box ── */
+      .pending-box {
+        display: none;
+        padding: 24px 20px;
+        background: rgba(0, 0, 0, 0.28);
+        border: 1px solid var(--lg-m1-border);
+        border-radius: var(--lg-radius-md);
+        margin-bottom: 20px;
+      }
+
+      .pending-box.active {
+        display: block;
+      }
+
+      .pending-spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid rgba(var(--lg-accent-rgb), 0.2);
+        border-top-color: var(--lg-accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 12px;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .status-msg {
+        font-size: 14px;
+        color: var(--lg-text-secondary);
+      }
+
+      /* ── Key Card Display ── */
+      .key-card {
+        display: none;
+        padding: 24px 20px;
+        background: rgba(0, 248, 185, 0.05);
+        border: 1px solid rgba(var(--lg-accent-rgb), 0.35);
+        border-top: 1px solid rgba(var(--lg-accent-rgb), 0.6);
+        border-radius: var(--lg-radius-lg);
+        margin-bottom: 20px;
+        animation: keySlide 0.4s var(--lg-ease);
+      }
+
+      .key-card.active {
+        display: block;
+      }
+
+      @keyframes keySlide {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+      }
+
+      .key-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--lg-accent);
+        margin-bottom: 8px;
+      }
+
+      .key-code-wrap {
+        margin: 14px 0;
+      }
+
+      .key-code {
+        display: inline-block;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: var(--lg-accent);
+        padding: 14px 20px;
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px dashed var(--lg-accent);
+        border-radius: var(--lg-radius-md);
+        cursor: pointer;
+        user-select: all;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      .key-code:hover {
+        background: rgba(0, 0, 0, 0.85);
+        transform: scale(1.02);
+      }
+
+      .key-hint {
+        font-size: 12px;
+        color: var(--lg-text-dim);
+        margin-bottom: 18px;
+      }
+
+      /* ── Steps Guide Box ── */
+      .steps-box {
+        display: none;
+        text-align: left;
+        margin-bottom: 24px;
+        background: rgba(0, 0, 0, 0.22);
+        border: 1px solid var(--lg-m1-border);
+        border-radius: var(--lg-radius-md);
+        padding: 16px 18px;
+      }
+
+      .steps-box.active {
+        display: block;
+      }
+
+      .step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 8px 0;
+      }
+
+      .step-item:not(:last-child) {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--lg-accent-soft);
+        color: var(--lg-accent);
+        font-size: 12px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .step-text {
+        font-size: 13px;
+        color: var(--lg-text-secondary);
+        line-height: 1.5;
+      }
+
+      .step-text strong {
+        color: var(--lg-text-primary);
+      }
+
+      .or-divider {
+        display: flex;
+        align-items: center;
+        margin: 18px 0;
+        color: var(--lg-text-dim);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .or-divider::before,
+      .or-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--lg-m1-border);
+      }
+
+      .or-divider span {
+        padding: 0 14px;
+      }
+
+      /* ── Card Footer ── */
+      .card-footer {
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid var(--lg-m1-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .card-footer a {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--lg-text-dim);
+        text-decoration: none;
+        transition: color var(--lg-transition-fast);
+      }
+
+      .card-footer a:hover {
+        color: var(--lg-accent);
+      }
+
+      .footer-dot {
+        width: 3px;
+        height: 3px;
+        background: var(--lg-text-dim);
+        border-radius: 50%;
+        opacity: 0.4;
+      }
+
+      .disclaimer-text {
+        margin-top: 24px;
+        font-size: 12px;
+        color: var(--lg-text-dim);
+        text-align: center;
+        max-width: 440px;
+        line-height: 1.6;
+      }
+
+      .disclaimer-text strong {
+        color: var(--lg-text-secondary);
+      }
+
+      @media (max-width: 480px) {
+        .auth-card {
+          padding: 32px 20px 24px;
+        }
+        .main-heading {
+          font-size: 23px;
+        }
+        .key-code {
+          font-size: 16px;
+          padding: 12px 14px;
+        }
+      }
+    </style>
   </head>
 
   <body>
-    <div class="bg-glow" aria-hidden="true"></div>
+    <!-- Ambient Atmospheric Canvas -->
+    <div class="lg-ambient-canvas" aria-hidden="true"></div>
 
-    <header class="header-bar" role="banner">
-      <a href="/" class="brand-link">
-        <div class="brand-icon-wrapper">
+    <!-- Floating Liquid Glass Navbar -->
+    <header class="lg-navbar-wrap" role="banner">
+      <nav class="lg-navbar">
+        <a href="/" class="lg-nav-brand">
           <img
             src="/assets/branding/logo.png"
-            alt="Euxiss"
-            width="24"
-            height="24"
-            style="object-fit: contain; border-radius: 6px"
+            alt="EUXISS Logo"
+            width="28"
+            height="28"
+            style="border-radius: 7px;"
           />
+          <span>EUXISS</span> SERVER
+        </a>
+        <div class="lg-nav-actions">
+          <a href="/login" class="lg-nav-link">Sign In</a>
+          <a href="/download" class="lg-btn lg-btn-secondary lg-btn-pill" style="padding: 6px 14px; font-size: 13px;">Download APK</a>
         </div>
-        <div class="brand-title">EUXISS <span>SERVER</span></div>
-      </a>
+      </nav>
     </header>
 
-    <main class="page-container">
-      <div class="auth-card">
-        <div class="logo-wrapper">
-          <div class="logo-glow"></div>
-          <div class="logo-container">
+    <!-- Main Container -->
+    <main class="page-wrap">
+      <div class="auth-card-wrap">
+        <div class="lg-glass-3 lg-glass-highlight auth-card">
+          
+          <div class="logo-aura-box">
+            <div class="logo-aura-glow"></div>
             <img
               src="/assets/branding/logo.png"
               alt="EUXISS"
-              width="48"
-              height="48"
-              style="object-fit: contain; border-radius: 10px"
+              width="54"
+              height="54"
             />
           </div>
-        </div>
 
-        <div class="brand-badge">PROJECT EUXISS</div>
-        <h1 class="main-heading">Access Keys</h1>
-        <p class="subtitle">Free Fire Private Server</p>
-
-        <div class="status-badge-container">
-          <div class="capacity-badge">
-            <span class="pulse-dot"></span>
-            <span>Free access keys available</span>
+          <div class="lg-badge">
+            <span class="lg-pulse-dot"></span>
+            Free Access Keys Available
           </div>
-        </div>
 
-        <div class="user-info" id="userInfo">
-          <img
-            class="user-avatar"
-            id="userAvatar"
-            src="https://cdn.discordapp.com/embed/avatars/0.png"
-            alt="Discord Avatar"
-            onerror="this.onerror=null; this.src='/assets/branding/logo.png';"
-          />
-          <div class="user-details">
-            <div class="user-name" id="userName">Discord User</div>
-            <div class="user-tag" id="userTag">✓ Discord Linked</div>
-          </div>
-        </div>
+          <h1 class="main-heading">Access Keys</h1>
+          <p class="subtitle">Free Fire Private Server Gateway</p>
 
-        <div class="pending-box" id="pendingBox">
-          <div class="pending-spinner-wrap" id="pendingSpinner">
-            <div class="pending-spinner"></div>
-          </div>
-          <div class="status-msg" id="statusMsg">
-            Preparing your access key...
-          </div>
-        </div>
-
-        <div class="key-card" id="keyCard">
-          <div class="key-label">✓ VERIFIED SUCCESSFULLY</div>
-          <div class="key-title">YOUR ACCESS KEY</div>
-          <div class="key-code-wrap">
-            <div
-              class="key-code"
-              id="keyCode"
-              onclick="copyKey()"
-              title="Click to copy"
-            ></div>
-          </div>
-          <p class="key-hint">
-            Click the code to copy, then proceed to registration.
-          </p>
-          <a href="/register" class="btn-primary" id="btnRegister">
-            <span>Proceed to Registration</span>
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-            >
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-          </a>
-        </div>
-
-        <div class="steps-box" id="stepsBox">
-          <div class="step-item">
-            <span class="step-num">1</span>
-            <div class="step-text">
-              <strong>Link Discord:</strong> Connect your Discord account
-              securely.
+          <!-- User Info Discord Card -->
+          <div class="user-info" id="userInfo">
+            <img
+              class="user-avatar"
+              id="userAvatar"
+              src="https://cdn.discordapp.com/embed/avatars/0.png"
+              alt="Discord Avatar"
+              onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'"
+            />
+            <div class="user-details">
+              <div class="user-name" id="userName">Discord User</div>
+              <div class="user-tag" id="userTag">✓ Discord Account Linked</div>
             </div>
           </div>
-          <div class="step-item">
-            <span class="step-num">2</span>
-            <div class="step-text">
-              <strong>Complete Verification:</strong> Visit the blog and follow
-              all steps.
-            </div>
-          </div>
-          <div class="step-item">
-            <span class="step-num">3</span>
-            <div class="step-text">
-              <strong>Claim Key:</strong> Receive your private access key
-              automatically.
-            </div>
-          </div>
-        </div>
 
-        <div id="actionBox">
-          <div id="initialConnectBox">
-            <a href="/auth/discord/keys" class="btn-discord" id="btnDiscord">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path
-                  d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"
-                />
-              </svg>
-              <span>Connect with Discord</span>
+          <!-- Pending Box -->
+          <div class="pending-box" id="pendingBox">
+            <div class="pending-spinner" id="pendingSpinner"></div>
+            <div class="status-msg" id="statusMsg">Preparing your access key...</div>
+          </div>
+
+          <!-- Key Card -->
+          <div class="key-card" id="keyCard">
+            <div class="key-label">✓ Verified Successfully</div>
+            <div style="font-size: 14px; font-weight: 700; color: var(--lg-text-primary);">YOUR ACCESS KEY</div>
+            <div class="key-code-wrap">
+              <div class="key-code" id="keyCode" onclick="copyKey()" title="Click to copy"></div>
+            </div>
+            <p class="key-hint">Click the code to copy, then proceed to registration.</p>
+            <a href="/register" class="lg-btn lg-btn-primary lg-btn-block" id="btnRegister">
+              <span>Proceed to Registration →</span>
             </a>
-            <div class="or-divider">or</div>
-            <p
-              style="
-                font-size: 12px;
-                color: var(--text-dim);
-                margin-bottom: 8px;
-              "
-            >
-              Don't have a Discord account?
-              <a
-                href="/register"
-                style="color: var(--cyan); text-decoration: none"
-                >Register with email</a
-              >
-            </p>
           </div>
-        </div>
 
-        <div class="card-footer">
-          <a href="/login">Sign In</a>
-          <div class="footer-dot"></div>
-          <a href="/register">Create Account</a>
-          <div class="footer-dot"></div>
-          <a href="/keys">Get Key</a>
-          <div class="footer-dot"></div>
-          <a href="/download">Download</a>
-          <div class="footer-dot"></div>
-          <a href="/legal/privacy-policy">Privacy</a>
-          <div class="footer-dot"></div>
-          <a href="/legal/terms-of-service">Terms</a>
-          <div class="footer-dot"></div>
-          <a href="/legal/cookie-policy">Cookies</a>
-          <div class="footer-dot"></div>
-          <a
-            href="javascript:void(0)"
-            onclick="
-              window.CookieConsent && window.CookieConsent.openPreferences()
-            "
-            >Privacy Choices</a
-          >
+          <!-- Steps Guide -->
+          <div class="steps-box active" id="stepsBox">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div class="step-text"><strong>Link Discord:</strong> Connect your Discord account securely.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div class="step-text"><strong>Complete Verification:</strong> Visit the verification portal and follow steps.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div class="step-text"><strong>Claim Key:</strong> Receive your private access key automatically.</div>
+            </div>
+          </div>
+
+          <!-- Action Box -->
+          <div id="actionBox">
+            <div id="initialConnectBox">
+              <a href="/auth/discord/keys" class="lg-btn lg-btn-discord lg-btn-block" id="btnDiscord">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.947 2.418-2.157 2.418z"/>
+                </svg>
+                <span>Connect with Discord</span>
+              </a>
+              <div class="or-divider"><span>or</span></div>
+              <p style="font-size: 13px; color: var(--lg-text-dim); margin-bottom: 8px;">
+                Don't have a Discord account?
+                <a href="/register" style="color: var(--lg-accent); text-decoration: none; font-weight: 600;">Register with email</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="card-footer">
+            <a href="/login">Sign In</a>
+            <div class="footer-dot"></div>
+            <a href="/register">Create Account</a>
+            <div class="footer-dot"></div>
+            <a href="/keys">Get Key</a>
+            <div class="footer-dot"></div>
+            <a href="/download">Download</a>
+            <div class="footer-dot"></div>
+            <a href="/legal/privacy-policy">Privacy</a>
+            <div class="footer-dot"></div>
+            <a href="/legal/terms-of-service">Terms</a>
+            <div class="footer-dot"></div>
+            <a href="/legal/cookie-policy">Cookies</a>
+            <div class="footer-dot"></div>
+            <a href="javascript:void(0)" onclick="window.CookieConsent && window.CookieConsent.openPreferences()">Privacy Choices</a>
+          </div>
         </div>
       </div>
 
       <p class="disclaimer-text">
-        Independent community project. Not affiliated with
-        <strong>Garena</strong> or <strong>Free Fire</strong>.
+        Independent community project. Not affiliated with <strong>Garena</strong> or <strong>Free Fire</strong>.
       </p>
     </main>
 
+    <!-- Scripts -->
+    <script src="/static/cookie-consent.js"></script>
     <script>
       function copyKey() {
         const key = document.getElementById("keyCode").textContent.trim();
@@ -317,8 +548,7 @@
       function showUserInfo(user) {
         if (!user) return;
         if (user.username || user.name) {
-          document.getElementById("userName").textContent =
-            user.username || user.name;
+          document.getElementById("userName").textContent = user.username || user.name;
         }
         if (user.avatar) {
           document.getElementById("userAvatar").src = user.avatar;
@@ -348,8 +578,7 @@
         } else if (state === "verified") {
           if (data.user) showUserInfo(data.user);
           document.getElementById("keyCode").textContent = data.key;
-          document.getElementById("btnRegister").href =
-            "/register?key=" + encodeURIComponent(data.key);
+          document.getElementById("btnRegister").href = "/register?key=" + encodeURIComponent(data.key);
           stepsBox.classList.remove("active");
           initialConnectBox.style.display = "none";
           pendingBox.classList.remove("active");
@@ -359,9 +588,7 @@
 
       try {
         const cachedState = localStorage.getItem("euxiss_cached_state");
-        const cachedUserData = JSON.parse(
-          localStorage.getItem("euxiss_cached_user") || "null",
-        );
+        const cachedUserData = JSON.parse(localStorage.getItem("euxiss_cached_user") || "null");
         if (cachedUserData) {
           renderState(cachedState || "pending", { user: cachedUserData });
         }
@@ -390,15 +617,12 @@
             setTimeout(claimKey, (data.remaining + 1) * 1000);
           } else {
             if (statusMsg) {
-              statusMsg.textContent =
-                data.message ||
-                "Please complete the verification link to claim your key.";
+              statusMsg.textContent = data.message || "Please complete the verification link to claim your key.";
             }
           }
         } catch (err) {
           if (statusMsg) {
-            statusMsg.textContent =
-              "Please complete the verification link to claim your key.";
+            statusMsg.textContent = "Please complete the verification link to claim your key.";
           }
         }
       }
@@ -411,12 +635,8 @@
           if (res.ok) {
             const data = await res.json();
             if (data.authenticated) {
-              localStorage.setItem(
-                "euxiss_cached_user",
-                JSON.stringify(data.user),
-              );
+              localStorage.setItem("euxiss_cached_user", JSON.stringify(data.user));
 
-              // 1. If key already issued, display directly
               if (data.key) {
                 localStorage.setItem("euxiss_cached_state", "verified");
                 sessionStorage.removeItem("euxiss_blog_redirected");
@@ -424,18 +644,12 @@
                 return;
               }
 
-              // 2. If first time linking and blog URL exists, redirect to alpharede once
-              if (
-                data.blogUrl &&
-                !data.routeCompleted &&
-                !sessionStorage.getItem("euxiss_blog_redirected")
-              ) {
+              if (data.blogUrl && !data.routeCompleted && !sessionStorage.getItem("euxiss_blog_redirected")) {
                 sessionStorage.setItem("euxiss_blog_redirected", "1");
                 window.location.href = data.blogUrl;
                 return;
               }
 
-              // 3. User returned from alpharede: mark route complete, then claim
               renderState("pending", data);
 
               if (!data.routeCompleted) {
@@ -452,8 +666,7 @@
                 } catch (e) {}
                 const statusMsg = document.getElementById("statusMsg");
                 if (statusMsg) {
-                  statusMsg.textContent =
-                    "Please complete the verification link to claim your key.";
+                  statusMsg.textContent = "Please complete the verification link to claim your key.";
                 }
               } else {
                 await claimKey();

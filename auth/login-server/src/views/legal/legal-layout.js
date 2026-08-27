@@ -86,6 +86,7 @@ function renderLegalLayout({
 
   <!-- Cookie / Privacy Preferences System -->
   <link rel="stylesheet" href="/static/site-prefs.css">
+  <link rel="stylesheet" href="/static/liquid-glass.css">
   <link rel="stylesheet" href="/static/cookie-consent.css">
 
   <style>
@@ -1322,6 +1323,80 @@ function renderLegalLayout({
         page-break-inside: avoid;
       }
     }
+  
+    /* ── Liquid Glass Enhancements ── */
+    .topbar {
+      background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
+      backdrop-filter: blur(24px) !important;
+      -webkit-backdrop-filter: blur(24px) !important;
+      border-bottom: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
+    }
+    .legal-nav-strip {
+      background: var(--lg-m1-bg, rgba(10, 13, 18, 0.65)) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
+    }
+    .legal-tab {
+      border-radius: var(--lg-radius-pill, 9999px) !important;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    }
+    .legal-tab.is-active {
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: var(--lg-accent, #00f8b9) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+    .doc-main-card {
+      background: var(--lg-m2-bg, rgba(18, 24, 34, 0.65)) !important;
+      backdrop-filter: blur(28px) !important;
+      -webkit-backdrop-filter: blur(28px) !important;
+      border: 1px solid var(--lg-m2-border, rgba(255, 255, 255, 0.12)) !important;
+      border-top: 1px solid var(--lg-m2-border-top, rgba(255, 255, 255, 0.22)) !important;
+      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55) !important;
+      border-radius: var(--lg-radius-xl, 28px) !important;
+      position: relative;
+    }
+    .doc-main-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+      pointer-events: none;
+    }
+    .sidebar-card, .sidebar-help-card {
+      background: var(--lg-m2-bg, rgba(18, 24, 34, 0.65)) !important;
+      backdrop-filter: blur(24px) !important;
+      -webkit-backdrop-filter: blur(24px) !important;
+      border: 1px solid var(--lg-m2-border, rgba(255, 255, 255, 0.1)) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.2) !important;
+      border-radius: var(--lg-radius-lg, 20px) !important;
+    }
+    .toc-item a.active {
+      background: var(--lg-accent-soft, rgba(0, 248, 185, 0.12)) !important;
+      color: var(--lg-accent, #00f8b9) !important;
+      border-left: 3px solid var(--lg-accent, #00f8b9) !important;
+    }
+    .callout-box {
+      border-radius: var(--lg-radius-md, 14px) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+    .doc-nav-card {
+      background: var(--lg-m2-bg, rgba(18, 24, 34, 0.65)) !important;
+      backdrop-filter: blur(20px) !important;
+      border: 1px solid var(--lg-m2-border, rgba(255, 255, 255, 0.1)) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.18) !important;
+      border-radius: var(--lg-radius-lg, 20px) !important;
+    }
+    .legal-footer {
+      background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
+      backdrop-filter: blur(24px) !important;
+      -webkit-backdrop-filter: blur(24px) !important;
+      border-top: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
+    }
+
   </style>
 </head>
 <body>
