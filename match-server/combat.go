@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"log"
 
+	"libmadoka/match-server/anticheat"
 	"libmadoka/match-server/message"
 	"libmadoka/match-server/packet"
 )
@@ -61,6 +62,38 @@ func (s *session) handleTakeDamage(p *packet.Packet) {
 	// never showed a headshot. EColliderType: 1=HEAD, 2=BODY, 3=LIMB, 4=VEHICLE, 5=PROT.
 	bodyPart := uint8(p.Payload[9])
 	attacker := binary.LittleEndian.Uint32(p.Payload[10:])
+
+	// Anti-Cheat Combat & Damage Validation
+	if antiCheat != nil && s.player.AccountID != 0 {
+		var victimPos anticheat.Vec3
+		isVictimAlive := true
+		if s.match != nil {
+			isVictimAlive = (s.match.lifeOf(victim) != lifeDead)
+			// Find victim position if human
+			for _, pl := range s.match.players {
+				if pl.entityID == victim {
+					victimPos = anticheat.Vec3{X: pl.playerPos.X, Y: pl.playerPos.Y, Z: pl.playerPos.Z}
+					break
+				}
+			}
+		}
+		isAttackerAlive := (s.match == nil || s.match.lifeOf(s.entityID) != lifeDead)
+		attackerPos := anticheat.Vec3{X: s.playerPos.X, Y: s.playerPos.Y, Z: s.playerPos.Z}
+		dmg = antiCheat.ProcessDamageEvent(
+			s.player.AccountID,
+			uint64(victim),
+			attackerPos,
+			victimPos,
+			s.heldWeaponData(),
+			dmg,
+			bodyPart,
+			isAttackerAlive,
+			isVictimAlive,
+		)
+		if dmg == 0 {
+			return // Rejected by Anti-Cheat (invalid combat)
+		}
+	}
 
 	s.match.applyDamage(victim, attacker, dmg, bodyPart)
 }

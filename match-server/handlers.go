@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"encoding/binary"
 	"fmt"
 	"log"
 	"time"
 
+	"libmadoka/match-server/anticheat"
 	"libmadoka/match-server/message"
 	"libmadoka/match-server/packet"
 )
@@ -148,6 +150,23 @@ func (s *session) handlePing(p *packet.Packet) {
 func (s *session) handleJoinMatchPost(p *packet.Packet) {
 	s.player = resolvePlayer(s.prepareToken(p.Payload))
 	s.joined = true
+
+	// Anti-Cheat Ban Gate: reject banned players before admitting to match
+	if antiCheat != nil && s.player.AccountID != 0 {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		banned, banRec, _ := antiCheat.BanManager().CheckBan(ctx, s.player.AccountID)
+		cancel()
+		if banned {
+			reason := "Account is permanently banned"
+			if banRec != nil && banRec.Reason != "" {
+				reason = banRec.Reason
+			}
+			log.Printf("[mm-udp] JOIN_MATCH rejected for banned account=%d (reason: %s)", s.player.AccountID, reason)
+			s.kick()
+			return
+		}
+	}
+
 	// Scene-switch reconnect: after cmd 110 (BattleStart) the client loads the battle scene on a NEW
 	// UDP connection and re-posts cmd 440 with the same prepare_token. If the account already sits
 	// in a started match, re-route it there (reconnectTakeover) instead of a fresh join — otherwise
@@ -278,6 +297,38 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	if len(p.Payload) >= 45 && s.moveBase == 0 {
 		s.moveBase = binary.LittleEndian.Uint32(p.Payload[41:45])
 	}
+
+	// Feed Anti-Cheat Movement, Velocity, and Aim Telemetry
+	if antiCheat != nil && s.player.AccountID != 0 {
+		aimDir := message.Vec3{}
+		if len(p.Payload) >= 4+moveCoreLen {
+			aimX := int16(binary.LittleEndian.Uint16(p.Payload[34:]))
+			aimY := int16(binary.LittleEndian.Uint16(p.Payload[36:]))
+			aimZ := int16(binary.LittleEndian.Uint16(p.Payload[38:]))
+			aimDir = message.Vec3{X: float64(aimX) / 1000, Y: float64(aimY) / 1000, Z: float64(aimZ) / 1000}
+		}
+		isKnocked := false
+		isDead := false
+		if s.match != nil {
+			isKnocked = (s.match.lifeOf(s.entityID) == lifeKnocked)
+			isDead = (s.match.lifeOf(s.entityID) == lifeDead)
+		}
+		isParachuting := !s.brLanded && s.match != nil && s.match.isBR()
+		antiCheat.ProcessMovement(
+			s.player.AccountID,
+			anticheat.Vec3{X: pos.X, Y: pos.Y, Z: pos.Z},
+			anticheat.Vec3{X: aimDir.X, Y: aimDir.Y, Z: aimDir.Z},
+			anticheat.Vec3{},
+			0,
+			s.firing,
+			isParachuting,
+			s.onZipline,
+			false,
+			isKnocked,
+			isDead,
+		)
+	}
+
 	if (s.player.MapID == 7 || s.player.GameMode == 23) {
 		s.checkTrainingPortals(pos)
 	}
@@ -289,6 +340,9 @@ func (s *session) handleClientPos(p *packet.Packet) {
 func (s *session) handlePlayerQuit(p *packet.Packet) {
 	s.stopped.Store(true)
 	s.sendDataLog(packet.CmdPlayerQuitRes, message.PlayerQuit(1), fmt.Sprintf("cmd=192 PlayerQuit payload=%x", p.Payload))
+	if antiCheat != nil && s.player.AccountID != 0 {
+		antiCheat.UnregisterSession(s.player.AccountID)
+	}
 	s.match.clearFlag(s.entityID) // despawn the quitter's flag (it never auto-removes client-side)
 	s.match.removePlayer(s)       // drop from the roster; the match keeps running for the others
 }
@@ -540,6 +594,7 @@ func (s *session) giveTrainingWeapon(data byte) {
 
 // teleportTo forces an authoritative teleport (cmd 145) of this session's pawn.
 func (s *session) teleportTo(targetPos, targetFace message.Vec3) {
+	fromPos := s.playerPos
 	s.playerPos = targetPos
 	s.player.SpawnPos = targetPos
 	s.player.SpawnFace = targetFace
@@ -547,6 +602,18 @@ func (s *session) teleportTo(targetPos, targetFace message.Vec3) {
 	body := message.ForceTeleport(s.player.EntityID, s.match.tpSeq, targetPos, targetFace, 0)
 	s.match.broadcastData(packet.CmdTeleport, body,
 		fmt.Sprintf("cmd=145 Teleport ent=%#x to (%.2f, %.2f, %.2f)", s.player.EntityID, targetPos.X, targetPos.Y, targetPos.Z))
+
+	// Register legitimate server teleport in Anti-Cheat whitelist
+	if antiCheat != nil && s.player.AccountID != 0 {
+		antiCheat.TeleportRegistry().RegisterTeleport(
+			s.player.AccountID,
+			anticheat.Vec3{X: fromPos.X, Y: fromPos.Y, Z: fromPos.Z},
+			anticheat.Vec3{X: targetPos.X, Y: targetPos.Y, Z: targetPos.Z},
+			"server_teleport_cmd145",
+			25.0,
+			6*time.Second,
+		)
+	}
 }
 
 // handleGetOnStrop handles cmd 198: player mounted a zipline.

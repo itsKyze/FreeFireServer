@@ -53,6 +53,11 @@ func (mgr *MatchManager) join(s *session) {
 	mgr.mu.Unlock()
 
 	h.admit(s, fresh) // wire the player in (fresh starts run(); a later player enqueues onto its loop)
+
+	// Register session in AntiCheat engine
+	if antiCheat != nil && s.player.AccountID != 0 {
+		antiCheat.RegisterSession(s.player.AccountID, "", s.player.Name, s.player.MatchID, s.remote.String())
+	}
 }
 
 // register adds an already-built in-process match to the registry (the reconnect resume in
@@ -77,6 +82,15 @@ func (mgr *MatchManager) reap(m MatchHandle) {
 		}
 	}
 	mgr.matches = kept
+
+	// Clean up player telemetry from Anti-Cheat
+	if mm, ok := m.(*Match); ok && antiCheat != nil {
+		for _, pl := range mm.players {
+			if pl.player.AccountID != 0 {
+				antiCheat.UnregisterSession(pl.player.AccountID)
+			}
+		}
+	}
 }
 
 // takeover handles the scene-switch reconnect: after cmd 110 (BattleStart) the client loads the

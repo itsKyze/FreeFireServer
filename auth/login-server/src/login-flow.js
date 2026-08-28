@@ -9,6 +9,7 @@ const {
   issueTokens,
   buildSignedRequest,
   nowSeconds,
+  auditLog,
 } = require('@auth/shared');
 
 // URL-encoded scope list preserved verbatim from the original Flask server
@@ -123,11 +124,13 @@ async function completeDiscordLogin({ discordUser, redirectUri, ip, guests, acco
       }
 
       flowLog.info({ dc_id: dcId, uid, open_id: openId }, 'new user provisioned');
+      auditLog.register(null, { openId, uid, username: discordUser.username });
       return guestDoc;
     });
   }
 
   const tokenSet = await issueTokens(guests, user.open_id, { ip, now });
+  auditLog.login(null, { openId: user.open_id, uid: user.uid, method: 'discord' });
 
   const signedRequest = buildSignedRequest({
     uid: user.uid,

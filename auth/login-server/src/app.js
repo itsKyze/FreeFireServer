@@ -40,7 +40,7 @@ const CSP_HEADER = [
   "object-src 'none'",
 ].join('; ');
 
-function createApp({ guests, accounts, pairings, keys }) {
+function createApp({ guests, accounts, pairings, keys, sessions, otpCodes }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
@@ -192,7 +192,7 @@ function createApp({ guests, accounts, pairings, keys }) {
   registerDiscordRoutes(app, { guests, accounts, pairings, keys });
 
   // Frontend API & Static Pages
-  registerApiRoutes(app, { guests, accounts, keys, pairings });
+  registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes });
   registerFrontendRoutes(app);
 
   // Admin Panel

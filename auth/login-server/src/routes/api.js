@@ -22,40 +22,23 @@ const {
   nextUid,
   withUidRetry,
   issueTokens,
+  refreshAccessToken,
+  validateRefreshToken,
   nowSeconds,
   hashPassword,
   verifyPassword,
   buildSignedRequest,
   email: emailService,
+  auditLog,
 } = require('@auth/shared');
-
-// In-memory active secure sessions (session_id -> { key, createdAt, fingerprint })
-const sessions = new Map();
-const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes
-
-// In-memory OTP & Password Reset codes (email -> { code, expiresAt, attempts })
-const emailOtps = new Map();
-const passwordResets = new Map();
-const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const RESET_TTL_MS = 15 * 60 * 1000; // 15 minutes
-
-function generateOtpCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}
-
-// Periodic session cleanup
 
 // fbconnect redirect URL constants (mirrored from login-flow.js)
 const GRANTED_SCOPES = 'user_friends%2Cemail%2Copenid%2Cpublic_profile%2Cbasic_info';
 const DATA_ACCESS_OFFSET_SECONDS = 5_183_716;
-setInterval(() => {
-  const now = Date.now();
-  for (const [id, s] of sessions.entries()) {
-    if (now - s.createdAt > SESSION_TTL_MS) {
-      sessions.delete(id);
-    }
-  }
-}, 60 * 1000).unref();
+
+function generateOtpCode() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
 
 function decryptPayload(rawPayload, sessionKey) {
   if (!rawPayload) return {};
@@ -106,13 +89,34 @@ function encryptResponse(dataObj, sessionKey) {
   }
 }
 
-module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings }) {
+module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes }) {
   const renderCompletePage = require('../views/redirect');
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
     max: 60,
     blockMs: 2 * 60_000,
   });
+
+  // ── Health endpoint ────────────────────────────────────────────────────────
+  // Used by Docker / load-balancer probes. Returns 200 + uptime stats when the
+  // service is ready; 503 if the DB is unreachable (checked via a lightweight
+  // SELECT 1 on pg, or a ping on mongo).
+  app.get('/api/health', asyncHandler(async (req, res) => {
+    let dbOk = true;
+    try {
+      // guests.currentMaxUid() issues "SELECT MAX(uid) …" — a cheap no-lock read.
+      await guests.currentMaxUid();
+    } catch {
+      dbOk = false;
+    }
+    const status = dbOk ? 200 : 503;
+    return res.status(status).json({
+      ok:      dbOk,
+      service: 'login-server',
+      uptime:  Math.floor(process.uptime()),
+      ts:      new Date().toISOString(),
+    });
+  }));
 
   // 1. Session Init: /api/session/init
   app.post('/api/session/init', rateLimit, asyncHandler(async (req, res) => {
@@ -121,18 +125,13 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     // 32-byte (256-bit) AES key in base64
     const key = crypto.randomBytes(32).toString('base64');
 
-    sessions.set(sessionId, {
-      key,
-      fingerprint: fingerprint || 'unknown',
-      action: action || 'generic',
-      createdAt: Date.now(),
-    });
+    await sessions.create({ sessionId, sessionKey: key, fingerprint: fingerprint || 'unknown', action: action || 'generic' });
 
     req.log && req.log.info({ sessionId: sessionId.slice(0, 10), action }, 'secure session initialized');
     return res.status(200).json({
       session_id: sessionId,
       key,
-      ttl: SESSION_TTL_MS / 1000,
+      ttl: sessions.SESSION_TTL_MS ? sessions.SESSION_TTL_MS / 1000 : 1800,
     });
   }));
 
@@ -150,7 +149,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // 3. User Registration: /api/register & /api/auth/register
   const handleRegister = asyncHandler(async (req, res) => {
     const sessionId = req.get('X-Session-ID') || (req.body && req.body.session_id);
-    const session = sessionId ? sessions.get(sessionId) : null;
+    const session = sessionId ? await sessions.get(sessionId) : null;
     const sessionKey = session ? session.key : null;
 
     const payload = req.body && req.body.payload
@@ -185,17 +184,16 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     }
 
     // Verify OTP if OTP verification was triggered for this email
-    if (otp || emailOtps.has(email)) {
-      const entry = emailOtps.get(email);
-      if (!entry || Date.now() > entry.expiresAt) {
-        emailOtps.delete(email);
+    if (otp || await otpCodes.has(email, 'otp')) {
+      const entry = await otpCodes.get(email, 'otp');
+      if (!entry) {
         const errResp = { success: false, message: 'Verification code has expired. Please request a new code.' };
         return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
       }
       if (entry.code !== otp) {
-        entry.attempts = (entry.attempts || 0) + 1;
-        if (entry.attempts >= 5) {
-          emailOtps.delete(email);
+        const attempts = await otpCodes.incrementAttempts(email, 'otp');
+        if (attempts >= otpCodes.MAX_ATTEMPTS) {
+          await otpCodes.consume(email, 'otp');
           const errResp = { success: false, message: 'Too many incorrect attempts. Please request a new code.' };
           return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
         }
@@ -203,7 +201,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
       }
       // OTP valid -> consume it so it cannot be reused
-      emailOtps.delete(email);
+      await otpCodes.consume(email, 'otp');
     }
 
     // Check if username is already taken.
@@ -315,6 +313,8 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const tokenSet = await issueTokens(guests, created.openId, { ip: req.ip, now });
 
     req.log && req.log.info({ uid: created.uid, username, openId: created.openId }, 'frontend user registered');
+    // Audit: registration event
+    auditLog.register(req, { openId: created.openId, uid: created.uid, username });
 
     // Send Welcome Email asynchronously via Resend (fire-and-forget, does not block response)
     if (email && emailService && typeof emailService.sendWelcomeEmail === 'function') {
@@ -343,7 +343,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // 4. Renew Key: /api/account/renew
   app.post('/api/account/renew', rateLimit, asyncHandler(async (req, res) => {
     const sessionId = req.get('X-Session-ID');
-    const session = sessionId ? sessions.get(sessionId) : null;
+    const session = sessionId ? await sessions.get(sessionId) : null;
     const sessionKey = session ? session.key : null;
 
     const payload = req.body && req.body.payload
@@ -416,6 +416,8 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const tokenSet = await issueTokens(guests, guest.open_id, { ip: req.ip, now });
 
     req.log && req.log.info({ uid: guest.uid, open_id: guest.open_id, pair_id: pair_id || null }, 'frontend user logged in');
+    // Audit: login event
+    auditLog.login(req, { openId: guest.open_id, uid: guest.uid, method: 'password' });
 
     // ── Build the fbconnect:// redirect that the game's WebView intercepts ──
     const redirectUri = 'fbconnect://success';
@@ -695,11 +697,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     if (key && keys && typeof keys.findByKey === 'function') {
       const keyDoc = await keys.findByKey(key);
       if (!keyDoc) {
-        return res.status(400).json({
-          success: false,
-          code: 'INVALID_KEY',
-          message: 'Invalid access key.',
-        });
+        return res.status(400).json({ success: false, code: 'INVALID_KEY', message: 'Invalid access key.' });
       }
       if (keyDoc.status !== 'unused') {
         return res.status(400).json({
@@ -711,8 +709,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     }
 
     const code = generateOtpCode();
-    const expiresAt = Date.now() + OTP_TTL_MS;
-    emailOtps.set(email, { code, expiresAt, attempts: 0 });
+    await otpCodes.set(email, 'otp', code);
 
     try {
       await emailService.sendOtpEmail({ to: email, code, username });
@@ -720,10 +717,9 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(200).json({ success: true, message: 'Verification code sent to your email.' });
     } catch (err) {
       req.log && req.log.error({ err: err.message, email }, 'failed to send OTP email via Resend');
-      
       let userMsg = 'Failed to send email. Please verify your email address and try again.';
       if (err.message && err.message.includes('only send testing emails to your own email address')) {
-        userMsg = 'In Resend test mode, you can only send emails to your verified account email (fdhisjrahmedfkff@gmail.com). To enable sending to all emails, verify your domain at resend.com/domains';
+        userMsg = 'In Resend test mode, you can only send emails to your verified account email. To enable sending to all emails, verify your domain at resend.com/domains';
       }
       return res.status(400).json({ success: false, message: userMsg });
     }
@@ -738,23 +734,22 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(400).json({ success: false, message: 'Email and verification code are required.' });
     }
 
-    const entry = emailOtps.get(email);
-    if (!entry || Date.now() > entry.expiresAt) {
-      emailOtps.delete(email);
+    const entry = await otpCodes.get(email, 'otp');
+    if (!entry) {
       return res.status(400).json({ success: false, message: 'Verification code has expired. Please request a new one.' });
     }
 
     if (entry.code !== code) {
-      entry.attempts += 1;
-      if (entry.attempts >= 5) {
-        emailOtps.delete(email);
+      const attempts = await otpCodes.incrementAttempts(email, 'otp');
+      if (attempts >= otpCodes.MAX_ATTEMPTS) {
+        await otpCodes.consume(email, 'otp');
         return res.status(400).json({ success: false, message: 'Too many incorrect attempts. Please request a new code.' });
       }
       return res.status(400).json({ success: false, message: 'Invalid verification code.' });
     }
 
-    // Code verified successfully
-    emailOtps.delete(email);
+    // Code verified successfully — consume so it cannot be reused
+    await otpCodes.consume(email, 'otp');
     return res.status(200).json({ success: true, verified: true, message: 'Email verified successfully.' });
   }));
 
@@ -768,13 +763,11 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
 
     const user = await guests.findByEmail(email);
     if (!user) {
-      // Don't leak whether email exists
       return res.status(200).json({ success: true, message: 'If an account exists with this email, a reset code was sent.' });
     }
 
     const code = generateOtpCode();
-    const expiresAt = Date.now() + RESET_TTL_MS;
-    passwordResets.set(email, { code, expiresAt, attempts: 0 });
+    await otpCodes.set(email, 'reset', code);
 
     try {
       await emailService.sendPasswordResetEmail({
@@ -800,16 +793,15 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(400).json({ success: false, message: 'All fields are required (password minimum 4 characters).' });
     }
 
-    const entry = passwordResets.get(email);
-    if (!entry || Date.now() > entry.expiresAt) {
-      passwordResets.delete(email);
+    const entry = await otpCodes.get(email, 'reset');
+    if (!entry) {
       return res.status(400).json({ success: false, message: 'Reset code has expired. Please request a new one.' });
     }
 
     if (entry.code !== code) {
-      entry.attempts += 1;
-      if (entry.attempts >= 5) {
-        passwordResets.delete(email);
+      const attempts = await otpCodes.incrementAttempts(email, 'reset');
+      if (attempts >= otpCodes.MAX_ATTEMPTS) {
+        await otpCodes.consume(email, 'reset');
         return res.status(400).json({ success: false, message: 'Too many incorrect attempts. Please request a new reset code.' });
       }
       return res.status(400).json({ success: false, message: 'Invalid reset code.' });
@@ -822,10 +814,54 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
 
     const newHash = hashPassword(newPassword);
     await guests.updatePassword(user.open_id, newHash);
-    passwordResets.delete(email);
+    await otpCodes.consume(email, 'reset');
+
+    // Audit: password reset event
+    auditLog.passwordReset(req, { openId: user.open_id, uid: user.uid });
 
     req.log && req.log.info({ email, uid: user.uid }, 'password reset successfully');
     return res.status(200).json({ success: true, message: 'Password has been reset successfully. You can now login.' });
+  }));
+
+  // ── Refresh Token Rotation: /api/auth/refresh ─────────────────────────────
+  // Clients present their refresh_token to receive a fresh access + refresh
+  // pair. The old refresh token is immediately invalidated (rotation), so
+  // replaying a stolen token after rotation fails with 401.
+  const refreshRateLimit = createRateLimiter({
+    windowMs: 60_000,
+    max: 10,
+    blockMs: 5 * 60_000,
+  });
+
+  app.post('/api/auth/refresh', refreshRateLimit, asyncHandler(async (req, res) => {
+    const token = (req.body && req.body.refresh_token) ||
+                  (req.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim() ||
+                  null;
+
+    if (!token) {
+      return res.status(400).json({ error: 'missing_token', message: 'refresh_token is required.' });
+    }
+
+    const result = await validateRefreshToken(guests, token);
+    if (!result.ok) {
+      return res.status(401).json({ error: result.reason, message: 'Refresh token is invalid or expired.' });
+    }
+
+    const user = result.user;
+    const now  = nowSeconds();
+    const tokenSet = await refreshAccessToken(guests, user.open_id, { now });
+
+    // Audit: token refresh
+    auditLog.tokenRefresh(req, { openId: user.open_id, uid: user.uid });
+
+    req.log && req.log.info({ uid: user.uid, open_id: user.open_id }, 'tokens rotated via refresh');
+
+    return res.status(200).json({
+      access_token:   tokenSet.access_token,
+      refresh_token:  tokenSet.refresh_token,
+      access_expiry:  tokenSet.access_expiry,
+      refresh_expiry: tokenSet.refresh_expiry,
+    });
   }));
 };
 

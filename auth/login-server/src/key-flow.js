@@ -3,11 +3,16 @@
 const crypto = require('crypto');
 
 let logger = console;
+let auditLog = null;
 try {
-  logger = require('@auth/shared').logger || console;
+  const shared = require('@auth/shared');
+  logger = shared.logger || console;
+  auditLog = shared.auditLog;
 } catch {
   try {
-    logger = require('../../shared/src').logger || console;
+    const shared = require('../../shared/src');
+    logger = shared.logger || console;
+    auditLog = shared.auditLog;
   } catch {}
 }
 
@@ -35,6 +40,9 @@ async function issueKey(keys, { dcId, log } = {}) {
   const key = generateKey();
   await keys.insertKey({ key, owner_dc_id: dcId || null });
   flowLog.info({ dc_id: dcId, key: key.slice(0, 6) + '…' }, 'access key issued');
+  if (auditLog && typeof auditLog.keyIssue === 'function') {
+    auditLog.keyIssue(null, { dcId, meta: { key_prefix: key.slice(0, 6) } });
+  }
   return key;
 }
 

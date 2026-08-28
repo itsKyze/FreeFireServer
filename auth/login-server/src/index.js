@@ -8,6 +8,10 @@ const {
   createAccountsRepo,
   createPairingsRepo,
   createKeysRepo,
+  createAuditLogRepo,
+  createSessionsRepo,
+  createOtpCodesRepo,
+  auditLog,
 } = require('@auth/shared');
 const createApp = require('./app');
 
@@ -18,11 +22,18 @@ async function main() {
   await store.ensureSchema(handle);
   logger.info({ service: SERVICE, backend: handle.backend }, 'storage connected');
 
-  const guests = createGuestsRepo(handle);
-  const accounts = createAccountsRepo(handle);
-  const pairings = createPairingsRepo(handle);
-  const keys = createKeysRepo(handle);
-  const app = createApp({ guests, accounts, pairings, keys });
+  const guests    = createGuestsRepo(handle);
+  const accounts  = createAccountsRepo(handle);
+  const pairings  = createPairingsRepo(handle);
+  const keys      = createKeysRepo(handle);
+  const auditRepo = createAuditLogRepo(handle);
+  const sessions  = createSessionsRepo(handle);
+  const otpCodes  = createOtpCodesRepo(handle);
+
+  // Wire up the audit-log service with the DB repo + logger.
+  auditLog.init(auditRepo, logger);
+
+  const app = createApp({ guests, accounts, pairings, keys, sessions, otpCodes });
 
   const server = app.listen(config.LOGIN_PORT, () => {
     logger.info(

@@ -39,6 +39,13 @@ func (s *session) handleWeaponAction(p *packet.Packet) {
 		s.firing = true
 		s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
 		reps = 3 // then repeat the start-fire ~3x so the shot AUDIO registers (per the reference)
+
+		// Anti-Cheat Weapon Fire Rate Validation
+		if antiCheat != nil && s.player.AccountID != 0 {
+			isKnocked := s.match != nil && s.match.lifeOf(s.entityID) == lifeKnocked
+			isDead := s.match != nil && s.match.lifeOf(s.entityID) == lifeDead
+			antiCheat.ProcessWeaponFire(s.player.AccountID, s.heldWeaponData(), isKnocked, isDead)
+		}
 	}
 	for i := 0; i < reps; i++ {
 		s.match.broadcastToOthers(s, packet.CmdWeaponAction, p.Payload)
@@ -53,8 +60,15 @@ func (s *session) handleStopFire(p *packet.Packet) {
 }
 
 // handleReloadRelay relays a reload event (cmd 133 start / 134 finish) to the other clients so they
-// play the remote reload animation. No server state to track.
+// play the remote reload animation.
 func (s *session) handleReloadRelay(p *packet.Packet) {
+	if antiCheat != nil && s.player.AccountID != 0 {
+		if p.Cmd == packet.CmdReloadStart {
+			antiCheat.ProcessReloadStart(s.player.AccountID)
+		} else if p.Cmd == packet.CmdReloadFinish {
+			antiCheat.ProcessReloadFinish(s.player.AccountID)
+		}
+	}
 	s.match.broadcastToOthers(s, p.Cmd, p.Payload)
 }
 

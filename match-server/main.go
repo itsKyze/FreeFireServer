@@ -1,6 +1,8 @@
 package main
 
 import (
+	"context"
+	"database/sql"
 	"encoding/hex"
 	"flag"
 	"log"
@@ -11,8 +13,11 @@ import (
 	"syscall"
 	"time"
 
+	"libmadoka/match-server/anticheat"
 	"libmadoka/match-server/bus"
+	"libmadoka/match-server/bus/pb"
 	"libmadoka/match-server/packet"
+	_ "github.com/lib/pq"
 )
 
 // secretHex is the stub match secret — must match the matchmaker's SussNtf.secret
@@ -32,6 +37,9 @@ var (
 // see results.go.
 var eventBus *bus.Bus
 
+// antiCheat is the process-wide server-side Anti-Cheat engine.
+var antiCheat *anticheat.Manager
+
 func main() {
 	addr := flag.String("addr", ":10100", "UDP listen address")
 	flag.Parse()
@@ -47,6 +55,43 @@ func main() {
 			log.Printf("[mm-udp] bus connected: node=%s", cfg.nodeID)
 		}
 	}
+
+	// Initialize Anti-Cheat subsystem with PostgreSQL storage and bus callbacks
+	acCfg := anticheat.LoadConfig()
+	var acStorage anticheat.Storage
+	if acCfg.DatabaseURL != "" {
+		if db, err := sql.Open("postgres", acCfg.DatabaseURL); err == nil {
+			ctxPing, cancelPing := context.WithTimeout(context.Background(), 5*time.Second)
+			if errPing := db.PingContext(ctxPing); errPing == nil {
+				pgStore := anticheat.NewPostgresStorage(db)
+				ctxSchema, cancelSchema := context.WithTimeout(context.Background(), 10*time.Second)
+				_ = pgStore.EnsureSchema(ctxSchema)
+				cancelSchema()
+				acStorage = pgStore
+				log.Printf("[mm-udp] anticheat storage connected (postgres)")
+			} else {
+				log.Printf("[mm-udp] anticheat postgres ping failed: %v", errPing)
+			}
+			cancelPing()
+		}
+	}
+
+	busRevokeFn := func(accountID uint64, reason string) {
+		if eventBus != nil {
+			eventBus.PublishPS("session.revoke", &pb.SessionRevoke{
+				AccountId: int64(accountID),
+				Reason:    reason,
+			})
+		}
+	}
+
+	kickCallback := func(accountID uint64, reason string) {
+		kickByAccount(int64(accountID), reason)
+	}
+
+	antiCheat = anticheat.NewManager(acCfg, acStorage, kickCallback, busRevokeFn)
+	log.Printf("[mm-udp] anticheat engine initialized (enabled=%v, ban=%v, kick=%v)",
+		acCfg.Enabled, acCfg.BanEnabled, acCfg.KickEnabled)
 
 	// Advertise this instance in the fleet registry so the matchmaker can allocate
 	// matches to it. MATCH_ADVERTISE = the PUBLIC host:port the client dials for THIS

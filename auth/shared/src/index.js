@@ -16,6 +16,30 @@ const { createAccountsRepo } = require('./repositories/accounts');
 const { createPairingsRepo } = require('./repositories/pairings');
 const { createKeysRepo } = require('./repositories/keys');
 const password = require('./password');
+const auditLog = require('./audit-log');
+const { createAuditLogRepoPg } = require('./repositories/audit-log.pg');
+const { createSessionsRepoPg, createSessionsRepoMemory } = require('./repositories/sessions.pg');
+const { createOtpCodesRepoPg, createOtpCodesRepoMemory } = require('./repositories/otp-codes.pg');
+
+// Factory: picks PG or memory implementation based on the store handle.
+function createAuditLogRepo(handle) {
+  if (handle && handle.backend === 'pg') return createAuditLogRepoPg({ pool: handle.pool, schema: handle.schema });
+  // Mongo path: audit to logger only (no audit table on Mongo). Return a no-op repo.
+  return {
+    append: async () => {},
+    query:  async () => [],
+  };
+}
+
+function createSessionsRepo(handle) {
+  if (handle && handle.backend === 'pg') return createSessionsRepoPg({ pool: handle.pool, schema: handle.schema });
+  return createSessionsRepoMemory();
+}
+
+function createOtpCodesRepo(handle) {
+  if (handle && handle.backend === 'pg') return createOtpCodesRepoPg({ pool: handle.pool, schema: handle.schema });
+  return createOtpCodesRepoMemory();
+}
 
 module.exports = {
   config,
@@ -61,6 +85,9 @@ module.exports = {
   createAccountsRepo,
   createPairingsRepo,
   createKeysRepo,
+  createAuditLogRepo,
+  createSessionsRepo,
+  createOtpCodesRepo,
 
   // password hashing
   hashPassword: password.hashPassword,
@@ -68,4 +95,7 @@ module.exports = {
 
   // email service (Resend)
   email: require('./email'),
+
+  // audit log service
+  auditLog,
 };

@@ -143,7 +143,73 @@ async function ensureSchema() {
     )`);
   await p.query(`CREATE INDEX IF NOT EXISTS keys_owner_dc_id_idx ON ${schema}.keys (owner_dc_id)`);
 
+  // audit_log: immutable append-only security event log. Each login,
+  // registration, key issuance, ban, password reset, and token refresh
+  // writes one row here. Used for incident response and GDPR audits.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.audit_log (
+      id          BIGSERIAL PRIMARY KEY,
+      event       TEXT NOT NULL,
+      open_id     TEXT,
+      uid         TEXT,
+      ip          TEXT,
+      user_agent  TEXT,
+      meta        JSONB,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS audit_log_event_idx    ON ${schema}.audit_log (event)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS audit_log_open_id_idx  ON ${schema}.audit_log (open_id)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS audit_log_created_idx  ON ${schema}.audit_log (created_at DESC)`);
+
+  // login_events: per-login history row (IP, user-agent, success/fail).
+  // Gives players and admins a "where was I last logged in from?" view.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.login_events (
+      id          BIGSERIAL PRIMARY KEY,
+      open_id     TEXT NOT NULL,
+      uid         TEXT,
+      ip          TEXT,
+      user_agent  TEXT,
+      method      TEXT,
+      success     BOOLEAN NOT NULL DEFAULT TRUE,
+      fail_reason TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS login_events_open_id_idx  ON ${schema}.login_events (open_id)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS login_events_created_idx  ON ${schema}.login_events (created_at DESC)`);
+
+  // otp_codes: replaces the in-process Maps for email OTPs and password
+  // reset codes. Survives server restarts and works across replicas.
+  // `purpose` is 'otp' | 'reset'.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.otp_codes (
+      id          BIGSERIAL PRIMARY KEY,
+      email       TEXT NOT NULL,
+      purpose     TEXT NOT NULL,
+      code        TEXT NOT NULL,
+      attempts    INTEGER NOT NULL DEFAULT 0,
+      expires_at  TIMESTAMPTZ NOT NULL,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS otp_codes_email_purpose_idx ON ${schema}.otp_codes (email, purpose)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS otp_codes_expires_idx       ON ${schema}.otp_codes (expires_at)`);
+
+  // sessions: replaces the in-process Map for AES API sessions.
+  // Keyed by session_id; the encrypted key is stored as TEXT.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.sessions (
+      session_id   TEXT PRIMARY KEY,
+      session_key  TEXT NOT NULL,
+      fingerprint  TEXT,
+      action       TEXT,
+      created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+      expires_at   TIMESTAMPTZ NOT NULL
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS sessions_expires_idx ON ${schema}.sessions (expires_at)`);
+
   startPairingSweeper();
+  startOtpSweeper();
+  startSessionSweeper();
   logger.info({ schema }, 'pg schema ensured');
 }
 
@@ -160,6 +226,36 @@ function startPairingSweeper() {
   };
   sweeper = setInterval(tick, config.PAIRING_SWEEP_INTERVAL_MS);
   if (sweeper.unref) sweeper.unref();
+}
+
+// Periodically delete expired OTP codes from DB.
+let otpSweeper = null;
+function startOtpSweeper() {
+  if (otpSweeper) return;
+  const schema = safeSchema();
+  const tick = () => {
+    if (!pool) return;
+    pool
+      .query(`DELETE FROM ${schema}.otp_codes WHERE expires_at <= now()`)
+      .catch((err) => logger.warn({ err }, 'otp_codes sweep failed'));
+  };
+  otpSweeper = setInterval(tick, 5 * 60_000); // every 5 minutes
+  if (otpSweeper.unref) otpSweeper.unref();
+}
+
+// Periodically delete expired API sessions from DB.
+let sessionSweeper = null;
+function startSessionSweeper() {
+  if (sessionSweeper) return;
+  const schema = safeSchema();
+  const tick = () => {
+    if (!pool) return;
+    pool
+      .query(`DELETE FROM ${schema}.sessions WHERE expires_at <= now()`)
+      .catch((err) => logger.warn({ err }, 'sessions sweep failed'));
+  };
+  sessionSweeper = setInterval(tick, 10 * 60_000); // every 10 minutes
+  if (sessionSweeper.unref) sessionSweeper.unref();
 }
 
 async function close() {

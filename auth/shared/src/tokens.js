@@ -40,13 +40,26 @@ async function issueTokens(guests, openId, { ip = null, now = nowSeconds() } = {
   };
 }
 
-// Rotates only the access token, leaves the refresh token untouched. Used
-// for the /oauth/token refresh flow.
+// Rotates BOTH tokens (access + refresh) on every refresh call.
+// This is the secure "Refresh Token Rotation" pattern — consuming a refresh
+// token immediately invalidates it and issues a fresh pair. If an attacker
+// steals and replays the old refresh token after rotation, `findByRefreshToken`
+// will return null (token no longer exists) and the request will be rejected.
 async function refreshAccessToken(guests, openId, { now = nowSeconds() } = {}) {
-  const access = generateToken();
-  const access_expiry = now + ACCESS_TTL_SECONDS;
-  await guests.refreshAccessToken(openId, { access, access_expiry });
-  return { access_token: access, access_expiry };
+  const access         = generateToken();
+  const refresh        = generateToken();
+  const access_expiry  = now + ACCESS_TTL_SECONDS;
+  const refresh_expiry = now + REFRESH_TTL_SECONDS;
+  await guests.setTokens(openId, {
+    access,
+    refresh,
+    access_expiry,
+    refresh_expiry,
+    create_time: now,
+    last_login:  new Date(now * 1000).toISOString(),
+    last_ip:     null, // preserve existing last_ip
+  });
+  return { access_token: access, refresh_token: refresh, access_expiry, refresh_expiry };
 }
 
 // Returns { ok, user, reason }. `reason` is one of:
