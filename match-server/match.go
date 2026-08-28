@@ -335,6 +335,11 @@ func (m *Match) admitFirst(s *session) {
 	s.sendData(packet.CmdInGameChat, message.SendInGameMessages([]string{"Apenas testando umas coisas aqui"}, "System"))
 	s.broadcastZone()      // draw the safe zone at the NEW city now that the player joined
 	m.broadcastZoneIndex() // name that city in the round-intro UI (cmd 457 per-player zone index)
+	// Training: players pick weapons from racks — never dump a starting loadout automatically.
+	if !m.isBR() && !m.isTraining() {
+		s.giveLoadout(true) // CS / Lone Wolf: grant the starting USP + medkits
+		s.sendCSShop()      // and the buy-phase shop
+	}
 	s.startCSMatch()
 }
 
@@ -434,7 +439,8 @@ func (m *Match) admitLater(s *session) {
 	}
 
 	m.bindAll() // everyone re-binds so the cmd 900 PRI routes the new RepID
-	if !m.isBR() {
+	// Training: no automatic loadout; weapons come from the weapon rack (cmd 334).
+	if !m.isBR() && !m.isTraining() {
 		s.giveLoadout(true) // the joiner's starting loadout (USP + medkits + attachments + coins)
 		s.sendCSShop()      // and the shop, so they can buy
 	}

@@ -247,7 +247,8 @@ func nextLoneWolfArena() csArena {
 // same position facing +Z.
 func (a csArena) spawnFor(faction byte) (pos, face message.Vec3) {
 	switch a.City {
-	case "training", "waiting_island":
+	case "training", "waiting_island", "social_island", "snow_training":
+		// Single-point arenas: both factions start at the same position, facing +Z.
 		return a.Fence0, message.Vec3{X: 0, Y: 0, Z: 1}
 	}
 	if faction == 1 {

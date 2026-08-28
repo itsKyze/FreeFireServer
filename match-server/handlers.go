@@ -330,6 +330,30 @@ func (s *session) handleClientPos(p *packet.Packet) {
 			isDead,
 		)
 	}
+
+	// [COORD_DEBUG] — Set env MATCH_DEBUG_POS=1 to emit per-tick structured coordinate logs.
+	// Use these to capture live in-map positions without guessing coordinates.
+	// Format: [COORD_DEBUG] Mode=<name> MapID=<id> GameMode=<id> ent=<hex> pos=(X, Y, Z)
+	if cfg.debugPos {
+		modeName := "UNKNOWN"
+		switch {
+		case s.player.GameMode == 1 || s.player.GameMode == 2:
+			modeName = "BATTLE_ROYALE"
+		case s.player.MapID == 7 || s.player.GameMode == 23:
+			modeName = "TRAINING"
+		case s.player.GameMode == 47:
+			modeName = "SNOW_TRAINING"
+		case s.player.GameMode == 4:
+			modeName = "CONTRA_SQUAD"
+		case s.player.GameMode == 49:
+			modeName = "LONE_WOLF"
+		case s.player.GameMode == 16:
+			modeName = "CLASH_SQUAD"
+		}
+		log.Printf("[COORD_DEBUG] Mode=%s MapID=%d GameMode=%d ent=%#x pos=(%.4f, %.4f, %.4f)",
+			modeName, s.player.MapID, s.player.GameMode, s.entityID,
+			pos.X, pos.Y, pos.Z)
+	}
 }
 
 // handlePlayerQuit handles cmd 191 (RUDP_PLAYER_QUIT_REQ): acknowledge with the quit
