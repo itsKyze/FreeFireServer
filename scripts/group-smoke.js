@@ -67,6 +67,7 @@ const GroupStop = require('../src/tcp/handlers/GroupStop');
 const GroupChange = require('../src/tcp/handlers/GroupChange');
 const GroupJoin = require('../src/tcp/handlers/GroupJoin');
 const GroupLeave = require('../src/tcp/handlers/GroupLeave');
+const GetGroupCode = require('../src/tcp/handlers/GetGroupCode');
 const MatchmakingStart = require('../src/tcp/handlers/MatchmakingStart');
 const GameOpeningInfo = require('../src/tcp/handlers/GameOpeningInfo');
 const RoomCreate = require('../src/tcp/handlers/RoomCreate');
@@ -140,6 +141,13 @@ async function run() {
   });
   await check('auto_group is false for manual team', () => {
     assert.strictEqual(createRes.auto_group, false);
+  });
+  await check('initial group_code is empty (shows TEAM CODE? button)', () => {
+    assert.strictEqual(createRes.group_code, '');
+  });
+  const codeRes = await GetGroupCode.handler({}, ctxFor(P1, gw));
+  await check('GetGroupCode generates valid non-empty code', () => {
+    assert.ok(codeRes && codeRes.group_code && codeRes.group_code.length >= 6);
   });
   await check('GroupInfo protobuf can be cleanly encoded and decoded', () => {
     const T = lookup('tcp.GroupInfo');

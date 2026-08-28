@@ -26,14 +26,9 @@ async function handler(reqObj, ctx) {
     return {};
   }
 
-  // Broadcast a refreshed GROUPINFO to ALL members (including the captain) after a
-  // short delay so the invitee's ACCEPT reply is delivered first. This ensures the
-  // captain's team lobby panel sees the joiner and keeps the START button enabled.
   const group = result.group;
   if (group && ctx.gateway) {
-    setTimeout(() => {
-      groups.broadcastGroupInfo(group, ctx.gateway);
-    }, 200);
+    groups.broadcastGroupInfo(group, ctx.gateway);
   }
 
   return result.info;

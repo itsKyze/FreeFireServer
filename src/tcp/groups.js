@@ -12,12 +12,11 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14).
-// MemberType enum from proto.proto:8102 / client IL2CPP:
+// MemberType enum from COW.proto:5665 / proto.proto:8036 / client IL2CPP:
 //   MemberType_NONE          = 0
-//   MemberType_NORMAL_MEMBER = 1  (shows READY button)
-//   MemberType_VICE_CAPTAIN  = 2  (Vice-Captain / member)
-//   MemberType_CAPTAIN       = 3  (Team Captain: shows CROWN + START button, unlocks mode selection)
-const ROLE_CAPTAIN = 3;
+//   MemberType_NORMAL_MEMBER = 1  (Member: shows READY button)
+//   MemberType_CAPTAIN       = 2  (Captain: shows CROWN + START button, unlocks mode selection)
+const ROLE_CAPTAIN = 2;
 const ROLE_MEMBER = 1;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
@@ -294,7 +293,9 @@ function create(account, reqObj = {}, gateway) {
   leave(account, gateway);
 
   const groupId = nextGroupId();
-  const groupCode = nextGroupCode(groupId);
+  // Do NOT pre-populate group_code on initial group creation. Free Fire client
+  // displays "TEAM CODE?" button when group_code is empty. When the user taps
+  // "TEAM CODE?", GetGroupCode is called to generate and sync the code.
   const group = {
     group_id: groupId,
     host_id: uid,
@@ -308,11 +309,10 @@ function create(account, reqObj = {}, gateway) {
     // lobby" toggle. When true the client renders an auto-formed team: every
     // slot shows READY, there is no captain, the crown is hidden and mode-switch
     // (GameOpeningInfo) is locked. A manual captain-led team (the team-code flow
-    // shown in the reference lobby with INICIAR + team code) MUST be false so the
-    // creator is rendered as captain. Honour an explicit auto-match request if the
-    // client ever sends one; default to a captain team otherwise.
+    // shown in the reference lobby with START + team code) MUST be false so the
+    // creator is rendered as captain.
     auto_group: Boolean(reqObj.auto_group),
-    group_code: groupCode,
+    group_code: '',
     secret_code: reqObj.secret_code || '',
     required_rank: reqObj.required_rank || 0,
     group_tag: reqObj.group_tag || '',
@@ -326,10 +326,9 @@ function create(account, reqObj = {}, gateway) {
 
   groupsMap.set(groupId, group);
   playerGroupMap.set(uid, groupId);
-  groupCodeMap.set(groupCode, groupId);
 
   const info = toGroupInfo(group);
-  logger.info(`[group] CREATE id=${groupId} code=${groupCode} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
+  logger.info(`[group] CREATE id=${groupId} uid=${uid} (Captain role=${ROLE_CAPTAIN}) mode=${group.group_mode} game_mode=${group.game_mode}`);
   return info;
 }
 

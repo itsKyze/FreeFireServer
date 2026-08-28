@@ -362,10 +362,29 @@ async function handleApp(socket, entry, protocol, payload) {
   const resCmd = result.resCmd != null ? result.resCmd : subcmd;
   notifyRaw(entry.account.uid, protocol, resCmd, content, result.ret || 0);
 
-  // DEBUG: log GROUP protocol details to diagnose captain/ownership
-  if (protocol === 5 && result.resObj && result.resObj.members) {
-    const dbgMembers = result.resObj.members.map((m) => `uid=${m.account_id} role=${m.role} ready=${m.ready}`);
-    logger.info(`[tcp][GROUP_DEBUG] uid=${entry.account.uid} REQ subcmd=${subcmd} -> RES cmd=${resCmd} members=[${dbgMembers.join(', ')}]`);
+  // DEBUG: log GROUP protocol details and captain state flow
+  if (protocol === 5) {
+    const groupsMgr = require('./groups');
+    const playerUid = Number(entry.account.uid || entry.account.account_id);
+    const grp = groupsMgr.getGroupForAccount(playerUid);
+    const isCap = grp && Number(grp.host_id) === playerUid;
+    const selfRole = isCap ? groupsMgr.ROLE_CAPTAIN : groupsMgr.ROLE_MEMBER;
+
+    logger.info(
+      `[CAPTAIN_STATE_CLIENT_FLOW] ` +
+      `uid=${playerUid} ` +
+      `packet=GROUP ` +
+      `subcmd=${subcmd} ` +
+      `role=${selfRole} ` +
+      `host_id=${grp ? grp.host_id : 0} ` +
+      `expected_ui=${isCap ? 'CAPTAIN_LOBBY' : 'MEMBER_LOBBY'} ` +
+      `expected_button=${isCap ? 'START' : 'READY'}`
+    );
+
+    if (result.resObj && result.resObj.members) {
+      const dbgMembers = result.resObj.members.map((m) => `uid=${m.account_id} role=${m.role} ready=${m.ready}`);
+      logger.info(`[tcp][GROUP_DEBUG] uid=${entry.account.uid} REQ subcmd=${subcmd} -> RES cmd=${resCmd} members=[${dbgMembers.join(', ')}]`);
+    }
   }
 
   logger.info(`[tcp] uid=${entry.account.uid} -> ${result.resType || 'MessageNotify'} ` +

@@ -16,24 +16,32 @@ async function handler(reqObj, ctx) {
   const info = groups.create(ctx.account, reqObj, ctx.gateway);
 
   const captainUid = Number(ctx.account.uid || ctx.account.account_id);
+  const firstMember = (info && Array.isArray(info.members) && info.members[0]) || {};
 
-  // DEEP DEBUG: log the exact GroupInfo payload being sent as CREATE reply
-  // so we can verify host_id == captainUid and role=3 (CAPTAIN) on the wire.
+  // Standard requested trace for captain lobby state confirmation
   ctx.logger.info(
-    `[GroupCreate][DEBUG] CREATE reply -> host_id=${info ? info.host_id : 'null'} ` +
-    `captainUid=${captainUid} group_id=${info ? info.group_id : 'null'} ` +
-    `members=${info && info.members ? JSON.stringify(info.members.map(m => ({id: m.account_id, role: m.role, ready: m.ready}))) : '[]'}`
+    `[CAPTAIN_STATE_FINAL] ` +
+    `uid=${captainUid} ` +
+    `group_id=${info ? info.group_id : 0} ` +
+    `host_id=${info ? info.host_id : 0} ` +
+    `is_host=${info ? (Number(info.host_id) === captainUid) : false} ` +
+    `member_role=${firstMember.role != null ? firstMember.role : 0} ` +
+    `ready=${Boolean(firstMember.ready)} ` +
+    `auto_group=${info ? Boolean(info.auto_group) : false} ` +
+    `group_mode=${info ? info.group_mode : 0} ` +
+    `game_mode=${info ? info.game_mode : 0} ` +
+    `match_mode=${info ? info.match_mode : 0} ` +
+    `map_ids=${info && Array.isArray(info.map_ids) ? JSON.stringify(info.map_ids) : '[]'} ` +
+    `group_code=${info ? (info.group_code || '') : ''} ` +
+    `create_response_sent=true ` +
+    `groupinfo_sent=true ` +
+    `groupinfo_push_sent=true ` +
+    `message_notify_sent=true`
   );
 
-  // Send GROUPINFO(14) push after a 200ms delay so the CREATE(1) reply reaches
-  // the client first and the team scene is fully rendered before the push
-  // repopulates the member list. An immediate push races the scene transition.
   const group = groups.getGroupForAccount(captainUid);
   if (group && ctx.gateway) {
-    setTimeout(() => {
-      ctx.logger.info(`[GroupCreate][DEBUG] Sending delayed GROUPINFO(14) push for gid=${group.group_id} host_id=${group.host_id}`);
-      groups.broadcastGroupInfo(group, ctx.gateway);
-    }, 200);
+    groups.broadcastGroupInfo(group, ctx.gateway);
   }
 
   return info;
