@@ -22,9 +22,7 @@ async function handler(reqObj, ctx) {
 
   const group = result.group;
   if (group && ctx.gateway) {
-    setTimeout(() => {
-      groups.broadcastGroupInfo(group, ctx.gateway);
-    }, 150);
+    groups.broadcastGroupInfo(group, ctx.gateway);
   }
 
   return result.info;

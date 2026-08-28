@@ -16,6 +16,18 @@ async function handler(reqObj, ctx) {
   }
 
   ctx.logger.info(`[group] GetGroupCode uid=${ctx.account.uid} -> code=${result.code}`);
+
+  // Also broadcast GETGROUPCODE_NTF (32) to group members if applicable
+  if (result.group && ctx.gateway) {
+    groups.broadcastToGroup(
+      result.group,
+      ctx.gateway,
+      EGroup.GETGROUPCODE_NTF,
+      'tcp.GetGroupCodeNtf',
+      { group_code: result.code }
+    );
+  }
+
   return {
     group_code: result.code
   };
@@ -26,6 +38,6 @@ module.exports = {
   subcmd: EGroup.GETGROUPCODE,            // 31
   reqType: 'tcp.GetGroupCodeReq',
   resType: 'tcp.GetGroupCodeNtf',
-  resCmd: EGroup.GETGROUPCODE_NTF,        // 32
+  resCmd: EGroup.GETGROUPCODE,            // 31 (direct RPC reply on requested subcmd)
   handler
 };
