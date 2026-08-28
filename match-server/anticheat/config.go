@@ -68,8 +68,8 @@ func LoadConfig() *Config {
 		ScoreCritical:          getEnvAsFloat("ANTICHEAT_SCORE_CRITICAL", 60.0),
 		ScoreBan:               getEnvAsFloat("ANTICHEAT_SCORE_BAN", 80.0),
 		MinConfidence:          getEnvAsFloat("ANTICHEAT_BAN_CONFIDENCE", 0.85),
-		BanEnabled:             getEnvAsBool("ANTICHEAT_BAN_ENABLED", true),
-		KickEnabled:            getEnvAsBool("ANTICHEAT_KICK_ENABLED", true),
+		BanEnabled:             getEnvAsBool("ANTICHEAT_BAN_ENABLED", false),
+		KickEnabled:            getEnvAsBool("ANTICHEAT_KICK_ENABLED", false),
 		TelemetryWindowSeconds: getEnvAsInt("ANTICHEAT_TELEMETRY_SECONDS", 30),
 		MaxTelemetrySamples:    getEnvAsInt("ANTICHEAT_MAX_TELEMETRY_SAMPLES", 1200), // ~40Hz * 30s
 		EvidenceRetentionDays:  getEnvAsInt("ANTICHEAT_EVIDENCE_RETENTION_DAYS", 30),

@@ -78,6 +78,29 @@ func (r *TeleportRegistry) IsWhitelisted(playerID uint64, to Vec3) (bool, string
 	return matched, matchReason
 }
 
+// HasActiveServerTeleport checks if the player is within an active server-authorized movement/teleport window.
+func (r *TeleportRegistry) HasActiveServerTeleport(playerID uint64) (bool, string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	now := time.Now()
+	list, exists := r.teleports[playerID]
+	if !exists || len(list) == 0 {
+		return false, ""
+	}
+
+	var valid []ServerTeleport
+	activeReason := ""
+	for _, st := range list {
+		if now.Before(st.ExpiresAt) {
+			valid = append(valid, st)
+			activeReason = st.Reason
+		}
+	}
+	r.teleports[playerID] = valid
+	return len(valid) > 0, activeReason
+}
+
 // Clear removes all registered teleports for a player.
 func (r *TeleportRegistry) Clear(playerID uint64) {
 	r.mu.Lock()
@@ -112,8 +135,11 @@ func (d *TeleportDetector) CheckTeleport(playerID uint64, prevPos, currentPos Ve
 	// Calculate velocity
 	velocity := dist / dtSeconds
 
-	// Ignore if whitelisted by server teleport
+	// Ignore if whitelisted by server teleport or during active server movement window
 	if isWhite, _ := d.registry.IsWhitelisted(playerID, currentPos); isWhite {
+		return nil
+	}
+	if hasActive, _ := d.registry.HasActiveServerTeleport(playerID); hasActive {
 		return nil
 	}
 

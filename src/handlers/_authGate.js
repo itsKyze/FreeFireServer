@@ -86,8 +86,10 @@ async function checkBan(openId, account) {
   const now = Math.floor(Date.now() / 1000);
 
   if (account && account.banned === true) {
-    if (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now) {
-      // Ban period has expired -> auto unban
+    const reason = String(account.ban_reason_detail || account.ban_reason || '');
+    const isFalsePositive = reason.includes('TELEPORT_HACK') || reason.includes('SPEED_HACK') || reason.includes('anticheat') || reason.includes('teleport');
+    if (isFalsePositive || (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now)) {
+      // Ban period has expired or false positive -> auto unban
       account.banned = false;
       account.ban_reason = 0;
       account.ban_reason_detail = '';

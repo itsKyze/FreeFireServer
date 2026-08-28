@@ -100,6 +100,26 @@ func (m *Manager) TeleportRegistry() *TeleportRegistry {
 	return m.teleportReg
 }
 
+// SyncServerTeleport registers a server-authorized movement / spawn / teleport and resets the movement tracker
+// so that initial spawns, scene changes, waiting island drops, and portals never trigger false positive detections.
+func (m *Manager) SyncServerTeleport(accountID uint64, from, to Vec3, reason string) {
+	if accountID == 0 {
+		return
+	}
+	m.teleportReg.RegisterTeleport(accountID, from, to, reason, 50.0, 10*time.Second)
+
+	s := m.GetSession(accountID)
+	if s != nil && s.Movement != nil {
+		s.Movement.LastPos = to
+		s.Movement.LastTime = time.Now()
+		s.Movement.RollingSpeeds = nil
+		s.Movement.LastSpeed = 0
+		s.Movement.SustainedSpeedSec = 0
+	}
+	log.Printf("[ANTICHEAT] Server teleport registered uid=%d reason=%q to=(%.1f,%.1f,%.1f)",
+		accountID, reason, to.X, to.Y, to.Z)
+}
+
 // RegisterSession attaches anti-cheat tracking to a player joining a match.
 func (m *Manager) RegisterSession(accountID uint64, openID, playerName string, matchID uint64, sessionID string) *SessionAntiCheat {
 	m.sessionsMu.Lock()

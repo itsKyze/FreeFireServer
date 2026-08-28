@@ -5,6 +5,7 @@ import (
 	"log"
 	"time"
 
+	"libmadoka/match-server/anticheat"
 	"libmadoka/match-server/message"
 	"libmadoka/match-server/packet"
 )
@@ -373,6 +374,9 @@ func (m *Match) setupMatch(s *session) {
 		s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
 		s.playerPos = s.player.SpawnPos
 	}
+	if antiCheat != nil && s.player.AccountID != 0 {
+		antiCheat.SyncServerTeleport(s.player.AccountID, anticheat.Vec3{}, anticheat.Vec3{X: s.player.SpawnPos.X, Y: s.player.SpawnPos.Y, Z: s.player.SpawnPos.Z}, "match_initial_spawn")
+	}
 	m.round = 1
 	m.allocSlot(0) // reserve slot 2 for the filler bot (return discarded; only bumps nextSlot)
 	m.botEntity = 0
@@ -387,6 +391,9 @@ func (m *Match) admitLater(s *session) {
 	m.addPlayer(s)
 	s.player.SpawnPos, s.player.SpawnFace = m.arena.spawnFor(s.faction)
 	s.playerPos = s.player.SpawnPos
+	if antiCheat != nil && s.player.AccountID != 0 {
+		antiCheat.SyncServerTeleport(s.player.AccountID, anticheat.Vec3{}, anticheat.Vec3{X: s.player.SpawnPos.X, Y: s.player.SpawnPos.Y, Z: s.player.SpawnPos.Z}, "admit_later_spawn")
+	}
 	m.hp[s.entityID] = m.settings.maxHP
 	m.life[s.entityID] = lifeAlive
 
@@ -487,6 +494,9 @@ func (m *Match) reconnectTakeover(old, fresh *session) {
 		old.playerPos = message.Vec3{}
 		log.Printf("[mm-br] reconnectTakeover -> plane phase, SpawnPos zeroed for FlightLine boarding ent=%#x", old.entityID)
 	}
+	if antiCheat != nil && old.player.AccountID != 0 {
+		antiCheat.SyncServerTeleport(old.player.AccountID, anticheat.Vec3{}, anticheat.Vec3{X: old.player.SpawnPos.X, Y: old.player.SpawnPos.Y, Z: old.player.SpawnPos.Z}, "reconnect_takeover")
+	}
 
 	// The client just loaded the battle scene and expects the full join handshake again.
 	m.reissueJoin(old)
@@ -538,12 +548,18 @@ func (m *Match) prepareBRSpawn(s *session) {
 		s.player.SpawnPos = pos
 		s.player.SpawnFace = face
 		s.playerPos = pos
+		if antiCheat != nil && s.player.AccountID != 0 {
+			antiCheat.SyncServerTeleport(s.player.AccountID, anticheat.Vec3{}, anticheat.Vec3{X: pos.X, Y: pos.Y, Z: pos.Z}, "br_ground_landing")
+		}
 		log.Printf("[mm-br] prepareBRSpawn -> ground (%.1f,%.1f,%.1f) ent=%#x", pos.X, pos.Y, pos.Z, s.entityID)
 	} else {
 		// Plane phase: report (0,0,0) so the client positions the pawn on the airplane.
 		s.player.SpawnPos = message.Vec3{}
 		s.player.SpawnFace = message.Vec3{}
 		s.playerPos = message.Vec3{}
+		if antiCheat != nil && s.player.AccountID != 0 {
+			antiCheat.SyncServerTeleport(s.player.AccountID, anticheat.Vec3{}, anticheat.Vec3{}, "br_plane_boarding")
+		}
 		log.Printf("[mm-br] prepareBRSpawn -> plane phase (SpawnPos zeroed for FlightLine boarding) ent=%#x", s.entityID)
 	}
 }

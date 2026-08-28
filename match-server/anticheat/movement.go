@@ -111,6 +111,20 @@ func (d *MovementDetector) CheckMovement(playerID uint64, state *MovementState, 
 
 	if isWhite, _ := d.teleportReg.IsWhitelisted(playerID, currentPos); isWhite {
 		state.SustainedSpeedSec = 0
+		state.RollingSpeeds = nil
+		return nil
+	}
+
+	if hasActive, _ := d.teleportReg.HasActiveServerTeleport(playerID); hasActive {
+		state.SustainedSpeedSec = 0
+		state.RollingSpeeds = nil
+		return nil
+	}
+
+	// Long packet arrival pause (e.g. map load, lag spike, or UI freeze)
+	if dt > 1.5 {
+		state.SustainedSpeedSec = 0
+		state.RollingSpeeds = nil
 		return nil
 	}
 

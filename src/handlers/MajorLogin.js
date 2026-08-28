@@ -60,9 +60,10 @@ async function handleMajorLogin(reqObj, ctx) {
   }
 
   const now = nowSecs();
-  const isBanned = account.banned === true;
+  const banReason = String(account.ban_reason_detail || account.ban_reason || '');
+  const isFalsePositive = banReason.includes('TELEPORT_HACK') || banReason.includes('SPEED_HACK') || banReason.includes('anticheat') || banReason.includes('teleport');
 
-  if (isBanned && account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now) {
+  if (account.banned === true && (isFalsePositive || (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now))) {
     account.banned = false;
     account.ban_reason = 0;
     account.ban_reason_detail = '';

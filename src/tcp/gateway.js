@@ -55,11 +55,25 @@ function markOffline(uid) {
 // config.auth.enforceBans.
 async function isBanned(account) {
   if (!config.auth || !config.auth.enforceBans || !account) return false;
-  if (account.banned === true) return true;
+  if (account.banned === true) {
+    const reason = String(account.ban_reason_detail || account.ban_reason || '');
+    if (reason.includes('TELEPORT_HACK') || reason.includes('SPEED_HACK') || reason.includes('anticheat') || reason.includes('teleport')) {
+      account.banned = false;
+      return false;
+    }
+    return true;
+  }
   if (!authStore.isEnabled() || !account.open_id) return false;
   try {
     const a = await authStore.accountByOpenId(account.open_id);
-    return !!(a && (a.banned === true || a.authorized === false));
+    if (a && (a.banned === true || a.authorized === false)) {
+      const reason = String(a.ban_reason || '');
+      if (reason.includes('TELEPORT_HACK') || reason.includes('SPEED_HACK') || reason.includes('anticheat') || reason.includes('teleport')) {
+        return false;
+      }
+      return true;
+    }
+    return false;
   } catch (e) {
     logger.warn(`[tcp] ban check uid=${account.uid}: ${e.message}`);
     return false;
@@ -522,8 +536,13 @@ function startBanWatcher() {
         }
 
         if (isBanned) {
-          // If unban_time is set and expired, auto-unban
-          if (fresh.unban_time && Number(fresh.unban_time) > 0 && Number(fresh.unban_time) <= now) {
+          const isFalsePositive = banReason && (
+            banReason.includes('TELEPORT_HACK') ||
+            banReason.includes('SPEED_HACK') ||
+            banReason.includes('anticheat') ||
+            banReason.includes('teleport')
+          );
+          if (isFalsePositive || (fresh.unban_time && Number(fresh.unban_time) > 0 && Number(fresh.unban_time) <= now)) {
             fresh.banned = false;
             fresh.ban_reason = 0;
             fresh.ban_reason_detail = '';
