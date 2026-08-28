@@ -28,9 +28,7 @@ async function handler(reqObj, ctx) {
   const captainUid = Number(ctx.account.uid || ctx.account.account_id);
   const group = groups.getGroupForAccount(captainUid);
   if (group && ctx.gateway) {
-    setTimeout(() => {
-      groups.broadcastGroupInfo(group, ctx.gateway);
-    }, 150);
+    groups.broadcastGroupInfo(group, ctx.gateway);
   }
 
   return info;
