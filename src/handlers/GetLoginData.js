@@ -110,9 +110,8 @@ async function handleGetLoginData(reqObj, ctx) {
     ],
     ip_region: "https://brnetwork.ggblueshark.com/",
     ranking_peak_threshold: 0,
-    last_login_at: account.token_created_at || 0,
-    is_anti_addiction_open: process.env.ANTI_ADDICTION_OPEN === 'true' || (config.antiAddiction && config.antiAddiction.enabled) || false,
-    age_state: account.age_state || 2,
+    is_anti_addiction_open: false,
+    age_state: 3, // AgeState_ADULT (3) — disables maximum gaming hours limit completely
     ab_test_choices: { choices: [] },
     mem_value: '',
     register_variant: 0,
