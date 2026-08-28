@@ -147,8 +147,8 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     return res.status(200).json({ success: true, message: 'Cookies accepted' });
   });
 
-  // 3. User Registration: /api/register
-  app.post('/api/register', rateLimit, asyncHandler(async (req, res) => {
+  // 3. User Registration: /api/register & /api/auth/register
+  const handleRegister = asyncHandler(async (req, res) => {
     const sessionId = req.get('X-Session-ID') || (req.body && req.body.session_id);
     const session = sessionId ? sessions.get(sessionId) : null;
     const sessionKey = session ? session.key : null;
@@ -161,6 +161,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     const password = payload.password || '';
     const email = (payload.email || payload.username || '').trim().toLowerCase();
     const key = (payload.key || '').trim();
+    const otp = (payload.otp || '').trim();
 
     if (!username || username.length < 3) {
       const errResp = { success: false, message: 'Invalid username (minimum 3 characters).' };
@@ -181,6 +182,28 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     if (!key) {
       const errResp = { success: false, message: 'An access key is required.' };
       return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+    }
+
+    // Verify OTP if OTP verification was triggered for this email
+    if (otp || emailOtps.has(email)) {
+      const entry = emailOtps.get(email);
+      if (!entry || Date.now() > entry.expiresAt) {
+        emailOtps.delete(email);
+        const errResp = { success: false, message: 'Verification code has expired. Please request a new code.' };
+        return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+      }
+      if (entry.code !== otp) {
+        entry.attempts = (entry.attempts || 0) + 1;
+        if (entry.attempts >= 5) {
+          emailOtps.delete(email);
+          const errResp = { success: false, message: 'Too many incorrect attempts. Please request a new code.' };
+          return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+        }
+        const errResp = { success: false, message: 'Invalid verification code.' };
+        return res.status(400).json(sessionKey ? encryptResponse(errResp, sessionKey) : errResp);
+      }
+      // OTP valid -> consume it so it cannot be reused
+      emailOtps.delete(email);
     }
 
     // Check if username is already taken.
@@ -224,49 +247,49 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
         const uid = await nextUid(guests);
         const openId = 'user-' + crypto.createHash('sha256').update(email).digest('hex').slice(0, 16);
 
-      const guestDoc = {
-        open_id: openId,
-        uid,
-        dc_id: 'reg-' + uid,
-        dc_handle: username,
-        dc_email: email,
-        password_hash: passwordHash,
-        renovation: false,
-        access_token: null,
-        refresh_token: null,
-        access_expiry: null,
-        refresh_expiry: null,
-        create_time: null,
-        last_login: null,
-        last_ip: req.ip,
-        registered_at: nowIso,
-        registered_ip: req.ip,
-        renovated_at: null,
-        renovated_ip: null,
-        platform: 3,
-      };
+        const guestDoc = {
+          open_id: openId,
+          uid,
+          dc_id: 'reg-' + uid,
+          dc_handle: username,
+          dc_email: email,
+          password_hash: passwordHash,
+          renovation: false,
+          access_token: null,
+          refresh_token: null,
+          access_expiry: null,
+          refresh_expiry: null,
+          create_time: null,
+          last_login: null,
+          last_ip: req.ip,
+          registered_at: nowIso,
+          registered_ip: req.ip,
+          renovated_at: null,
+          renovated_ip: null,
+          platform: 3,
+        };
 
-      const accountDoc = {
-        open_id: openId,
-        uid,
-        nickname: username,
-        banned: false,
-        ban_reason: null,
-        authorized: true,
-        under_analysis: false,
-        created_at: nowIso,
-      };
+        const accountDoc = {
+          open_id: openId,
+          uid,
+          nickname: username,
+          banned: false,
+          ban_reason: null,
+          authorized: true,
+          under_analysis: false,
+          created_at: nowIso,
+        };
 
-      // Consume the single-use key. If it is missing or already used, abort.
-      const consumed = await keys.consume(key, openId);
-      if (!consumed) {
-        invalidKey = true;
-        return null;
-      }
+        // Consume the single-use key. If it is missing or already used, abort.
+        const consumed = await keys.consume(key, openId);
+        if (!consumed) {
+          invalidKey = true;
+          return null;
+        }
 
-      await guests.insertUser(guestDoc);
-      await accounts.insertAccount(accountDoc);
-      return { uid, openId };
+        await guests.insertUser(guestDoc);
+        await accounts.insertAccount(accountDoc);
+        return { uid, openId };
       });
     } catch (err) {
       // Log the full error so we can diagnose the "Registration error".
@@ -312,7 +335,10 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(200).json(encryptResponse(successResp, sessionKey));
     }
     return res.status(200).json(successResp);
-  }));
+  });
+
+  app.post('/api/register', rateLimit, handleRegister);
+  app.post('/api/auth/register', rateLimit, handleRegister);
 
   // 4. Renew Key: /api/account/renew
   app.post('/api/account/renew', rateLimit, asyncHandler(async (req, res) => {
