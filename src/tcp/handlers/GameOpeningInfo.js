@@ -22,7 +22,8 @@
 
 const { EProtocol, EMatchmaking } = require("../protocol");
 const config = require("../../../config/default");
-const CDN = (config.domains && config.domains.cdn) || "https://cdn.11-eleven.xyz";
+const CDN =
+  (config.domains && config.domains.cdn) || "https://cdn.11-eleven.xyz";
 
 // Currently open game modes matching client configs in protocol/gamemode_and_map_config.txt
 // NOTE: the client only renders a mode card when (map_id, game_mode) exists in its own
@@ -43,7 +44,7 @@ const OPEN_MODES = [
     sort_id: 1,
     start_time: "00:00",
     end_time: "23:59",
-    is_new: false,
+    is_new: true,
     is_live_open: true,
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2035-12-31 23:59:59",
@@ -65,7 +66,7 @@ const OPEN_MODES = [
     sort_id: 2,
     start_time: "00:00",
     end_time: "23:59",
-    is_new: false,
+    is_new: true,
     is_live_open: true,
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2035-12-31 23:59:59",
@@ -88,7 +89,7 @@ const OPEN_MODES = [
     sort_id: 3,
     start_time: "00:00",
     end_time: "23:59",
-    is_new: false,
+    is_new: true,
     is_live_open: true,
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2035-12-31 23:59:59",
@@ -110,7 +111,7 @@ const OPEN_MODES = [
     sort_id: 4,
     start_time: "00:00",
     end_time: "23:59",
-    is_new: false,
+    is_new: true,
     is_live_open: true,
     config_start_time: "2020-01-01 00:00:00",
     config_end_time: "2035-12-31 23:59:59",
@@ -127,7 +128,7 @@ const OPEN_MODES = [
 
 // Mode level limits list — level 1 unlocks every mode (and its bottom-bar button) for all players
 const ALL_MODE_LEVEL_LIMITS = [
-  { map_id: 1, game_mode: 1, level: 1 },  // BR Ranked
+  { map_id: 1, game_mode: 1, level: 1 }, // BR Ranked
   { map_id: 1, game_mode: 15, level: 1 }, // CS Ranked
   { map_id: 19, game_mode: 49, level: 1 }, // Lone Wolf (FightClub)
   { map_id: 7, game_mode: 23, level: 1 }, // Training Grounds

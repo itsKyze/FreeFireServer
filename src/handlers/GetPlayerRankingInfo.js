@@ -5,16 +5,18 @@
  * reference: @4250 / build_player_ranking_info_protobuf @4196.
  */
 
-'use strict';
+"use strict";
 
-const { requireAccount } = require('./_shared');
+const { requireAccount } = require("./_shared");
 
 function handleGetPlayerRankingInfo(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
   const rank = account.rank || 1;
   const points = account.ranking_points || 0;
-  ctx.logger.info(`[ported_1] GetPlayerRankingInfo uid=${account.uid} rank=${rank} points=${points}`);
+  ctx.logger.info(
+    `[ported_1] GetPlayerRankingInfo uid=${account.uid} rank=${rank} points=${points}`,
+  );
   return {
     account_id: account.uid,
     season_id: 24,
@@ -24,7 +26,7 @@ function handleGetPlayerRankingInfo(reqObj, ctx) {
     show_rank: true,
     match_token_num: account.match_token_num || 100,
     ranking_bot_points: 0,
-    peak_rank_pos: account.peak_rank_pos || 1
+    peak_rank_pos: account.peak_rank_pos || 1,
     // NOTE: last_season_info intentionally OMITTED. Advertising a prior season
     // makes the 1.70 client pop the "past season ranking" dialog,
     // whose tier/particle animation then spawns particles unbounded and crashes
@@ -33,8 +35,8 @@ function handleGetPlayerRankingInfo(reqObj, ctx) {
 }
 
 module.exports = {
-  endpoint: 'GetPlayerRankingInfo',
-  reqType: 'CSPlayerRankingInfoReq',
-  resType: 'CSPlayerRankingInfoRes',
-  handler: handleGetPlayerRankingInfo
+  endpoint: "GetPlayerRankingInfo",
+  reqType: "CSPlayerRankingInfoReq",
+  resType: "CSPlayerRankingInfoRes",
+  handler: handleGetPlayerRankingInfo,
 };
