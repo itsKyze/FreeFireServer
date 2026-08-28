@@ -28,7 +28,7 @@ function handler(reqObj, ctx) {
   const captainUid = Number(ctx.account.uid || ctx.account.account_id);
   const group = groups.getGroupForAccount(captainUid);
 
-  if (group && Array.isArray(group.members) && group.members.length > 1) {
+  if (group) {
     // Owner/leader verification: only the team CAPTAIN (host_id) may launch
     // matchmaking for the whole team — a member pressing START must not drag
     // everyone into the queue (members use READY). Same gate as GroupStart.
@@ -39,31 +39,49 @@ function handler(reqObj, ctx) {
       ctx.ret = EGroupErr.NOTGROUPCAPTAIN || 37;
       return {};
     }
-    // Player is the captain of a multi-member group — enqueue ALL members
-    // together so the whole team enters the same match.
-    for (const m of group.members) {
-      m.ready = true;
-      matchmaker.enqueue(m.account, ctx.gateway, mode);
+
+    const groupMode = {
+      map_id: (Array.isArray(group.map_ids) && group.map_ids[0]) || mode.map_id,
+      game_mode: group.game_mode != null ? group.game_mode : mode.game_mode,
+      group_mode: group.group_mode != null ? group.group_mode : 3,
+      match_mode: group.match_mode != null ? group.match_mode : mode.match_mode,
+      difficulty: group.difficulty != null ? group.difficulty : mode.difficulty
+    };
+
+    // Enqueue ALL members together so the whole team enters the same match
+    if (Array.isArray(group.members)) {
+      for (const m of group.members) {
+        m.ready = true;
+        matchmaker.enqueue(m.account, ctx.gateway, groupMode);
+      }
     }
     ctx.logger.info(
-      `[tcp] MatchmakingStart (group) captain=${captainUid} members=${group.members.length} game_mode=${mode.game_mode} map=${mode.map_id} match_mode=${mode.match_mode} -> START_NTF`
+      `[tcp] MatchmakingStart (group) captain=${captainUid} members=${group.members ? group.members.length : 1} game_mode=${groupMode.game_mode} map=${groupMode.map_id} match_mode=${groupMode.match_mode} -> START_NTF`
     );
+
+    return {
+      map_ids: (Array.isArray(group.map_ids) && group.map_ids.length) ? group.map_ids : [groupMode.map_id],
+      game_mode: groupMode.game_mode,
+      difficulty: groupMode.difficulty,
+      match_mode: groupMode.match_mode,
+      avg_wait_time_sec: 15
+    };
   } else {
-    // Solo or single-member group — enqueue only the requesting player.
+    // Solo — enqueue only the requesting player.
     matchmaker.enqueue(ctx.account, ctx.gateway, mode);
     ctx.logger.info(
       `[tcp] MatchmakingStart uid=${ctx.account.uid} game_mode=${mode.game_mode} map=${mode.map_id} ` +
       `match_mode=${mode.match_mode} -> START_NTF`
     );
-  }
 
-  return {
-    map_ids: (Array.isArray(reqObj.map_ids) && reqObj.map_ids.length) ? reqObj.map_ids : [mode.map_id],
-    game_mode: mode.game_mode,
-    difficulty: mode.difficulty,
-    match_mode: mode.match_mode,
-    avg_wait_time_sec: 15
-  };
+    return {
+      map_ids: (Array.isArray(reqObj.map_ids) && reqObj.map_ids.length) ? reqObj.map_ids : [mode.map_id],
+      game_mode: mode.game_mode,
+      difficulty: mode.difficulty,
+      match_mode: mode.match_mode,
+      avg_wait_time_sec: 15
+    };
+  }
 }
 
 module.exports = {

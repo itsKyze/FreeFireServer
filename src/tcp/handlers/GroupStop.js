@@ -16,24 +16,35 @@ async function handler(reqObj, ctx) {
   const stoperInfo = groups.buildGroupMemberInfo(ctx.account, groups.ROLE_CAPTAIN, false);
 
   if (group && Array.isArray(group.members)) {
+    if (Number(group.host_id) !== uid) {
+      ctx.logger.warn(`[group] STOP rejected: uid=${uid} is not captain of group=${group.group_id}`);
+      ctx.ret = EGroupErr.NOTGROUPCAPTAIN || 37;
+      return {};
+    }
     for (const m of group.members) {
+      m.ready = false;
       const memberUid = Number(m.account.uid || m.account.account_id);
       matchmaker.cancel(memberUid);
     }
+    const updatedGroupInfo = groups.toGroupInfo(group);
     groups.broadcastToGroup(group, ctx.gateway, EGroup.STOP_NTF, 'tcp.GroupStopNtf', {
       stoper_info: stoperInfo,
-      group_info: groupInfo
+      group_info: updatedGroupInfo
     });
+    groups.broadcastGroupInfo(group, ctx.gateway);
+    ctx.logger.info(`[group] STOP matchmaking for group=${group.group_id} by captain=${uid}`);
+    return {
+      stoper_info: stoperInfo,
+      group_info: updatedGroupInfo
+    };
   } else {
     matchmaker.cancel(uid);
+    ctx.logger.info(`[group] STOP matchmaking solo uid=${uid}`);
+    return {
+      stoper_info: stoperInfo,
+      group_info: groupInfo
+    };
   }
-
-  ctx.logger.info(`[group] STOP matchmaking by uid=${uid}`);
-
-  return {
-    stoper_info: stoperInfo,
-    group_info: groupInfo
-  };
 }
 
 module.exports = {
