@@ -15,20 +15,25 @@ async function handler(reqObj, ctx) {
   ctx.logger.info(`[GroupCreate] reqObj = ${JSON.stringify(reqObj)}`);
   const info = groups.create(ctx.account, reqObj, ctx.gateway);
 
-  // REGRESSION FIX: create() is the ONLY group mutation that did NOT push a
-  // follow-up GROUPINFO (14) notify (join/change/kick/invite all do). The client
-  // populates the authoritative team-lobby state — captain crown, START/INICIAR
-  // button and the mode-select (GameOpeningInfo) unlock — from the GROUPINFO (14)
-  // PUSH, treating the CREATE (1) reply only as the Solo->Team scene trigger.
-  // Without the push the creator renders as a plain member (READY button, no
-  // crown), which is exactly the reported bug. Mirror GroupInvite.js: delay
-  // ~150ms so the CREATE reply lands and the team panel is constructed before
-  // the notify repopulates it (an immediate push can race the scene transition
-  // and be dropped).
   const captainUid = Number(ctx.account.uid || ctx.account.account_id);
+
+  // DEEP DEBUG: log the exact GroupInfo payload being sent as CREATE reply
+  // so we can verify host_id == captainUid and role=3 (CAPTAIN) on the wire.
+  ctx.logger.info(
+    `[GroupCreate][DEBUG] CREATE reply -> host_id=${info ? info.host_id : 'null'} ` +
+    `captainUid=${captainUid} group_id=${info ? info.group_id : 'null'} ` +
+    `members=${info && info.members ? JSON.stringify(info.members.map(m => ({id: m.account_id, role: m.role, ready: m.ready}))) : '[]'}`
+  );
+
+  // Send GROUPINFO(14) push after a 200ms delay so the CREATE(1) reply reaches
+  // the client first and the team scene is fully rendered before the push
+  // repopulates the member list. An immediate push races the scene transition.
   const group = groups.getGroupForAccount(captainUid);
   if (group && ctx.gateway) {
-    groups.broadcastGroupInfo(group, ctx.gateway);
+    setTimeout(() => {
+      ctx.logger.info(`[GroupCreate][DEBUG] Sending delayed GROUPINFO(14) push for gid=${group.group_id} host_id=${group.host_id}`);
+      groups.broadcastGroupInfo(group, ctx.gateway);
+    }, 200);
   }
 
   return info;
