@@ -11,163 +11,195 @@ import (
 // ESkillSyncStatus constants from Free Fire protocol (enum IAJPAFDOPII)
 const (
 	SkillSyncStartCasting   uint32 = 0
-	SkillSyncStartEffecting uint32 = 1 // Skill active: plays aura effect + starts cooldown
-	SkillSyncStopEffecting  uint32 = 2 // Skill ended
+	SkillSyncStartEffecting uint32 = 1 // Skill active: plays aura effect + starts client visual timer
+	SkillSyncStopEffecting  uint32 = 2 // Skill ended: switches UI icon from ACTIVE to COOLDOWN
 	SkillSyncBanActiveSkill uint32 = 3 // Disabled
-	SkillSyncRefreshCD      uint32 = 4 // Cooldown reset
+	SkillSyncRefreshCD      uint32 = 4 // Cooldown reset: switches UI icon from COOLDOWN to READY
 )
 
-// skillDef defines the server-side behaviour of each active skill.
+// SkillState defines the canonical state machine of an active skill.
+type SkillState uint8
+
+const (
+	SkillStateReady    SkillState = 0 // Usable, normal icon, button enabled
+	SkillStateCasting  SkillState = 1 // Pressed, cast animation
+	SkillStateActive   SkillState = 2 // Active aura, effect applying
+	SkillStateCooldown SkillState = 3 // Effect ended, radial cooldown running
+)
+
+func (st SkillState) String() string {
+	switch st {
+	case SkillStateReady:
+		return "READY"
+	case SkillStateCasting:
+		return "CASTING"
+	case SkillStateActive:
+		return "ACTIVE"
+	case SkillStateCooldown:
+		return "COOLDOWN"
+	default:
+		return "UNKNOWN"
+	}
+}
+
+// SkillRejectReason defines why a skill request was declined.
+type SkillRejectReason string
+
+const (
+	RejectNone           SkillRejectReason = ""
+	RejectNotEquipped    SkillRejectReason = "NOT_EQUIPPED"
+	RejectNotActiveSkill SkillRejectReason = "NOT_ACTIVE_SKILL"
+	RejectOnCooldown     SkillRejectReason = "ON_COOLDOWN"
+	RejectAlreadyActive  SkillRejectReason = "ALREADY_ACTIVE"
+	RejectPlayerDead     SkillRejectReason = "PLAYER_DEAD"
+	RejectNoMatch        SkillRejectReason = "NO_MATCH"
+	RejectInvalidPacket  SkillRejectReason = "INVALID_PACKET"
+	RejectDuplicate      SkillRejectReason = "DUPLICATE_REQUEST"
+	RejectUnknownSkill   SkillRejectReason = "UNKNOWN_SKILL"
+)
+
+// ActiveSkillState holds the full authoritative state of a player's active skill.
+type ActiveSkillState struct {
+	SkillID         uint32
+	SlotID          int32
+	State           SkillState
+	ActivatedAt     time.Time
+	EffectEndsAt    time.Time
+	CooldownEndsAt  time.Time
+	DurationMs      int
+	CooldownMs      int
+	HealFlat        int
+	HealPerSec      int
+	SpeedBoost      bool
+	LastHealTick    time.Time
+	LastSequence    uint16
+	Version         uint64
+	OriginalPayload []byte
+}
+
+// SkillActivationResult represents the outcome of an activation request.
+type SkillActivationResult struct {
+	Accepted bool
+	Reason   SkillRejectReason
+	State    SkillState
+	SkillID  uint32
+}
+
+// skillDef defines the authoritative properties of a character skill.
 type skillDef struct {
-	durationMs int // how long the effect lasts (ms); 0 = instant / no end event
-	cooldownMs int // cooldown before the skill can be reused (ms)
-	healFlat   int // immediate HP gain on use
-	healPerSec int // HP/sec healed during duration
+	name       string
+	active     bool // true = active skill (usable via button), false = passive skill
+	durationMs int  // how long effect lasts (ms); 0 = instant
+	cooldownMs int  // cooldown AFTER effect ends (ms)
+	healFlat   int  // immediate HP gain on use
+	healPerSec int  // HP/sec healed during duration
 	speedBoost bool
 }
 
 // skillDB maps Free Fire skillID → skillDef.
-// Supports both primary canonical IDs (from GetSkills.js) and legacy/variant IDs.
-// Values sourced from WeaponTable CSV + character dump files.
+// Canonical database covering active and passive character skills.
 var skillDB = map[uint32]skillDef{
+	// ── ACTIVE SKILLS ───────────────────────────────────────────────────────────
+
 	// Alok — Drop the Beat (heals 5 HP/s for 5 s, 15 s CD, 15% speed boost)
-	2006: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
-	4706: {durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
+	2006: {name: "Alok (Drop the Beat)", active: true, durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
+	4706: {name: "Alok Awakened", active: true, durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
 
-	// Chrono — Time Turner (force field barrier, 8 s max-level, 40 s CD max-level)
-	// Dump: durationMs=8000 @ lv6, cooldownMs=40000 @ lv6; lv1=6000/45000
-	3006: {durationMs: 8000, cooldownMs: 40000},
-	3406: {durationMs: 8000, cooldownMs: 40000},
-	3456: {durationMs: 8000, cooldownMs: 40000},
+	// Chrono — Time Turner (force field barrier, 8 s duration, 40 s CD)
+	3006: {name: "Chrono (Time Turner)", active: true, durationMs: 8000, cooldownMs: 40000},
+	3406: {name: "Chrono Variant", active: true, durationMs: 8000, cooldownMs: 40000},
+	3456: {name: "Chrono Max", active: true, durationMs: 8000, cooldownMs: 40000},
 
-	// Skyler — Riptide Rhythm (sonic wave, heals 25 HP @ lv6, 40 s CD)
-	3206: {durationMs: 2000, cooldownMs: 40000, healFlat: 25},
-	2206: {durationMs: 2000, cooldownMs: 40000, healFlat: 25},
+	// Skyler — Riptide Rhythm (sonic wave, heals 25 HP, 40 s CD)
+	3206: {name: "Skyler (Riptide Rhythm)", active: true, durationMs: 2000, cooldownMs: 40000, healFlat: 25},
+	2206: {name: "Skyler Variant", active: true, durationMs: 2000, cooldownMs: 40000, healFlat: 25},
 
 	// Steffie — Painted Refuge (graffiti area, 5 s, 30 s CD, heals 15 HP)
-	2306: {durationMs: 5000, cooldownMs: 30000, healFlat: 15},
-	8006: {durationMs: 5000, cooldownMs: 30000, healFlat: 15},
+	2306: {name: "Steffie (Painted Refuge)", active: true, durationMs: 5000, cooldownMs: 30000, healFlat: 15},
+	8006: {name: "Steffie Variant", active: true, durationMs: 5000, cooldownMs: 30000, healFlat: 15},
 
 	// Xayne — Xtreme Encounter (instant burst 80 HP, 60 s CD)
-	3306:  {durationMs: 5000, cooldownMs: 60000, healFlat: 80},
-	12006: {durationMs: 5000, cooldownMs: 60000, healFlat: 80},
+	3306:  {name: "Xayne (Xtreme Encounter)", active: true, durationMs: 5000, cooldownMs: 60000, healFlat: 80},
+	12006: {name: "Xayne Variant", active: true, durationMs: 5000, cooldownMs: 60000, healFlat: 80},
 
 	// Dimitri — Healing Heartbeat (heals 3 HP/s for 6 s, 60 s CD)
-	3606:  {durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
-	13006: {durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
+	3606:  {name: "Dimitri (Healing Heartbeat)", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
+	13006: {name: "Dimitri Variant", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
 
 	// Kenta — Swordsman's Wrath (frontal barrier shield, 4 s, 45 s CD)
-	4106:  {durationMs: 4000, cooldownMs: 45000},
-	15006: {durationMs: 4000, cooldownMs: 45000},
+	4106:  {name: "Kenta (Swordsman's Wrath)", active: true, durationMs: 4000, cooldownMs: 45000},
+	15006: {name: "Kenta Variant", active: true, durationMs: 4000, cooldownMs: 45000},
 
 	// Tatsuya — Rebel Rush (rapid sprint dash, 1 s, 15 s CD)
-	4306:  {durationMs: 1000, cooldownMs: 15000, speedBoost: true},
-	18006: {durationMs: 1000, cooldownMs: 15000, speedBoost: true},
+	4306:  {name: "Tatsuya (Rebel Rush)", active: true, durationMs: 1000, cooldownMs: 15000, speedBoost: true},
+	18006: {name: "Tatsuya Variant", active: true, durationMs: 1000, cooldownMs: 15000, speedBoost: true},
 
 	// Santino — Shape Splitter (spawn mannequin, 8 s, 60 s CD)
-	4506:  {durationMs: 8000, cooldownMs: 60000},
-	19006: {durationMs: 8000, cooldownMs: 60000},
+	4506:  {name: "Santino (Shape Splitter)", active: true, durationMs: 8000, cooldownMs: 60000},
+	19006: {name: "Santino Variant", active: true, durationMs: 8000, cooldownMs: 60000},
 
 	// Orion — Crimson Crush (crimson shield, 3 s, 15 s CD, 10 HP/s)
-	4906:  {durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
-	21006: {durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
+	4606:  {name: "Orion (Crimson Crush)", active: true, durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
+	21006: {name: "Orion Variant Legacy", active: true, durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
 
 	// Iris — Wall Brawl (track and penetrate gloo walls, 10 s, 45 s CD)
-	4806:  {durationMs: 10000, cooldownMs: 45000},
-	17006: {durationMs: 10000, cooldownMs: 45000},
+	4806:  {name: "Iris (Wall Brawl)", active: true, durationMs: 10000, cooldownMs: 45000},
+	17006: {name: "Iris Variant", active: true, durationMs: 10000, cooldownMs: 45000},
 
 	// A124 — Thrill of Battle (instant EP→HP conversion ~50 HP, 10 s CD)
-	1906: {durationMs: 0, cooldownMs: 10000, healFlat: 50},
-	1406: {durationMs: 0, cooldownMs: 10000, healFlat: 50},
+	1906: {name: "A124 (Thrill of Battle)", active: true, durationMs: 0, cooldownMs: 10000, healFlat: 50},
+	1406: {name: "A124 Variant", active: true, durationMs: 0, cooldownMs: 10000, healFlat: 50},
 
-	// Kapella — Healing Song (instant 30 HP, 30 s CD)
-	2506: {durationMs: 0, cooldownMs: 30000, healFlat: 30},
-	5006: {durationMs: 0, cooldownMs: 30000, healFlat: 30},
+	// Wukong — Camouflage (bush disguise, 15 s, 120 s CD)
+	606: {name: "Wukong (Camouflage)", active: true, durationMs: 15000, cooldownMs: 120000},
 
-	// Thiva — Vital Vibes (5 HP/s for 5 s, 30 s CD)
-	3506:  {durationMs: 5000, cooldownMs: 30000, healPerSec: 5},
-	16006: {durationMs: 5000, cooldownMs: 30000, healPerSec: 5},
+	// K (Captain Booyah) — Master of All (heals 4 HP/s for 6 s, 60 s CD)
+	3706:  {name: "K (Captain Booyah)", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
+	14006: {name: "K Variant", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
 
-	// Wukong — Camouflage (bush disguise, 15 s, 120 s CD; resets on kill)
-	606: {durationMs: 15000, cooldownMs: 120000},
+	// Clu — Tracing Steps (reveals non-prone enemies, 5 s, 50 s CD)
+	2706: {name: "Clu (Tracing Steps)", active: true, durationMs: 5000, cooldownMs: 50000},
+	9006: {name: "Clu Variant", active: true, durationMs: 5000, cooldownMs: 50000},
 
-	// Kelly — Dash (5 s speed boost, 20 s CD)
-	406:  {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
-	2806: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
-	1006: {durationMs: 5000, cooldownMs: 20000, speedBoost: true},
+	// Ignis — Flame Mirage (screen fire wall, 8 s, 60 s CD)
+	5006: {name: "Ignis (Flame Mirage)", active: true, durationMs: 8000, cooldownMs: 60000},
 
-	// ── ADDITIONAL CHARACTERS (from dump_split / character CSV) ─────────────
+	// ── PASSIVE SKILLS (active = false) ─────────────────────────────────────────
 
-	// K (Captain Booyah) — Psychology Mode: restores EP at 2 EP/s passively;
-	// Active (Psychology): converts EP→HP: heals 4 HP/s for 6 s, 60 s CD.
-	// IDs: primary 3706, legacy 14006.
-	3706:  {durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
-	14006: {durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
-
-	// Shirou — Damage Delivered: marks attacker on receiving damage (5 s), first shot
-	// back ignores armour. Active: 35 HP instant gain on trigger, 35 s CD.
-	4006:  {durationMs: 5000, cooldownMs: 35000, healFlat: 35},
-	11006: {durationMs: 5000, cooldownMs: 35000, healFlat: 35},
-
-	// Leon — Crazy Slick: after surviving a firefight heals 20 HP, 10 s CD.
-	3806: {durationMs: 0, cooldownMs: 10000, healFlat: 20},
-	10006: {durationMs: 0, cooldownMs: 10000, healFlat: 20},
-
-	// Olivia — Healing Touch: revived allies get +6 HP bonus; active: 30 HP self-heal, 45 s CD.
-	1106: {durationMs: 0, cooldownMs: 45000, healFlat: 30},
-	906:  {durationMs: 0, cooldownMs: 45000, healFlat: 30},
-
-	// Miguel — Crazy Slick: gains 45 EP on kill; active: instant 45 EP (mapped→HP), 25 s CD.
-	1506: {durationMs: 0, cooldownMs: 25000, healFlat: 45},
-
-	// Andrew (Bloodline) — Armor Specialist: reduces armour degradation passively;
-	// Active: 3 HP/s for 3 s, 20 s CD.
-	306:  {durationMs: 3000, cooldownMs: 20000, healPerSec: 3},
-	1306: {durationMs: 3000, cooldownMs: 20000, healPerSec: 3},
-
-	// Jai — Raging Reload: instantly reloads 25% mag on knock/kill (passive trigger).
-	// No meaningful active; server grants 25 HP as the knock bonus.
-	2106: {durationMs: 0, cooldownMs: 0, healFlat: 25},
-
-	// Clu — Tracing Steps: reveals non-prone enemies in 50 m, 5 s duration, 50 s CD.
-	2706: {durationMs: 5000, cooldownMs: 50000},
-	9006: {durationMs: 5000, cooldownMs: 50000},
-
-	// Maxim — Gluttony: faster med consumption (passive); active: 5 HP/s for 3 s, 25 s CD.
-	506: {durationMs: 3000, cooldownMs: 25000, healPerSec: 5},
-
-	// Nairi — Ice Iron: strengthens gloo walls (passive); active: 30 HP instant, 45 s CD.
-	3906:  {durationMs: 0, cooldownMs: 45000, healFlat: 30},
-	20006: {durationMs: 0, cooldownMs: 45000, healFlat: 30},
-
-	// Maro — Falcon Fervor: damage scales with distance (passive);
-	// active: 3 s speed boost, 20 s CD.
-	4206: {durationMs: 3000, cooldownMs: 20000, speedBoost: true},
-
-	// Alvaro — Art of Demolition: grenade AOE +6% (passive);
-	// active: 2 s frag-boost window, 45 s CD.
-	4406: {durationMs: 2000, cooldownMs: 45000},
-
-	// Wolfrahh — Limelight: limb damage reduced with audience (passive);
-	// active: 3 HP/s for 4 s, 25 s CD.
-	3106: {durationMs: 4000, cooldownMs: 25000, healPerSec: 3},
-
-	// Nikita — Firearms Expert: reloads SMGs 4% faster per level (passive only).
-	// Active mapped as a short 2 s speed burst with 30 s CD.
-	706: {durationMs: 2000, cooldownMs: 30000, speedBoost: true},
-
-	// Moco — Hacker's Eye: tags enemies hit for 5 s so teammates see them (passive).
-	// Active: 5 s scan window, 45 s CD (no direct HP change).
-	1206: {durationMs: 5000, cooldownMs: 45000},
-	2606: {durationMs: 5000, cooldownMs: 45000},
-
-	// Over — Centrifugal: picks up ammo faster (passive); active: 15 HP/s for 3 s, 60 s CD.
-	4606:  {durationMs: 3000, cooldownMs: 60000, healPerSec: 15},
-	22006: {durationMs: 3000, cooldownMs: 60000, healPerSec: 15},
+	106:  {name: "Olivia (Healing Touch)", active: false},
+	206:  {name: "Andrew (Armor Specialist)", active: false},
+	306:  {name: "Ford (Iron Will)", active: false},
+	406:  {name: "Kelly (Dash)", active: false},
+	506:  {name: "Nikita (Firearms Expert)", active: false},
+	706:  {name: "Misha (Afterburner)", active: false},
+	806:  {name: "Maxim (Gluttony)", active: false},
+	906:  {name: "Kla (Muay Thai)", active: false},
+	1006: {name: "Paloma (Arms-dealing)", active: false},
+	1106: {name: "Miguel (Crazy Slayer)", active: false},
+	1206: {name: "Caroline (Agility)", active: false},
+	1306: {name: "Antonio (Gangster's Spirit)", active: false},
+	1506: {name: "Hayato (Bushido)", active: false},
+	1606: {name: "Laura (Sharp Shooter)", active: false},
+	1806: {name: "Rafael (Dead Silent)", active: false},
+	2106: {name: "Notora (Racer's Blessing)", active: false},
+	2406: {name: "Jota (Sustained Raids)", active: false},
+	2506: {name: "Kapella (Healing Song)", active: false},
+	2606: {name: "Luqueta (Hat Trick)", active: false},
+	2806: {name: "Kelly The Swift", active: false},
+	2906: {name: "Dasha (Partying On)", active: false},
+	3106: {name: "Shirou (Damage Delivered)", active: false},
+	3506: {name: "Thiva (Vital Vibes)", active: false},
+	3806: {name: "Otho (Memory Mist)", active: false},
+	3906: {name: "Leon (Buzzer Beater)", active: false},
+	4006: {name: "Nairi (Ice Iron)", active: false},
+	4206: {name: "J.Biebs (Silent Sentinel)", active: false},
+	4406: {name: "Luna (Fight or Flight)", active: false},
+	4807: {name: "Sonia (Nano Lifeshield)", active: false},
+	4906: {name: "Suzy (Money Mark)", active: false},
 }
 
 // buildSkillStatePayload encodes the CmdSyncActiveSkillState (cmd 246) payload.
-// Format: [entityID u32 LE][skillID u32 LE][status u32 LE]
+// Canonical wire format: [entityID u32 LE][skillID u32 LE][status u32 LE]
 func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32) []byte {
 	buf := make([]byte, 12)
 	binary.LittleEndian.PutUint32(buf[0:], entityID)
@@ -183,57 +215,144 @@ func (m *Match) broadcastAll(cmd uint16, payload []byte) {
 	}
 	for _, p := range m.players {
 		if p != nil && p.out != nil {
-			p.out.send(&packet.Packet{SendOption: packet.SendReliable, Cmd: cmd, Flags: packet.FlagEncrypted, Payload: payload}, "")
+			p.out.send(&packet.Packet{
+				SendOption: packet.SendReliable,
+				Cmd:        cmd,
+				Flags:      packet.FlagEncrypted,
+				Payload:    payload,
+			}, "")
 		}
 	}
 }
 
-// handleUseActiveSkill handles cmd 244 (RUDP_USE_ACTIVE_SKILL): player pressed active skill button.
-// All state mutation happens here on the match goroutine — no spawned goroutines, no races.
-func (s *session) handleUseActiveSkill(p *packet.Packet) {
-	// Parse skillID from the 8-byte payload: [entityID u32][skillID u32]
-	var skillID uint32
-	if len(p.Payload) >= 8 {
-		skillID = binary.LittleEndian.Uint32(p.Payload[4:])
-	}
-	if skillID == 0 && len(p.Payload) >= 4 {
-		skillID = binary.LittleEndian.Uint32(p.Payload[0:])
-	}
-	if skillID == 0 {
-		skillID = 2006 // default to Alok
+// initSkillState configures the initial authoritative skill state when a session joins or loads.
+func (s *session) initSkillState() {
+	// Scan equipped slots (< 100000) for the active skill
+	var activeID uint32
+	for _, slotVal := range s.player.Slots {
+		if slotVal > 0 && slotVal < 100000 {
+			if def, ok := skillDB[slotVal]; ok && def.active {
+				activeID = slotVal
+				break
+			}
+		}
 	}
 
-	log.Printf("[mm-udp] USE_ACTIVE_SKILL ent=%#x skillID=%d payload=%x", s.entityID, skillID, p.Payload)
+	// If none found in slots, check if Avatar corresponds to a character with an active skill
+	if activeID == 0 && s.player.Avatar > 0 {
+		// Map known avatar IDs to default active skill IDs if equipped
+		avatarSkill := s.player.Avatar*100 + 6
+		if def, ok := skillDB[avatarSkill]; ok && def.active {
+			activeID = avatarSkill
+		}
+	}
 
-	// If skill is still on cooldown, ignore
+	// Fallback to Alok (2006) only if the player has no active skill equipped at all
+	if activeID == 0 {
+		activeID = 2006
+	}
+
+	s.equippedActiveSkillID = activeID
+	s.skillState = ActiveSkillState{
+		SkillID: activeID,
+		SlotID:  0,
+		State:   SkillStateReady,
+		Version: 1,
+	}
+
+	log.Printf("[SKILL_INIT] acc=%d ent=%#x equippedActiveSkill=%d state=READY",
+		s.player.AccountID, s.entityID, s.equippedActiveSkillID)
+}
+
+// ActivateActiveSkill validates, activates, and replicates an active skill request.
+func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPayload []byte) SkillActivationResult {
 	now := time.Now()
-	if s.skillActive || s.skillCDRefresh {
-		log.Printf("[mm-udp] SKILL_BLOCKED ent=%#x skillID=%d (still on CD or active)", s.entityID, skillID)
-		return
-	}
-
-	def, known := skillDB[skillID]
-	if !known {
-		// Unknown skill: give a default 5s active + 5 HP/s HoT + 25s cooldown
-		def = skillDef{durationMs: 5000, cooldownMs: 25000, healPerSec: 5}
-	}
-
 	m := s.match
+
+	// 1. Validate Match
 	if m == nil {
-		return
+		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x reason=%s", s.player.AccountID, s.entityID, RejectNoMatch)
+		return SkillActivationResult{Accepted: false, Reason: RejectNoMatch, State: s.skillState.State}
 	}
 
-	// 1. Relay the raw C→S packet to all players (drives their client animation)
-	m.broadcastAll(packet.CmdUseActiveSkill, p.Payload)
+	// 2. Validate Player Life State (Dead/Knocked players cannot use active skills)
+	if m.lifeOf(s.entityID) != lifeAlive {
+		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x reason=%s (life=%d)",
+			s.player.AccountID, s.entityID, RejectPlayerDead, m.lifeOf(s.entityID))
+		return SkillActivationResult{Accepted: false, Reason: RejectPlayerDead, State: s.skillState.State}
+	}
 
-	// 2. Broadcast StartEffecting so every client starts the cooldown bar animation
-	stateActive := buildSkillStatePayload(s.entityID, skillID, SkillSyncStartEffecting)
-	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
+	// 3. Resolve Target Skill ID
+	targetSkillID := requestedSkillID
+	if targetSkillID == 0 {
+		targetSkillID = s.equippedActiveSkillID
+	}
+	if targetSkillID == 0 && s.skillState.SkillID != 0 {
+		targetSkillID = s.skillState.SkillID
+	}
 
-	// 3. Relay CmdSyncActSkill (cmd 253) for clients listening on action sync
-	m.broadcastAll(packet.CmdSyncActSkill, p.Payload)
+	// 4. Validate Skill Definition
+	def, known := skillDB[targetSkillID]
+	if !known {
+		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d reason=%s",
+			s.player.AccountID, s.entityID, targetSkillID, RejectUnknownSkill)
+		return SkillActivationResult{Accepted: false, Reason: RejectUnknownSkill, State: s.skillState.State, SkillID: targetSkillID}
+	}
 
-	// 4. Apply instant heal
+	// 5. Validate Skill is an Active Skill (reject passive skills)
+	if !def.active {
+		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d (%s) reason=%s",
+			s.player.AccountID, s.entityID, targetSkillID, def.name, RejectNotActiveSkill)
+		return SkillActivationResult{Accepted: false, Reason: RejectNotActiveSkill, State: s.skillState.State, SkillID: targetSkillID}
+	}
+
+	// 6. Idempotency & Duplicate Request Protection
+	if seq > 0 && s.skillState.LastSequence == seq && s.skillState.State == SkillStateActive {
+		log.Printf("[SKILL_DUPLICATE] acc=%d ent=%#x seq=%d ignored (already active)", s.player.AccountID, s.entityID, seq)
+		return SkillActivationResult{Accepted: false, Reason: RejectDuplicate, State: s.skillState.State, SkillID: targetSkillID}
+	}
+
+	// 7. Validate State & Cooldown
+	if s.skillState.State == SkillStateActive {
+		if now.Before(s.skillState.EffectEndsAt) {
+			log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d reason=%s (active until %v)",
+				s.player.AccountID, s.entityID, targetSkillID, RejectAlreadyActive, s.skillState.EffectEndsAt)
+			return SkillActivationResult{Accepted: false, Reason: RejectAlreadyActive, State: s.skillState.State, SkillID: targetSkillID}
+		}
+	}
+
+	if s.skillState.State == SkillStateCooldown {
+		if now.Before(s.skillState.CooldownEndsAt) {
+			rem := s.skillState.CooldownEndsAt.Sub(now)
+			log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d reason=%s (remaining: %.1fs)",
+				s.player.AccountID, s.entityID, targetSkillID, RejectOnCooldown, rem.Seconds())
+			return SkillActivationResult{Accepted: false, Reason: RejectOnCooldown, State: s.skillState.State, SkillID: targetSkillID}
+		}
+	}
+
+	// 8. Execute Activation (READY -> ACTIVE)
+	effectEnds := now.Add(time.Duration(def.durationMs) * time.Millisecond)
+	cooldownEnds := effectEnds.Add(time.Duration(def.cooldownMs) * time.Millisecond)
+
+	s.skillState.SkillID = targetSkillID
+	s.skillState.State = SkillStateActive
+	s.skillState.ActivatedAt = now
+	s.skillState.EffectEndsAt = effectEnds
+	s.skillState.CooldownEndsAt = cooldownEnds
+	s.skillState.DurationMs = def.durationMs
+	s.skillState.CooldownMs = def.cooldownMs
+	s.skillState.HealFlat = def.healFlat
+	s.skillState.HealPerSec = def.healPerSec
+	s.skillState.SpeedBoost = def.speedBoost
+	s.skillState.LastHealTick = now
+	s.skillState.LastSequence = seq
+	s.skillState.Version++
+	s.skillState.OriginalPayload = append([]byte(nil), rawPayload...)
+
+	log.Printf("[SKILL_ACTIVATED] acc=%d ent=%#x skill=%d (%s) state=ACTIVE duration=%dms cooldown=%dms v=%d",
+		s.player.AccountID, s.entityID, targetSkillID, def.name, def.durationMs, def.cooldownMs, s.skillState.Version)
+
+	// 9. Apply Instant Gameplay Effects (HealFlat)
 	if def.healFlat > 0 {
 		hp := m.entityHP(s.entityID)
 		if hp > 0 {
@@ -244,114 +363,180 @@ func (s *session) handleUseActiveSkill(p *packet.Packet) {
 			if gain > 0 {
 				m.hp[s.entityID] = hp + gain
 				s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
+				log.Printf("[SKILL_HEAL_FLAT] acc=%d ent=%#x healed=%d newHP=%d",
+					s.player.AccountID, s.entityID, gain, m.hp[s.entityID])
 			}
 		}
 	}
 
-	// 5. Arm the tick-based skill state so stepSkill() handles the rest on the match goroutine.
-	s.skillActive = true
-	s.skillStopped = false
-	s.skillCDRefresh = false
-	s.skillID = skillID
-	s.skillHealSec = def.healPerSec
-	s.skillPayload = append([]byte(nil), p.Payload...)
-	s.skillLastHeal = now
-
-	if def.durationMs > 0 {
-		s.skillEnd = now.Add(time.Duration(def.durationMs) * time.Millisecond)
+	// 10. Replicate State to All Clients
+	// A. Relay CmdUseActiveSkill (244)
+	if len(rawPayload) > 0 {
+		m.broadcastAll(packet.CmdUseActiveSkill, rawPayload)
 	} else {
-		// Instant skill: mark as already ended so stepSkill immediately sends StopEffecting
-		s.skillEnd = now
+		payload := make([]byte, 8)
+		binary.LittleEndian.PutUint32(payload[0:], s.entityID)
+		binary.LittleEndian.PutUint32(payload[4:], targetSkillID)
+		m.broadcastAll(packet.CmdUseActiveSkill, payload)
 	}
-	s.skillCDEnd = now.Add(time.Duration(def.durationMs+def.cooldownMs) * time.Millisecond)
+
+	// B. Broadcast StartEffecting (CmdSyncActiveSkillState 246 status 1)
+	stateActive := buildSkillStatePayload(s.entityID, targetSkillID, SkillSyncStartEffecting)
+	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
+
+	// C. Relay CmdSyncActSkill (253)
+	if len(rawPayload) > 0 {
+		m.broadcastAll(packet.CmdSyncActSkill, rawPayload)
+	}
+
+	return SkillActivationResult{Accepted: true, Reason: RejectNone, State: SkillStateActive, SkillID: targetSkillID}
 }
 
-// stepSkill is called every match tick (run()-driven, like stepEP), handling:
-//   - Heal-over-time ticks while the skill is active
-//   - Sending SkillSyncStopEffecting + CmdStopActiveSkill when the effect duration expires
-//   - Sending SkillSyncRefreshCD when the cooldown expires
-//
-// All execution is on the match goroutine — no goroutines, no locks needed.
+// handleUseActiveSkill handles cmd 244 (RUDP_USE_ACTIVE_SKILL): player pressed active skill button.
+func (s *session) handleUseActiveSkill(p *packet.Packet) {
+	var skillID uint32
+	if len(p.Payload) >= 8 {
+		skillID = binary.LittleEndian.Uint32(p.Payload[4:])
+	} else if len(p.Payload) >= 4 {
+		skillID = binary.LittleEndian.Uint32(p.Payload[0:])
+	}
+
+	var seq uint16
+	if p != nil {
+		seq = p.SeqID
+	}
+
+	log.Printf("[SKILL_REQUEST] acc=%d ent=%#x skillReq=%d len=%dB payload=%x",
+		s.player.AccountID, s.entityID, skillID, len(p.Payload), p.Payload)
+
+	s.ActivateActiveSkill(skillID, seq, p.Payload)
+}
+
+// stepSkill is called every match tick on the match goroutine, handling:
+// - Periodic Heal-over-time (HoT)
+// - Transition ACTIVE -> COOLDOWN when effect duration ends
+// - Transition COOLDOWN -> READY when cooldown period ends
 func (s *session) stepSkill(now time.Time) {
 	m := s.match
+	if m == nil {
+		return
+	}
 
-	// === Phase 1: Effect is active ===
-	if s.skillActive && !s.skillStopped {
-		// Heal-over-time tick (1s intervals)
-		if s.skillHealSec > 0 {
-			if now.Sub(s.skillLastHeal) >= time.Second {
+	// === Phase 1: ACTIVE STATE (Effect is active) ===
+	if s.skillState.State == SkillStateActive {
+		// Apply Heal-over-time tick (1-second intervals)
+		if s.skillState.HealPerSec > 0 {
+			if now.Sub(s.skillState.LastHealTick) >= time.Second {
 				hp := m.entityHP(s.entityID)
-				if hp > 0 && hp < m.settings.maxHP {
-					gain := uint16(s.skillHealSec)
+				if hp > 0 && hp < m.settings.maxHP && m.lifeOf(s.entityID) == lifeAlive {
+					gain := uint16(s.skillState.HealPerSec)
 					if hp+gain > m.settings.maxHP {
 						gain = m.settings.maxHP - hp
 					}
 					if gain > 0 {
 						m.hp[s.entityID] = hp + gain
 						s.sendVar(packet.CmdPRISync, m.priPayload(), 1)
+						log.Printf("[SKILL_HOT] acc=%d ent=%#x +%d HP -> %d/%d",
+							s.player.AccountID, s.entityID, gain, m.hp[s.entityID], m.settings.maxHP)
 					}
 				}
-				s.skillLastHeal = s.skillLastHeal.Add(time.Second)
+				s.skillState.LastHealTick = s.skillState.LastHealTick.Add(time.Second)
 			}
 		}
 
-		// Check if effect duration has expired → send StopEffecting + CmdStopActiveSkill
-		if now.After(s.skillEnd) || now.Equal(s.skillEnd) {
-			stateStop := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncStopEffecting)
+		// Check if effect duration has finished -> transition to COOLDOWN
+		if now.After(s.skillState.EffectEndsAt) || now.Equal(s.skillState.EffectEndsAt) {
+			s.skillState.State = SkillStateCooldown
+			s.skillState.Version++
+
+			// Broadcast StopEffecting (cmd 246 status 2) so client UI switches from ACTIVE to COOLDOWN
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
-			if len(s.skillPayload) > 0 {
-				m.broadcastAll(packet.CmdStopActiveSkill, s.skillPayload)
+
+			// Broadcast CmdStopActiveSkill (cmd 245)
+			if len(s.skillState.OriginalPayload) > 0 {
+				m.broadcastAll(packet.CmdStopActiveSkill, s.skillState.OriginalPayload)
 			}
-			log.Printf("[mm-udp] SKILL_STOP ent=%#x skillID=%d", s.entityID, s.skillID)
-			s.skillActive = false
-			s.skillStopped = true
-			s.skillCDRefresh = true // now waiting for cooldown
+
+			log.Printf("[SKILL_EFFECT_ENDED] acc=%d ent=%#x skill=%d state=COOLDOWN cdEnds=%v",
+				s.player.AccountID, s.entityID, s.skillState.SkillID, s.skillState.CooldownEndsAt)
 		}
 		return
 	}
 
-	// === Phase 2: Waiting for cooldown to expire ===
-	if s.skillCDRefresh {
-		if now.After(s.skillCDEnd) || now.Equal(s.skillCDEnd) {
-			stateRefresh := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncRefreshCD)
+	// === Phase 2: COOLDOWN STATE (Waiting for cooldown to expire) ===
+	if s.skillState.State == SkillStateCooldown {
+		if now.After(s.skillState.CooldownEndsAt) || now.Equal(s.skillState.CooldownEndsAt) {
+			s.skillState.State = SkillStateReady
+			s.skillState.Version++
+
+			// Broadcast RefreshCD (cmd 246 status 4) so client UI resets radial cooldown back to READY
+			stateRefresh := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncRefreshCD)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
-			log.Printf("[mm-udp] SKILL_COOLDOWN_DONE ent=%#x skillID=%d", s.entityID, s.skillID)
-			s.skillCDRefresh = false
-			s.skillStopped = false
+
+			log.Printf("[SKILL_COOLDOWN_FINISHED] acc=%d ent=%#x skill=%d state=READY",
+				s.player.AccountID, s.entityID, s.skillState.SkillID)
 		}
 	}
 }
 
-// resetSkill clears the skill state on round reset so the player can use their skill again.
+// ResetSkillState resets the player's active skill state (e.g. round restart, respawn, disconnect).
+func (s *session) ResetSkillState(reason string) {
+	wasBusy := (s.skillState.State == SkillStateActive || s.skillState.State == SkillStateCooldown)
+
+	skillID := s.skillState.SkillID
+	if skillID == 0 {
+		skillID = s.equippedActiveSkillID
+	}
+	if skillID == 0 {
+		skillID = 2006
+	}
+
+	s.skillState = ActiveSkillState{
+		SkillID:         skillID,
+		SlotID:          0,
+		State:           SkillStateReady,
+		Version:         s.skillState.Version + 1,
+		OriginalPayload: nil,
+	}
+
+	// If it was in active or cooldown, force client UI to reset via RefreshCD
+	if wasBusy && s.match != nil {
+		stateRefresh := buildSkillStatePayload(s.entityID, skillID, SkillSyncRefreshCD)
+		s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
+	}
+
+	log.Printf("[SKILL_RESET] acc=%d ent=%#x skill=%d reason=%s state=READY v=%d",
+		s.player.AccountID, s.entityID, skillID, reason, s.skillState.Version)
+}
+
+// resetSkill is backward-compatible helper calling ResetSkillState.
 func (s *session) resetSkill() {
-	if s.skillActive || s.skillCDRefresh {
-		// Force-refresh so the client's CD bar resets too
-		stateRefresh := buildSkillStatePayload(s.entityID, s.skillID, SkillSyncRefreshCD)
-		if s.match != nil {
-			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
-		}
-	}
-	s.skillActive = false
-	s.skillStopped = false
-	s.skillCDRefresh = false
-	s.skillID = 0
-	s.skillHealSec = 0
-	s.skillPayload = nil
+	s.ResetSkillState("legacy_reset")
 }
 
-// handleStopActiveSkill handles cmd 245 (RUDP_STOP_ACTIVE_SKILL): active skill duration ended.
+// handleStopActiveSkill handles cmd 245 (RUDP_STOP_ACTIVE_SKILL).
+// Server validates if effect can be stopped early.
 func (s *session) handleStopActiveSkill(p *packet.Packet) {
-	log.Printf("[mm-udp] STOP_ACTIVE_SKILL ent=%#x len=%d", s.entityID, len(p.Payload))
-	if s.match != nil {
+	log.Printf("[SKILL_STOP_REQUEST] acc=%d ent=%#x len=%d", s.player.AccountID, s.entityID, len(p.Payload))
+
+	// If currently active, server checks and transitions to Cooldown
+	if s.skillState.State == SkillStateActive {
+		s.skillState.State = SkillStateCooldown
+		s.skillState.Version++
+		if s.match != nil {
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting)
+			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
+			s.match.broadcastAll(packet.CmdStopActiveSkill, p.Payload)
+		}
+	} else if s.match != nil {
 		s.match.broadcastAll(packet.CmdStopActiveSkill, p.Payload)
-	} else {
-		s.sendDataLog(packet.CmdStopActiveSkill, p.Payload, "CmdStopActiveSkill echo")
 	}
 }
 
-// handleSyncActSkill handles cmd 253 (RUDP_SYNC_ACTSKILL): skill action sync.
+// handleSyncActSkill handles cmd 253 (RUDP_SYNC_ACTSKILL): skill action replication.
 func (s *session) handleSyncActSkill(p *packet.Packet) {
-	log.Printf("[mm-udp] SYNC_ACTSKILL ent=%#x len=%d", s.entityID, len(p.Payload))
+	log.Printf("[SKILL_SYNC_ACT] acc=%d ent=%#x len=%d", s.player.AccountID, s.entityID, len(p.Payload))
 	if s.match != nil {
 		s.match.broadcastAll(packet.CmdSyncActSkill, p.Payload)
 	} else {

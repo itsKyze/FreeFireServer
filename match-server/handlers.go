@@ -124,6 +124,7 @@ func (s *session) handleHello(p *packet.Packet) {
 	if p.Cmd == packet.CmdReconnect && s.match == nil {
 		if s.player.AccountID == 0 {
 			s.player = resolvePlayer("") // fallback player (EntityID=1, RepID 1000) — matches the original join
+			s.initSkillState()
 		}
 		s.joined = true
 		m := newMatch(s)
@@ -149,6 +150,7 @@ func (s *session) handlePing(p *packet.Packet) {
 // driver; the authoritative spawn is the position in cmd 101 (see choosePlayerSpawn).
 func (s *session) handleJoinMatchPost(p *packet.Packet) {
 	s.player = resolvePlayer(s.prepareToken(p.Payload))
+	s.initSkillState()
 	s.joined = true
 
 	// Anti-Cheat Ban Gate: reject banned players before admitting to match

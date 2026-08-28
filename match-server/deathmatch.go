@@ -348,8 +348,8 @@ func (m *Match) reviveAll() {
 	for _, p := range m.players {
 		m.life[p.entityID] = lifeAlive
 		m.hp[p.entityID] = m.settings.maxHP
-		p.observing = 0        // back alive -> no longer spectating (clears OB_COUNT + the relays)
-		p.resetSkill()         // a fresh round/revive -> the active skill is usable again
+		p.observing = 0                           // back alive -> no longer spectating (clears OB_COUNT + the relays)
+		p.ResetSkillState("round_revive")         // a fresh round/revive -> the active skill is usable again
 	}
 	if m.botEntity != 0 {
 		m.life[m.botEntity] = lifeAlive
@@ -405,7 +405,7 @@ func (m *Match) deadHumans() []*session {
 // comes from the still-bound PRI stream. Generalises the old 1v1 respawnLocalPlayer.
 func (m *Match) respawnPlayer(p *session) {
 	p.observing = 0 // cmd 388 un-spectates the client; drop the server-side focus to match
-	p.resetSkill()  // resurrected -> make the active skill usable again
+	p.ResetSkillState("player_respawn")  // resurrected -> make the active skill usable again
 	yaw := yawByte(p.player.SpawnFace)
 	m.broadcastData(packet.CmdNotifyRevive, message.NotifyRevive(p.entityID, p.player.SpawnPos, yaw),
 		fmt.Sprintf("cmd=388 revive ent=%#x pos=(%.1f,%.1f,%.1f) yaw=%d", p.entityID, p.player.SpawnPos.X, p.player.SpawnPos.Y, p.player.SpawnPos.Z, yaw))
