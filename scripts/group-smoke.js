@@ -146,7 +146,7 @@ async function run() {
     const buf = Buffer.from(T.encode(T.fromObject(createRes)).finish());
     const dec = T.decode(buf);
     assert.strictEqual(Number(dec.host_id), P1.uid);
-    assert.strictEqual(dec.members[0].role, 2);
+    assert.strictEqual(dec.members[0].role, groups.ROLE_CAPTAIN);
     assert.strictEqual(dec.members[0].ready, false);
   });
 

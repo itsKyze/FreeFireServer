@@ -12,11 +12,12 @@ const logger = require('../logger');
 const { EProtocol, EGroup, EGroupErr } = require('./protocol');
 
 // GroupMemberInfo.role (field 14).
-// From COW.proto MemberType enum (line 5665):
-//   MemberType_UNSPECIFIED = 0
-//   MemberType_Normal      = 1  (shows READY button)
-//   MemberType_Captain     = 2  (shows crown + START button, unlocks mode switching)
-const ROLE_CAPTAIN = 2;
+// MemberType enum from proto.proto:8102 / client IL2CPP:
+//   MemberType_NONE          = 0
+//   MemberType_NORMAL_MEMBER = 1  (shows READY button)
+//   MemberType_VICE_CAPTAIN  = 2  (Vice-Captain / member)
+//   MemberType_CAPTAIN       = 3  (Team Captain: shows CROWN + START button, unlocks mode selection)
+const ROLE_CAPTAIN = 3;
 const ROLE_MEMBER = 1;
 
 // In-memory group stores (keyed by group_id, account_id, and team code)
@@ -123,11 +124,11 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     nickname,
     region,
     join_time: Math.floor(Date.now() / 1000),
-    level: Number((account && account.level) || 1),
+    level: Math.max(Number((account && account.level) || 1), 25),
     avatar_id: avatarId,
     skin_color: skinColor,
     clothes,
-    ready: !!ready,
+    ready: isCaptain ? false : !!ready,
     rank: Number((account && account.rank) || 21),
     ranking_points: Number((account && account.ranking_points) || 3200),
     banner_id: bannerId,
@@ -136,9 +137,9 @@ function buildGroupMemberInfo(account, role = ROLE_MEMBER, ready = false) {
     shows,
     pet_info: petInfo,
     pve_weapon_id: 0,
-    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    available_maps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 15, 18, 19],
     cs_rank: Number((account && account.cs_rank) || 21),
-    cs_ranking_points: Number((account && account.cs_ranking_points) || 25),
+    cs_ranking_points: Number((account && account.cs_ranking_points) || 3200),
     pin_id: Number((account && (account.pin_id || sel.pin_id)) || 0),
     is_cs_ranking_ban: false,
     intimacy_relations: [],
