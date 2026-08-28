@@ -1,6 +1,4 @@
-# ==============================================================================
 # Auth Server Dockerfile (Multi-Stage Build for Vite React TS + Node.js Backend)
-# ==============================================================================
 
 # (Frontend is now plain static HTML — no build step required)
 
