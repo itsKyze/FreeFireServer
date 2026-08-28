@@ -126,60 +126,85 @@ func resolvePlayer(tok string) joinPlayer {
 // choosePlayerSpawn sets pl's authoritative spawn transform (cmd 101
 // OGJKHJAFNHB.CCIKDFGDBAM/CCDDHEBKMGD): a fixed MATCH_SPAWN position for testing, or
 // a mode-specific arena / random CS city's fence for the local faction.
+// After selecting a position, the coordinates are always validated through
+// ValidateAndClampSpawnPoint to prevent below-terrain or out-of-bounds spawns.
 func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 	if cfg.spawn != nil {
 		pl.SpawnPos, pl.SpawnFace = *cfg.spawn, cfg.spawnFace
-		log.Printf("[mm-udp] SPAWN override: pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
+		log.Printf("[SPAWN] override: pos=(%.2f,%.2f,%.2f) face=(%.2f,%.2f,%.2f)",
 			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
 			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
 		return csArena{}
 	}
 
+	log.Printf("[SPAWN] PlayerId=%d Mode=%d Map=%d", pl.AccountID, pl.GameMode, pl.MapID)
+
+	var arena csArena
+
 	// 1. Training Grounds (AlphaIsland - MapID 7 / GameMode 23)
 	if pl.MapID == 7 || pl.GameMode == 23 {
 		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
-		log.Printf("[mm-udp] Training Grounds spawn: pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return trainingArena
-	}
+		arena = trainingArena
+		log.Printf("[SPAWN] Mode=TRAINING Map=7 pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
 
 	// 2. Lone Wolf 1v1 (GameMode 49)
-	if pl.GameMode == 49 {
-		arena := nextLoneWolfArena()
+	} else if pl.GameMode == 49 {
+		arena = nextLoneWolfArena()
 		pl.SpawnPos, pl.SpawnFace = arena.spawnFor(localFaction)
-		log.Printf("[mm-udp] Lone Wolf spawn: cage=%q faction=%d pos=(%.1f,%.1f,%.1f)",
+		log.Printf("[SPAWN] Mode=LONEWOLF cage=%q faction=%d pos=(%.1f,%.1f,%.1f)",
 			arena.City, localFaction, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return arena
-	}
 
 	// 3. Battle Royale (GameMode 1 = Ranked BR, 2 = Classic BR)
-	if pl.GameMode == 1 || pl.GameMode == 2 {
-		// Waiting Island pre-drop or map spawn
+	} else if pl.GameMode == 1 || pl.GameMode == 2 {
+		// Always start on Waiting Island — the airplane and parachute drop
+		// handle the transition to the actual BR map.
 		pl.SpawnPos, pl.SpawnFace = waitingIslandArena.spawnFor(localFaction)
-		log.Printf("[mm-udp] BR spawn (Waiting Island / Map=%d): pos=(%.1f,%.1f,%.1f)",
+		arena = waitingIslandArena
+		log.Printf("[SPAWN] Mode=BR_RANKED Map=%d WaitingIsland pos=(%.1f,%.1f,%.1f)",
 			pl.MapID, pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-		return waitingIslandArena
-	}
 
-	// 4. Contra Squad (CS) rotation
-	var available []csArena
-	for _, arena := range allArenas() {
-		if !used[arena] {
-			available = append(available, arena)
+	// 4. Social / Friendship Island (GameMode 45 Craftland or explicit Social)
+	} else if pl.GameMode == 45 || pl.GameMode == 46 {
+		pl.SpawnPos, pl.SpawnFace = socialIslandArena.spawnFor(localFaction)
+		arena = socialIslandArena
+		log.Printf("[SPAWN] Mode=SOCIAL_ISLAND pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+
+	// 5. Snow Training (GameMode 47 or explicit Snow map)
+	} else if pl.GameMode == 47 {
+		pl.SpawnPos, pl.SpawnFace = snowTrainingArena.spawnFor(localFaction)
+		arena = snowTrainingArena
+		log.Printf("[SPAWN] Mode=SNOW_TRAINING pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
+
+	// 6. Contra Squad (CS) / all other modes — random city rotation
+	} else {
+		var available []csArena
+		for _, a := range allArenas() {
+			if !used[a] {
+				available = append(available, a)
+			}
 		}
+		if len(available) == 0 {
+			clear(used)
+			available = append(available, allArenas()...)
+		}
+		arena = available[rand.Intn(len(available))]
+		pl.SpawnPos, pl.SpawnFace = arena.spawnFor(localFaction)
+		log.Printf("[SPAWN] Mode=CS city=%q faction=%d pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
+			arena.City, localFaction,
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
 	}
 
-	if len(available) == 0 {
-		clear(used)
-		available = append(available, allArenas()...)
+	// ── Terrain Safety: validate position and clamp to prevent below-ground spawns ──
+	validPos, ok := ValidateAndClampSpawnPoint(pl.MapID, pl.SpawnPos)
+	if !ok {
+		log.Printf("[SPAWN ERROR] pos=(%.1f,%.1f,%.1f) invalid for Map=%d — clamped to safe pos=(%.1f,%.1f,%.1f)",
+			pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
+			pl.MapID,
+			validPos.X, validPos.Y, validPos.Z)
+		pl.SpawnPos = validPos
 	}
-
-	arena := available[rand.Intn(len(available))]
-
-	pl.SpawnPos, pl.SpawnFace = arena.spawnFor(localFaction)
-	log.Printf("[mm-udp] CS spawn: city=%q faction=%d pos=(%.1f,%.1f,%.1f) face=(%.2f,%.2f,%.2f)",
-		arena.City, localFaction,
-		pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z,
-		pl.SpawnFace.X, pl.SpawnFace.Y, pl.SpawnFace.Z)
+	log.Printf("[SPAWN] Final pos=(%.2f,%.2f,%.2f) Valid=%v", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z, ok)
 
 	return arena
 }

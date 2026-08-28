@@ -64,6 +64,81 @@ var waitingIslandArena = csArena{
 	Fence1: v(7.02, 23.80, 0.14),
 }
 
+// socialIslandArena is the Social / Friendship Island spawn (MapID=7 / Social Area).
+// Solid ground transform in Social Plaza.
+var socialIslandArena = csArena{
+	City:   "social_island",
+	ZoneID: 0,
+	Fence0: v(58.62, 11.22, -15.03), // Friendship Island Plaza ground
+	Fence1: v(58.62, 11.22, -15.03),
+}
+
+// snowTrainingArena is the Snow Training arena spawn.
+var snowTrainingArena = csArena{
+	City:   "snow_training",
+	ZoneID: 0,
+	Fence0: v(120.0, 15.0, -80.0), // Snow Training main lodge
+	Fence1: v(120.0, 15.0, -80.0),
+}
+
+// MapBounds defines minimum and maximum coordinate boundaries and minimum ground height.
+type MapBounds struct {
+	MinX, MaxX float64
+	MinZ, MaxZ float64
+	MinGroundY float64
+	DefaultPos message.Vec3
+}
+
+var mapBoundsTable = map[uint32]MapBounds{
+	1:  {MinX: -500, MaxX: 1600, MinZ: -800, MaxZ: 1000, MinGroundY: -1.0, DefaultPos: v(366.6, 15.9, -261.5)}, // Bermuda
+	2:  {MinX: -700, MaxX: 800, MinZ: -900, MaxZ: 800, MinGroundY: 2.0, DefaultPos: v(450.0, 10.0, -350.0)},   // Purgatory
+	3:  {MinX: -500, MaxX: 1600, MinZ: -800, MaxZ: 1000, MinGroundY: -1.0, DefaultPos: v(366.6, 15.9, -261.5)}, // Bermuda Remastered
+	4:  {MinX: -600, MaxX: 600, MinZ: -600, MaxZ: 600, MinGroundY: 0.0, DefaultPos: v(0.0, 5.0, 0.0)},          // Kalahari
+	5:  {MinX: -700, MaxX: 700, MinZ: -700, MaxZ: 700, MinGroundY: 0.0, DefaultPos: v(0.0, 5.0, 0.0)},          // Alpine
+	7:  {MinX: -200, MaxX: 200, MinZ: -200, MaxZ: 200, MinGroundY: 7.0, DefaultPos: v(63.25, 11.51, 16.43)},    // AlphaIsland (Training)
+	19: {MinX: -400, MaxX: 600, MinZ: -400, MaxZ: 600, MinGroundY: 0.0, DefaultPos: v(220.0, 2.5, -100.0)},    // Lone Wolf Iron Cage
+}
+
+// ValidateAndClampSpawnPoint ensures the position is within map boundaries and above minimum ground level.
+// If the coordinates are invalid, NaN, or falling into the void below terrain, it securely returns a safe ground spawn.
+func ValidateAndClampSpawnPoint(mapID uint32, pos message.Vec3) (message.Vec3, bool) {
+	if math.IsNaN(pos.X) || math.IsNaN(pos.Y) || math.IsNaN(pos.Z) ||
+		math.IsInf(pos.X, 0) || math.IsInf(pos.Y, 0) || math.IsInf(pos.Z, 0) {
+		b, ok := mapBoundsTable[mapID]
+		if ok {
+			return b.DefaultPos, false
+		}
+		return v(63.25, 11.51, 16.43), false
+	}
+
+	b, exists := mapBoundsTable[mapID]
+	if !exists {
+		// Generic fallback bounds
+		if pos.Y < 0.0 {
+			pos.Y = 5.0
+			return pos, false
+		}
+		return pos, true
+	}
+
+	// Check if falling below ground level
+	if pos.Y < b.MinGroundY {
+		pos.Y = b.DefaultPos.Y
+		pos.X = b.DefaultPos.X
+		pos.Z = b.DefaultPos.Z
+		return pos, false
+	}
+
+	// Check if outside map bounding box
+	if pos.X < b.MinX || pos.X > b.MaxX || pos.Z < b.MinZ || pos.Z > b.MaxZ {
+		return b.DefaultPos, false
+	}
+
+	return pos, true
+}
+
+
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Lone Wolf 1v1 — Iron Cage arenas (ADSpace1V1SpawnPoints / ADS1v1SpawnAreaFence)
 // Three Iron Cage variants on Bermuda, each with a Red/Blue spawn 40 m apart.

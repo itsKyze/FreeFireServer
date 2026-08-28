@@ -478,51 +478,97 @@ func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
 }
 
 // trainingRackWeapon maps a Training weapon rack slot ID (the rackID field in cmd 330/334)
-// to the CS weapon DataID the client placed on that rack. The client sends the object's
-// numeric rack ID; we map it to the Free Fire weapon data id. IDs below are recovered from
-// AlphaIsland asset data — expand as more racks are reverse-engineered.
+// to the weapon DataID or equipment/item DataID.
 var trainingRackWeapon = map[uint32]byte{
-	// Assault Rifles
+	// Assault Rifles & DMRs
 	1001: 2,  // AK47
 	1002: 3,  // M4A1
 	1003: 4,  // FAMAS
 	1004: 5,  // AN94
 	1005: 22, // SCAR
 	1006: 23, // M14 EBR (DMR)
+	1007: 24, // Groza
+	1008: 25, // SVD
+	1009: 26, // SKS
+	1014: 27, // AUG
+	1015: 28, // ParaFAL
+	1016: 29, // Woodpecker
 	// SMGs
 	1010: 6,  // MP40
 	1011: 7,  // UMP
 	1012: 20, // VSS
 	1013: 21, // Vector
+	1017: 30, // MP5
+	1018: 31, // P90
+	1019: 32, // Thompson
+	1024: 33, // MAC10
 	// Shotguns
 	1020: 9,  // M1887
 	1021: 10, // SPAS12
-	// Sniper
+	1022: 34, // M1014
+	1023: 35, // MAG-7
+	1025: 36, // Charge Buster
+	// Sniper Rifles
 	1030: 11, // AWM
 	1031: 12, // Kar98k
-	// Pistols
-	1040: 8, // Desert Eagle
-	// LMG
+	1032: 37, // M82B
+	1033: 38, // Treatment Sniper
+	// Pistols & Handguns
+	1040: 8,  // Desert Eagle
+	1041: 39, // USP
+	1042: 40, // G18
+	1043: 41, // M500
+	1044: 42, // M1873
+	1045: 43, // Mini Uzi
+	// LMGs & Heavy Weapons
 	1050: 13, // M60
+	1051: 44, // M249
+	1052: 45, // Kord
+	// Melee
+	1060: 1,  // Pan
+	1061: 46, // Machete
+	1062: 47, // Katana
+	1063: 48, // Bat
+	1064: 49, // Scythe
+	// Armor (Vests)
+	2001: 101, // Vest Lv 1
+	2002: 102, // Vest Lv 2
+	2003: 103, // Vest Lv 3
+	2004: 104, // Vest Lv 4
+	// Helmets
+	2011: 111, // Helmet Lv 1
+	2012: 112, // Helmet Lv 2
+	2013: 113, // Helmet Lv 3
+	2014: 114, // Helmet Lv 4
+	// Backpacks
+	2021: 121, // Backpack Lv 1
+	2022: 122, // Backpack Lv 2
+	2023: 123, // Backpack Lv 3
+	// Consumables & Throwables
+	3001: 201, // Medkit
+	3002: 202, // Repair Kit
+	3003: 203, // Inhaler
+	3004: 204, // Super Med
+	3005: 205, // Frag Grenade
+	3006: 206, // Flashbang
+	3007: 207, // Smoke Grenade
+	3008: 208, // Gloo Wall
 }
 
 // handleTrainingRackSelect handles cmd 330 (RUDP_TRAINING_RACK_SELECT).
 // The client sends this when the player hovers over or clicks a weapon rack slot.
-// Payload: [entity u32][rackID u32][action u8]. No server response is required;
-// we just log it for diagnostics.
+// Payload: [entity u32][rackID u32][action u8].
 func (s *session) handleTrainingRackSelect(p *packet.Packet) {
 	if len(p.Payload) < 8 {
 		return
 	}
 	rackID := binary.LittleEndian.Uint32(p.Payload[4:])
-	log.Printf("[mm-udp] cmd=330 TrainingRackSelect rackID=%d (Training hover)", rackID)
+	log.Printf("[INVENTORY] cmd=330 TrainingRackSelect rackID=%d (Training hover)", rackID)
 }
 
 // handleTrainingUseRack handles cmd 334 (RUDP_TRAINING_USE_RACK).
-// The client sends this when the player confirms picking a weapon from a weapon rack.
+// The client sends this when the player confirms picking a weapon or gear from a rack.
 // Payload: [entity u32][rackID u32][action u8] where action=1=pick up, action=0=cancel.
-// The server equips the mapped weapon directly into the player's Primary1 slot (replacing
-// whatever was there), so the rack behaves like an instant weapon grant.
 func (s *session) handleTrainingUseRack(p *packet.Packet) {
 	if len(p.Payload) < 8 {
 		return
@@ -532,7 +578,7 @@ func (s *session) handleTrainingUseRack(p *packet.Packet) {
 	if len(p.Payload) >= 9 {
 		action = p.Payload[8]
 	}
-	log.Printf("[mm-udp] cmd=334 TrainingUseRack rackID=%d action=%d player=%d", rackID, action, s.player.AccountID)
+	log.Printf("[INVENTORY] cmd=334 TrainingUseRack rackID=%d action=%d player=%d", rackID, action, s.player.AccountID)
 
 	if action == 0 {
 		return // cancel: player moved away without confirming
@@ -540,12 +586,42 @@ func (s *session) handleTrainingUseRack(p *packet.Packet) {
 	if s.match == nil || !(s.player.MapID == 7 || s.player.GameMode == 23) {
 		return // only valid in Training mode
 	}
-	weaponData, ok := trainingRackWeapon[rackID]
+	itemData, ok := trainingRackWeapon[rackID]
 	if !ok {
-		log.Printf("[mm-udp] TrainingUseRack: rackID=%d (category dialog open or unmapped)", rackID)
+		log.Printf("[INVENTORY] TrainingUseRack: rackID=%d (unmapped)", rackID)
 		return
 	}
-	s.giveTrainingWeapon(weaponData)
+
+	// Handle Armor / Helmet / Backpack
+	if itemData >= 101 && itemData <= 104 {
+		// Armor Vest (301, 302, 303, 309)
+		vestData := uint32(301) + uint32(itemData-101)
+		if itemData == 104 {
+			vestData = 309
+		}
+		s.equipArmor(vestData, message.SlotVest)
+		log.Printf("[INVENTORY] Player %d equipped Vest dataID=%d", s.player.AccountID, vestData)
+		return
+	}
+	if itemData >= 111 && itemData <= 114 {
+		// Helmet (304, 305, 306, 310)
+		helmetData := uint32(304) + uint32(itemData-111)
+		if itemData == 114 {
+			helmetData = 310
+		}
+		s.equipArmor(helmetData, message.SlotHelmet)
+		log.Printf("[INVENTORY] Player %d equipped Helmet dataID=%d", s.player.AccountID, helmetData)
+		return
+	}
+	if itemData >= 121 && itemData <= 123 {
+		// Backpack
+		s.backpack = int(itemData - 120)
+		log.Printf("[INVENTORY] Player %d equipped Backpack Lv %d", s.player.AccountID, s.backpack)
+		return
+	}
+
+	// Handle Weapon grant
+	s.giveTrainingWeapon(itemData)
 }
 
 // giveTrainingWeapon grants a single weapon (by DataID) to the player in Training mode,

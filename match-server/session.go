@@ -145,6 +145,7 @@ type session struct {
 	// hits, broken (piece cleared) at 0. See durability.go.
 	vestData, helmetData uint32
 	vestDur, helmetDur   uint16
+	backpack             int
 
 	// Authoritative Active Skill State (run()-driven on match loop, no races)
 	equippedActiveSkillID uint32
