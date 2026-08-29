@@ -141,6 +141,16 @@ func (m *Match) griPhase(ph csPhase) (uint16, bool) {
 			// the top Waiting Island countdown banner ("Match starts in XXs") until BattleStart.
 			return message.CSPhaseWaiting, true
 		case phFight, phMatchEndPause:
+			if ph == phFight && m.brFlightActive() {
+				// Airplane/skydive window: stream clock-only (no GRI phase) so the client runs
+				// its OWN flight → skydive → parachute → land sequence from the FlightLine in
+				// cmd 100. Streaming CSPhaseFight here (the CS "ground combat" phase) drops the
+				// spawn fences and makes the client plant its pawn on the ground, ignoring the
+				// airplane — which is why the player dropped straight down and the plane never
+				// appeared. We resume CSPhaseFight the moment the player lands or the force-land
+				// deadline fires (see brFlightActive / advancePhase).
+				return 0, false
+			}
 			return message.CSPhaseFight, true
 		case phMatchEnd, phCancelled:
 			return message.CSPhasePost, true
@@ -164,6 +174,22 @@ func (m *Match) griPhase(ph csPhase) (uint16, bool) {
 	default: // phSetupBind, phSetupGap, phIntroWait -> silent (clock only)
 		return 0, false
 	}
+}
+
+// brFlightActive reports whether Battle Royale is inside the airplane/skydive window — the
+// plane phase has begun (brLandDeadline is set) and neither the local player's real landing
+// nor the force-land safety net has completed. griPhase uses it to withhold CSPhaseFight while
+// flying (see there). The 120s force-land in advancePhase remains the backstop, and a real
+// landing (brLanded, set in handleClientPos once the pawn touches down after being airborne)
+// ends the window early so ground combat unlocks the instant the player lands.
+func (m *Match) brFlightActive() bool {
+	if !m.isBR() || m.brLandDeadline.IsZero() || m.brLanded {
+		return false
+	}
+	if m.s != nil && m.s.brLanded {
+		return false
+	}
+	return time.Now().Before(m.brLandDeadline)
 }
 
 // newMatch creates the Match a session belongs to, wiring the back-reference both ways. In Step 4

@@ -92,10 +92,12 @@ func (s *session) route(p *packet.Packet) {
 		s.handleParachuteState(p)
 	case packet.CmdInteraction: // 390 — interaction
 		s.handleInteraction(p)
-	case packet.CmdTrainingRackSelect: // 330 — Training weapon rack: player hovered/selected a slot
-		s.handleTrainingRackSelect(p)
-	case packet.CmdTrainingUseRack: // 334 — Training weapon rack: player confirmed pick-up
-		s.handleTrainingUseRack(p)
+	case packet.CmdTrainingReqAddInventory: // 326 — Training: walk-up request to add a rack item directly to inventory (the real grant path, no menu)
+		s.handleTrainingReqAddInventory(p)
+	case packet.CmdTrainingIntoPortal: // 330 — Training: stepped into a portal (telemetry; client drives its own teleport)
+		s.handleTrainingIntoPortal(p)
+	case packet.CmdTrainingEnterInvShop: // 334 — Training: opened the inventory-shop menu (telemetry; NOT a pickup)
+		s.handleTrainingEnterInvShop(p)
 	// Benign client→server telemetry / notification packets that require no server
 	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
 	// unknown commands (which could indicate a protocol regression).
@@ -254,15 +256,27 @@ func (s *session) handleClientPos(p *packet.Packet) {
 	z := int32(binary.LittleEndian.Uint32(p.Payload[12:]))
 	pos := message.Vec3{X: float64(x) / 1000, Y: float64(y) / 1000, Z: float64(z) / 1000}
 	s.playerPos = pos
-	// BR landing detection: after the plane jump the client flies the plane path, jumps, and
-	// parachutes down. Once its reported Y drops to the map's ground band (Y < 30.0m),
-	// mark it REALLY landed — so the server skips the force-land fallback and skydive ends.
-	if !s.brLanded && s.match != nil && s.match.isBR() && !s.match.brLandDeadline.IsZero() &&
-		pos.Y >= 0.0 && pos.Y < 30.0 {
-		s.brLanded = true
-		s.highestFallY = pos.Y
-		log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skydive/parachute complete",
-			s.entityID, pos.X, pos.Y, pos.Z)
+	// BR plane/skydive tracking. After cmd 110 BattleStart the client is meant to board the
+	// airplane (positioned by the FlightLine in cmd 100), skydive, parachute, and touch down.
+	// We must NOT accept a "landing" until the pawn has actually been airborne: a pawn that
+	// spawns low (Y≈0) would otherwise trip the Y<30 test on its very first position report and
+	// be marked "landed" before it ever flies — which looks exactly like "dropped straight to
+	// the ground". brWasAirborne gates that, and its log line tells us whether the client ever
+	// got onto the plane at all (if it never goes airborne, the flight STATE, not the flight
+	// PATH, is the missing piece).
+	if s.match != nil && s.match.isBR() && !s.match.brLandDeadline.IsZero() {
+		if pos.Y > 50.0 {
+			if !s.brWasAirborne {
+				log.Printf("[mm-br] ent=%#x airborne — client boarded plane / is skydiving (Y=%.1f)", s.entityID, pos.Y)
+			}
+			s.brWasAirborne = true
+		}
+		if !s.brLanded && s.brWasAirborne && pos.Y >= 0.0 && pos.Y < 30.0 {
+			s.brLanded = true
+			s.highestFallY = pos.Y
+			log.Printf("[mm-br] ent=%#x real landing detected at (%.1f,%.1f,%.1f) — skydive/parachute complete",
+				s.entityID, pos.X, pos.Y, pos.Z)
+		}
 	}
 
 	// Fall damage: active only AFTER initial skydive landing and when not on zipline
@@ -389,63 +403,31 @@ func (s *session) handleStopRescue(p *packet.Packet) {
 	s.match.stopRescue(s.entityID, target)
 }
 
-// handleManualZoneEnterOrExit handles cmd 320: player entered or exited a manual trigger zone (e.g. portals on AlphaIsland).
+// handleManualZoneEnterOrExit handles cmd 320 (RUDP_MANUAL_ZONE_ENTEROREXIT): the client
+// NOTIFIES the server that its pawn entered or exited a manual trigger zone — a LevelPortal
+// volume on AlphaIsland/Training, a Social-island door, the combat-area door, etc. This is
+// telemetry only: the CLIENT performs its own portal teleport to the correct in-scene
+// destination (exactly as it does in Clash Squad, which never runs this path).
+//
+// A previous implementation treated cmd 320 as "please teleport me" and fired server-side
+// cmd 145 teleports to GUESSED destination coordinates, gated by broad positional X/Z boxes
+// (e.g. `X < 58 && Z in [10,22]`) that also tripped during ordinary walking near the spawn.
+// The guessed destinations (several at Y≈8.9-11.0, at or below the void plane) dropped the
+// player UNDERGROUND in Training, Social, and the combat area. Clash Squad never hits this
+// (not MapID 7, sends no cmd 320) — which is precisely why CS worked and the rest did not.
+// We now do NOT teleport on cmd 320; the client owns portal destinations. If a future live
+// capture proves a specific zoneID genuinely needs a server teleport, add ONLY that explicit
+// zoneID here with a coordinate verified from level41.json — never a positional fallback.
 func (s *session) handleManualZoneEnterOrExit(p *packet.Packet) {
-	log.Printf("[mm-udp] cmd=320 ManualZoneEnterOrExit playerPos=(%.2f, %.2f, %.2f) len=%d payload=%x",
-		s.playerPos.X, s.playerPos.Y, s.playerPos.Z, len(p.Payload), p.Payload)
-
 	if s.match == nil {
 		return
 	}
-
-	// In Training Mode (AlphaIsland, MapID 7 or GameMode 23):
-	if s.player.MapID == 7 || s.player.GameMode == 23 {
-		zoneID := uint32(0)
-		if len(p.Payload) >= 8 {
-			zoneID = binary.LittleEndian.Uint32(p.Payload[4:8])
-		}
-
-		// 1. Portal to Combat Zone (Left door, LevelPortal1001 / LevelPortal1009 @ X < 58.0)
-		if zoneID == 1001 || zoneID == 1009 || dist2D(s.playerPos, message.Vec3{X: 56.4, Y: 11.1, Z: 17.6}) < 12.0 || dist2D(s.playerPos, message.Vec3{X: 57.5, Y: 11.2, Z: 13.1}) < 12.0 || (s.playerPos.X < 58.0 && s.playerPos.Z > 10.0 && s.playerPos.Z < 22.0) {
-			s.teleportTo(message.Vec3{X: 10.09, Y: 8.91, Z: 79.87}, message.Vec3{X: 0, Y: 0, Z: 1})
-			log.Printf("[mm-udp] Teleported player %d to Combat Zone (zoneID=%d)", s.player.AccountID, zoneID)
-			return
-		}
-
-		// 2. Portal to Social / Friendship Island (Right door, LevelPortal1002 / LevelPortal1012 @ X > 67.0)
-		if zoneID == 1002 || zoneID == 1012 || dist2D(s.playerPos, message.Vec3{X: 68.6, Y: 11.1, Z: 12.3}) < 12.0 || dist2D(s.playerPos, message.Vec3{X: 69.4, Y: 11.2, Z: 17.6}) < 12.0 || (s.playerPos.X > 67.0 && s.playerPos.Z > 10.0 && s.playerPos.Z < 22.0) {
-			s.teleportTo(message.Vec3{X: 58.62, Y: 11.22, Z: -15.03}, message.Vec3{X: 0, Y: 0, Z: -1})
-			log.Printf("[mm-udp] Teleported player %d to Social / Friendship Island (zoneID=%d)", s.player.AccountID, zoneID)
-			return
-		}
-
-		// 3. Portal to Gloo Wall Training School (Back/Side door, LevelPortal1003 / LevelPortal1010 @ Z < 8.0)
-		if zoneID == 1003 || zoneID == 1010 || dist2D(s.playerPos, message.Vec3{X: 63.25, Y: 11.51, Z: 8.0}) < 10.0 || (s.playerPos.Z < 10.0 && s.playerPos.X > 58.0 && s.playerPos.X < 68.0) {
-			s.teleportTo(message.Vec3{X: 18.5, Y: 11.0, Z: -50.0}, message.Vec3{X: 0, Y: 0, Z: 1})
-			// Give player gloo walls to practice in the gloo wall school
-			gUID := s.nextUID()
-			s.clientUIDs[gUID] = lootItem{unique: gUID, data: glooDataID, count: 99}
-			s.equipment = append(s.equipment, message.Equipment{Slot: message.SlotBuilding, Data: glooDataID, Unique: gUID})
-			body := message.SyncInventory(s.player.EntityID, []message.InvItem{{Unique: gUID, Data: glooDataID, Count: 99}}, nil, s.equipment, s.itemOnHand)
-			s.match.broadcastData(packet.CmdSyncInventory, body, "cmd=174 Gloo Wall Training practice kit")
-			log.Printf("[mm-udp] Teleported player %d to Gloo Wall Training School", s.player.AccountID)
-			return
-		}
-
-		// 4. Portal to Target Shooting Range (Back door @ Z > 22.0)
-		if zoneID == 1004 || zoneID == 1008 || dist2D(s.playerPos, message.Vec3{X: 63.25, Y: 11.51, Z: 26.0}) < 10.0 || (s.playerPos.Z > 23.0 && s.playerPos.X > 58.0 && s.playerPos.X < 68.0) {
-			s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 40.0}, message.Vec3{X: 0, Y: 0, Z: 1})
-			log.Printf("[mm-udp] Teleported player %d to Target Shooting Range", s.player.AccountID)
-			return
-		}
-
-		// 5. Exit Portals back to Training Armory room
-		if zoneID == 1007 || zoneID == 1011 || dist2D(s.playerPos, message.Vec3{X: 90.35, Y: 10.21, Z: 60.88}) < 15.0 || dist2D(s.playerPos, message.Vec3{X: 79.2, Y: 10.12, Z: -12.79}) < 15.0 || dist2D(s.playerPos, message.Vec3{X: 18.5, Y: 11.0, Z: -45.0}) < 10.0 {
-			s.teleportTo(message.Vec3{X: 63.25, Y: 11.51, Z: 16.43}, message.Vec3{X: 0, Y: 0, Z: 1})
-			log.Printf("[mm-udp] Teleported player %d back to Training Armory", s.player.AccountID)
-			return
-		}
+	zoneID := uint32(0)
+	if len(p.Payload) >= 8 {
+		zoneID = binary.LittleEndian.Uint32(p.Payload[4:8])
 	}
+	log.Printf("[mm-udp] cmd=320 ManualZoneEnterOrExit notify zoneID=%d pos=(%.2f, %.2f, %.2f) len=%d payload=%x — no server teleport (client-authoritative portals)",
+		zoneID, s.playerPos.X, s.playerPos.Y, s.playerPos.Z, len(p.Payload), p.Payload)
 }
 
 // trainingRackWeapon maps a Training weapon rack slot ID (the rackID field in cmd 330/334)
@@ -526,73 +508,88 @@ var trainingRackWeapon = map[uint32]byte{
 	3008: 208, // Gloo Wall
 }
 
-// handleTrainingRackSelect handles cmd 330 (RUDP_TRAINING_RACK_SELECT).
-// The client sends this when the player hovers over or clicks a weapon rack slot.
-// Payload: [entity u32][rackID u32][action u8].
-func (s *session) handleTrainingRackSelect(p *packet.Packet) {
-	if len(p.Payload) < 8 {
-		return
-	}
-	rackID := binary.LittleEndian.Uint32(p.Payload[4:])
-	log.Printf("[INVENTORY] cmd=330 TrainingRackSelect rackID=%d (Training hover)", rackID)
-}
-
-// handleTrainingUseRack handles cmd 334 (RUDP_TRAINING_USE_RACK).
-// The client sends this when the player confirms picking a weapon or gear from a rack.
-// Payload: [entity u32][rackID u32][action u8] where action=1=pick up, action=0=cancel.
-func (s *session) handleTrainingUseRack(p *packet.Packet) {
-	if len(p.Payload) < 8 {
-		return
-	}
-	rackID := binary.LittleEndian.Uint32(p.Payload[4:])
-	action := byte(0)
-	if len(p.Payload) >= 9 {
-		action = p.Payload[8]
-	}
-	log.Printf("[INVENTORY] cmd=334 TrainingUseRack rackID=%d action=%d player=%d", rackID, action, s.player.AccountID)
-
-	if action == 0 {
-		return // cancel: player moved away without confirming
-	}
+// handleTrainingReqAddInventory handles cmd 326 (RUDP_TRAINING_REQUESTADDINVENTORY): in
+// Training the player walked up to a weapon rack and the client asks the server to add the
+// rack's item DIRECTLY to inventory — the intended "no menu" grant path.
+//
+// This was the missing piece: the old code IGNORED 326 (it fell through to handleUnknown)
+// and instead granted items on cmd 334 (ENTERINVERTORYSHOP), i.e. only once the shop MENU
+// opened — which is exactly the menu the player did not want. Granting here, on the walk-up
+// request, delivers the weapon directly. The full payload is logged as hex so a live walk-up
+// can confirm the real rackID offset before the trainingRackWeapon map is trusted.
+//
+// Payload observed as [entity u32][rackID u32][action u8].
+func (s *session) handleTrainingReqAddInventory(p *packet.Packet) {
+	log.Printf("[INVENTORY] cmd=326 TrainingReqAddInventory player=%d len=%d payload=%x",
+		s.player.AccountID, len(p.Payload), p.Payload)
 	if s.match == nil || !(s.player.MapID == 7 || s.player.GameMode == 23) {
 		return // only valid in Training mode
 	}
+	rackID := uint32(0)
+	if len(p.Payload) >= 8 {
+		rackID = binary.LittleEndian.Uint32(p.Payload[4:8])
+	}
+	s.grantTrainingRackItem(rackID)
+}
+
+// grantTrainingRackItem grants the item mapped to a Training weapon-rack ID directly to the
+// player (weapon, armor, helmet, or backpack) with NO menu. If the rackID is not in the map,
+// it falls back to a default rifle so the walk-up always yields something rather than
+// silently doing nothing (which would look like the grant failed). The rackID→item map
+// (trainingRackWeapon) is still provisional; the cmd=326 payload logs will confirm it live.
+func (s *session) grantTrainingRackItem(rackID uint32) {
 	itemData, ok := trainingRackWeapon[rackID]
 	if !ok {
-		log.Printf("[INVENTORY] TrainingUseRack: rackID=%d (unmapped)", rackID)
-		return
+		log.Printf("[INVENTORY] TrainingRack: rackID=%d unmapped — granting default M4A1 (grant is never a menu-less no-op)", rackID)
+		itemData = 3 // M4A1 default
 	}
 
-	// Handle Armor / Helmet / Backpack
-	if itemData >= 101 && itemData <= 104 {
-		// Armor Vest (301, 302, 303, 309)
-		vestData := uint32(301) + uint32(itemData-101)
+	// Armor / Helmet / Backpack are equipped directly; everything else is a weapon.
+	switch {
+	case itemData >= 101 && itemData <= 104:
+		vestData := uint32(301) + uint32(itemData-101) // Vest Lv1-3 -> 301/302/303
 		if itemData == 104 {
-			vestData = 309
+			vestData = 309 // Vest Lv4
 		}
 		s.equipArmor(vestData, message.SlotVest)
-		log.Printf("[INVENTORY] Player %d equipped Vest dataID=%d", s.player.AccountID, vestData)
-		return
-	}
-	if itemData >= 111 && itemData <= 114 {
-		// Helmet (304, 305, 306, 310)
-		helmetData := uint32(304) + uint32(itemData-111)
+		log.Printf("[INVENTORY] Player %d equipped Vest dataID=%d (rackID=%d)", s.player.AccountID, vestData, rackID)
+	case itemData >= 111 && itemData <= 114:
+		helmetData := uint32(304) + uint32(itemData-111) // Helmet Lv1-3 -> 304/305/306
 		if itemData == 114 {
-			helmetData = 310
+			helmetData = 310 // Helmet Lv4
 		}
 		s.equipArmor(helmetData, message.SlotHelmet)
-		log.Printf("[INVENTORY] Player %d equipped Helmet dataID=%d", s.player.AccountID, helmetData)
-		return
-	}
-	if itemData >= 121 && itemData <= 123 {
-		// Backpack
+		log.Printf("[INVENTORY] Player %d equipped Helmet dataID=%d (rackID=%d)", s.player.AccountID, helmetData, rackID)
+	case itemData >= 121 && itemData <= 123:
 		s.backpack = int(itemData - 120)
-		log.Printf("[INVENTORY] Player %d equipped Backpack Lv %d", s.player.AccountID, s.backpack)
-		return
+		log.Printf("[INVENTORY] Player %d equipped Backpack Lv %d (rackID=%d)", s.player.AccountID, s.backpack, rackID)
+	default:
+		s.giveTrainingWeapon(itemData)
 	}
+}
 
-	// Handle Weapon grant
-	s.giveTrainingWeapon(itemData)
+// handleTrainingIntoPortal handles cmd 330 (RUDP_TRAINING_INTOPROTAl): the player stepped
+// INTO A PORTAL (this is not a weapon rack — the old "RackSelect" name was wrong). Like
+// cmd 320, the client drives its own portal teleport, so the server only logs it.
+func (s *session) handleTrainingIntoPortal(p *packet.Packet) {
+	zoneID := uint32(0)
+	if len(p.Payload) >= 8 {
+		zoneID = binary.LittleEndian.Uint32(p.Payload[4:8])
+	}
+	log.Printf("[mm-udp] cmd=330 TrainingIntoPortal zoneID=%d player=%d payload=%x (client-authoritative portal)",
+		zoneID, s.player.AccountID, p.Payload)
+}
+
+// handleTrainingEnterInvShop handles cmd 334 (RUDP_TRAINING_ENTERINVERTORYSHOP): the player
+// OPENED THE INVENTORY-SHOP MENU. This is menu-open telemetry, NOT an item pickup (the old
+// "UseRack" name was wrong, and granting weapons here is what coupled item delivery to the
+// shop menu). The real walk-up grant is cmd 326 above, so this only logs.
+//
+// If a live capture ever shows the walk-up rack firing 334 instead of 326, grant here by
+// calling s.grantTrainingRackItem(binary.LittleEndian.Uint32(p.Payload[4:8])).
+func (s *session) handleTrainingEnterInvShop(p *packet.Packet) {
+	log.Printf("[INVENTORY] cmd=334 TrainingEnterInvShop (menu-open, no grant) player=%d len=%d payload=%x",
+		s.player.AccountID, len(p.Payload), p.Payload)
 }
 
 // giveTrainingWeapon grants a single weapon (by DataID) to the player in Training mode,

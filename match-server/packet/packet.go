@@ -114,9 +114,11 @@ const (
 	CmdSyncActSkill         = 253  // bidirectional: RUDP_SYNC_ACTSKILL — active skill action sync
 	CmdInGameChat           = 1030 // server -> client: apparently sends a chat message? unsure
 
-	// Training-mode (AlphaIsland) specific commands (C→S)
-	CmdTrainingRackSelect = 330 // client -> server: RUDP_TRAINING_RACK_SELECT — player clicked / hovered a weapon rack slot ([u32 entity][u32 rackID][u8 action])
-	CmdTrainingUseRack    = 334 // client -> server: RUDP_TRAINING_USE_RACK — player confirmed pick-up from weapon rack ([u32 entity][u32 rackID][u8 action:1=pick,0=cancel])
+	// Training-mode (AlphaIsland) specific commands (C→S). Opcodes verified against the
+	// RUDP training enum in the client dump (dump.cs 497854-497868).
+	CmdTrainingReqAddInventory = 326 // client -> server: RUDP_TRAINING_REQUESTADDINVENTORY — player walked up to a weapon rack and asks for the item to be added DIRECTLY to inventory. The real "grant" path (no menu). Payload observed [u32 entity][u32 rackID][u8 action].
+	CmdTrainingIntoPortal      = 330 // client -> server: RUDP_TRAINING_INTOPROTAl — player stepped INTO A PORTAL (not a weapon rack; the old "RACK_SELECT" label was wrong). Telemetry; client drives its own portal teleport.
+	CmdTrainingEnterInvShop    = 334 // client -> server: RUDP_TRAINING_ENTERINVERTORYSHOP — player OPENED THE INVENTORY-SHOP MENU (the old "USE_RACK pickup" label was wrong). Menu-open telemetry, NOT an item pickup.
 
 	// Battle Royale specific commands (S→C)
 	CmdAirDrop = 175 // server -> client: RUDP_AIR_DROP — announces an AirDrop landing ([i32 X mm][i32 Y mm][i32 Z mm][u32 dropID])

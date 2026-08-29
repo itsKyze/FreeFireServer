@@ -95,6 +95,13 @@ type session struct {
 	// server must NOT force-land them again.
 	brLanded bool
 
+	// brWasAirborne is true once this player's cmd-1001 position reported a high Y (>50m) during
+	// the BR plane/skydive window — i.e. the client actually boarded the airplane and is flying
+	// or free-falling. It gates brLanded so a pawn that merely spawns low (Y≈0) is NOT mistaken
+	// for a completed landing on its first position report (which looked like "dropped straight
+	// to the ground"). It is also the key diagnostic for whether the client ever gets airborne.
+	brWasAirborne bool
+
 	// Fall damage tracking & Zipline state
 	highestFallY float64
 	onZipline    bool
