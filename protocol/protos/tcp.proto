@@ -1424,30 +1424,31 @@ message GroupInfo {
   string region = 2;  // has default
   bool auto_group = 3;
   uint32 group_mode = 4;
-  // Field 5 is the team CAPTAIN / host account id. The reverse-engineered proto
-  // originally left this gap (every sibling team container — e.g. ClanWarMatchInfo
-  // team_id=1/captain_id=2/member_ids=3 — carries a top-level captain id, GroupInfo
-  // was the sole exception). The client identifies "am I the leader?" by comparing
-  // this id to its own account_id, NOT by GroupMemberInfo.role; without it every
-  // client renders the MEMBER view (READY button, no crown, mode-select locked),
-  // which is why cycling role 0/1/2/3 never produced the START/INICIAR lobby.
-  uint64 host_id = 5;
-  repeated GroupMemberInfo members = 6;
-  repeated uint32 map_ids = 7;
-  uint32 game_mode = 8;
-  uint32 difficulty = 9;
-  uint32 match_mode = 10;
-  string group_code = 11;  // has default
-  uint32 ranking_match_type = 12;
-  bool is_public = 13;
-  string secret_code = 14;  // has default
-  uint32 required_rank = 15;
-  string group_tag = 16;  // has default
-  uint64 voice_id = 17;
-  string workshop_code = 18;  // has default
-  string workshop_name = 19;  // has default
-  MaxLobbyDisplayInfo max_lobby_display_info = 20;
-  bool hide_captain_lobby = 21;
+  // Field 5 is `members`, matching the client's compiled GroupInfo exactly (dump.cs
+  // 574830-574940: 20 fields, `members` is the 5th, and there is NO host_id/owner/leader
+  // field). A previous fix invented `host_id = 5` here, which pushed members to tag 6 and
+  // shifted the ENTIRE tail down by one. protobuf decodes by tag, so the client read its
+  // tag-5 `members` from the server's scalar host_id and silently dropped the real member
+  // list. The captain's role (GroupMemberInfo.role) lives INSIDE members, so it never
+  // arrived and every client rendered the MEMBER view (READY button, no crown, mode-select
+  // locked) — which is why ~13 attempts at tweaking `role` never worked. Captaincy is
+  // carried by GroupMemberInfo.role=2 inside this correctly-tagged members list.
+  repeated GroupMemberInfo members = 5;
+  repeated uint32 map_ids = 6;
+  uint32 game_mode = 7;
+  uint32 difficulty = 8;
+  uint32 match_mode = 9;
+  string group_code = 10;  // has default
+  uint32 ranking_match_type = 11;
+  bool is_public = 12;
+  string secret_code = 13;  // has default
+  uint32 required_rank = 14;
+  string group_tag = 15;  // has default
+  uint64 voice_id = 16;
+  string workshop_code = 17;  // has default
+  string workshop_name = 18;  // has default
+  MaxLobbyDisplayInfo max_lobby_display_info = 19;
+  bool hide_captain_lobby = 20;
 }
 
 message GroupInfoReq {

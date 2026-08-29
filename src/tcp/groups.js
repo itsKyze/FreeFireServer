@@ -196,12 +196,12 @@ function toGroupInfo(group) {
     membersList.push(buildGroupMemberInfo(m.account, ROLE_MEMBER, !!m.ready));
   }
 
-  // DIAGNOSTIC: the exact leadership signal put on the wire. host_id is GroupInfo
-  // field 5 (added server-side; the client's compiled proto lacks it, so it is
-  // almost certainly ignored). The captain signal the client actually reads is
-  // GroupMemberInfo.role (field 14): 2=Captain, 1=Member. If the creator's row
-  // below shows role=2 yet the client still renders a member (READY, no crown),
-  // the defect is delivery/timing, not this payload.
+  // DIAGNOSTIC: the exact leadership signal put on the wire. The captain signal the
+  // client reads is GroupMemberInfo.role (field 14, INSIDE `members`): 2=Captain,
+  // 1=Member. host_id logged below is an internal server value only — GroupInfo has
+  // no host_id field on the client, so it is NOT serialized. If the creator's row
+  // shows role=2 yet the client still renders a member (READY, no crown), the defect
+  // is delivery/timing, not this payload.
   logger.info(
     `[group][EMIT] gid=${Number(group.group_id)} host_id=${Number(hostUid) || 0} ` +
     `auto_group=${Boolean(group.auto_group)} members=[` +
@@ -212,11 +212,12 @@ function toGroupInfo(group) {
   return {
     group_id: Number(group.group_id),
     region: group.region || 'DEFAULT',
-    // host_id = the captain's account id (GroupInfo field 5). The client compares
-    // this to its own account_id to decide leader vs member — this is what unlocks
-    // the crown + START/INICIAR button and the mode-select (GameOpeningInfo). It is
-    // NOT derived from GroupMemberInfo.role, so it must be sent explicitly.
-    host_id: Number(hostUid) || 0,
+    // NOTE: GroupInfo has NO host_id/owner/leader field on the wire — the client's
+    // compiled proto (dump.cs) has 20 fields with `members` at tag 5 and no host id.
+    // Captaincy is carried by GroupMemberInfo.role=2 inside the `members` list below.
+    // `group.host_id` remains an internal server-side property (captain checks,
+    // reassign-on-leave) and is deliberately NOT serialized here — emitting it as a
+    // phantom field 5 is exactly what shifted `members` off its tag and broke the crown.
     auto_group: Boolean(group.auto_group),
     group_mode: Number(group.group_mode != null ? group.group_mode : 3),
     game_mode: Number(group.game_mode != null ? group.game_mode : 1),
