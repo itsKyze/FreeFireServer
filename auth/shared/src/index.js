@@ -20,6 +20,8 @@ const auditLog = require('./audit-log');
 const { createAuditLogRepoPg } = require('./repositories/audit-log.pg');
 const { createSessionsRepoPg, createSessionsRepoMemory } = require('./repositories/sessions.pg');
 const { createOtpCodesRepoPg, createOtpCodesRepoMemory } = require('./repositories/otp-codes.pg');
+const { createRedeemRepoPg } = require('./repositories/redeem.pg');
+const { sendDiscordWebhook, webhookNotifier } = require('./webhook-notifier');
 
 // Factory: picks PG or memory implementation based on the store handle.
 function createAuditLogRepo(handle) {
@@ -39,6 +41,17 @@ function createSessionsRepo(handle) {
 function createOtpCodesRepo(handle) {
   if (handle && handle.backend === 'pg') return createOtpCodesRepoPg({ pool: handle.pool, schema: handle.schema });
   return createOtpCodesRepoMemory();
+}
+
+function createRedeemRepo(handle) {
+  if (handle && handle.backend === 'pg') return createRedeemRepoPg({ pool: handle.pool, schema: handle.schema });
+  return {
+    createCode: async () => { throw new Error('Redeem codes require PostgreSQL'); },
+    getCode: async () => null,
+    redeemCode: async () => ({ success: false, reason: 'UNSUPPORTED', message: 'Not supported on Mongo' }),
+    listCodes: async () => [],
+    getUserRedemptions: async () => [],
+  };
 }
 
 module.exports = {
@@ -88,6 +101,7 @@ module.exports = {
   createAuditLogRepo,
   createSessionsRepo,
   createOtpCodesRepo,
+  createRedeemRepo,
 
   // password hashing
   hashPassword: password.hashPassword,
@@ -98,4 +112,8 @@ module.exports = {
 
   // audit log service
   auditLog,
+
+  // webhook alerts & notifications
+  sendDiscordWebhook,
+  webhookNotifier,
 };

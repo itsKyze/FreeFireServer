@@ -13,7 +13,8 @@
 // The columns exposed to callers (== the Mongo AUTH_PROJECTION).
 const SELECT_COLS =
   'open_id, uid, dc_id, dc_handle, dc_email, access_token, refresh_token, ' +
-  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform, game_role, registered_at, last_login';
+  'access_expiry, refresh_expiry, create_time, renovation, password_hash, platform, game_role, registered_at, last_login, ' +
+  'hwid, failed_attempts, locked_until';
 
 function mapGuest(row) {
   if (!row) return null;
@@ -34,6 +35,9 @@ function mapGuest(row) {
     game_role: row.game_role == null ? 0 : Number(row.game_role),
     registered_at: row.registered_at,
     last_login: row.last_login,
+    hwid: row.hwid || null,
+    failed_attempts: row.failed_attempts == null ? 0 : Number(row.failed_attempts),
+    locked_until: row.locked_until ? new Date(row.locked_until).toISOString() : null,
   };
 }
 
@@ -206,6 +210,44 @@ function createGuestsRepoPg({ pool, schema }) {
     );
   }
 
+  async function updateHwid(openId, hwid) {
+    if (!hwid) return;
+    await pool.query(
+      `UPDATE ${T} SET hwid = $2 WHERE open_id = $1`,
+      [openId, hwid.trim()]
+    );
+  }
+
+  async function recordFailedLogin(openId, maxAttempts = 5, lockoutMinutes = 15) {
+    const { rows } = await pool.query(
+      `UPDATE ${T} 
+       SET failed_attempts = COALESCE(failed_attempts, 0) + 1,
+           locked_until = CASE 
+             WHEN COALESCE(failed_attempts, 0) + 1 >= $2 
+             THEN now() + ($3 || ' minutes')::interval 
+             ELSE locked_until 
+           END
+       WHERE open_id = $1
+       RETURNING failed_attempts, locked_until`,
+      [openId, maxAttempts, lockoutMinutes]
+    );
+    const r = rows[0];
+    if (!r) return { failed_attempts: 1, locked_until: null, isLocked: false };
+    const isLocked = r.locked_until && new Date(r.locked_until) > new Date();
+    return {
+      failed_attempts: Number(r.failed_attempts),
+      locked_until: r.locked_until ? new Date(r.locked_until).toISOString() : null,
+      isLocked,
+    };
+  }
+
+  async function resetFailedLogins(openId) {
+    await pool.query(
+      `UPDATE ${T} SET failed_attempts = 0, locked_until = NULL WHERE open_id = $1`,
+      [openId]
+    );
+  }
+
   return {
     findByDcId,
     findByUsername,
@@ -225,6 +267,9 @@ function createGuestsRepoPg({ pool, schema }) {
     search,
     count,
     setGameRole,
+    updateHwid,
+    recordFailedLogin,
+    resetFailedLogins,
     getGameAccountByOpenId,
   };
 }

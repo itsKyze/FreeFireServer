@@ -30,6 +30,7 @@ const {
   buildSignedRequest,
   email: emailService,
   auditLog,
+  webhookNotifier,
 } = require('@auth/shared');
 
 // fbconnect redirect URL constants (mirrored from login-flow.js)
@@ -89,7 +90,7 @@ function encryptResponse(dataObj, sessionKey) {
   }
 }
 
-module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes }) {
+module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes, redeem }) {
   const renderCompletePage = require('../views/redirect');
   const rateLimit = createRateLimiter({
     windowMs: 60_000,
@@ -316,6 +317,21 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     // Audit: registration event
     auditLog.register(req, { openId: created.openId, uid: created.uid, username });
 
+    // Discord Webhook Alerts (non-blocking)
+    webhookNotifier.notifyUserRegistered({
+      openId: created.openId,
+      uid: created.uid,
+      email,
+      dcHandle: username,
+      ip: req.ip,
+    });
+    webhookNotifier.notifyKeyConsumed({
+      key,
+      openId: created.openId,
+      uid: created.uid,
+      ip: req.ip,
+    });
+
     // Send Welcome Email asynchronously via Resend (fire-and-forget, does not block response)
     if (email && emailService && typeof emailService.sendWelcomeEmail === 'function') {
       emailService.sendWelcomeEmail({ to: email, username, uid: created.uid }).catch((mailErr) => {
@@ -407,11 +423,49 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     let guest = await guests.findByEmail(loginId);
     if (!guest) guest = await guests.findByDcId(loginId);
 
+    // Check account lockout status
+    if (guest && guest.locked_until && new Date(guest.locked_until) > new Date()) {
+      webhookNotifier.notifySecurityAlert({
+        event: 'Locked Account Login Attempt',
+        details: { openId: guest.open_id, uid: guest.uid, lockedUntil: guest.locked_until },
+        ip: req.ip,
+        level: 'WARNING',
+      });
+      if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
+        return res.redirect(`/login?error=locked`);
+      }
+      return res.status(403).json({
+        success: false,
+        code: 'ACCOUNT_LOCKED',
+        message: 'Account is temporarily locked due to multiple failed login attempts. Please try again later.',
+      });
+    }
+
     if (!guest || !guest.password_hash || !verifyPassword(password, guest.password_hash)) {
+      if (guest && typeof guests.recordFailedLogin === 'function') {
+        const lockoutRes = await guests.recordFailedLogin(
+          guest.open_id,
+          config.MAX_FAILED_LOGIN_ATTEMPTS,
+          config.ACCOUNT_LOCKOUT_MINUTES
+        );
+        if (lockoutRes.isLocked) {
+          webhookNotifier.notifySecurityAlert({
+            event: 'Account Lockout Triggered',
+            details: { openId: guest.open_id, uid: guest.uid, attempts: lockoutRes.failed_attempts },
+            ip: req.ip,
+            level: 'DANGER',
+          });
+        }
+      }
       if (req.accepts('html') && !req.xhr && !req.path.startsWith('/api/')) {
         return res.redirect(`/login?error=invalid`);
       }
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    // Reset failed login counter on successful verification
+    if (guest.failed_attempts > 0 && typeof guests.resetFailedLogins === 'function') {
+      await guests.resetFailedLogins(guest.open_id);
     }
 
     if (guest.platform !== 3 && guests.updatePlatform) {
@@ -869,6 +923,103 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       access_expiry:  tokenSet.access_expiry,
       refresh_expiry: tokenSet.refresh_expiry,
     });
+  }));
+
+  // ── Redeem Code: /api/redeem ──────────────────────────────────────────────
+  const redeemRateLimit = createRateLimiter({
+    windowMs: 60_000,
+    max: 10,
+    blockMs: 2 * 60_000,
+  });
+
+  app.post('/api/redeem', redeemRateLimit, asyncHandler(async (req, res) => {
+    const { code, open_id, access_token } = req.body || {};
+    const bearer = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    const token = access_token || bearer;
+
+    if (!code || typeof code !== 'string') {
+      return res.status(400).json({ success: false, message: 'Redeem code is required.' });
+    }
+
+    if (!token && !open_id) {
+      return res.status(401).json({ success: false, message: 'Authentication required to redeem code.' });
+    }
+
+    let user = null;
+    if (token) {
+      user = await guests.findByAccessToken(token);
+    } else if (open_id) {
+      user = await guests.findByOpenId(open_id);
+    }
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid player session or token.' });
+    }
+
+    if (!redeem || typeof redeem.redeemCode !== 'function') {
+      return res.status(503).json({ success: false, message: 'Redeem code system is currently unavailable.' });
+    }
+
+    const result = await redeem.redeemCode({
+      code,
+      openId: user.open_id,
+      uid: user.uid,
+      ip: req.ip,
+    });
+
+    if (!result.success) {
+      return res.status(400).json({ success: false, error: result.reason, message: result.message });
+    }
+
+    // Audit and Discord Webhook alert
+    req.log && req.log.info({ code, uid: user.uid, rewardType: result.rewardType, rewardAmount: result.rewardAmount }, 'code redeemed');
+    webhookNotifier.notifyRedeemCodeUsed({
+      code,
+      openId: user.open_id,
+      uid: user.uid,
+      rewardType: result.rewardType,
+      rewardAmount: result.rewardAmount,
+      ip: req.ip,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: `Code redeemed successfully! Received ${result.rewardAmount}x ${result.rewardType}`,
+      reward: {
+        type: result.rewardType,
+        amount: result.rewardAmount,
+        meta: result.rewardMeta,
+      },
+    });
+  }));
+
+  // ── Redeem History: /api/redeem/history ───────────────────────────────────
+  app.get('/api/redeem/history', asyncHandler(async (req, res) => {
+    const bearer = (req.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    const token = req.query.access_token || bearer;
+    const openId = req.query.open_id;
+
+    if (!token && !openId) {
+      return res.status(401).json({ success: false, message: 'Authentication required.' });
+    }
+
+    let user = null;
+    if (token) {
+      user = await guests.findByAccessToken(token);
+    } else if (openId) {
+      user = await guests.findByOpenId(openId);
+    }
+
+    if (!user) {
+      return res.status(401).json({ success: false, message: 'Invalid session.' });
+    }
+
+    if (!redeem || typeof redeem.getUserRedemptions !== 'function') {
+      return res.status(200).json({ success: true, history: [] });
+    }
+
+    const history = await redeem.getUserRedemptions(user.open_id);
+    return res.status(200).json({ success: true, history });
   }));
 };
 

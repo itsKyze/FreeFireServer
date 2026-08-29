@@ -207,6 +207,42 @@ async function ensureSchema() {
     )`);
   await p.query(`CREATE INDEX IF NOT EXISTS sessions_expires_idx ON ${schema}.sessions (expires_at)`);
 
+  // Migrate: add hwid and lockout columns to guests table
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS hwid TEXT`);
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS failed_attempts INTEGER DEFAULT 0`);
+  await p.query(`ALTER TABLE ${schema}.guests ADD COLUMN IF NOT EXISTS locked_until TIMESTAMPTZ`);
+
+  // redeem_codes: gift/reward codes for diamonds, items, or VIP access.
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.redeem_codes (
+      code           TEXT PRIMARY KEY,
+      reward_type    TEXT NOT NULL,
+      reward_amount  INTEGER NOT NULL DEFAULT 1,
+      reward_meta    JSONB,
+      max_uses       INTEGER NOT NULL DEFAULT 1,
+      used_count     INTEGER NOT NULL DEFAULT 0,
+      is_active      BOOLEAN NOT NULL DEFAULT TRUE,
+      expires_at     TIMESTAMPTZ,
+      created_by     TEXT,
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS redeem_codes_active_idx ON ${schema}.redeem_codes (is_active, expires_at)`);
+
+  // redeem_history: records each redemption by a player to prevent duplicate claims
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.redeem_history (
+      id             BIGSERIAL PRIMARY KEY,
+      code           TEXT NOT NULL,
+      open_id        TEXT NOT NULL,
+      uid            TEXT NOT NULL,
+      reward_type    TEXT NOT NULL,
+      reward_amount  INTEGER NOT NULL,
+      ip             TEXT,
+      redeemed_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS redeem_history_code_uid_idx ON ${schema}.redeem_history (code, uid)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS redeem_history_open_id_idx  ON ${schema}.redeem_history (open_id)`);
+
   startPairingSweeper();
   startOtpSweeper();
   startSessionSweeper();

@@ -19,6 +19,7 @@ const registerPairRoutes = require('./routes/pair');
 const registerApiRoutes = require('./routes/api');
 const registerFrontendRoutes = require('./routes/frontend');
 const registerAdminRoutes = require('./routes/admin');
+const { createHealthRouter } = require('./routes/health');
 const renderErrorPage = require('./views/error');
 
 const STATIC_DIR = path.join(__dirname, '..', 'static');
@@ -40,7 +41,7 @@ const CSP_HEADER = [
   "object-src 'none'",
 ].join('; ');
 
-function createApp({ guests, accounts, pairings, keys, sessions, otpCodes }) {
+function createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redeem, storeHandle }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
@@ -184,6 +185,9 @@ function createApp({ guests, accounts, pairings, keys, sessions, otpCodes }) {
     next();
   });
 
+  // Health and Readiness probe endpoint
+  app.use('/health', createHealthRouter({ storeHandle }));
+
   // Core Auth & Microservice routes
   registerMiscRoutes(app);
   registerLegalRoutes(app);
@@ -192,7 +196,7 @@ function createApp({ guests, accounts, pairings, keys, sessions, otpCodes }) {
   registerDiscordRoutes(app, { guests, accounts, pairings, keys });
 
   // Frontend API & Static Pages
-  registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes });
+  registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes, redeem });
   registerFrontendRoutes(app);
 
   // Admin Panel

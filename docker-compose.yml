@@ -113,8 +113,17 @@ x-auth: &auth
     ADMIN_DISCORD_ROLE_ID: ${ADMIN_DISCORD_ROLE_ID:-}
     ADMIN_PASSWORD: ${ADMIN_PASSWORD:-euxiss-admin-2024}
     KEYS_ALPHAREDE_LINK: ${KEYS_ALPHAREDE_LINK:-}
+    KEYS_MIN_VERIFY_SECONDS: ${KEYS_MIN_VERIFY_SECONDS:-15}
     RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
     EMAIL_FROM: ${EMAIL_FROM:-PROJECT EUXISS <noreply@11-eleven.xyz>}
+    # Discord Webhook Notifications (security alerts + player events)
+    DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+    SECURITY_WEBHOOK_URL: ${SECURITY_WEBHOOK_URL:-}
+    # Cloudflare Turnstile bot protection (optional)
+    TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    # Account Lockout (brute-force protection)
+    MAX_FAILED_LOGIN_ATTEMPTS: ${MAX_FAILED_LOGIN_ATTEMPTS:-5}
+    ACCOUNT_LOCKOUT_MINUTES: ${ACCOUNT_LOCKOUT_MINUTES:-15}
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)
   depends_on:

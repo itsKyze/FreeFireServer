@@ -124,6 +124,17 @@ const config = Object.freeze({
   RESEND_API_KEY: process.env.RESEND_API_KEY || '',
   EMAIL_FROM: process.env.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>',
 
+  // Discord Webhooks for alerts & security audit notifications
+  DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL || '',
+  SECURITY_WEBHOOK_URL: process.env.SECURITY_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL || '',
+
+  // Cloudflare Turnstile bot protection (optional)
+  TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY || '',
+
+  // Security & Account Lockout
+  MAX_FAILED_LOGIN_ATTEMPTS: readNumber('MAX_FAILED_LOGIN_ATTEMPTS', 5),
+  ACCOUNT_LOCKOUT_MINUTES: readNumber('ACCOUNT_LOCKOUT_MINUTES', 15),
+
   isProduction: (process.env.NODE_ENV || 'development') === 'production',
 });
 
