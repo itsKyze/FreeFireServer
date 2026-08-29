@@ -22,9 +22,58 @@ function createApp({ guests, accounts }) {
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
 
-  app.use(express.urlencoded({ extended: false }));
-  app.use(express.json());
+  app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+  app.use(express.json({ limit: '1mb' }));
   app.use(createSecurityHeaders({ isProduction: config.isProduction }));
+
+  // ── Web Application Firewall & Directory Traversal Shield ──
+  app.use((req, res, next) => {
+    const rawUrl = req.url || '';
+    let decodedPath = '';
+    try {
+      decodedPath = decodeURIComponent(req.path || '');
+    } catch {
+      return res.status(400).type('text/html').send('<!DOCTYPE html><html><head><title>400 Bad Request</title></head><body><h1>400 Bad Request</h1><p>Malformed URI sequence.</p></body></html>');
+    }
+
+    const lowerPath = decodedPath.toLowerCase();
+
+    // 1. Block Null Bytes & Path Traversal
+    if (
+      rawUrl.includes('\0') ||
+      rawUrl.includes('%00') ||
+      decodedPath.includes('\0') ||
+      decodedPath.includes('..') ||
+      rawUrl.includes('..') ||
+      rawUrl.includes('%2e%2e') ||
+      rawUrl.includes('%2E%2E')
+    ) {
+      return res.status(400).type('text/html').send('<!DOCTYPE html><html><head><title>400 Bad Request</title></head><body><h1>400 Bad Request</h1><p>Invalid request path.</p></body></html>');
+    }
+
+    // 2. Block Hidden / Sensitive Files & Environment configurations
+    if (
+      /(?:^|\/)\.(?!well-known)/.test(decodedPath) ||
+      /(?:^|\/)(?:\.env|\.git|\.aws|\.ssh|\.htaccess|\.htpasswd|web\.config|package\.json|package-lock\.json|docker-compose|id_rsa|database\.yml)/i.test(decodedPath)
+    ) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested resource was not found on this server.</p></body></html>');
+    }
+
+    // 3. Block Known Automated Exploit Probes & Vulnerability Scanners
+    if (
+      /(?:\.php|\.asp|\.aspx|\.jsp|\.cgi|\.env|\.sql|\.bak|\.old|\.swp)$/i.test(decodedPath) ||
+      /^(?:\/wp-|\/phpmyadmin|\/pma|\/mysql|\/adminer|\/actuator|\/swagger|\/cgi-bin|\/eval-stdin)/i.test(lowerPath)
+    ) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>');
+    }
+
+    // 4. Block Direct Directory Browsing of static asset directories
+    if (['/static', '/static/', '/cdn', '/cdn/', '/assets', '/assets/', '/downloads', '/downloads/'].includes(lowerPath)) {
+      return res.status(404).type('text/html').send('<!DOCTYPE html><html><head><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>The requested URL was not found on this server.</p></body></html>');
+    }
+
+    next();
+  });
 
   // Request context: correlation id and child logger.
   app.use((req, res, next) => {
@@ -32,7 +81,16 @@ function createApp({ guests, accounts }) {
     req.reqId = reqId;
     req.log = childForRequest(logger, req, { service: SERVICE, reqId });
     res.setHeader('X-Request-Id', reqId);
-    const bodySummary = req.body && Object.keys(req.body).length ? JSON.stringify(req.body).slice(0, 300) : '';
+    
+    // Mask sensitive fields in body logger (passwords, secrets)
+    let bodySummary = '';
+    if (req.body && Object.keys(req.body).length) {
+      const sanitizedBody = { ...req.body };
+      if (sanitizedBody.password) sanitizedBody.password = '[REDACTED]';
+      if (sanitizedBody.client_secret) sanitizedBody.client_secret = '[REDACTED]';
+      if (sanitizedBody.app_secret) sanitizedBody.app_secret = '[REDACTED]';
+      bodySummary = JSON.stringify(sanitizedBody).slice(0, 300);
+    }
     logger.info({ method: req.method, path: req.path, ip: req.ip, query: req.query, body: bodySummary }, 'incoming request');
     next();
   });
@@ -42,7 +100,14 @@ function createApp({ guests, accounts }) {
   const cdnCandidate1 = path.resolve(__dirname, '../../cdn');
   const cdnCandidate2 = path.resolve(__dirname, '../../../cdn');
   const CDN_DIR = fs.existsSync(cdnCandidate1) ? cdnCandidate1 : cdnCandidate2;
-  app.use('/cdn', express.static(CDN_DIR));
+  app.use('/cdn', express.static(CDN_DIR, {
+    maxAge: '1d',
+    index: false,
+    dotfiles: 'deny',
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    }
+  }));
 
   // Order matters: SDK routes must come BEFORE OAuth routes because both
   // register /oauth/token/facebook/exchange — the SDK stub serves the game

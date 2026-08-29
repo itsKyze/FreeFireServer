@@ -357,7 +357,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // 5. Reset Password: /api/account/reset_password
   app.post('/api/account/reset_password', rateLimit, asyncHandler(async (req, res) => {
     const sessionId = req.get('X-Session-ID');
-    const session = sessionId ? sessions.get(sessionId) : null;
+    const session = sessionId ? await sessions.get(sessionId) : null;
     const sessionKey = session ? session.key : null;
 
     const payload = req.body && req.body.payload
@@ -371,7 +371,7 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
   // 6. Generic Secure Process: /api/secure/process
   app.post('/api/secure/process', rateLimit, asyncHandler(async (req, res) => {
     const sessionId = req.get('X-Session-ID');
-    const session = sessionId ? sessions.get(sessionId) : null;
+    const session = sessionId ? await sessions.get(sessionId) : null;
     const sessionKey = session ? session.key : null;
 
     const payload = req.body && req.body.data
@@ -384,12 +384,18 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     return res.status(200).json(sessionKey ? encryptResponse(result, sessionKey) : result);
   }));
 
-  // 7. Panel Login: /panel/login & /api/login
+  // 7. Panel Login: /panel/login & /api/login & /api/auth/login
   // Authenticates with the email + password registered on /register, issues
   // tokens, and (for form posts from the game's WebView with a pair_id)
   // completes the pairing and redirects to fbconnect://success#... so the
   // game intercepts the login.  For direct browser access (no pair_id) a
   // branded success page is shown instead.
+  const loginRateLimit = createRateLimiter({
+    windowMs: 60_000,
+    max: 10,
+    blockMs: 2 * 60_000,
+  });
+
   const handlePanelLogin = asyncHandler(async (req, res) => {
     const { username, password, pair_id } = req.body || {};
     const loginId = String(username || '').trim().toLowerCase();
@@ -450,8 +456,9 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
     return res.status(200).type('html').send(renderCompletePage(redirectUrl));
   });
 
-  app.post('/panel/login', handlePanelLogin);
-  app.post('/api/login', handlePanelLogin);
+  app.post('/panel/login', loginRateLimit, handlePanelLogin);
+  app.post('/api/login', loginRateLimit, handlePanelLogin);
+  app.post('/api/auth/login', loginRateLimit, handlePanelLogin);
 
   // 8. Key Verification & Status API
   const { issueKey } = require('../key-flow');

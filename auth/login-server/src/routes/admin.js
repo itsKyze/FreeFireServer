@@ -1,17 +1,23 @@
 'use strict';
 
-const { execSync, exec } = require('child_process');
+const { execSync, exec, execFile, execFileSync } = require('child_process');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { config, signState } = require('@auth/shared');
+const { config, signState, createRateLimiter } = require('@auth/shared');
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const COMPOSE_PATH = process.env.COMPOSE_FILE_PATH || path.resolve(__dirname, '..', '..', '..', '..', 'docker-compose.yml');
 const COMPOSE_DIR = path.dirname(COMPOSE_PATH);
 
 const sessions = new Map();
+
+const adminLoginRateLimit = createRateLimiter({
+  windowMs: 15 * 60_000,
+  max: 5,
+  blockMs: 15 * 60_000,
+});
 
 function createSession() {
   const token = crypto.randomBytes(32).toString('hex');
@@ -21,7 +27,7 @@ function createSession() {
 
 function requireAuth(req, res, next) {
   const token = req.headers['x-admin-token'] || req.query.token;
-  if (!token || !sessions.has(token)) {
+  if (!token || typeof token !== 'string' || !sessions.has(token)) {
     return res.status(401).json({ error: 'unauthorized' });
   }
   const session = sessions.get(token);
@@ -30,6 +36,10 @@ function requireAuth(req, res, next) {
     return res.status(401).json({ error: 'session expired' });
   }
   next();
+}
+
+function isValidServiceName(name) {
+  return typeof name === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(name);
 }
 
 function safeExec(cmd, opts = {}) {
@@ -193,7 +203,25 @@ function getRedisInfo() {
 
 function getDockerLogs(service, lines = 100) {
   if (!isDockerAvailable()) return 'Docker not available. Run this admin panel from the host machine with docker access.';
-  return safeExec(`docker compose logs ${service} --tail=${lines} --no-color 2>/dev/null || docker-compose logs ${service} --tail=${lines} --no-color 2>/dev/null`);
+  if (!isValidServiceName(service)) return 'Invalid service name specified.';
+  const safeLines = Math.max(1, Math.min(parseInt(lines, 10) || 100, 500));
+  try {
+    return execFileSync('docker', ['compose', 'logs', service, `--tail=${safeLines}`, '--no-color'], {
+      encoding: 'utf8',
+      timeout: 15000,
+      cwd: COMPOSE_DIR,
+    }).trim();
+  } catch (e) {
+    try {
+      return execFileSync('docker-compose', ['logs', service, `--tail=${safeLines}`, '--no-color'], {
+        encoding: 'utf8',
+        timeout: 15000,
+        cwd: COMPOSE_DIR,
+      }).trim();
+    } catch (e2) {
+      return e.stdout ? e.stdout.trim() : (e2.stdout ? e2.stdout.trim() : '');
+    }
+  }
 }
 
 async function findByUid(guests, uid) {
@@ -211,9 +239,14 @@ async function findByUid(guests, uid) {
 
 module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   // ── Auth ──────────────────────────────────────────────────────────
-  app.post('/admin/api/login', (req, res) => {
+  app.post('/admin/api/login', adminLoginRateLimit, (req, res) => {
     const { password } = req.body || {};
-    if (password !== ADMIN_PASSWORD) {
+    if (!ADMIN_PASSWORD || typeof password !== 'string' || !password) {
+      return res.status(401).json({ error: 'Invalid password' });
+    }
+    const enteredHash = crypto.createHash('sha256').update(password).digest();
+    const expectedHash = crypto.createHash('sha256').update(ADMIN_PASSWORD).digest();
+    if (!crypto.timingSafeEqual(enteredHash, expectedHash)) {
       return res.status(401).json({ error: 'Invalid password' });
     }
     const token = createSession();
@@ -281,8 +314,14 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   app.post('/admin/api/services/:name/restart', requireAuth, (req, res) => {
     if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose restart ${name} 2>/dev/null || docker-compose restart ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
-      if (err) return res.status(500).json({ error: stderr || err.message });
+    if (!isValidServiceName(name)) return res.status(400).json({ error: 'Invalid service name' });
+    execFile('docker', ['compose', 'restart', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
+      if (err) {
+        return execFile('docker-compose', ['restart', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err2, stdout2, stderr2) => {
+          if (err2) return res.status(500).json({ error: stderr2 || err2.message });
+          res.json({ success: true, message: `${name} restarting...` });
+        });
+      }
       res.json({ success: true, message: `${name} restarting...` });
     });
   });
@@ -290,8 +329,14 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   app.post('/admin/api/services/:name/stop', requireAuth, (req, res) => {
     if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose stop ${name} 2>/dev/null || docker-compose stop ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
-      if (err) return res.status(500).json({ error: stderr || err.message });
+    if (!isValidServiceName(name)) return res.status(400).json({ error: 'Invalid service name' });
+    execFile('docker', ['compose', 'stop', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
+      if (err) {
+        return execFile('docker-compose', ['stop', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err2, stdout2, stderr2) => {
+          if (err2) return res.status(500).json({ error: stderr2 || err2.message });
+          res.json({ success: true, message: `${name} stopped` });
+        });
+      }
       res.json({ success: true, message: `${name} stopped` });
     });
   });
@@ -299,8 +344,14 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   app.post('/admin/api/services/:name/start', requireAuth, (req, res) => {
     if (!isDockerAvailable()) return res.json({ success: true, message: 'Docker not available from container.' });
     const { name } = req.params;
-    exec(`docker compose start ${name} 2>/dev/null || docker-compose start ${name} 2>/dev/null`, { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
-      if (err) return res.status(500).json({ error: stderr || err.message });
+    if (!isValidServiceName(name)) return res.status(400).json({ error: 'Invalid service name' });
+    execFile('docker', ['compose', 'start', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err, stdout, stderr) => {
+      if (err) {
+        return execFile('docker-compose', ['start', name], { timeout: 30000, cwd: COMPOSE_DIR }, (err2, stdout2, stderr2) => {
+          if (err2) return res.status(500).json({ error: stderr2 || err2.message });
+          res.json({ success: true, message: `${name} started` });
+        });
+      }
       res.json({ success: true, message: `${name} started` });
     });
   });
