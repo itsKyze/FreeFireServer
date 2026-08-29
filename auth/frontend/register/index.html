@@ -349,29 +349,16 @@
         font-size: 14px;
       }
 
-      /* ── CSS Orbit Animation (Boxes, 1 Ring, Zero Dependencies) ── */
+      /* ── OTP Step 2 ── */
       #otpPanel {
         display: none;
       }
 
-      .otp-orbit-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 120px;
-        margin: 18px 0 12px;
-        perspective: 1000px;
-      }
-
       .otp-inputs {
-        position: relative;
         display: flex;
-        gap: 10px;
+        gap: 8px;
         justify-content: center;
-        align-items: center;
-        transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-        transform-style: preserve-3d;
+        margin: 22px 0 16px;
       }
 
       .otp-digit {
@@ -381,119 +368,20 @@
         font-weight: 700;
         font-family: "JetBrains Mono", monospace;
         text-align: center;
-        background: rgba(18, 20, 29, 0.75);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 12px;
-        color: #fff;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: var(--lg-radius-sm);
+        color: var(--lg-accent);
         outline: none;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-        transition: all 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-        transform-origin: center center;
+        transition:
+          border-color 0.2s,
+          box-shadow 0.2s;
       }
 
       .otp-digit:focus {
-        border-color: #38bdf8;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 0 20px rgba(56, 189, 248, 0.35);
-        background: rgba(24, 28, 42, 0.95);
-        transform: translateY(-2px);
-      }
-
-      .otp-digit.filled {
-        border-color: rgba(255, 255, 255, 0.35);
-        background: rgba(30, 36, 54, 0.85);
-      }
-
-      /* 🌀 The Orbit Curl State */
-      .otp-inputs.curling {
-        animation: ringSpin 1.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-      }
-
-      .otp-inputs.curling .otp-digit {
-        position: absolute;
-        pointer-events: none;
-        transform: rotate(var(--angle)) translateY(-45px) rotate(calc(-1 * var(--angle))) scale(0.92);
-        box-shadow: 0 0 18px rgba(56, 189, 248, 0.5);
-        border-color: rgba(56, 189, 248, 0.6);
-        background: rgba(24, 28, 42, 0.9);
-      }
-
-      /* 🌀 1.25 turn orbit spin keyframes */
-      @keyframes ringSpin {
-        0% {
-          transform: rotate(0deg) scale(1);
-        }
-        35% {
-          transform: rotate(120deg) scale(1.05);
-        }
-        70% {
-          transform: rotate(380deg) scale(0.95);
-        }
-        100% {
-          transform: rotate(450deg) scale(0.15);
-          opacity: 0;
-        }
-      }
-
-      /* 🌀 Central Lock-In Verdict Tile */
-      .orbit-verdict-tile {
-        position: absolute;
-        width: 60px;
-        height: 60px;
-        border-radius: 16px;
-        background: rgba(18, 20, 29, 0.95);
-        border: 2px solid rgba(255, 255, 255, 0.2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transform: scale(0.2) rotate(-90deg);
-        pointer-events: none;
-        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        z-index: 10;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      }
-
-      .orbit-verdict-tile svg {
-        width: 30px;
-        height: 30px;
-        stroke-width: 3.5;
-        stroke: #fff;
-        fill: none;
-        stroke-dasharray: 50;
-        stroke-dashoffset: 50;
-        transition: stroke-dashoffset 0.45s ease 0.15s;
-      }
-
-      .otp-orbit-wrapper.locked .orbit-verdict-tile {
-        opacity: 1;
-        transform: scale(1) rotate(0deg);
-      }
-
-      /* Green Success Verdict */
-      .otp-orbit-wrapper.success .orbit-verdict-tile {
-        background: linear-gradient(135deg, #10b981, #059669);
-        border-color: #34d399;
-        box-shadow: 0 0 35px rgba(16, 185, 129, 0.6), 0 0 15px rgba(16, 185, 129, 0.4);
-      }
-
-      .otp-orbit-wrapper.success .orbit-verdict-tile svg {
-        stroke-dashoffset: 0;
-        stroke: #ffffff;
-      }
-
-      /* Red Error Verdict (Shakes and uncurls back) */
-      .otp-orbit-wrapper.error .orbit-verdict-tile {
-        background: linear-gradient(135deg, #ef4444, #dc2626);
-        border-color: #f87171;
-        box-shadow: 0 0 35px rgba(239, 68, 68, 0.6);
-        animation: orbitShake 0.45s ease;
-      }
-
-      @keyframes orbitShake {
-        0%, 100% { transform: scale(1) translateX(0); }
-        20%, 60% { transform: scale(1) translateX(-8px); }
-        40%, 80% { transform: scale(1) translateX(8px); }
+        border-color: var(--lg-accent);
+        box-shadow: 0 0 0 3px var(--lg-accent-glow);
+        background: rgba(0, 0, 0, 0.55);
       }
 
       .otp-timer {
@@ -948,58 +836,43 @@
               "
             ></div>
 
-            <div class="otp-orbit-wrapper" id="otpOrbitWrapper">
-              <div class="otp-inputs" id="otpInputsRow">
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d0"
-                  autocomplete="off"
-                />
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d1"
-                  autocomplete="off"
-                />
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d2"
-                  autocomplete="off"
-                />
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d3"
-                  autocomplete="off"
-                />
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d4"
-                  autocomplete="off"
-                />
-                <input
-                  class="otp-digit"
-                  maxlength="1"
-                  inputmode="numeric"
-                  id="d5"
-                  autocomplete="off"
-                />
-              </div>
-
-              <!-- Central Locked Verdict Tile -->
-              <div class="orbit-verdict-tile" id="orbitVerdictTile">
-                <svg viewBox="0 0 24 24">
-                  <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
+            <div class="otp-inputs">
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d0"
+              />
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d1"
+              />
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d2"
+              />
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d3"
+              />
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d4"
+              />
+              <input
+                class="otp-digit"
+                maxlength="1"
+                inputmode="numeric"
+                id="d5"
+              />
             </div>
 
             <div class="otp-timer" id="otpTimer">
@@ -1318,8 +1191,6 @@
         clearInterval(timerInterval);
       }
 
-      var isOrbitAnimating = false;
-
       function setupOtpInputs() {
         var digits = [
           document.getElementById("d0"),
@@ -1330,87 +1201,29 @@
           document.getElementById("d5"),
         ];
 
-        resetOrbitAnimation();
-
         digits.forEach(function (input, idx) {
           input.value = "";
-          input.classList.remove("filled");
-          input.style.setProperty("--angle", (idx * (360 / digits.length)) + "deg");
-
           input.oninput = function (e) {
-            if (input.value) {
-              input.classList.add("filled");
-              if (idx < digits.length - 1) {
-                digits[idx + 1].focus();
-              }
-            } else {
-              input.classList.remove("filled");
-            }
+            if (input.value && idx < 5) digits[idx + 1].focus();
             checkOtpComplete();
           };
-
           input.onkeydown = function (e) {
             if (e.key === "Backspace" && !input.value && idx > 0) {
               digits[idx - 1].focus();
-              digits[idx - 1].value = "";
-              digits[idx - 1].classList.remove("filled");
-              checkOtpComplete();
             }
           };
-
           input.onpaste = function (e) {
             e.preventDefault();
             var paste = (e.clipboardData || window.clipboardData)
               .getData("text")
               .trim();
             if (/^\d{6}$/.test(paste)) {
-              for (var i = 0; i < 6; i++) {
-                digits[i].value = paste[i];
-                digits[i].classList.add("filled");
-              }
+              for (var i = 0; i < 6; i++) digits[i].value = paste[i];
               checkOtpComplete();
             }
           };
         });
         digits[0].focus();
-      }
-
-      function resetOrbitAnimation() {
-        isOrbitAnimating = false;
-        var wrapper = document.getElementById("otpOrbitWrapper");
-        var row = document.getElementById("otpInputsRow");
-        if (wrapper) wrapper.className = "otp-orbit-wrapper";
-        if (row) row.className = "otp-inputs";
-        var digits = document.querySelectorAll(".otp-digit");
-        digits.forEach(function (d) {
-          d.disabled = false;
-        });
-      }
-
-      function triggerOrbitAnimation(onComplete) {
-        if (isOrbitAnimating) return;
-        isOrbitAnimating = true;
-
-        var wrapper = document.getElementById("otpOrbitWrapper");
-        var row = document.getElementById("otpInputsRow");
-        var digits = document.querySelectorAll(".otp-digit");
-
-        // 1. Lock inputs and set angles
-        digits.forEach(function (d, i) {
-          d.disabled = true;
-          d.style.setProperty("--angle", (i * (360 / digits.length)) + "deg");
-        });
-
-        // 2. Start the 1.25 turn orbit spin
-        row.classList.add("curling");
-
-        // 3. Reveal locked central verdict tile
-        setTimeout(function () {
-          wrapper.classList.add("locked");
-          if (typeof onComplete === "function") {
-            onComplete();
-          }
-        }, 1100);
       }
 
       function checkOtpComplete() {
@@ -1421,12 +1234,6 @@
           return /^\d$/.test(d);
         });
         document.getElementById("btnVerifyOtp").disabled = !complete;
-
-        if (complete && !isOrbitAnimating) {
-          triggerOrbitAnimation(function () {
-            handleVerifyOtp();
-          });
-        }
       }
 
       function startTimer() {
@@ -1485,11 +1292,10 @@
         var pw = document.getElementById("password").value;
         var k = document.getElementById("accessKey").value.trim();
         var btn = document.getElementById("btnVerifyOtp");
-        var wrapper = document.getElementById("otpOrbitWrapper");
 
         btn.disabled = true;
         btn.querySelector(".btn-label-wrap").textContent =
-          "Verifying Code...";
+          "Creating Account...";
 
         try {
           var res = await fetch("/api/auth/register", {
@@ -1505,37 +1311,24 @@
           });
           var data = await res.json();
           if (res.ok && data.success) {
-            // 🎉 Success: Turn green & draw white checkmark
-            if (wrapper) wrapper.classList.add("success");
             showAlert(
               "success",
-              "Account verified successfully! Redirecting to login...",
+              "Account created successfully! Redirecting to login...",
             );
             setTimeout(function () {
               window.location.href = "/login?registered=1";
-            }, 1400);
-          } else {
-            // ❌ Error: Flash red, shake, and uncurl back
-            if (wrapper) wrapper.classList.add("error");
-            showAlert("error", data.message || "Verification failed.");
-            setTimeout(function () {
-              resetOrbitAnimation();
-              setupOtpInputs();
-              btn.disabled = false;
-              btn.querySelector(".btn-label-wrap").textContent =
-                "Verify & Create Account";
             }, 1200);
-          }
-        } catch (e) {
-          if (wrapper) wrapper.classList.add("error");
-          showAlert("error", "Network error during registration.");
-          setTimeout(function () {
-            resetOrbitAnimation();
-            setupOtpInputs();
+          } else {
+            showAlert("error", data.message || "Verification failed.");
             btn.disabled = false;
             btn.querySelector(".btn-label-wrap").textContent =
               "Verify & Create Account";
-          }, 1200);
+          }
+        } catch (e) {
+          showAlert("error", "Network error during registration.");
+          btn.disabled = false;
+          btn.querySelector(".btn-label-wrap").textContent =
+            "Verify & Create Account";
         }
       }
     </script>
