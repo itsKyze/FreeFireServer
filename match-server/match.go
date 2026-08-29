@@ -1101,12 +1101,22 @@ func (m *Match) advancePhase(now time.Time) {
 					continue
 				}
 				m.tpSeq++
+				fromPos := p.playerPos
 				groundPos, groundFace := GetBRGroundLanding(p.player.MapID, i)
 				m.broadcastData(packet.CmdTeleport, message.ForceTeleport(p.entityID, m.tpSeq, groundPos, groundFace, 0),
 					fmt.Sprintf("cmd=145 BR force-land ent=%#x pos=(%.1f,%.1f,%.1f)", p.entityID, groundPos.X, groundPos.Y, groundPos.Z))
 				p.player.SpawnPos = groundPos
 				p.player.SpawnFace = groundFace
 				p.playerPos = groundPos
+				p.brLanded = true
+				// Register the forced landing with anti-cheat so movement checks
+				// don't flag the instant position jump as TELEPORT_HACK.
+				if antiCheat != nil && p.player.AccountID != 0 {
+					antiCheat.SyncServerTeleport(p.player.AccountID,
+						anticheat.Vec3{X: fromPos.X, Y: fromPos.Y, Z: fromPos.Z},
+						anticheat.Vec3{X: groundPos.X, Y: groundPos.Y, Z: groundPos.Z},
+						"br_force_land_deadline")
+				}
 			}
 			if m.botEntity != 0 {
 				m.tpSeq++
