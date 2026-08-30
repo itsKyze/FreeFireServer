@@ -124,6 +124,9 @@ module.exports = function registerFrontendRoutes(app) {
     // [1] download.11-eleven.xyz
     // ==========================================
     if (host === "download.11-eleven.xyz" || host.startsWith("download.")) {
+      if (req.path.startsWith("/shop")) return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
+      if (req.path.startsWith("/reward")) return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+      if (req.path.startsWith("/admin") || req.path.startsWith("/dash")) return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
       if (
         req.path === "/" ||
         req.path === "/index.html" ||
@@ -136,13 +139,6 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path === "/euxiss" || req.path === "/euxiss/index.html") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
-      // Legal pages — forward to the legal route handler
-      if (req.path === "/privacy" || req.path === "/privacy/") {
-        return next(); // let registerLegalRoutes handle it
-      }
-      if (req.path === "/terms" || req.path === "/terms/") {
-        return next(); // let registerLegalRoutes handle it
-      }
       return express.static(DOWNLOAD_DIR)(req, res, next);
     }
 
@@ -150,82 +146,81 @@ module.exports = function registerFrontendRoutes(app) {
     // [2] euxiss.11-eleven.xyz
     // ==========================================
     if (host === "euxiss.11-eleven.xyz" || host.startsWith("euxiss.")) {
+      if (req.path.startsWith("/shop")) {
+        return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/reward")) {
+        return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/admin") || req.path.startsWith("/dash")) {
+        return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/keys")) {
+        if (req.path === "/keys/verify" || req.path === "/keys/complete") {
+          return handleBlogCompletionReturn(req, res);
+        }
+        return serveKeysPage(req, res);
+      }
+      if (req.path.startsWith("/login")) {
+        return res.sendFile(resolvePage(path.join(LOGIN_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/register")) {
+        return res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/download")) {
+        return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+      }
       if (
         req.path === "/" ||
         req.path === "/index.html" ||
-        req.path === "/euxiss"
+        req.path === "/euxiss" ||
+        req.path === "/euxiss/" ||
+        EUXISS_LOCALE_RE.test(req.path)
       ) {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
-      }
-      // Locale landing pages (/zh/, /pt-br, /ar ...) — serve the same HTML;
-      // static/euxiss-i18n.js translates it client-side. No more 404s.
-      if (EUXISS_LOCALE_RE.test(req.path)) {
-        return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
-      }
-      if (req.path === "/download" || req.path === "/download.html") {
-        return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
-      }
-      if (req.path === "/keys/verify" || req.path === "/keys/complete") {
-        return handleBlogCompletionReturn(req, res);
-      }
-      if (req.path.startsWith("/keys")) {
-        return serveKeysPage(req, res);
-      }
-      if (
-        req.path === "/login" ||
-        req.path === "/login/" ||
-        req.path === "/login/index.html"
-      ) {
-        return res.sendFile(resolvePage(path.join(LOGIN_DIR, "index.html")));
-      }
-      if (
-        req.path === "/register" ||
-        req.path === "/register/" ||
-        req.path === "/register/index.html"
-      ) {
-        return res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
-      }
-      if (req.path.startsWith("/dash")) {
-        return res.sendFile(resolvePage(path.join(DASH_DIR, "index.html")));
-      }
-      if (req.path.startsWith("/euxiss/")) {
-        return express.static(EUISS_DIR)(req, res, next);
       }
       return express.static(EUISS_DIR)(req, res, next);
     }
 
     // ==========================================
-    // [3] auth.11-eleven.xyz
+    // [3] auth.11-eleven.xyz & login.11-eleven.xyz
     // ==========================================
     if (
       host === "auth.11-eleven.xyz" ||
       host.startsWith("auth.") ||
       host.startsWith("login.")
     ) {
-      if (
-        req.path === "/" ||
-        req.path === "/login" ||
-        req.path === "/index.html"
-      ) {
-        return res.sendFile(resolvePage(path.join(LOGIN_DIR, "index.html")));
+      if (req.path.startsWith("/shop")) {
+        return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
       }
-      if (req.path === "/register" || req.path === "/register/") {
+      if (req.path.startsWith("/reward")) {
+        return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/admin") || req.path.startsWith("/dash")) {
+        return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
+      }
+      if (req.path.startsWith("/register")) {
         return res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
       }
-      if (req.path === "/keys/verify" || req.path === "/keys/complete") {
-        return handleBlogCompletionReturn(req, res);
-      }
       if (req.path.startsWith("/keys")) {
+        if (req.path === "/keys/verify" || req.path === "/keys/complete") {
+          return handleBlogCompletionReturn(req, res);
+        }
         return serveKeysPage(req, res);
       }
-      if (req.path === "/download" || req.path === "/download.html") {
+      if (req.path.startsWith("/download")) {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
-      }
-      if (req.path.startsWith("/dash")) {
-        return res.sendFile(resolvePage(path.join(DASH_DIR, "index.html")));
       }
       if (req.path === "/euxiss" || req.path === "/euxiss/") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
+      }
+      if (
+        req.path === "/" ||
+        req.path === "/login" ||
+        req.path === "/login/" ||
+        req.path === "/index.html"
+      ) {
+        return res.sendFile(resolvePage(path.join(LOGIN_DIR, "index.html")));
       }
     }
 
