@@ -4,7 +4,22 @@ const express = require("express");
 const crypto = require("crypto");
 const { config, signState } = require("@auth/shared");
 
-const FRONTEND_DIR = path.resolve(__dirname, "..", "..", "..", "frontend");
+const frontendCandidates = [
+  path.resolve(__dirname, "..", "..", "frontend"),
+  path.resolve(__dirname, "..", "..", "..", "frontend"),
+  path.resolve(__dirname, "..", "..", "..", "auth", "frontend"),
+  path.resolve(process.cwd(), "frontend"),
+  path.resolve(process.cwd(), "auth", "frontend"),
+  "/app/frontend",
+];
+const FRONTEND_DIR =
+  frontendCandidates.find((d) => {
+    try {
+      return fs.existsSync(d) && fs.statSync(d).isDirectory();
+    } catch {
+      return false;
+    }
+  }) || path.resolve(__dirname, "..", "..", "frontend");
 
 const EUISS_DIR = path.join(FRONTEND_DIR, "euxiss");
 const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
