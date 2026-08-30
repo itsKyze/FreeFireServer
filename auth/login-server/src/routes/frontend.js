@@ -246,7 +246,8 @@ module.exports = function registerFrontendRoutes(app) {
   app.use("/euxiss", express.static(EUISS_DIR, { index: "index.html" }));
   app.use("/login", express.static(LOGIN_DIR, { index: "index.html" }));
   app.use("/register", express.static(REGISTER_DIR, { index: "index.html" }));
-  app.use("/dash", express.static(DASH_DIR, { index: "index.html" }));
+  app.use("/admin", express.static(ADMIN_DIR, { index: "index.html" }));
+  app.use("/dash", express.static(ADMIN_DIR, { index: "index.html" }));
   app.use("/download", express.static(DOWNLOAD_DIR, { index: "download.html" }));
   app.use("/shop", express.static(SHOP_DIR, { index: "index.html" }));
   app.use("/reward", express.static(REWARD_DIR, { index: "index.html" }));
@@ -280,8 +281,6 @@ module.exports = function registerFrontendRoutes(app) {
   app.get(/^\/download\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i, (req, res) => {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
   });
-  app.use("/admin", express.static(ADMIN_DIR, { index: "index.html" }));
-  app.use("/dash", express.static(ADMIN_DIR, { index: "index.html" }));
 
   app.get("/admin", (req, res) => {
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
