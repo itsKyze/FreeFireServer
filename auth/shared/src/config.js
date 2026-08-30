@@ -75,7 +75,7 @@ const config = Object.freeze({
   TRUST_PROXY: readBool('TRUST_PROXY', false),
 
   CONNECT_PORT: readNumber('CONNECT_PORT', 5000),
-  LOGIN_PORT: readNumber('AUTH_LOGIN_PORT', readNumber('LOGIN_PORT', 25565)),
+  LOGIN_PORT: readNumber('AUTH_LOGIN_PORT', 25565),
 
   // --- storage ------------------------------------------------------------
   DB_BACKEND,                 // 'pg' | 'mongo'

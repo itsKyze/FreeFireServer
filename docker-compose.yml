@@ -93,6 +93,7 @@ x-auth: &auth
     NODE_ENV: production
     TRUST_PROXY: "true"
     CONNECT_PORT: ${CONNECT_PORT:-5000}
+    AUTH_LOGIN_PORT: ${AUTH_LOGIN_PORT:-25565}
     LOGIN_PORT: ${AUTH_LOGIN_PORT:-25565}
     # Storage: when DATABASE_URL is set the auth server stores accounts in Postgres
     # (own `auth` schema, so no clash with the game's public.accounts); MONGO_URI/
@@ -414,6 +415,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN:-connect.11-eleven.xyz}`) || Host(`connect.11-eleven.xyz`)
       - traefik.http.routers.authconnect.entrypoints=web,websecure
+      - traefik.http.routers.authconnect.priority=100
       - traefik.http.routers.authconnect.tls=true
       - traefik.http.routers.authconnect.tls.certresolver=letsencrypt
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
@@ -427,6 +429,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-auth.11-eleven.xyz}`) || Host(`${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`) || Host(`${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`) || Host(`auth.11-eleven.xyz`) || Host(`euxiss.11-eleven.xyz`) || Host(`download.11-eleven.xyz`)
       - traefik.http.routers.authlogin.entrypoints=web,websecure
+      - traefik.http.routers.authlogin.priority=100
       - traefik.http.routers.authlogin.tls=true
       - traefik.http.routers.authlogin.tls.certresolver=letsencrypt
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
