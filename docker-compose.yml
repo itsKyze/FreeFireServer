@@ -256,11 +256,11 @@ services:
       replicas: ${LIVE_REPLICAS:-1}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-localhost}`) || Host(`${CDN_DOMAIN:-cdn.11-eleven.xyz}`)
-      - traefik.http.routers.live.entrypoints=websecure
+      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-live.11-eleven.xyz}`) || Host(`${CDN_DOMAIN:-cdn.11-eleven.xyz}`) || Host(`live.11-eleven.xyz`) || Host(`cdn.11-eleven.xyz`)
+      - traefik.http.routers.live.entrypoints=web,websecure
       - traefik.http.routers.live.tls=true
       - traefik.http.routers.live.tls.certresolver=letsencrypt
-      - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
+      - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-19134}
 
   login:
     <<: *node
@@ -273,10 +273,12 @@ services:
     deploy:
       replicas: ${LOGIN_REPLICAS:-1}
     labels:
-      - traefik.enable=${LOGIN_DOMAIN:+true}
-      - traefik.http.routers.login.rule=Host(`${LOGIN_DOMAIN:-localhost}`)
+      - traefik.enable=true
+      - traefik.http.routers.login.rule=Host(`${LOGIN_DOMAIN:-login.11-eleven.xyz}`) || Host(`login.11-eleven.xyz`)
       - traefik.http.routers.login.entrypoints=web,websecure
-      - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-3001}
+      - traefik.http.routers.login.tls=true
+      - traefik.http.routers.login.tls.certresolver=letsencrypt
+      - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-19132}
 
   main:
     <<: *node
@@ -289,10 +291,12 @@ services:
     deploy:
       replicas: ${MAIN_REPLICAS:-1}
     labels:
-      - traefik.enable=${MAIN_DOMAIN:+true}
-      - traefik.http.routers.main.rule=Host(`${MAIN_DOMAIN:-localhost}`)
+      - traefik.enable=true
+      - traefik.http.routers.main.rule=Host(`${MAIN_DOMAIN:-main.11-eleven.xyz}`) || Host(`main.11-eleven.xyz`)
       - traefik.http.routers.main.entrypoints=web,websecure
-      - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-3002}
+      - traefik.http.routers.main.tls=true
+      - traefik.http.routers.main.tls.certresolver=letsencrypt
+      - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-19133}
 
   # TCP gateway: raw AES socket (app-layer crypto, NOT TLS) → Traefik TCP passthrough
   # on its own entrypoint. HostSNI(`*`) matches non-TLS TCP.
@@ -407,9 +411,9 @@ services:
     ports:
       - "${CONNECT_PORT:-5000}:${CONNECT_PORT:-5000}"
     labels:
-      - traefik.enable=${AUTH_CONNECT_DOMAIN:+true}
-      - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN:-localhost}`)
-      - traefik.http.routers.authconnect.entrypoints=websecure
+      - traefik.enable=true
+      - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN:-connect.11-eleven.xyz}`) || Host(`connect.11-eleven.xyz`)
+      - traefik.http.routers.authconnect.entrypoints=web,websecure
       - traefik.http.routers.authconnect.tls=true
       - traefik.http.routers.authconnect.tls.certresolver=letsencrypt
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
@@ -420,9 +424,9 @@ services:
     ports:
       - "${AUTH_LOGIN_PORT:-25565}:${AUTH_LOGIN_PORT:-25565}"
     labels:
-      - traefik.enable=${AUTH_LOGIN_DOMAIN:+true}
-      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-localhost}`) || Host(`${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`) || Host(`${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`)
-      - traefik.http.routers.authlogin.entrypoints=websecure
+      - traefik.enable=true
+      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-auth.11-eleven.xyz}`) || Host(`${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`) || Host(`${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`) || Host(`auth.11-eleven.xyz`) || Host(`euxiss.11-eleven.xyz`) || Host(`download.11-eleven.xyz`)
+      - traefik.http.routers.authlogin.entrypoints=web,websecure
       - traefik.http.routers.authlogin.tls=true
       - traefik.http.routers.authlogin.tls.certresolver=letsencrypt
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
