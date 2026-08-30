@@ -196,13 +196,13 @@ function createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redee
   registerDialogRoutes(app, { pairings });
   registerDiscordRoutes(app, { guests, accounts, pairings, keys });
 
+  // Admin Panel APIs
+  registerAdminRoutes(app, { guests, accounts, keys, pairings, redeem, shop });
+
   // Frontend API & Static Pages
   registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes, redeem });
   registerShopRoutes(app, { shop, guests, accounts, sessions });
   registerFrontendRoutes(app);
-
-  // Admin Panel
-  registerAdminRoutes(app, { guests, accounts, keys, pairings, redeem, shop });
 
   // 404 fallback (clean and sanitized).
   app.use((req, res) => {

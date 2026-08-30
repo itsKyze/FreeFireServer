@@ -285,13 +285,15 @@ module.exports = function registerFrontendRoutes(app) {
   app.get("/admin", (req, res) => {
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
-  app.get("/admin/*", (req, res) => {
+  app.get("/admin/*", (req, res, next) => {
+    if (req.path.startsWith("/admin/api/")) return next();
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
   app.get("/dash", (req, res) => {
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
-  app.get("/dash/*", (req, res) => {
+  app.get("/dash/*", (req, res, next) => {
+    if (req.path.startsWith("/dash/api/")) return next();
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
   app.get("/euxiss", (req, res) => {
