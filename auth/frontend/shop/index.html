@@ -1,0 +1,1313 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Diamond Top-Up & Shop | FreeFireServer</title>
+    <meta
+      name="description"
+      content="Official FreeFireServer diamond top-up store. Instant delivery, best value bundles, and secure payment."
+    />
+    <meta name="theme-color" content="#06080a" />
+
+    <!-- Favicon & Icons -->
+    <link rel="icon" type="image/png" href="/assets/branding/logo.png" />
+    <link rel="apple-touch-icon" href="/assets/branding/logo.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/static/euxiss-ui.css" />
+    <link rel="stylesheet" href="/static/cookie-consent.css" />
+
+    <style>
+      :root {
+        --shop-gold: #f59e0b;
+        --shop-cyan: #00f8b9;
+        --shop-diamond: #00d8f6;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        background-color: var(--ex-bg-base);
+        color: var(--ex-text-primary);
+        font-family:
+          "Plus Jakarta Sans",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── Background Glow ── */
+      .bg-glow {
+        position: fixed;
+        top: -100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1000px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 248, 185, 0.08) 0%,
+          rgba(0, 216, 246, 0.04) 40%,
+          transparent 70%
+        );
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── Header ── */
+      .header-wrap {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 72px;
+        background: var(--ex-m1-bg);
+        backdrop-filter: blur(var(--ex-m1-blur));
+        -webkit-backdrop-filter: blur(var(--ex-m1-blur));
+        border-bottom: 1px solid var(--ex-m1-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        z-index: 100;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--ex-text-primary);
+      }
+
+      .brand-logo {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--ex-radius-sm);
+        background: linear-gradient(
+          135deg,
+          var(--shop-cyan),
+          var(--shop-diamond)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        color: #06080a;
+        font-size: 18px;
+        box-shadow: 0 0 16px var(--ex-accent-glow);
+      }
+
+      .brand-text {
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.5px;
+      }
+
+      .brand-text span {
+        color: var(--shop-cyan);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .nav-link {
+        color: var(--ex-text-secondary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: color var(--ex-transition-fast);
+        padding: 6px 12px;
+        border-radius: var(--ex-radius-xs);
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--ex-text-primary);
+        background: var(--ex-m4-bg);
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .lang-btn {
+        background: var(--ex-m4-bg);
+        border: 1px solid var(--ex-m4-border);
+        color: var(--ex-text-primary);
+        padding: 6px 12px;
+        border-radius: var(--ex-radius-pill);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--ex-transition-fast);
+      }
+
+      .lang-btn:hover {
+        background: var(--ex-m4-bg-hover);
+        border-color: var(--ex-m4-border-hover);
+      }
+
+      /* ── Main Container ── */
+      .main-content {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        padding: 100px 20px 60px;
+        max-width: 1200px;
+        width: 100%;
+        margin: 0 auto;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--ex-accent-soft);
+        color: var(--shop-cyan);
+        border: 1px solid rgba(0, 248, 185, 0.25);
+        padding: 4px 14px;
+        border-radius: var(--ex-radius-pill);
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 16px;
+      }
+
+      .hero-title {
+        font-size: 40px;
+        font-weight: 900;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+        background: linear-gradient(135deg, #ffffff 40%, var(--shop-cyan) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .hero-subtitle {
+        font-size: 16px;
+        color: var(--ex-text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      /* ── Step Section ── */
+      .step-card {
+        background: var(--ex-m2-bg);
+        backdrop-filter: blur(var(--ex-m2-blur));
+        -webkit-backdrop-filter: blur(var(--ex-m2-blur));
+        border: 1px solid var(--ex-m2-border);
+        border-top: 1px solid var(--ex-m2-border-top);
+        border-radius: var(--ex-radius-lg);
+        padding: 28px;
+        margin-bottom: 32px;
+        box-shadow: var(--ex-m2-shadow);
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .step-num {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--shop-cyan);
+        color: #06080a;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+      }
+
+      .step-title {
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      /* ── Player Lookup Input ── */
+      .lookup-form {
+        display: flex;
+        gap: 12px;
+        max-width: 600px;
+      }
+
+      .input-wrap {
+        position: relative;
+        flex: 1;
+      }
+
+      .shop-input {
+        width: 100%;
+        height: 52px;
+        background: rgba(8, 12, 18, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--ex-radius-md);
+        color: #fff;
+        padding: 0 16px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: "JetBrains Mono", monospace;
+        transition: var(--ex-transition-fast);
+      }
+
+      .shop-input:focus {
+        outline: none;
+        border-color: var(--shop-cyan);
+        box-shadow: 0 0 0 3px rgba(0, 248, 185, 0.2);
+      }
+
+      .primary-btn {
+        height: 52px;
+        padding: 0 24px;
+        background: linear-gradient(135deg, var(--shop-cyan), #00c693);
+        color: #06080a;
+        border: none;
+        border-radius: var(--ex-radius-md);
+        font-weight: 800;
+        font-size: 15px;
+        cursor: pointer;
+        transition: var(--ex-transition-fast);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+
+      .primary-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px var(--ex-accent-glow);
+      }
+
+      /* ── Player Info Badge ── */
+      .player-badge {
+        display: none;
+        margin-top: 16px;
+        padding: 16px 20px;
+        background: rgba(0, 248, 185, 0.06);
+        border: 1px solid rgba(0, 248, 185, 0.25);
+        border-radius: var(--ex-radius-md);
+        align-items: center;
+        justify-content: space-between;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .player-badge.active {
+        display: flex;
+      }
+
+      .player-info-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .player-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #1e293b, #0f172a);
+        border: 2px solid var(--shop-cyan);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      .player-name {
+        font-weight: 800;
+        font-size: 16px;
+        color: #fff;
+      }
+
+      .player-meta {
+        font-size: 13px;
+        color: var(--ex-text-dim);
+      }
+
+      .player-balance {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .balance-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 800;
+        font-size: 14px;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 6px 14px;
+        border-radius: var(--ex-radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .balance-pill.diamonds {
+        color: var(--shop-diamond);
+        border-color: rgba(0, 216, 246, 0.3);
+      }
+
+      /* ── Filter Tabs ── */
+      .filter-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+
+      .tab-btn {
+        background: var(--ex-m4-bg);
+        border: 1px solid var(--ex-m4-border);
+        color: var(--ex-text-secondary);
+        padding: 8px 18px;
+        border-radius: var(--ex-radius-pill);
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--ex-transition-fast);
+      }
+
+      .tab-btn:hover,
+      .tab-btn.active {
+        background: rgba(0, 248, 185, 0.15);
+        color: var(--shop-cyan);
+        border-color: rgba(0, 248, 185, 0.4);
+      }
+
+      /* ── Packages Grid ── */
+      .packages-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+      }
+
+      .package-card {
+        background: rgba(14, 19, 27, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--ex-radius-lg);
+        padding: 24px 20px;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: all 0.25s var(--ex-ease);
+        cursor: pointer;
+      }
+
+      .package-card:hover {
+        transform: translateY(-6px);
+        border-color: var(--shop-cyan);
+        box-shadow: 0 16px 36px rgba(0, 248, 185, 0.15);
+        background: rgba(18, 26, 38, 0.85);
+      }
+
+      .card-badge {
+        position: absolute;
+        top: -10px;
+        background: linear-gradient(135deg, #ef4444, #f59e0b);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 12px;
+        border-radius: var(--ex-radius-pill);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+      }
+
+      .package-icon {
+        font-size: 40px;
+        margin: 12px 0 16px;
+        filter: drop-shadow(0 0 14px var(--shop-diamond));
+      }
+
+      .package-amount {
+        font-size: 24px;
+        font-weight: 900;
+        color: #fff;
+        letter-spacing: -0.5px;
+      }
+
+      .package-bonus {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--shop-cyan);
+        margin-top: 4px;
+        margin-bottom: 18px;
+        background: rgba(0, 248, 185, 0.1);
+        padding: 3px 10px;
+        border-radius: var(--ex-radius-pill);
+      }
+
+      .package-price {
+        font-size: 20px;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 16px;
+      }
+
+      .card-buy-btn {
+        width: 100%;
+        height: 44px;
+        background: var(--ex-m4-bg);
+        border: 1px solid var(--ex-m4-border);
+        color: #fff;
+        font-weight: 700;
+        border-radius: var(--ex-radius-md);
+        cursor: pointer;
+        transition: var(--ex-transition-fast);
+      }
+
+      .package-card:hover .card-buy-btn {
+        background: var(--shop-cyan);
+        color: #06080a;
+        border-color: var(--shop-cyan);
+      }
+
+      /* ── Checkout Modal ── */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .modal-overlay.active {
+        display: flex;
+        animation: fadeIn 0.25s ease;
+      }
+
+      .modal-box {
+        background: var(--ex-m3-bg);
+        border: 1px solid var(--ex-m3-border);
+        border-top: 1px solid var(--ex-m3-border-top);
+        border-radius: var(--ex-radius-xl);
+        max-width: 520px;
+        width: 100%;
+        padding: 32px;
+        box-shadow: var(--ex-m3-shadow);
+        position: relative;
+        animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        color: var(--ex-text-dim);
+        font-size: 22px;
+        cursor: pointer;
+      }
+
+      .modal-title {
+        font-size: 22px;
+        font-weight: 900;
+        margin-bottom: 20px;
+      }
+
+      .summary-card {
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: var(--ex-radius-md);
+        padding: 16px 20px;
+        margin-bottom: 20px;
+      }
+
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: var(--ex-text-secondary);
+        margin-bottom: 8px;
+      }
+
+      .summary-row.total {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .payment-methods {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      .payment-method-card {
+        padding: 12px;
+        border-radius: var(--ex-radius-md);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.03);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: var(--ex-transition-fast);
+        font-weight: 700;
+        font-size: 13px;
+      }
+
+      .payment-method-card:hover,
+      .payment-method-card.active {
+        border-color: var(--shop-cyan);
+        background: rgba(0, 248, 185, 0.08);
+        color: #fff;
+      }
+
+      /* ── Toast ── */
+      .toast-wrap {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 2000;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .toast {
+        background: var(--ex-m3-bg);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        padding: 14px 20px;
+        border-radius: var(--ex-radius-md);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        font-weight: 700;
+        font-size: 14px;
+        animation: slideIn 0.3s ease;
+      }
+
+      .toast.success {
+        border-color: var(--shop-cyan);
+        color: var(--shop-cyan);
+      }
+
+      .toast.error {
+        border-color: var(--ex-danger);
+        color: var(--ex-danger);
+      }
+
+      /* ── History Table ── */
+      .history-section {
+        margin-top: 40px;
+      }
+
+      .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 14px;
+      }
+
+      .orders-table th,
+      .orders-table td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .orders-table th {
+        color: var(--ex-text-dim);
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 12px;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: var(--ex-radius-pill);
+        font-size: 12px;
+        font-weight: 800;
+      }
+
+      .status-badge.COMPLETED {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--ex-success);
+      }
+
+      .status-badge.PENDING {
+        background: rgba(245, 158, 11, 0.15);
+        color: var(--shop-gold);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @keyframes slideIn {
+        from {
+          transform: translateX(50px);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      [dir="rtl"] .modal-close {
+        right: auto;
+        left: 20px;
+      }
+
+      [dir="rtl"] .toast-wrap {
+        right: auto;
+        left: 24px;
+      }
+
+      [dir="rtl"] .orders-table th,
+      [dir="rtl"] .orders-table td {
+        text-align: right;
+      }
+
+      @media (max-width: 768px) {
+        .header-wrap {
+          padding: 0 16px;
+        }
+        .hero-title {
+          font-size: 28px;
+        }
+        .lookup-form {
+          flex-direction: column;
+        }
+        .primary-btn {
+          width: 100%;
+          justify-content: center;
+        }
+        .player-badge {
+          flex-direction: column;
+          gap: 12px;
+          align-items: flex-start;
+        }
+        .payment-methods {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-glow"></div>
+
+    <!-- Header -->
+    <header class="header-wrap">
+      <a href="/" class="brand">
+        <div class="brand-logo">⚡</div>
+        <div class="brand-text">FREEFIRE<span>SHOP</span></div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/" class="nav-link" data-i18n="home">Home</a>
+        <a href="/shop" class="nav-link active" data-i18n="shop">Shop</a>
+        <a href="/reward" class="nav-link" data-i18n="rewards">Rewards</a>
+        <a href="/download" class="nav-link" data-i18n="download">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggle" class="lang-btn" onclick="toggleLanguage()">
+          العربية
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-badge">⚡ Instant Account Delivery</div>
+        <h1 class="hero-title" data-i18n="hero_title">Power Up Your Account</h1>
+        <p class="hero-subtitle" data-i18n="hero_desc">
+          Top up Diamonds and premium credits securely for your FreeFireServer
+          account.
+        </p>
+      </section>
+
+      <!-- Step 1: Player ID Verification -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <h2 class="step-title" data-i18n="step1_title">
+            Enter Player ID (UID)
+          </h2>
+        </div>
+        <div class="lookup-form">
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="playerIdInput"
+              class="shop-input"
+              placeholder="e.g. 10000001 or OpenID"
+              autocomplete="off"
+            />
+          </div>
+          <button class="primary-btn" onclick="verifyPlayer()">
+            <span data-i18n="verify_btn">Verify Account</span>
+          </button>
+        </div>
+
+        <!-- Confirmed Player Box -->
+        <div id="playerBadge" class="player-badge">
+          <div class="player-info-left">
+            <div class="player-avatar">👤</div>
+            <div>
+              <div class="player-name" id="playerNameDisplay">Player_10001</div>
+              <div class="player-meta" id="playerMetaDisplay">
+                UID: 10001 • Region: ME • Level 100
+              </div>
+            </div>
+          </div>
+          <div class="player-balance">
+            <div class="balance-pill diamonds">
+              <span>💎</span>
+              <span id="playerGemsDisplay">0</span>
+            </div>
+            <div class="balance-pill">
+              <span>🪙</span>
+              <span id="playerCoinsDisplay">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Diamond Package -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <h2 class="step-title" data-i18n="step2_title">
+            Select Diamond Package
+          </h2>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="filter-tabs">
+          <button class="tab-btn active" onclick="filterPackages('all', this)">
+            All Bundles
+          </button>
+          <button class="tab-btn" onclick="filterPackages('Popular', this)">
+            Popular
+          </button>
+          <button class="tab-btn" onclick="filterPackages('Best Value', this)">
+            Best Value
+          </button>
+          <button class="tab-btn" onclick="filterPackages('Huge Bonus', this)">
+            Huge Bonus
+          </button>
+        </div>
+
+        <!-- Packages Grid -->
+        <div id="packagesContainer" class="packages-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Step 3: Transaction History -->
+      <div class="step-card history-section">
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <h2 class="step-title" data-i18n="history_title">
+            Recent Top-Up Orders
+          </h2>
+        </div>
+        <div style="overflow-x: auto">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Player ID</th>
+                <th>Package</th>
+                <th>Diamonds</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr>
+                <td
+                  colspan="7"
+                  style="
+                    text-align: center;
+                    color: var(--ex-text-dim);
+                    padding: 24px;
+                  "
+                >
+                  Verify your Player ID above to view your order history.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal-overlay">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeCheckout()">&times;</button>
+        <h3 class="modal-title" data-i18n="checkout_title">
+          Complete Your Top-Up
+        </h3>
+
+        <div class="summary-card">
+          <div class="summary-row">
+            <span data-i18n="lbl_player">Player:</span>
+            <span id="modalPlayerName" style="font-weight: 700; color: #fff"
+              >-</span
+            >
+          </div>
+          <div class="summary-row">
+            <span data-i18n="lbl_uid">Player ID:</span>
+            <span id="modalPlayerId" style="font-family: monospace">-</span>
+          </div>
+          <div class="summary-row">
+            <span data-i18n="lbl_pkg">Package:</span>
+            <span id="modalPackageName">-</span>
+          </div>
+          <div class="summary-row">
+            <span data-i18n="lbl_bonus">Bonus Diamonds:</span>
+            <span id="modalBonusDiamonds" style="color: var(--shop-cyan)"
+              >+0</span
+            >
+          </div>
+          <div class="summary-row total">
+            <span data-i18n="lbl_total">Total To Receive:</span>
+            <span id="modalTotalDiamonds" style="color: var(--shop-diamond)"
+              >0 💎</span
+            >
+          </div>
+          <div
+            class="summary-row total"
+            style="margin-top: 6px; padding-top: 6px"
+          >
+            <span data-i18n="lbl_price">Total Price:</span>
+            <span
+              id="modalPrice"
+              style="color: var(--shop-cyan); font-size: 18px"
+              >$0.00</span
+            >
+          </div>
+        </div>
+
+        <div
+          style="
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ex-text-secondary);
+            margin-bottom: 10px;
+          "
+          data-i18n="lbl_payment"
+        >
+          Select Payment Method:
+        </div>
+
+        <div class="payment-methods">
+          <div
+            class="payment-method-card active"
+            onclick="selectPayment('credit_card', this)"
+          >
+            <span>💳</span>
+            <span>Credit / Debit Card</span>
+          </div>
+          <div
+            class="payment-method-card"
+            onclick="selectPayment('paypal', this)"
+          >
+            <span>🅿️</span>
+            <span>PayPal</span>
+          </div>
+          <div
+            class="payment-method-card"
+            onclick="selectPayment('crypto', this)"
+          >
+            <span>🪙</span>
+            <span>Crypto / USDT</span>
+          </div>
+          <div
+            class="payment-method-card"
+            onclick="selectPayment('voucher', this)"
+          >
+            <span>🎟️</span>
+            <span>Local Voucher</span>
+          </div>
+        </div>
+
+        <button
+          id="payBtn"
+          class="primary-btn"
+          style="width: 100%; justify-content: center"
+          onclick="executePayment()"
+        >
+          <span data-i18n="btn_pay">Confirm & Instant Delivery</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-wrap"></div>
+
+    <script>
+      let currentLang = "en";
+      let verifiedPlayer = null;
+      let selectedPackage = null;
+      let selectedPaymentMethod = "credit_card";
+      let allPackages = [];
+
+      const i18n = {
+        en: {
+          home: "Home",
+          shop: "Shop",
+          rewards: "Rewards",
+          download: "Download",
+          hero_title: "Power Up Your Account",
+          hero_desc:
+            "Top up Diamonds and premium credits securely for your FreeFireServer account.",
+          step1_title: "Enter Player ID (UID)",
+          verify_btn: "Verify Account",
+          step2_title: "Select Diamond Package",
+          history_title: "Recent Top-Up Orders",
+          checkout_title: "Complete Your Top-Up",
+          lbl_player: "Player:",
+          lbl_uid: "Player ID:",
+          lbl_pkg: "Package:",
+          lbl_bonus: "Bonus Diamonds:",
+          lbl_total: "Total To Receive:",
+          lbl_price: "Total Price:",
+          lbl_payment: "Select Payment Method:",
+          btn_pay: "Confirm & Instant Delivery",
+        },
+        ar: {
+          home: "الرئيسية",
+          shop: "المتجر والشحن",
+          rewards: "المكافآت",
+          download: "التحميل",
+          hero_title: "اشحن حسابك بالجواهر",
+          hero_desc:
+            "متجر الشحن الرسمي لخادم FreeFireServer. شحن فوري ومباشر بأفضل الأسعار والعروض.",
+          step1_title: "أدخل معرّف اللاعب (Player ID)",
+          verify_btn: "تحقق من الحساب",
+          step2_title: "اختر باقة الجواهر",
+          history_title: "سجل طلبات الشحن الأخيرة",
+          checkout_title: "تأكيد عملية الشحن",
+          lbl_player: "اللاعب:",
+          lbl_uid: "المعرّف:",
+          lbl_pkg: "الباقة:",
+          lbl_bonus: "جواهر إضافية (بونص):",
+          lbl_total: "إجمالي الجواهر المستلمة:",
+          lbl_price: "المبلغ الإجمالي:",
+          lbl_payment: "اختر طريقة الدفع:",
+          btn_pay: "تأكيد وإيداع فوري",
+        },
+      };
+
+      function toggleLanguage() {
+        currentLang = currentLang === "en" ? "ar" : "en";
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        document.documentElement.lang = currentLang;
+        document.getElementById("langToggle").innerText =
+          currentLang === "en" ? "العربية" : "English";
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (i18n[currentLang][key]) {
+            el.innerText = i18n[currentLang][key];
+          }
+        });
+      }
+
+      function showToast(msg, type = "success") {
+        const wrap = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        toast.innerText = msg;
+        wrap.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+      }
+
+      // Fetch Packages from backend
+      async function loadPackages() {
+        try {
+          const res = await fetch("/api/shop/packages");
+          const data = await res.json();
+          if (data.success && data.packages) {
+            allPackages = data.packages;
+            renderPackages(allPackages);
+          }
+        } catch (err) {
+          console.error("Failed to load packages:", err);
+        }
+      }
+
+      function renderPackages(pkgs) {
+        const container = document.getElementById("packagesContainer");
+        container.innerHTML = pkgs
+          .map(
+            (pkg) => `
+          <div class="package-card" onclick="openCheckout('${pkg.id}')">
+            ${pkg.badge ? `<div class="card-badge">${pkg.badge}</div>` : ""}
+            <div class="package-icon">💎</div>
+            <div class="package-amount">${pkg.amount.toLocaleString()} 💎</div>
+            <div class="package-bonus">${pkg.bonus > 0 ? `+${pkg.bonus} Bonus` : "Direct Delivery"}</div>
+            <div class="package-price">$${pkg.price.toFixed(2)} ${pkg.currency}</div>
+            <button class="card-buy-btn">Top Up</button>
+          </div>
+        `,
+          )
+          .join("");
+      }
+
+      function filterPackages(badge, btn) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        if (badge === "all") {
+          renderPackages(allPackages);
+        } else {
+          renderPackages(allPackages.filter((p) => p.badge === badge));
+        }
+      }
+
+      // Verify Player ID
+      async function verifyPlayer() {
+        const id = document.getElementById("playerIdInput").value.trim();
+        if (!id) {
+          showToast("Please enter your Player ID", "error");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/shop/player/lookup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ playerId: id }),
+          });
+          const data = await res.json();
+          if (data.success && data.player) {
+            verifiedPlayer = data.player;
+            document.getElementById("playerNameDisplay").innerText =
+              verifiedPlayer.nickname;
+            document.getElementById("playerMetaDisplay").innerText =
+              `UID: ${verifiedPlayer.playerId} • Region: ${verifiedPlayer.region} • Level ${verifiedPlayer.level}`;
+            document.getElementById("playerGemsDisplay").innerText =
+              verifiedPlayer.gems.toLocaleString();
+            document.getElementById("playerCoinsDisplay").innerText =
+              verifiedPlayer.coins.toLocaleString();
+            document.getElementById("playerBadge").classList.add("active");
+            showToast(
+              `Account verified: ${verifiedPlayer.nickname}`,
+              "success",
+            );
+            loadOrdersHistory(verifiedPlayer.playerId);
+          } else {
+            showToast(data.message || "Player not found", "error");
+          }
+        } catch (err) {
+          showToast("Failed to verify player account", "error");
+        }
+      }
+
+      // Open Checkout Modal
+      function openCheckout(pkgId) {
+        if (!verifiedPlayer) {
+          showToast("Please verify your Player ID first in Step 1!", "error");
+          window.scrollTo({ top: 120, behavior: "smooth" });
+          return;
+        }
+
+        selectedPackage = allPackages.find((p) => p.id === pkgId);
+        if (!selectedPackage) return;
+
+        document.getElementById("modalPlayerName").innerText =
+          verifiedPlayer.nickname;
+        document.getElementById("modalPlayerId").innerText =
+          verifiedPlayer.playerId;
+        document.getElementById("modalPackageName").innerText =
+          selectedPackage.name;
+        document.getElementById("modalBonusDiamonds").innerText =
+          `+${selectedPackage.bonus} 💎`;
+        document.getElementById("modalTotalDiamonds").innerText =
+          `${(selectedPackage.amount + selectedPackage.bonus).toLocaleString()} 💎`;
+        document.getElementById("modalPrice").innerText =
+          `$${selectedPackage.price.toFixed(2)} ${selectedPackage.currency}`;
+
+        document.getElementById("checkoutModal").classList.add("active");
+      }
+
+      function closeCheckout() {
+        document.getElementById("checkoutModal").classList.remove("active");
+      }
+
+      function selectPayment(method, el) {
+        selectedPaymentMethod = method;
+        document
+          .querySelectorAll(".payment-method-card")
+          .forEach((c) => c.classList.remove("active"));
+        el.classList.add("active");
+      }
+
+      // Execute Payment & Instant Delivery
+      async function executePayment() {
+        if (!verifiedPlayer || !selectedPackage) return;
+
+        const payBtn = document.getElementById("payBtn");
+        payBtn.disabled = true;
+        payBtn.innerText = "Processing Order...";
+
+        try {
+          // 1. Create order
+          const orderRes = await fetch("/api/shop/orders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              playerId: verifiedPlayer.playerId,
+              packageId: selectedPackage.id,
+              paymentMethod: selectedPaymentMethod,
+            }),
+          });
+          const orderData = await orderRes.json();
+          if (!orderData.success) {
+            throw new Error(orderData.message || "Failed to create order");
+          }
+
+          // 2. Process payment & diamond grant
+          const procRes = await fetch(
+            `/api/shop/orders/${orderData.order.id}/process`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                paymentProvider: selectedPaymentMethod,
+              }),
+            },
+          );
+          const procData = await procRes.json();
+          if (!procData.success) {
+            throw new Error(procData.message || "Payment failed");
+          }
+
+          closeCheckout();
+          showToast(
+            `🎉 Top-Up Complete! +${procData.diamondsGranted} Diamonds added!`,
+            "success",
+          );
+
+          // Refresh player balance display
+          verifiedPlayer.gems += procData.diamondsGranted;
+          document.getElementById("playerGemsDisplay").innerText =
+            verifiedPlayer.gems.toLocaleString();
+          loadOrdersHistory(verifiedPlayer.playerId);
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          payBtn.disabled = false;
+          payBtn.innerText =
+            i18n[currentLang].btn_pay || "Confirm & Instant Delivery";
+        }
+      }
+
+      // Load Orders History
+      async function loadOrdersHistory(playerId) {
+        try {
+          const res = await fetch(
+            `/api/shop/orders?playerId=${encodeURIComponent(playerId)}`,
+          );
+          const data = await res.json();
+          if (data.success && data.orders) {
+            const tbody = document.getElementById("ordersTableBody");
+            if (data.orders.length === 0) {
+              tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--ex-text-dim);">No transactions found yet.</td></tr>`;
+              return;
+            }
+            tbody.innerHTML = data.orders
+              .map(
+                (o) => `
+              <tr>
+                <td style="font-family: monospace; font-weight:700;">${o.id}</td>
+                <td>${o.player_id}</td>
+                <td>${o.package_name || o.package_id}</td>
+                <td style="color:var(--shop-diamond); font-weight:800;">+${o.total_amount.toLocaleString()} 💎</td>
+                <td>$${o.price.toFixed(2)}</td>
+                <td><span class="status-badge ${o.status}">${o.status}</span></td>
+                <td style="font-size:12px; color:var(--ex-text-dim);">${new Date(o.created_at).toLocaleDateString()}</td>
+              </tr>
+            `,
+              )
+              .join("");
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // Auto-init on load
+      document.addEventListener("DOMContentLoaded", () => {
+        loadPackages();
+      });
+    </script>
+  </body>
+</html>

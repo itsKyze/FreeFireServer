@@ -237,7 +237,7 @@ async function findByUid(guests, uid) {
   return null;
 }
 
-module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
+module.exports = function registerAdminRoutes(app, { guests, accounts, keys, redeem, shop }) {
   // ── Auth ──────────────────────────────────────────────────────────
   app.post('/admin/api/login', adminLoginRateLimit, (req, res) => {
     const { password } = req.body || {};
@@ -278,30 +278,71 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
   });
 
   // ── System Stats ──────────────────────────────────────────────────
-  app.get('/admin/api/stats', requireAuth, (req, res) => {
-    const system = getSystemStats();
-    const dockerServices = getDockerServices();
-    const redis = getRedisInfo();
-    const serviceStats = getServiceStats(dockerServices);
-    res.json({
-      system: {
-        cpu: system.cpu.usage,
-        cpuModel: system.cpu.model,
-        cores: system.cpu.cores,
-        memoryPercent: system.memory.percent,
-        memoryUsed: system.memory.used,
-        memoryTotal: system.memory.total,
-        diskPercent: system.disk.percent,
-        diskUsed: system.disk.used,
-        diskFree: system.disk.free,
-        diskTotal: system.disk.total,
-        uptime: system.uptime,
-        hostname: system.hostname,
-      },
-      services: serviceStats,
-      redis,
-      online: { count: redis.connected, queue: 0 },
-    });
+  app.get('/admin/api/stats', requireAuth, async (req, res) => {
+    try {
+      const system = getSystemStats();
+      const dockerServices = getDockerServices();
+      const redis = getRedisInfo();
+      const serviceStats = getServiceStats(dockerServices);
+
+      let totalPlayers = 0;
+      try {
+        totalPlayers = guests.count ? await guests.count() : (guests.currentMaxUid ? await guests.currentMaxUid() - 10000000 : 0);
+      } catch (e) {}
+
+      let totalKeys = 0;
+      try {
+        const kList = keys.listAll ? await keys.listAll(10000) : [];
+        totalKeys = kList.length;
+      } catch (e) {}
+
+      let totalOrders = 0;
+      let totalRevenue = 0;
+      try {
+        if (shop && shop.listOrders) {
+          const ords = await shop.listOrders({ limit: 1000 });
+          totalOrders = ords.length;
+          totalRevenue = ords.filter(o => o.status === 'COMPLETED').reduce((acc, o) => acc + (Number(o.price) || 0), 0);
+        }
+      } catch (e) {}
+
+      let totalCodes = 0;
+      try {
+        if (redeem && redeem.listCodes) {
+          const cds = await redeem.listCodes({ limit: 1000 });
+          totalCodes = cds.length;
+        }
+      } catch (e) {}
+
+      res.json({
+        system: {
+          cpu: system.cpu.usage,
+          cpuModel: system.cpu.model,
+          cores: system.cpu.cores,
+          memoryPercent: system.memory.percent,
+          memoryUsed: system.memory.used,
+          memoryTotal: system.memory.total,
+          diskPercent: system.disk.percent,
+          diskUsed: system.disk.used,
+          diskFree: system.disk.free,
+          diskTotal: system.disk.total,
+          uptime: system.uptime,
+          hostname: system.hostname,
+        },
+        services: serviceStats,
+        redis,
+        online: { count: redis.connected, queue: 0 },
+        metrics: {
+          totalPlayers: Math.max(0, totalPlayers),
+          totalKeys,
+          totalOrders,
+          totalRevenue: Math.round(totalRevenue * 100) / 100,
+          totalCodes,
+        },
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
   });
 
   // ── Services ──────────────────────────────────────────────────────
@@ -504,6 +545,117 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     }
   });
 
+  // Modify Player In-Game Wallet Currency (Diamonds / Coins)
+  app.post('/admin/api/players/:uid/currency', requireAuth, async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const found = await findByUid(guests, uid);
+      if (!found) return res.status(404).json({ error: 'Player not found' });
+
+      const { currency = 'diamonds', amount = 0, action = 'add', reason = 'Admin Adjustment' } = req.body || {};
+      const numAmount = parseInt(amount, 10);
+      if (isNaN(numAmount) || numAmount <= 0) {
+        return res.status(400).json({ error: 'Invalid amount' });
+      }
+
+      if (guests.pool) {
+        const cType = currency.toLowerCase().includes('coin') || currency.toLowerCase().includes('gold') ? 'coins' : 'gems';
+        if (action === 'add') {
+          await guests.pool.query(
+            `UPDATE public.accounts
+             SET state = jsonb_set(
+               jsonb_set(
+                 COALESCE(state, '{}'::jsonb),
+                 '{${cType}}',
+                 to_jsonb(COALESCE((state->>'${cType}')::int, 0) + $1)
+               ),
+               '{wallet,${cType}}',
+               to_jsonb(COALESCE((state->'wallet'->>'${cType}')::int, 0) + $1)
+             )
+             WHERE open_id = $2 OR account_id = $3`,
+            [numAmount, found.open_id, Number(uid)]
+          );
+        } else if (action === 'remove') {
+          await guests.pool.query(
+            `UPDATE public.accounts
+             SET state = jsonb_set(
+               jsonb_set(
+                 COALESCE(state, '{}'::jsonb),
+                 '{${cType}}',
+                 to_jsonb(GREATEST(0, COALESCE((state->>'${cType}')::int, 0) - $1))
+               ),
+               '{wallet,${cType}}',
+               to_jsonb(GREATEST(0, COALESCE((state->'wallet'->>'${cType}')::int, 0) - $1))
+             )
+             WHERE open_id = $2 OR account_id = $3`,
+            [numAmount, found.open_id, Number(uid)]
+          );
+        } else if (action === 'set') {
+          await guests.pool.query(
+            `UPDATE public.accounts
+             SET state = jsonb_set(
+               jsonb_set(
+                 COALESCE(state, '{}'::jsonb),
+                 '{${cType}}',
+                 to_jsonb($1)
+               ),
+               '{wallet,${cType}}',
+               to_jsonb($1)
+             )
+             WHERE open_id = $2 OR account_id = $3`,
+            [numAmount, found.open_id, Number(uid)]
+          );
+        }
+      }
+
+      res.json({ success: true, message: `Successfully updated ${currency} for player ${uid} (${action} ${numAmount}).` });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // Modify Player In-Game Role (VIP, Streamer, GM)
+  app.post('/admin/api/players/:uid/role', requireAuth, async (req, res) => {
+    try {
+      const uid = req.params.uid;
+      const found = await findByUid(guests, uid);
+      if (!found) return res.status(404).json({ error: 'Player not found' });
+
+      const { role = 'vip' } = req.body || {};
+      const roleMap = { user: 0, gm: 1, vip: 2, streamer: 4 };
+      const roleBit = roleMap[role.toLowerCase()] ?? 0;
+
+      if (guests.pool) {
+        await guests.pool.query(
+          `UPDATE auth.guests SET game_role = $1 WHERE open_id = $2 OR uid = $3`,
+          [roleBit, found.open_id, Number(uid)]
+        );
+      }
+
+      res.json({ success: true, message: `Player role set to ${role.toUpperCase()}` });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ── Shop Orders ───────────────────────────────────────────────────
+  app.get('/admin/api/shop/orders', requireAuth, async (req, res) => {
+    try {
+      if (!shop || typeof shop.listOrders !== 'function') {
+        return res.json({ success: true, orders: [] });
+      }
+      const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+      const offset = parseInt(req.query.offset) || 0;
+      const status = req.query.status || null;
+      const playerId = req.query.playerId || null;
+
+      const orders = await shop.listOrders({ limit, offset, status, playerId });
+      res.json({ success: true, orders });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
   // ── Keys ──────────────────────────────────────────────────────────
   app.get('/admin/api/keys', requireAuth, async (req, res) => {
     try {
@@ -622,6 +774,153 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys }) {
     const logs = getDockerLogs('auth-login', lines);
     const authLogs = logs.split('\n').filter(l => l.includes('admin') || l.includes('login') || l.includes('register'));
     res.json({ entries: authLogs.slice(-lines) });
+  });
+
+  // ── Reward Codes Management ───────────────────────────────────────
+  function generateRandomCode(prefix = 'FFS7') {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const parts = [prefix || 'FFS7'];
+    for (let s = 0; s < 3; s++) {
+      let segment = '';
+      for (let i = 0; i < 4; i++) {
+        segment += chars.charAt(crypto.randomInt(0, chars.length));
+      }
+      parts.push(segment);
+    }
+    return parts.join('-');
+  }
+
+  // List reward codes
+  app.get('/admin/api/rewards', requireAuth, async (req, res) => {
+    try {
+      if (!redeem || typeof redeem.listCodes !== 'function') {
+        return res.status(200).json({ success: true, codes: [] });
+      }
+      const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+      const offset = parseInt(req.query.offset) || 0;
+      const filter = req.query.filter || null;
+
+      const codes = await redeem.listCodes({ limit, offset, filter });
+      res.json({ success: true, codes });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+  // Create single reward code
+  app.post('/admin/api/rewards', requireAuth, async (req, res) => {
+    try {
+      if (!redeem || typeof redeem.createCode !== 'function') {
+        return res.status(500).json({ success: false, error: 'Redeem system unavailable' });
+      }
+      const { code, rewardType, rewardAmount, maxUses, expiresAt } = req.body || {};
+      if (!code || !rewardType) {
+        return res.status(400).json({ success: false, error: 'Code and rewardType are required' });
+      }
+
+      const created = await redeem.createCode({
+        code: code.trim().toUpperCase(),
+        rewardType,
+        rewardAmount: parseInt(rewardAmount) || 1,
+        maxUses: parseInt(maxUses) || 1,
+        expiresAt: expiresAt ? new Date(expiresAt) : null,
+        createdBy: 'admin',
+      });
+
+      res.status(201).json({ success: true, code: created });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+  // Bulk generate cryptographically secure reward codes
+  app.post('/admin/api/rewards/generate', requireAuth, async (req, res) => {
+    try {
+      if (!redeem || typeof redeem.createCode !== 'function') {
+        return res.status(500).json({ success: false, error: 'Redeem system unavailable' });
+      }
+
+      const { count = 1, prefix = 'FFS7', rewardType = 'diamonds', rewardAmount = 100, maxUses = 1, expiresAt = null } = req.body || {};
+      const safeCount = Math.min(Math.max(parseInt(count) || 1, 1), 1000);
+
+      const generated = [];
+      for (let i = 0; i < safeCount; i++) {
+        const code = generateRandomCode(prefix);
+        try {
+          const doc = await redeem.createCode({
+            code,
+            rewardType,
+            rewardAmount: parseInt(rewardAmount) || 1,
+            maxUses: parseInt(maxUses) || 1,
+            expiresAt: expiresAt ? new Date(expiresAt) : null,
+            createdBy: 'admin_bulk',
+          });
+          generated.push(doc);
+        } catch (err) {
+          // Skip collision and retry
+        }
+      }
+
+      res.status(201).json({
+        success: true,
+        count: generated.length,
+        codes: generated,
+      });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+  // Toggle reward code active status
+  app.patch('/admin/api/rewards/:code/status', requireAuth, async (req, res) => {
+    try {
+      const code = req.params.code.trim().toUpperCase();
+      const { isActive } = req.body || {};
+      if (guests.pool) {
+        await guests.pool.query(
+          `UPDATE auth.redeem_codes SET is_active = $1 WHERE code = $2`,
+          [isActive !== false, code]
+        );
+      }
+      res.json({ success: true, code, isActive });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+  // Delete reward code
+  app.delete('/admin/api/rewards/:code', requireAuth, async (req, res) => {
+    try {
+      const code = req.params.code.trim().toUpperCase();
+      if (guests.pool) {
+        await guests.pool.query(
+          `DELETE FROM auth.redeem_codes WHERE code = $1`,
+          [code]
+        );
+      }
+      res.json({ success: true, message: `Reward code ${code} deleted.` });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
+  // Get all reward redemption history
+  app.get('/admin/api/rewards/redemptions', requireAuth, async (req, res) => {
+    try {
+      if (!guests.pool) return res.json({ success: true, redemptions: [] });
+      const limit = Math.min(parseInt(req.query.limit) || 50, 200);
+      const offset = parseInt(req.query.offset) || 0;
+      const { rows } = await guests.pool.query(
+        `SELECT id, code, open_id, uid, reward_type, reward_amount, ip, redeemed_at 
+         FROM auth.redeem_history 
+         ORDER BY redeemed_at DESC 
+         LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      );
+      res.json({ success: true, redemptions: rows });
+    } catch (e) {
+      res.status(500).json({ success: false, error: e.message });
+    }
   });
 };
 

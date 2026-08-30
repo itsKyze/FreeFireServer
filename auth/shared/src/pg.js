@@ -243,6 +243,57 @@ async function ensureSchema() {
   await p.query(`CREATE INDEX IF NOT EXISTS redeem_history_code_uid_idx ON ${schema}.redeem_history (code, uid)`);
   await p.query(`CREATE INDEX IF NOT EXISTS redeem_history_open_id_idx  ON ${schema}.redeem_history (open_id)`);
 
+  // shop_packages: diamond top-up bundles with bonuses and pricing
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.shop_packages (
+      id             TEXT PRIMARY KEY,
+      name           TEXT NOT NULL,
+      amount         INTEGER NOT NULL,
+      bonus          INTEGER NOT NULL DEFAULT 0,
+      price          NUMERIC(10, 2) NOT NULL,
+      currency       TEXT NOT NULL DEFAULT 'USD',
+      badge          TEXT,
+      display_order  INTEGER NOT NULL DEFAULT 0,
+      is_active      BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS shop_packages_active_idx ON ${schema}.shop_packages (is_active, display_order)`);
+
+  // shop_orders: real top-up orders with status lifecycle
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS ${schema}.shop_orders (
+      id             TEXT PRIMARY KEY,
+      player_id      TEXT NOT NULL,
+      open_id        TEXT,
+      package_id     TEXT NOT NULL,
+      amount         INTEGER NOT NULL,
+      bonus          INTEGER NOT NULL DEFAULT 0,
+      total_amount   INTEGER NOT NULL,
+      price          NUMERIC(10, 2) NOT NULL,
+      currency       TEXT NOT NULL DEFAULT 'USD',
+      payment_method TEXT NOT NULL DEFAULT 'credit_card',
+      status         TEXT NOT NULL DEFAULT 'PENDING',
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+      completed_at   TIMESTAMPTZ,
+      ip             TEXT
+    )`);
+  await p.query(`CREATE INDEX IF NOT EXISTS shop_orders_player_idx ON ${schema}.shop_orders (player_id)`);
+  await p.query(`CREATE INDEX IF NOT EXISTS shop_orders_created_idx ON ${schema}.shop_orders (created_at DESC)`);
+
+  // Seed default shop packages if empty
+  await p.query(`
+    INSERT INTO ${schema}.shop_packages (id, name, amount, bonus, price, currency, badge, display_order, is_active)
+    VALUES
+      ('pkg_100', '100 Diamonds', 100, 0, 0.99, 'USD', NULL, 1, TRUE),
+      ('pkg_310', '310 Diamonds', 310, 30, 2.99, 'USD', 'Popular', 2, TRUE),
+      ('pkg_520', '520 Diamonds', 520, 50, 4.99, 'USD', 'Best Value', 3, TRUE),
+      ('pkg_1060', '1060 Diamonds', 1060, 100, 9.99, 'USD', 'Popular', 4, TRUE),
+      ('pkg_2180', '2180 Diamonds', 2180, 220, 19.99, 'USD', 'Huge Bonus', 5, TRUE),
+      ('pkg_5600', '5600 Diamonds', 5600, 600, 49.99, 'USD', 'Mega Deal', 6, TRUE),
+      ('pkg_11500', '11500 Diamonds', 11500, 1500, 99.99, 'USD', 'Ultimate Roster', 7, TRUE)
+    ON CONFLICT (id) DO NOTHING;
+  `);
+
   startPairingSweeper();
   startOtpSweeper();
   startSessionSweeper();

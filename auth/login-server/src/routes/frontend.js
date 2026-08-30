@@ -11,7 +11,9 @@ const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
 const LOGIN_DIR = path.join(FRONTEND_DIR, "login");
 const REGISTER_DIR = path.join(FRONTEND_DIR, "register");
 const DOWNLOAD_DIR = path.join(FRONTEND_DIR, "download");
-const DASH_DIR = path.join(FRONTEND_DIR, "dash");
+const ADMIN_DIR = path.join(FRONTEND_DIR, "admin");
+const SHOP_DIR = path.join(FRONTEND_DIR, "shop");
+const REWARD_DIR = path.join(FRONTEND_DIR, "reward");
 const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
 const EUXISS_SITEMAP_PATH = path.join(FRONTEND_DIR, "euxiss-sitemap.xml");
@@ -236,6 +238,22 @@ module.exports = function registerFrontendRoutes(app) {
   app.use("/register", express.static(REGISTER_DIR, { index: "index.html" }));
   app.use("/dash", express.static(DASH_DIR, { index: "index.html" }));
   app.use("/download", express.static(DOWNLOAD_DIR, { index: "download.html" }));
+  app.use("/shop", express.static(SHOP_DIR, { index: "index.html" }));
+  app.use("/reward", express.static(REWARD_DIR, { index: "index.html" }));
+
+  app.get("/shop", (req, res) => {
+    res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
+  });
+  app.get("/shop/*", (req, res) => {
+    res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
+  });
+
+  app.get("/reward", (req, res) => {
+    res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+  });
+  app.get("/reward/*", (req, res) => {
+    res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+  });
 
   app.get("/download", (req, res) => {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
@@ -252,11 +270,20 @@ module.exports = function registerFrontendRoutes(app) {
   app.get(/^\/download\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i, (req, res) => {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
   });
-  app.get("/dash", (req, res) => {
-    res.sendFile(resolvePage(path.join(DASH_DIR, "index.html")));
+  app.use("/admin", express.static(ADMIN_DIR, { index: "index.html" }));
+  app.use("/dash", express.static(ADMIN_DIR, { index: "index.html" }));
+
+  app.get("/admin", (req, res) => {
+    res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
-  app.get("/dash/index.html", (req, res) => {
-    res.sendFile(resolvePage(path.join(DASH_DIR, "index.html")));
+  app.get("/admin/*", (req, res) => {
+    res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
+  });
+  app.get("/dash", (req, res) => {
+    res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
+  });
+  app.get("/dash/*", (req, res) => {
+    res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
   app.get("/euxiss", (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));

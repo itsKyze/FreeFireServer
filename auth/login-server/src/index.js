@@ -12,6 +12,7 @@ const {
   createSessionsRepo,
   createOtpCodesRepo,
   createRedeemRepo,
+  createShopRepo,
   auditLog,
 } = require('@auth/shared');
 const createApp = require('./app');
@@ -31,11 +32,12 @@ async function main() {
   const sessions  = createSessionsRepo(handle);
   const otpCodes  = createOtpCodesRepo(handle);
   const redeem    = createRedeemRepo(handle);
+  const shop      = createShopRepo(handle);
 
   // Wire up the audit-log service with the DB repo + logger.
   auditLog.init(auditRepo, logger);
 
-  const app = createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redeem, storeHandle: handle });
+  const app = createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redeem, shop, storeHandle: handle });
 
   const server = app.listen(config.LOGIN_PORT, () => {
     logger.info(

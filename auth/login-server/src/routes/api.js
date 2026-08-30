@@ -1014,12 +1014,16 @@ module.exports = function registerApiRoutes(app, { guests, accounts, keys, pairi
       return res.status(401).json({ success: false, message: 'Invalid session.' });
     }
 
-    if (!redeem || typeof redeem.getUserRedemptions !== 'function') {
-      return res.status(200).json({ success: true, history: [] });
-    }
-
     const history = await redeem.getUserRedemptions(user.open_id);
     return res.status(200).json({ success: true, history });
+  }));
+
+  // Aliases for /api/rewards/*
+  app.post('/api/rewards/redeem', redeemRateLimit, asyncHandler(async (req, res, next) => {
+    return app._router.handle({ ...req, url: '/api/redeem' }, res, next);
+  }));
+  app.get('/api/rewards/history', asyncHandler(async (req, res, next) => {
+    return app._router.handle({ ...req, url: '/api/redeem/history' }, res, next);
   }));
 };
 

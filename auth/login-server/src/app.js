@@ -17,6 +17,7 @@ const registerDiscordRoutes = require('./routes/discord');
 const registerLegalRoutes = require('./routes/legal');
 const registerPairRoutes = require('./routes/pair');
 const registerApiRoutes = require('./routes/api');
+const registerShopRoutes = require('./routes/shop');
 const registerFrontendRoutes = require('./routes/frontend');
 const registerAdminRoutes = require('./routes/admin');
 const { createHealthRouter } = require('./routes/health');
@@ -41,7 +42,7 @@ const CSP_HEADER = [
   "object-src 'none'",
 ].join('; ');
 
-function createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redeem, storeHandle }) {
+function createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redeem, shop, storeHandle }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.TRUST_PROXY);
@@ -197,10 +198,11 @@ function createApp({ guests, accounts, pairings, keys, sessions, otpCodes, redee
 
   // Frontend API & Static Pages
   registerApiRoutes(app, { guests, accounts, keys, pairings, sessions, otpCodes, redeem });
+  registerShopRoutes(app, { shop, guests, accounts, sessions });
   registerFrontendRoutes(app);
 
   // Admin Panel
-  registerAdminRoutes(app, { guests, accounts, keys, pairings });
+  registerAdminRoutes(app, { guests, accounts, keys, pairings, redeem, shop });
 
   // 404 fallback (clean and sanitized).
   app.use((req, res) => {

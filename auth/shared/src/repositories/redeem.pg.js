@@ -105,6 +105,52 @@ function createRedeemRepoPg({ pool, schema }) {
         [normalizedCode]
       );
 
+      // Automatically credit the game account in public.accounts if present
+      const rType = String(codeDoc.reward_type || '').toLowerCase();
+      const amount = Number(codeDoc.reward_amount) || 1;
+
+      try {
+        if (rType === 'diamonds' || rType === 'gems') {
+          await client.query(
+            `UPDATE public.accounts
+             SET state = jsonb_set(
+               jsonb_set(
+                 COALESCE(state, '{}'::jsonb),
+                 '{gems}',
+                 to_jsonb(COALESCE((state->>'gems')::int, 0) + $1)
+               ),
+               '{wallet,gems}',
+               to_jsonb(COALESCE((state->'wallet'->>'gems')::int, 0) + $1)
+             )
+             WHERE open_id = $2 OR account_id = $3`,
+            [amount, openId, Number(uid)]
+          );
+        } else if (rType === 'coins' || rType === 'gold') {
+          await client.query(
+            `UPDATE public.accounts
+             SET state = jsonb_set(
+               jsonb_set(
+                 COALESCE(state, '{}'::jsonb),
+                 '{coins}',
+                 to_jsonb(COALESCE((state->>'coins')::int, 0) + $1)
+               ),
+               '{wallet,coins}',
+               to_jsonb(COALESCE((state->'wallet'->>'coins')::int, 0) + $1)
+             )
+             WHERE open_id = $2 OR account_id = $3`,
+            [amount, openId, Number(uid)]
+          );
+        } else if (rType === 'vip' || rType === 'streamer') {
+          const roleBit = rType === 'streamer' ? 4 : 2; // GM=1, VIP=2, STREAMER=4
+          await client.query(
+            `UPDATE ${schema}.guests SET game_role = COALESCE(game_role, 0) | $1 WHERE open_id = $2`,
+            [roleBit, openId]
+          );
+        }
+      } catch (applyErr) {
+        // If public.accounts is not yet initialized for this player, it will be awarded on first game login
+      }
+
       await client.query('COMMIT');
 
       return {

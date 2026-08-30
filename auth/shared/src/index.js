@@ -21,6 +21,7 @@ const { createAuditLogRepoPg } = require('./repositories/audit-log.pg');
 const { createSessionsRepoPg, createSessionsRepoMemory } = require('./repositories/sessions.pg');
 const { createOtpCodesRepoPg, createOtpCodesRepoMemory } = require('./repositories/otp-codes.pg');
 const { createRedeemRepoPg } = require('./repositories/redeem.pg');
+const { createShopRepoPg } = require('./repositories/shop.pg');
 const { sendDiscordWebhook, webhookNotifier } = require('./webhook-notifier');
 
 // Factory: picks PG or memory implementation based on the store handle.
@@ -51,6 +52,19 @@ function createRedeemRepo(handle) {
     redeemCode: async () => ({ success: false, reason: 'UNSUPPORTED', message: 'Not supported on Mongo' }),
     listCodes: async () => [],
     getUserRedemptions: async () => [],
+  };
+}
+
+function createShopRepo(handle) {
+  if (handle && handle.backend === 'pg') return createShopRepoPg({ pool: handle.pool, schema: handle.schema });
+  return {
+    listActivePackages: async () => [],
+    getPackageById: async () => null,
+    lookupPlayer: async () => null,
+    createOrder: async () => { throw new Error('Shop requires PostgreSQL'); },
+    getOrderById: async () => null,
+    processOrderPayment: async () => ({ success: false, reason: 'UNSUPPORTED' }),
+    listOrders: async () => [],
   };
 }
 
@@ -102,6 +116,7 @@ module.exports = {
   createSessionsRepo,
   createOtpCodesRepo,
   createRedeemRepo,
+  createShopRepo,
 
   // password hashing
   hashPassword: password.hashPassword,
