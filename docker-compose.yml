@@ -83,6 +83,8 @@ x-auth: &auth
     DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?set DISCORD_CLIENT_SECRET in .env}
     DISCORD_REDIRECT_URI: https://${AUTH_LOGIN_DOMAIN}/oauth/discord/callback
     OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:?set OAUTH_STATE_SECRET in .env}
+  volumes:
+    - ./cdn:/app/cdn:ro
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)
   depends_on: [postgres, mongo]
