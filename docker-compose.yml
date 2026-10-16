@@ -6,6 +6,7 @@ name: freefire
 
 # Shared config for the four Node services. Each overrides `command` + `labels`.
 x-node: &node
+  image: ghcr.io/itskyze/ff-node:latest
   build:
     context: .
     dockerfile: docker/node.Dockerfile
@@ -61,6 +62,7 @@ x-node: &node
 # HTTP to the origin) — the same as every other HTTP domain now. LOGIN_PORT comes
 # from AUTH_LOGIN_PORT so it doesn't collide with the game's LOGIN_PORT.
 x-auth: &auth
+  image: ghcr.io/itskyze/ff-auth:latest
   build:
     context: .
     dockerfile: docker/auth.Dockerfile
@@ -238,6 +240,7 @@ services:
   # Match instance — addressed DIRECTLY by the client (allocated by the matchmaker),
   # never behind Traefik. Scale into a fleet by adding match-2, match-3 … on other ports.
   match:
+    image: ghcr.io/itskyze/ff-match:latest
     build:
       context: .
       dockerfile: docker/match.Dockerfile
