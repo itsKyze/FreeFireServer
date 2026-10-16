@@ -32,17 +32,13 @@ function loginServerUrl(req, localIp) {
     const url = process.env.LOGIN_SERVER_URL;
     return url.endsWith("/") ? url : url + "/";
   }
-  // PUBLIC_IP wins over everything else: without a real domain the client can
-  // only reach us through the VPS public IP, and LOGIN_DOMAIN below may still
-  // be a placeholder we don't own yet. (loginPort => this still targets the
-  // login server, not main.)
-  if (PUBLIC_IP) return "http://" + PUBLIC_IP + ":" + loginPort + "/";
   if (loginDomain) {
     const base = loginDomain.includes("://")
       ? loginDomain
       : "https://" + loginDomain;
     return base.endsWith("/") ? base : base + "/";
   }
+  if (PUBLIC_IP) return "http://" + PUBLIC_IP + ":" + loginPort + "/";
   // Try to extract public IP from X-Forwarded-For or request host
   const forwardedFor = req.headers && req.headers["x-forwarded-for"];
   if (forwardedFor) {
@@ -153,7 +149,7 @@ router.all(
       backup_appstore_url: process.env.BACKUP_APPSTORE_URL || "",
       backup_cdn_url:
         process.env.BACKUP_CDN_URL ||
-        "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
+        "https://cdn.zyron.site/live/ABHotUpdates/",
       billboard_bg_url:
         process.env.BILLBOARD_BG_URL ||
         "https://cdn.zyron.site/common/OB23/version/Patch_Bg.png",
@@ -162,9 +158,7 @@ router.all(
       billboard_msg: billboardMsg,
       cdn_url:
         process.env.CDN_URL ||
-        (config.domains && config.domains.cdn
-          ? `${config.domains.cdn.replace(/\/+$/, "")}/live/ABHotUpdates/`
-          : "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/"),
+        "https://cdn.zyron.site/live/ABHotUpdates/",
       client_ip: requestIp,
       code: 0,
       core_ip_list: [

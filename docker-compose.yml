@@ -308,10 +308,10 @@ services:
     command: ["npm", "run", "start:connect"]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN}`)
+      - "traefik.http.routers.authconnect.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`) || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
       - traefik.http.routers.authconnect.entrypoints=web
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
-      - "traefik.http.routers.authconnect-secure.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`)"
+      - "traefik.http.routers.authconnect-secure.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`) || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
       - traefik.http.routers.authconnect-secure.entrypoints=websecure
       - traefik.http.routers.authconnect-secure.tls.certresolver=myresolver                     
 
