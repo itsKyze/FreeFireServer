@@ -1,0 +1,32 @@
+# Ensure consistent line endings across platforms
+* text=auto eol=lf
+
+# Force LF on shell scripts, makefiles, and docker configs (essential for Linux/Docker)
+*.sh text eol=lf
+*.bash text eol=lf
+Makefile text eol=lf
+makefile text eol=lf
+*.mk text eol=lf
+docker-compose.yml text eol=lf
+*.Dockerfile text eol=lf
+Dockerfile text eol=lf
+*.sql text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.go text eol=lf
+*.proto text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar.gz binary
+*.apk binary
+*.xapk binary
+*.so binary
+*.bin binary
