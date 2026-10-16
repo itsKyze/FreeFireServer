@@ -138,7 +138,8 @@ router.all(
 
     // Allow client or env version
     const remoteVersion =
-      process.env.GAME_VERSION || req.query.version || defaultVersion;
+      req.query.version || req.query.v || process.env.GAME_VERSION || defaultVersion;
+
 
     const data = {
       abhotupdate_cdn_url:
