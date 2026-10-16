@@ -13,6 +13,10 @@ env:
   REGISTRY: ghcr.io
   OWNER: itskyze
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
