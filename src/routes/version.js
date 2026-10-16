@@ -168,13 +168,10 @@ router.all(
       client_ip: requestIp,
       code: 0,
       core_ip_list: [
+        process.env.PUBLIC_IP || "5.175.223.58",
         "0.0.0.0",
-        "50.109.27.134",
-        "129.226.2.163",
-        "129.226.1.13",
-        "129.226.1.16",
       ],
-      core_url: process.env.CORE_URL || "csoversea.castle.freefiremobile.com",
+      core_url: process.env.CORE_URL || process.env.TCP_PUBLIC_HOST || "connectnow.zyron.site",
       country_code: process.env.COUNTRY_CODE || "",
       force_refresh_restype:
         process.env.FORCE_REFRESH_RESTYPE || "optionalavatarres",
