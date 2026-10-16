@@ -63,7 +63,7 @@ jobs:
           envs: MATCH_DRAIN_SECONDS
           script: |
             set -eo pipefail
-            cd /opt/freefire
+            cd /home/kyzeadmin/FreeFireServer
             docker compose pull
 
             # --- MIGRATION GATE ---------------------------------------------------

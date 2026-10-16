@@ -100,28 +100,13 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
-      - --entrypoints.websecure.address=:443             
-      - --certificatesresolvers.myresolver.acme.httpchallenge=true
-      - --certificatesresolvers.myresolver.acme.email=moxxxki@gmail.com
-      - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json
-      - --certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web             
-      # Gateway listens on TCP_PORT (the notification-channel port handed to the
-      # client in GetLoginData); keep it in sync with the published port below.
       - --entrypoints.gateway.address=:${TCP_PORT:-10300}
-      # ALL HTTP domains are Cloudflare-proxied: Cloudflare terminates TLS with its
-      # own trusted cert and talks HTTP to the origin ("Flexible" SSL), so Traefik
-      # serves plain HTTP and needs NO ACME/Let's Encrypt at all (no rate limits, no
-      # renewals). The gateway (TCP_PORT) and match (UDP) stay grey/direct —
-      # Cloudflare can't proxy raw TCP/UDP without Spectrum.
-      - --log.level=DEBUG                
-      - --accesslog=true
+      - --log.level=INFO
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8088:80"
       - "${TCP_PORT:-10300}:${TCP_PORT:-10300}"   # TCP gateway (raw AES passthrough)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./letsencrypt:/letsencrypt
 
   redis:
     image: redis:7-alpine
