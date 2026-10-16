@@ -3,53 +3,53 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://euxiss.11-eleven.xyz/</loc>
+    <loc>https://kyze.zyron.site/</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://cdn.11-eleven.xyz/assets/branding/banner-main.png</image:loc>
-      <image:title>EUXISS SERVER — Official Portal</image:title>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-main.png</image:loc>
+      <image:title>KYZE SERVER — Official Portal</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://cdn.11-eleven.xyz/assets/branding/banner-secondary.png</image:loc>
-      <image:title>EUXISS SERVER — Secondary Banner</image:title>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-secondary.png</image:loc>
+      <image:title>KYZE SERVER — Secondary Banner</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://cdn.11-eleven.xyz/assets/branding/euxiss_baner2.png</image:loc>
-      <image:title>EUXISS SERVER — Euxiss Banner 3</image:title>
+      <image:loc>https://cdn.zyron.site/assets/branding/kyze_baner2.png</image:loc>
+      <image:title>KYZE SERVER — Kyze Banner 3</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://download.11-eleven.xyz/</loc>
+    <loc>https://download.zyron.site/</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>https://cdn.11-eleven.xyz/assets/branding/banner-main.png</image:loc>
-      <image:title>Download EUXISS Free Fire Client</image:title>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-main.png</image:loc>
+      <image:title>Download KYZE Free Fire Client</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://auth.11-eleven.xyz/keys</loc>
+    <loc>https://auth.zyron.site/keys</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://auth.11-eleven.xyz/login</loc>
+    <loc>https://auth.zyron.site/login</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://auth.11-eleven.xyz/register</loc>
+    <loc>https://auth.zyron.site/register</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://auth.11-eleven.xyz/dash</loc>
+    <loc>https://auth.zyron.site/dash</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

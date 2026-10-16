@@ -1,19 +1,23 @@
 /**
  * GetProfiles  (AvatarProfile -> CSGetProfileListRes)
- *
- * Returns the player's character profiles list.
+ * reference: get_profiles @ htpp.py:2385 -> filters blocked avatars, ensures a
+ * selected profile exists, persists the fix. (Reference returns empty bytes; we
+ * also return the filtered roster, which is what resType CSGetProfileListRes
+ * carries.) Ported from ported_5.js.
  */
 
 'use strict';
 
-const { requireAccount } = require('./_shared');
+const { requireAccount, ensureCharacterSkillProgression, buildAvatarProfile } = require('./_shared');
 
+// Avatars the reference hides from the 1.17+ client (get_profiles).
 const BLOCKED_AVATARS = [102000008];
 
 function handleGetProfiles(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
 
+  const changedBySkillMigration = ensureCharacterSkillProgression(account);
   const all = (account.profile && account.profile.profiles) || [];
   const filtered = all.filter((p) => {
     const avatarId = p.avatar_id || 0;
@@ -22,18 +26,31 @@ function handleGetProfiles(reqObj, ctx) {
     return !BLOCKED_AVATARS.includes(avatarId) && !BLOCKED_AVATARS.includes(skillId);
   });
 
-  // Ensure exactly one profile is flagged selected
+  // Ensure exactly one profile is flagged selected (reference [FIX]).
   if (filtered.length && !filtered.some((p) => p.is_selected)) {
     filtered[0].is_selected = true;
     ctx.savePlayer();
+    ctx.logger.info(
+      `[ported_5] GetProfiles uid=${account.uid} forced selected avatar=${filtered[0].avatar_id}`
+    );
   }
 
-  return { profiles: filtered };
+  if (changedBySkillMigration) {
+    const active = filtered.find((p) => p && p.is_selected) || filtered[0];
+    if (active) {
+      // Keep match/lobby loadout in lockstep with the newly initialized skill.
+      const { syncSelectedItemsFromProfile } = require('./_shared');
+      syncSelectedItemsFromProfile(account, active);
+    }
+    ctx.savePlayer();
+  }
+
+  return { profiles: filtered.map(buildAvatarProfile) };
 }
 
 module.exports = {
   endpoint: 'GetProfiles',
-  reqType: null,
-  resType: null,
+  reqType: 'AvatarProfile',
+  resType: 'CSGetProfileListRes',
   handler: handleGetProfiles
 };

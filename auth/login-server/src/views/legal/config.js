@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Centralized Legal Configuration for FreeFireServer / EUXISS
+ * Centralized Legal Configuration for FreeFireServer / KYZE
  * ==============================================================================
  * Central source of truth for all legal metadata, URLs, contacts, and route paths.
  * Review and update values here as legal entities or dates evolve.
@@ -9,9 +9,9 @@
 
 module.exports = {
   appName: 'FreeFireServer',
-  brandName: 'EUXISS FreeFireServer',
-  portalName: 'EUXISS SERVER',
-  legalEntity: 'Project EUXISS / FreeFireServer Community',
+  brandName: 'KYZE FreeFireServer',
+  portalName: 'KYZE SERVER',
+  legalEntity: 'Project KYZE / FreeFireServer Community',
   
   // Dates
   effectiveDate: 'August 26, 2026',
@@ -21,19 +21,19 @@ module.exports = {
   cookiePolicyVersion: '2.4',
 
   // Contact Information (Configurable placeholders / real channels)
-  supportEmail: 'support@11-eleven.xyz',
-  legalEmail: 'legal@11-eleven.xyz',
-  privacyEmail: 'privacy@11-eleven.xyz',
+  supportEmail: 'support@zyron.site',
+  legalEmail: 'legal@zyron.site',
+  privacyEmail: 'privacy@zyron.site',
   discordUrl: 'https://discord.gg/sxV9EzhMse',
   twitterUrl: 'https://x.com/lonowin',
   
   // Domains & URLs
-  homeUrl: 'https://euxiss.11-eleven.xyz',
-  downloadUrl: 'https://download.11-eleven.xyz',
-  keysUrl: 'https://auth.11-eleven.xyz/keys',
-  loginUrl: 'https://auth.11-eleven.xyz/login',
-  registerUrl: 'https://auth.11-eleven.xyz/register',
-  logoUrl: 'https://cdn.11-eleven.xyz/assets/branding/logo.png',
+  homeUrl: 'https://kyze.zyron.site',
+  downloadUrl: 'https://download.zyron.site',
+  keysUrl: 'https://auth.zyron.site/keys',
+  loginUrl: 'https://auth.zyron.site/login',
+  registerUrl: 'https://auth.zyron.site/register',
+  logoUrl: 'https://cdn.zyron.site/assets/branding/logo.png',
 
   // Canonical Legal Routes
   routes: {

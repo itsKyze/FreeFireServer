@@ -1,41 +1,22 @@
-/**
- * GetAdvert  (CSGetAdvertReq -> CSGetAdvertRes)
- */
 
 'use strict';
 
-const ADVERT_ITEMS = [
-  {
-    id: 20190712,
-    type: 25,
-    sort_id: 2,
-    language: 'default',
-    advertisment_url: 'OB17/Installment/Tutorial2BR_pt.png',
-    ad_start_time: 1553050800,
-    ad_end_time: 2147483647
-  },
-  {
-    id: 20210201,
-    type: 59, // AdType_AdType_LEGEND_CLOTH_BG
-    sort_id: 1,
-    language: 'default',
-    advertisment_url: 'UI/LegendCloth/LegendCloth_Bg',
-    ad_start_time: 1553050800,
-    ad_end_time: 2147483647
-  },
-  {
-    id: 20210202,
-    type: 64, // AdType_AdType_LEGEND_CLOTH_PICK_ITEM_BG
-    sort_id: 1,
-    language: 'default',
-    advertisment_url: 'UI/LegendCloth/LegendCloth_Pick_Item_Bg',
-    ad_start_time: 1553050800,
-    ad_end_time: 2147483647
-  }
-];
-
 function handler() {
-  return { advert_items: ADVERT_ITEMS };
+  const end = 1868929199;
+  const start = 1553050800;
+  const image = 'OB17/Installment/Tutorial2BR_pt.png';
+  return {
+    advert_items: [1, 2, 3].map((n) => ({
+      id: 20190711 + n,
+      type: 25,
+      sort_id: n,
+      language: 'default',
+      advertisment_url: image,
+      ad_start_time: start,
+      ad_end_time: end,
+      go_pos: n
+    }))
+  };
 }
 
 module.exports = {

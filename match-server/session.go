@@ -75,11 +75,11 @@ type session struct {
 
 	// Contra Squad economy/loadout state, owned by the match loop (run()). The buy-phase money
 	// and the current equipment slot map so purchases (cmd 408) can deduct and add items.
-	coins      uint32              // buy-phase money
-	award      uint32              // coins awarded for the round (kills + win bonus) — added to coins at the next buy phase
-	uidCounter uint32              // allocates unique item instance ids — MONOTONIC (never reset), so a new item can't collide with a stale one the client hasn't dropped yet
-	equipment  []message.Equipment // full loadout slot map (re-sent whole each sync)
-	weapons    map[byte]csWeapon   // current loadout weapons keyed by slot (2-primary placement + round-restart ammo refill)
+	coins          uint32              // buy-phase money
+	award          uint32              // coins awarded for the round (kills + win bonus) — added to coins at the next buy phase
+	uidCounter     uint32              // allocates unique item instance ids — MONOTONIC (never reset), so a new item can't collide with a stale one the client hasn't dropped yet
+	equipment      []message.Equipment // full loadout slot map (re-sent whole each sync)
+	weapons        map[byte]csWeapon   // current loadout weapons keyed by slot (2-primary placement + round-restart ammo refill)
 	clientUIDs     map[uint32]lootItem // uid -> item the client holds; source of truth for the cmd-327 respawn clear AND for dropping ANY item (cmd 112) by unique (consumables/throwables have no weapon slot)
 	itemOnHand     uint32              // unique of the currently held item
 	attachments    []attachEquip       // mounted cmd-124 attachments (per weapon); resent to a late joiner (admitLater). Recorded on mount, pruned on weapon removal, cleared on loadout wipe
@@ -89,6 +89,8 @@ type session struct {
 	// out-of-zone check. (The per-entity HP map is shared world state on the Match now — 4a; it
 	// splits to per-player in 4c.)
 	playerPos message.Vec3
+
+	trainingWeaponChosen bool // player explicitly selected a weapon from the Training rack
 
 	// brLanded is true once this player's cmd-1001 position reports a ground-level Y after the
 	// BR plane jump: the client flew the plane path, jumped, parachuted, and touched down — so the
@@ -116,8 +118,8 @@ type session struct {
 	// clamp for remotes, so the per-update DELTA must stay small or the pawn coasts. So the FIRST
 	// upstream send-seq (captured in handleClientPos) becomes the large base, advanced only by the
 	// 30Hz match-tick delta — the interpolation window stays ≈ the relay interval.
-	moveBase     uint32
-	moveBaseTick int32
+	moveBase           uint32
+	moveBaseTick       int32
 	lastPortalTeleport time.Time
 
 	// firing is true while this player holds the trigger (cmd 104 actionType=2 -> cmd 105); streamed
@@ -157,6 +159,7 @@ type session struct {
 	// Authoritative Active Skill State (run()-driven on match loop, no races)
 	equippedActiveSkillID uint32
 	skillState            ActiveSkillState
+	trainingZone          byte
 }
 
 // write queues one packet to this session's remote through its Writer, which owns the
@@ -208,6 +211,21 @@ func (s *session) sendDataLog(cmd uint16, payload []byte, what string) {
 func (s *session) sendVar(cmd uint16, payload []byte, repeat int) {
 	if repeat < 1 {
 		repeat = 1
+	}
+	if s.match != nil && s.match.training && cmd == packet.CmdPRISync {
+		// Training PRI is viewer-specific: the shooting range is private, and
+		// players in other Training zones must not be replicated to this client.
+		// Each client also has its own transport key, so frame separately per receiver.
+		for _, recv := range s.match.players {
+			if recv == nil || recv.out == nil {
+				continue
+			}
+			wire := frameVar(cmd, s.match.priPayloadFor(recv), recv.key)
+			for i := 0; i < repeat; i++ {
+				recv.out.sendRaw(wire)
+			}
+		}
+		return
 	}
 	wire := frameVar(cmd, payload, s.key)
 	outs := s.match.rosterWriters()

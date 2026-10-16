@@ -47,7 +47,7 @@ function renderLegalLayout({
       var seg = norm((location.pathname||"/").toLowerCase().split("/")[1]||"");
       if (S.indexOf(seg)!==-1) loc = seg;
       if (!loc){ try{ var q=norm(new URLSearchParams(location.search).get("lang")||""); if(S.indexOf(q)!==-1) loc=q; }catch(e){} }
-      if (!loc){ try{ var sv=norm(localStorage.getItem("euxiss_lang")||""); if(S.indexOf(sv)!==-1) loc=sv; }catch(e){} }
+      if (!loc){ try{ var sv=norm(localStorage.getItem("kyze_lang")||""); if(S.indexOf(sv)!==-1) loc=sv; }catch(e){} }
       if (!loc) loc = "en";
       var h = document.documentElement;
       h.setAttribute("lang", loc==="pt-br" ? "pt-BR" : loc);
@@ -86,7 +86,7 @@ function renderLegalLayout({
 
   <!-- Cookie / Privacy Preferences System -->
   <link rel="stylesheet" href="/static/site-prefs.css">
-  <link rel="stylesheet" href="/static/euxiss-ui.css">
+  <link rel="stylesheet" href="/static/kyze-ui.css">
   <link rel="stylesheet" href="/static/cookie-consent.css">
 
   <style>
@@ -1825,7 +1825,7 @@ function renderLegalLayout({
       var path = window.location.pathname.toLowerCase();
       var urlParams = new URLSearchParams(window.location.search);
       var langParam = (urlParams.get('lang') || '').toLowerCase();
-      var savedLang = (localStorage.getItem('euxiss_lang') || '').toLowerCase();
+      var savedLang = (localStorage.getItem('kyze_lang') || '').toLowerCase();
 
       var currentLang = 'en';
       if (path.includes('/pt-br')) currentLang = 'pt-br';
@@ -1853,7 +1853,7 @@ function renderLegalLayout({
         }
 
         item.addEventListener('click', function() {
-          localStorage.setItem('euxiss_lang', code);
+          localStorage.setItem('kyze_lang', code);
         });
       });
     })();

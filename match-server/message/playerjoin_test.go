@@ -10,7 +10,7 @@ import (
 // of OGJKHJAFNHB (u64 account id | u64 | u32 entity | i32 name-len + name), so
 // wiring cosmetics later can't silently corrupt the fields the client keys on.
 func TestPlayerJoinIdentity(t *testing.T) {
-	pi := PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "euxiss"}
+	pi := PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "itsKyze"}
 	b := PlayerJoin(pi, 0)
 
 	if got := binary.LittleEndian.Uint64(b[0:8]); got != pi.AccountID {
@@ -29,7 +29,7 @@ func TestPlayerJoinIdentity(t *testing.T) {
 // (cosmetics unset ⇒ all-zero PKPAMKEDCDC). If this changes, the join wire
 // format changed — make sure the client still accepts it.
 func TestPlayerJoinStableWithoutCosmetics(t *testing.T) {
-	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "euxiss"}, 0)
+	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "itsKyze"}, 0)
 	const wantLen = 254 // updated baseline with battle_flag + shows fields
 	if len(b) != wantLen {
 		t.Fatalf("PlayerJoin len = %d, want %d (baseline changed — reverify with the client)", len(b), wantLen)
@@ -44,7 +44,7 @@ func TestPlayerJoinStableWithoutCosmetics(t *testing.T) {
 // is independent of surrounding field drift.
 func TestPlayerJoinSpawnSerialized(t *testing.T) {
 	pi := PlayerInfo{
-		AccountID: 10000001, EntityID: 1, Name: "euxiss",
+		AccountID: 10000001, EntityID: 1, Name: "itsKyze",
 		SpawnPos:  Vec3{X: 1.5, Y: 2.5, Z: 3.5},
 		SpawnFace: Vec3{X: 0, Y: 0, Z: 1},
 	}
@@ -69,7 +69,7 @@ func TestPlayerJoinSpawnSerialized(t *testing.T) {
 // "player skills missing in every match".
 func TestPlayerJoinSkillsSerialized(t *testing.T) {
 	pi := PlayerInfo{
-		AccountID: 10000001, EntityID: 1, Name: "euxiss",
+		AccountID: 10000001, EntityID: 1, Name: "itsKyze",
 		Slots: []uint32{406, 0, 203000001, 2006}, // 0 = empty slot; 203000001 = skin, filtered
 	}
 	b := PlayerJoin(pi, 42)
@@ -87,7 +87,7 @@ func TestPlayerJoinSkillsSerialized(t *testing.T) {
 // Slots carry no skill-range id must still spawn with the default set
 // (Kelly/Andrew/Antonio/Alok), never with zero skills.
 func TestPlayerJoinSkillsFallback(t *testing.T) {
-	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "euxiss"}, 0)
+	b := PlayerJoin(PlayerInfo{AccountID: 10000001, EntityID: 1, Name: "itsKyze"}, 0)
 	want := []byte{
 		0x04, 0x00, // count = 4
 		0x96, 0x01, 0x00, 0x00, // 406

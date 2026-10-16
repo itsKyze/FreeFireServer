@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Resend Email Service for PROJECT EUXISS.
+ * Resend Email Service for PROJECT KYZE.
  *
  * Sends transactional HTML emails using the Resend REST API (https://resend.com).
  * Includes templates for:
@@ -9,8 +9,8 @@
  *   - Password Reset
  *   - Welcome Email (with In-Game UID)
  *
- * Visual theme matches the light EUXISS brand palette (paper/ink/coral) used on
- * auth.11-eleven.xyz. Colors are hardcoded (not CSS variables) because most
+ * Visual theme matches the light KYZE brand palette (paper/ink/coral) used on
+ * auth.zyron.site. Colors are hardcoded (not CSS variables) because most
  * mail clients strip <style> custom properties and inline `var()` usage.
  */
 
@@ -22,7 +22,7 @@ const RESEND_API_KEY =
 const EMAIL_FROM =
   process.env.EMAIL_FROM ||
   config.EMAIL_FROM ||
-  "PROJECT EUXISS <noreply@11-eleven.xyz>";
+  "PROJECT KYZE <noreply@zyron.site>";
 
 /**
  * Low-level Resend API sender
@@ -36,7 +36,7 @@ function sendEmail({ to, subject, html, text }) {
     const payload = JSON.stringify({
       from: EMAIL_FROM,
       to: Array.isArray(to) ? to : [to],
-      reply_to: "support@11-eleven.xyz",
+      reply_to: "support@zyron.site",
       subject,
       html,
       text: text || undefined,
@@ -96,7 +96,7 @@ function sendEmail({ to, subject, html, text }) {
 }
 
 /**
- * HTML Email Wrapper with EUXISS Brand Theme (Matching auth.11-eleven.xyz light theme)
+ * HTML Email Wrapper with KYZE Brand Theme (Matching auth.zyron.site light theme)
  */
 function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
   return `<!DOCTYPE html>
@@ -160,8 +160,8 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
                 <!-- Logo -->
                 <tr>
                   <td align="center" style="padding-bottom: 14px;">
-                    <a href="https://auth.11-eleven.xyz" target="_blank" style="text-decoration: none; display: inline-block;">
-                      <img src="https://cdn.11-eleven.xyz/assets/branding/logo.png" alt="EUXISS" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border: 0; outline: none; text-decoration: none; margin: 0 auto;" />
+                    <a href="https://auth.zyron.site" target="_blank" style="text-decoration: none; display: inline-block;">
+                      <img src="https://cdn.zyron.site/assets/branding/logo.png" alt="KYZE" width="56" height="56" style="display: block; width: 56px; height: 56px; max-width: 56px; border: 0; outline: none; text-decoration: none; margin: 0 auto;" />
                     </a>
                   </td>
                 </tr>
@@ -169,7 +169,7 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
                 <tr>
                   <td align="center" style="padding-bottom: 8px;">
                     <div class="em-brand-name" style="font-size: 17px; font-weight: 800; letter-spacing: 3px; color: #0f172a; text-transform: uppercase; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-                      EUXISS <span style="color: #00a37e;">SERVER</span>
+                      KYZE <span style="color: #00a37e;">SERVER</span>
                     </div>
                   </td>
                 </tr>
@@ -198,16 +198,16 @@ function wrapTemplate({ title, badge = "SECURITY VERIFICATION", content }) {
               <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
                 <tr>
                   <td align="center" style="padding-bottom: 14px;">
-                    <a href="https://auth.11-eleven.xyz/login" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
+                    <a href="https://auth.zyron.site/login" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Sign In</a>
                     <span class="em-footer-dot" style="color: #cbd5e1;">&bull;</span>
-                    <a href="https://download.11-eleven.xyz/" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
+                    <a href="https://download.zyron.site/" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Download Game</a>
                     <span class="em-footer-dot" style="color: #cbd5e1;">&bull;</span>
-                    <a href="https://auth.11-eleven.xyz/keys" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
+                    <a href="https://auth.zyron.site/keys" class="em-footer-link" style="color: #64748b; font-size: 12px; text-decoration: none; font-weight: 600; margin: 0 10px;">Access Keys</a>
                   </td>
                 </tr>
                 <tr>
                   <td align="center" class="em-footer-text" style="font-size: 11px; line-height: 1.6; color: #94a3b8;">
-                    &copy; 2026 Project EUXISS. All rights reserved.<br>
+                    &copy; 2026 Project KYZE. All rights reserved.<br>
                     Official Free Fire Private Server Network &bull; Automated Security Mail
                   </td>
                 </tr>
@@ -232,7 +232,7 @@ async function sendOtpEmail({ to, code, username }) {
       Verify Your Email
     </h2>
     <p class="em-paragraph" style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
-      Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, welcome to Project EUXISS! Use the 6-digit confirmation code below to activate your account:
+      Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, welcome to Project KYZE! Use the 6-digit confirmation code below to activate your account:
     </p>
 
     <!-- OTP Code Box -->
@@ -256,7 +256,7 @@ async function sendOtpEmail({ to, code, username }) {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="em-notice-box" style="background: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #00a37e; border-radius: 8px; margin-bottom: 12px;">
       <tr>
         <td style="padding: 14px 16px; font-size: 12.5px; line-height: 1.5; color: #475569;">
-          <strong class="em-notice-strong" style="color: #0f172a;">🛡️ Security Notice:</strong> Never share this code with anyone. EUXISS staff will never ask for your code or password.
+          <strong class="em-notice-strong" style="color: #0f172a;">🛡️ Security Notice:</strong> Never share this code with anyone. KYZE staff will never ask for your code or password.
         </td>
       </tr>
     </table>
@@ -264,9 +264,9 @@ async function sendOtpEmail({ to, code, username }) {
 
   return sendEmail({
     to,
-    subject: `[EUXISS] Your Verification Code: ${code}`,
+    subject: `[KYZE] Your Verification Code: ${code}`,
     html: wrapTemplate({ title: 'Email Verification', badge: 'VERIFY ACCOUNT', content }),
-    text: `Your Project EUXISS verification code is: ${code}\nThis code is valid for 10 minutes.\nIf you did not request this, please ignore this email.`,
+    text: `Your Project KYZE verification code is: ${code}\nThis code is valid for 10 minutes.\nIf you did not request this, please ignore this email.`,
   });
 }
 
@@ -276,7 +276,7 @@ async function sendOtpEmail({ to, code, username }) {
 async function sendWelcomeEmail({ to, username, uid }) {
   const content = `
     <h2 class="em-heading" style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 0 0 10px; letter-spacing: -0.3px; text-align: center;">
-      Welcome to EUXISS! 🎮
+      Welcome to KYZE! 🎮
     </h2>
     <p class="em-paragraph" style="font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 24px; text-align: center;">
       Hello <strong class="em-strong" style="color: #0f172a;">${username || 'Player'}</strong>, your account has been successfully created and linked to the dedicated high-speed server!
@@ -302,7 +302,7 @@ async function sendWelcomeEmail({ to, username, uid }) {
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
       <tr>
         <td align="center">
-          <a href="https://download.11-eleven.xyz/" style="display: inline-block; background: #00f8b9; color: #0f172a; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(0, 248, 185, 0.3);">
+          <a href="https://download.zyron.site/" style="display: inline-block; background: #00f8b9; color: #0f172a; font-size: 14px; font-weight: 800; text-decoration: none; padding: 14px 32px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 8px 20px rgba(0, 248, 185, 0.3);">
             Download Game Client
           </a>
         </td>
@@ -312,9 +312,9 @@ async function sendWelcomeEmail({ to, username, uid }) {
 
   return sendEmail({
     to,
-    subject: `Welcome to Project EUXISS - Account Activated (UID: ${uid})`,
-    html: wrapTemplate({ title: 'Welcome to EUXISS', badge: 'ACCOUNT ACTIVATED', content }),
-    text: `Welcome to Project EUXISS, ${username}!\nYour in-game UID is: ${uid}\nDownload the client: https://download.11-eleven.xyz/`,
+    subject: `Welcome to Project KYZE - Account Activated (UID: ${uid})`,
+    html: wrapTemplate({ title: 'Welcome to KYZE', badge: 'ACCOUNT ACTIVATED', content }),
+    text: `Welcome to Project KYZE, ${username}!\nYour in-game UID is: ${uid}\nDownload the client: https://download.zyron.site/`,
   });
 }
 
@@ -358,9 +358,9 @@ async function sendPasswordResetEmail({ to, username, code, resetUrl }) {
 
   return sendEmail({
     to,
-    subject: `[EUXISS] Password Reset Code: ${code}`,
+    subject: `[KYZE] Password Reset Code: ${code}`,
     html: wrapTemplate({ title: 'Password Reset', badge: 'PASSWORD RECOVERY', content }),
-    text: `Your Project EUXISS password reset code is: ${code} (Valid for 15 minutes).`,
+    text: `Your Project KYZE password reset code is: ${code} (Valid for 15 minutes).`,
   });
 }
 

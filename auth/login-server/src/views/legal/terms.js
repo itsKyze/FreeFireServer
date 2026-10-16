@@ -33,7 +33,7 @@ function renderTerms() {
         <span>Summary in Plain English</span>
       </div>
       <p>
-        FreeFireServer (EUXISS) is a free, non-commercial private server emulator created for research, network experimentation, and community gameplay. By using our portals, downloading client files, generating access keys, or joining matches, you agree to respect fair play rules, avoid cheating or exploiting, and understand that this is an independent community project not affiliated with Garena.
+        FreeFireServer (KYZE) is a free, non-commercial private server emulator created for research, network experimentation, and community gameplay. By using our portals, downloading client files, generating access keys, or joining matches, you agree to respect fair play rules, avoid cheating or exploiting, and understand that this is an independent community project not affiliated with Garena.
       </p>
     </div>
 
@@ -47,7 +47,7 @@ function renderTerms() {
         </h2>
       </div>
       <p>
-        Welcome to <strong>FreeFireServer</strong> (operating under the <strong>PROJECT EUXISS</strong> brand, referred to herein as "FreeFireServer", "EUXISS", "we", "us", or "our"). These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "Player", or "you") and the operators of FreeFireServer.
+        Welcome to <strong>FreeFireServer</strong> (operating under the <strong>PROJECT KYZE</strong> brand, referred to herein as "FreeFireServer", "KYZE", "we", "us", or "our"). These Terms of Service ("Terms") constitute a legally binding agreement between you ("User", "Player", or "you") and the operators of FreeFireServer.
       </p>
       <p>
         These Terms govern your access to and use of all websites, authentication endpoints, access key generators, client download repositories, Discord bot integrations, and real-time game server infrastructure associated with FreeFireServer (collectively, the "Service").
@@ -173,7 +173,7 @@ function renderTerms() {
       </p>
       <ul>
         <li>Client packages are provided solely for compatibility with FreeFireServer and for personal, non-commercial entertainment.</li>
-        <li>You agree to install client files only from our official portals (e.g. <code>download.11-eleven.xyz</code>) to ensure integrity and prevent malware risks.</li>
+        <li>You agree to install client files only from our official portals (e.g. <code>download.zyron.site</code>) to ensure integrity and prevent malware risks.</li>
         <li>You acknowledge that running modified application packages on your Android device or emulator is done at your own risk and discretion.</li>
       </ul>
     </section>
@@ -235,7 +235,7 @@ function renderTerms() {
           <span>Official Trademark Notice &amp; Third-Party Rights</span>
         </div>
         <p>
-          <strong>FreeFireServer (PROJECT EUXISS) is an independent, non-commercial research project.</strong> It is NOT affiliated with, authorized, sponsored, endorsed, or connected to <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong>, or any of their affiliates or subsidiaries.
+          <strong>FreeFireServer (PROJECT KYZE) is an independent, non-commercial research project.</strong> It is NOT affiliated with, authorized, sponsored, endorsed, or connected to <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong>, or any of their affiliates or subsidiaries.
         </p>
       </div>
       <p>
@@ -404,7 +404,7 @@ function renderTerms() {
     activePage: 'terms',
     title: 'Terms of Service',
     subtitle: 'Official Terms governing player accounts, client software, fair play standards, and server usage across FreeFireServer.',
-    pageDescription: 'Terms of Service governing the use of the FreeFireServer (PROJECT EUXISS) private game server emulator and network.',
+    pageDescription: 'Terms of Service governing the use of the FreeFireServer (PROJECT KYZE) private game server emulator and network.',
     readingTime: '7 min read',
     toc,
     contentHtml,

@@ -16,10 +16,8 @@
 
 const config = require('../../config/default');
 const logger = require('../logger');
-const discordLogger = require('../services/discordLogger');
 const authStore = require('../db/authStore');
 const { getBus } = require('../bus/instance');
-const protos = require('../protocol/protos');
 
 const A = config.auth || {};
 
@@ -83,22 +81,9 @@ async function checkRegistration(openId, loginToken) {
 // (auth.accounts.banned / authorized=false). Fails open on a DB error.
 async function checkBan(openId, account) {
   if (!A.enforceBans) return null;
-  const now = Math.floor(Date.now() / 1000);
-
   if (account && account.banned === true) {
-    const reason = String(account.ban_reason_detail || account.ban_reason || '');
-    const isFalsePositive = reason.includes('TELEPORT_HACK') || reason.includes('SPEED_HACK') || reason.includes('anticheat') || reason.includes('teleport');
-    if (isFalsePositive || (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now)) {
-      // Ban period has expired or false positive -> auto unban
-      account.banned = false;
-      account.ban_reason = 0;
-      account.ban_reason_detail = '';
-      return null;
-    }
-    const reasonText = account.ban_reason_detail ? `banned: ${account.ban_reason_detail}` : 'account banned';
-    return { status: 403, reason: reasonText, kick: true };
+    return { status: 403, reason: 'account banned (local)', kick: true };
   }
-
   if (!authStore.isEnabled() || !openId) return null;
   try {
     const a = await authStore.accountByOpenId(openId);
@@ -112,25 +97,9 @@ async function checkBan(openId, account) {
   }
 }
 
-function checkMaintenance() {
-  const isMaintenance = process.env.MAINTENANCE_MODE === 'true' ||
-                        process.env.IS_SERVER_OPEN === 'false' ||
-                        (config.maintenance && config.maintenance.enabled === true);
-  if (isMaintenance) {
-    const msg = process.env.MAINTENANCE_ANNOUNCEMENT ||
-      (config.maintenance && config.maintenance.announcement) ||
-      'The server is currently under maintenance. Please try again later.';
-    // Use status 200 so the client correctly parses the maintenance response.
-    // kick=false: no TCP kick for maintenance — just block login gracefully.
-    return { status: 200, reason: `maintenance: ${msg}`, maintenance: true, maintenanceMsg: msg, kick: false };
-  }
-  return null;
-}
-
 // version + signature + registration, short-circuiting on the first failure.
 async function runLoginGate(reqObj, openId) {
   return (
-    checkMaintenance() ||
     checkVersion(reqObj) ||
     checkSignature(reqObj) ||
     (await checkRegistration(openId, reqObj && reqObj.login_token))
@@ -163,38 +132,7 @@ function revoke(uid, reason) {
 function reject(ctx, decision, uid) {
   const status = decision.status || 403;
   logger.warn(`[authgate] ${ctx.endpoint || ''} rejected uid=${uid || '?'}: ${decision.reason} -> ${status}`);
-  discordLogger.logEvent({
-    event_type: 'AUTH_GATE_REJECTED',
-    severity: decision.reason && decision.reason.includes('banned') ? 'CRITICAL' : 'HIGH',
-    account_id: uid || 0,
-    nickname: 'Unauthenticated/Guest',
-    details: { endpoint: ctx.endpoint, reason: decision.reason }
-  });
   if (decision.kick) revoke(uid, decision.reason);
-
-  // Maintenance: encode a minimal MajorLoginRes with account_id=0 so that the
-  // Free Fire client correctly reads the protobuf response and shows the official
-  // maintenance dialog from the ver.php response fields (is_server_open=false +
-  // maintenance_announcement). A bare HTTP 503 causes client to show generic network error.
-  if (decision.maintenance) {
-    const maintenanceMsg = decision.maintenanceMsg || 'Server under maintenance. Please try again later.';
-    try {
-      const ResType = protos.lookup('MajorLoginRes');
-      if (ResType) {
-        const msg = ResType.create({ account_id: 0, lock_region: '', server_url: '' });
-        const payload = ResType.encode(msg).finish();
-        ctx.res.status(200).set('Content-Type', 'application/octet-stream').send(Buffer.from(payload));
-      } else {
-        // Fallback: send empty 200 so client doesn't show a network error
-        ctx.res.status(200).type('text/plain').end();
-      }
-    } catch (e) {
-      logger.warn(`[authgate] maintenance encode failed: ${e.message}`);
-      ctx.res.status(200).type('text/plain').end();
-    }
-    return undefined;
-  }
-
   try {
     ctx.res.status(status).type('text/plain').end();
   } catch (e) {
@@ -207,7 +145,6 @@ function reject(ctx, decision, uid) {
 }
 
 module.exports = {
-  checkMaintenance,
   checkVersion,
   checkSignature,
   checkRegistration,

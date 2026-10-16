@@ -1,31 +1,4 @@
-/**
- * DismissClan  (CSClanIDReq -> Empty)
- *
- * Ported from ported_3.js (handleDismissClan).
- * reference: dismiss_clan @ htpp.py:3911 — deletes the clan if it exists.
- * Port: if the player owns/belongs to the clan named in the request, clear it
- * from the player document. Returns empty (Empty).
- */
-
 'use strict';
-
-const { requireAccount } = require('./_shared');
-
-function handler(reqObj, ctx) {
-  const account = requireAccount(ctx);
-  if (!account) return {};
-  const clanId = Number(reqObj.clan_id || 0);
-  if (account.clan && account.clan.id && account.clan.id === clanId) {
-    account.clan = { id: 0, name: null, role: 'none', rank: 0, points: 0, members: [] };
-    ctx.savePlayer();
-    ctx.logger.info(`[ported_3] DismissClan uid=${account.uid} clan_id=${clanId}`);
-  }
-  return {};
-}
-
-module.exports = {
-  endpoint: 'DismissClan',
-  reqType: 'CSClanIDReq',
-  resType: 'Empty',
-  handler
-};
+const {requireAccount}=require('./_shared');const {getRepo}=require('../db/repo');
+async function handler(req,ctx){const a=requireAccount(ctx);if(!a)return{};const id=Number(req&&req.clan_id||0);if(!id||Number(a.clan_id)!==id){ctx.ret=2;return{}}try{const clan=await getRepo().getClanById(id);if(!clan||Number(clan.owner_id)!==Number(a.uid)){ctx.ret=2;return{}};await getRepo().deleteClan(id)}catch(e){ctx.logger.warn(`[DismissClan] ${e.message}`)}a.clan_id=0;a.member_type=0;a.clan=null;a.clan_name='';ctx.savePlayer();return{};}
+module.exports={endpoint:'DismissClan',reqType:'CSClanIDReq',resType:'Empty',handler};

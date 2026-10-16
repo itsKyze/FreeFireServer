@@ -1,40 +1,26 @@
-/**
- * GetBroadcastList  (-> CSGetBroadcastListRes)  [ref @4453]
- * Lobby scrolling broadcast messages. Ported from ported_1.js.
- */
-
 'use strict';
+const { requireAccount } = require('./_shared');
 
-const { nowMs } = require('./_shared');
-
-function handleGetBroadcastList(reqObj, ctx) {
-  ctx.logger.info('[ported_1] GetBroadcastList');
-  return {
-    broadcast_messages: [
-      {
-        nickname: 'System',
-        navigation_type: 0,
-        source: 'Welcome to the server!',
-        item_id: 0,
-        time_stamp: nowMs(),
-        source_id: 1
-      },
-      {
-        nickname: 'Admin',
-        navigation_type: 1,
-        source: 'Check out what is new in the shop!',
-        item_id: 1001,
-        time_stamp: nowMs() - 3600 * 1000,
-        source_id: 2
-      }
-    ],
-    silence_show_switch: false
-  };
+function num(v, d = 0) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : d;
 }
 
-module.exports = {
-  endpoint: 'GetBroadcastList',
-  reqType: null,
-  resType: 'CSGetBroadcastListRes',
-  handler: handleGetBroadcastList
-};
+function handler(reqObj, ctx) {
+  const a = requireAccount(ctx);
+  const stored = a && Array.isArray(a.broadcast_messages) ? a.broadcast_messages :
+    (a && a.state && Array.isArray(a.state.broadcast_messages) ? a.state.broadcast_messages : []);
+  const now = Date.now();
+  const messages = stored.length ? stored : [
+    { nickname:'System', navigation_type:0, source:'Добро пожаловать во Free Fire Private', item_id:0, time_stamp:now, source_id:1, left_expire_time:86400 }
+  ];
+  return {
+    broadcast_messages: messages.slice(-20).map((m,i)=>({
+      nickname:String(m.nickname || 'System'), navigation_type:num(m.navigation_type), source:String(m.source || ''),
+      item_id:num(m.item_id), time_stamp:num(m.time_stamp, now-i*1000), source_id:num(m.source_id,i+1),
+      left_expire_time:num(m.left_expire_time,86400)
+    })),
+    silence_show_switch:false
+  };
+}
+module.exports={endpoint:'GetBroadcastList',reqType:'Empty',resType:'CSGetBroadcastListRes',handler};

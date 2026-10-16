@@ -54,7 +54,7 @@ func TestSkillActivationReadyToActive(t *testing.T) {
 		t.Fatalf("expected skillID 2006, got %d", s.skillState.SkillID)
 	}
 
-	if s.skillState.DurationMs != 5000 || s.skillState.CooldownMs != 15000 {
+	if s.skillState.DurationMs != 10000 || s.skillState.CooldownMs != 15000 {
 		t.Fatalf("unexpected duration/cooldown: %d / %d", s.skillState.DurationMs, s.skillState.CooldownMs)
 	}
 }
@@ -82,8 +82,8 @@ func TestSkillBlockedWhileOnCooldown(t *testing.T) {
 	s := newTestSkillSession(2006, []uint32{2006})
 	s.ActivateActiveSkill(2006, 1, nil)
 
-	// Advance time past effect duration (5s) -> transitions to COOLDOWN
-	afterEffect := s.skillState.ActivatedAt.Add(5100 * time.Millisecond)
+	// Advance time past effect duration (10s) -> transitions to COOLDOWN
+	afterEffect := s.skillState.ActivatedAt.Add(10100 * time.Millisecond)
 	s.stepSkill(afterEffect)
 
 	if s.skillState.State != SkillStateCooldown {
@@ -105,15 +105,15 @@ func TestSkillCooldownExpiryToReady(t *testing.T) {
 	s := newTestSkillSession(2006, []uint32{2006})
 	s.ActivateActiveSkill(2006, 1, nil)
 
-	// Advance time past effect (5s)
-	t1 := s.skillState.ActivatedAt.Add(5100 * time.Millisecond)
+	// Advance time past effect (10s)
+	t1 := s.skillState.ActivatedAt.Add(10100 * time.Millisecond)
 	s.stepSkill(t1)
 	if s.skillState.State != SkillStateCooldown {
 		t.Fatalf("expected state COOLDOWN, got %s", s.skillState.State)
 	}
 
-	// Advance time past cooldown (5s + 15s = 20s + 100ms)
-	t2 := s.skillState.ActivatedAt.Add(20200 * time.Millisecond)
+	// Advance time past cooldown (10s + 15s = 25s + 100ms)
+	t2 := s.skillState.ActivatedAt.Add(25200 * time.Millisecond)
 	s.stepSkill(t2)
 
 	if s.skillState.State != SkillStateReady {
@@ -268,7 +268,7 @@ func TestSkillTenConsecutiveCycles(t *testing.T) {
 		}
 
 		// 3. Step through 5s active effect
-		simulatedNow = s.skillState.ActivatedAt.Add(5100 * time.Millisecond)
+		simulatedNow = s.skillState.ActivatedAt.Add(10100 * time.Millisecond)
 		s.stepSkill(simulatedNow)
 
 		if s.skillState.State != SkillStateCooldown {
@@ -276,7 +276,7 @@ func TestSkillTenConsecutiveCycles(t *testing.T) {
 		}
 
 		// 4. Step through 15s cooldown
-		simulatedNow = s.skillState.ActivatedAt.Add(20200 * time.Millisecond)
+		simulatedNow = s.skillState.ActivatedAt.Add(25200 * time.Millisecond)
 		s.stepSkill(simulatedNow)
 
 		if s.skillState.State != SkillStateReady {

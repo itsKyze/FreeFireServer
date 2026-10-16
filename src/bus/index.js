@@ -195,6 +195,7 @@ class Bus {
   // match server to read at match creation.
   setKey(key, val, ttlSec) { return this.pub.set(key, val, 'EX', ttlSec); }
   getKey(key) { return this.pub.get(key); }
+  delKey(key) { return this.pub.del(key); }
   hdel(key, ...fields) { return this.pub.hdel(key, ...fields); }
   hgetall(key) { return this.pub.hgetall(key); }
   hlen(key) { return this.pub.hlen(key); }

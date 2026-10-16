@@ -21,7 +21,7 @@ async function handleConfirmFriendRequest(reqObj, ctx) {
   if (!account) return {};
 
   const adderId = Number(reqObj.adder || 0);
-  if (!adderId) return {};
+  if (!adderId || adderId === Number(account.uid)) return {};
 
   // Establish the mutual friendship and clear the pending request, atomically (relational).
   await getRepo().addFriendship(account.uid, adderId);
@@ -34,7 +34,7 @@ async function handleConfirmFriendRequest(reqObj, ctx) {
   // friendship is already persisted mutually, so a missed push just means "on reopen".
   try {
     const bus = getBus();
-    if (bus && (await bus.getNode(adderId))) {
+    if (bus) {
       const T = lookup('AccountInfoWithPresence');
       if (T) {
         const content = Buffer.from(T.encode(T.fromObject(accountToPresence(account, nowSecs()))).finish());

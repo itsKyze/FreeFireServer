@@ -3,7 +3,7 @@ const path = require('path');
 const { fork } = require('child_process');
 const logger = require('./logger');
 
-// Launcher: run the three split servers as child processes. `npm start` boots
+// Launcher: run the split servers as child processes. `npm start` boots
 // all of them; each can also be run on its own via `npm run live|login|main`.
 //   live  (3000): /live/ver.php
 //   login (3001): MajorLogin / MajorRegister / Login / PlatformLogin / PlatformRegister
@@ -12,7 +12,8 @@ const SERVERS = [
   { name: 'live', file: 'servers/live.js' },
   { name: 'login', file: 'servers/login.js' },
   { name: 'main', file: 'servers/main.js' },
-  { name: 'tcp', file: 'servers/tcp.js' }
+  { name: 'tcp', file: 'servers/tcp.js' },
+  { name: 'admin', file: 'servers/admin.js' }
 ];
 
 const children = [];

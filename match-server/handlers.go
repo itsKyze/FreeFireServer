@@ -94,8 +94,10 @@ func (s *session) route(p *packet.Packet) {
 		s.handleInteraction(p)
 	case packet.CmdTrainingReqAddInventory: // 326 — Training: walk-up request to add a rack item directly to inventory (the real grant path, no menu)
 		s.handleTrainingReqAddInventory(p)
-	case packet.CmdTrainingIntoPortal: // 330 — Training: stepped into a portal (telemetry; client drives its own teleport)
-		s.handleTrainingIntoPortal(p)
+	case packet.CmdTrainingIntoPortal: // 330 — Training portal; perform server-side zone transition.
+		s.handleTrainingPortal(p)
+	case 321: // Training HUD return-to-range button.
+		s.handleTrainingQuitZone(p)
 	case packet.CmdTrainingEnterInvShop: // 334 — Training: opened the inventory-shop menu (telemetry; NOT a pickup)
 		s.handleTrainingEnterInvShop(p)
 	// Benign client→server telemetry / notification packets that require no server
@@ -176,6 +178,11 @@ func (s *session) handleJoinMatchPost(p *packet.Packet) {
 	// in a started match, re-route it there (reconnectTakeover) instead of a fresh join — otherwise
 	// the player respawns on the Waiting Island and the 45s countdown restarts forever.
 	if matchManager.takeover(s) {
+		return
+	}
+	// Training Grounds (Map 7 / GameMode 23) uses the dedicated shared training lifecycle.
+	if s.player.MapID == 7 || s.player.GameMode == 23 {
+		s.startTrainingMatch()
 		return
 	}
 	matchManager.join(s) // Step 5b: route to a match (existing with room, else new) + admit

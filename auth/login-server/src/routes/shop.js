@@ -158,7 +158,7 @@ function registerShopRoutes(app, { shop, guests, accounts, sessions }) {
 
     // Dispatch Discord Webhook Alert
     sendDiscordWebhook(config.DISCORD_WEBHOOK_URL, {
-      username: 'Euxiss Shop Guard',
+      username: 'Kyze Shop Guard',
       embeds: [
         {
           title: '💎 Diamond Top-Up Completed',

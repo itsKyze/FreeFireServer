@@ -19,29 +19,13 @@
 
 'use strict';
 
-const player = require('../db/player');
+const { resolveOpenId } = require('./_authIdentity');
 const { getRepo } = require('../db/repo');
 const gate = require('./_authGate');
-const authStore = require('../db/authStore');
 const { DEFAULT_REGION, TOKEN_TTL, nowSecs, newToken, serverUrl } = require('./_shared');
 
 async function handleMajorLogin(reqObj, ctx) {
-  let openId = player.deriveOpenId(reqObj);
-
-  // Recover the real open_id from the login_token (re-login after logout) so we
-  // don't fall back to GUEST_OPEN_ID and prompt a brand-new account. Best-effort.
-  if (openId === player.GUEST_OPEN_ID && authStore.isEnabled()) {
-    try {
-      const loginToken = reqObj.login_token || reqObj.access_token || '';
-      const guest = loginToken ? await authStore.guestByAccessToken(loginToken) : null;
-      if (guest && guest.open_id) {
-        ctx.logger.info(`[login] PlatformLogin recovered open_id=${guest.open_id} from login_token`);
-        openId = guest.open_id;
-      }
-    } catch (e) {
-      ctx.logger.warn(`[login] PlatformLogin open_id recovery failed (non-fatal): ${e.message}`);
-    }
-  }
+  const openId = await resolveOpenId(reqObj);
 
   // Same login hardening as MajorLogin (this is the deprecated alias). All gates
   // OFF/safe by default — see config.auth.
@@ -58,47 +42,20 @@ async function handleMajorLogin(reqObj, ctx) {
     return undefined;
   }
 
-  const now = nowSecs();
-  const banReason = String(account.ban_reason_detail || account.ban_reason || '');
-  const isFalsePositive = banReason.includes('TELEPORT_HACK') || banReason.includes('SPEED_HACK') || banReason.includes('anticheat') || banReason.includes('teleport');
-
-  if (account.banned === true && (isFalsePositive || (account.unban_time && Number(account.unban_time) > 0 && Number(account.unban_time) <= now))) {
-    account.banned = false;
-    account.ban_reason = 0;
-    account.ban_reason_detail = '';
-    account.ban_time = 0;
-    account.ban_duration = 0;
-    account.unban_time = 0;
-  }
+  const banned = await gate.checkBan(openId, account);
+  if (banned) return gate.reject(ctx, banned, account.uid);
 
   const token = newToken();
   account.token = token;
-  account.token_created_at = now;
+  account.token_created_at = nowSecs();
   if (reqObj.device_id) account.device_id = String(reqObj.device_id);
   if (reqObj.client_version) account.client_version = String(reqObj.client_version);
   await getRepo().save(account);
 
-  // If the auth guest has a game_role (e.g. Discord admin), apply it.
-  if (authStore.isEnabled()) {
-    try {
-      const guest = await authStore.guestByOpenId(openId);
-      if (guest && guest.game_role && Number(guest.game_role) > 0) {
-        const gr = Number(guest.game_role);
-        if (account.role !== gr) {
-          account.role = gr;
-          await getRepo().save(account);
-          ctx.logger.info(`[login] PlatformLogin uid=${account.uid} applied game_role=${gr}`);
-        }
-      }
-    } catch (e) {
-      ctx.logger.warn(`[login] PlatformLogin game_role lookup failed (non-fatal): ${e.message}`);
-    }
-  }
-
   const region = account.region || '';
 
   ctx.logger.info(
-    `[login] PlatformLogin uid=${account.uid} open_id=${account.open_id} region="${region}" banned=${account.banned || false}`
+    `[login] MajorLogin uid=${account.uid} open_id=${account.open_id} region="${region}"`
   );
 
   return {
@@ -112,16 +69,7 @@ async function handleMajorLogin(reqObj, ctx) {
     token,
     ttl: TOKEN_TTL,
     server_url: serverUrl(ctx),
-    emulator_score: 0,
-    ...(account.banned ? {
-      blacklist: {
-        ban_reason: Number(account.ban_reason) || 3,
-        expire_duration: (account.unban_time && Number(account.unban_time) > now)
-          ? (Number(account.unban_time) - now)
-          : (Number(account.ban_duration) || 2592000),
-        ban_time: Number(account.ban_time) || now
-      }
-    } : {})
+    emulator_score: 0
   };
 }
 

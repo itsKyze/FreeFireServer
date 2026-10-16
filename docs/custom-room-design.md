@@ -513,13 +513,13 @@ The ROOM protocol is EProtocol=14 in every source (reference tcp.proto, our tcp.
   - protos: RoomCreateReq(33 fields incl workshop_id=28,workshop_code=31,ping_list=15,available_maps=16,reopen_id=17,creater_role=20,contestant_role_check=26); RoomJoinReq(room_id,code,group_id,is_solo,players[JoinRoomPlayerInfo],group_name,inviter_account_id,ping_list,available_maps,room_type,group_abbr_name); RoomListReq(room_id,room_type,game_modes[COW.GameMode],room_tab_type[COW.TabType])
   - files: protocol/protos/tcp.proto
   - confidence: high
-- **Reference server IMPLEMENTED these room subcmds (real handlers): ROOMLIST(1), CREATE(2), JOIN(3), SPECTATE(4), LEAVE(6), KICK(9), START(11), ROOMINFO(12), CHANGE(13). All other subcmds fall through to 'SubCMD not implemented'. START does the UDP handoff.**
-  - evidence: tcpp.py:3547-3583 handle_custom_room dispatch table; handlers at 3585 room_list, 3608 create, 3656 join, 3710 spectate, 3746 leave, 3783 kick, 3813 start, 3877 info, 3901 change; tcpp.py:3583 else-branch logs 'not implemented'. tcpp.py:5121 disconnect cleanup calls handle_room_leave. START (3855-3870) sends MATCHMAKINGSUSS_NTF(16) with {server_addr,secret,match_id,prepare_token,map_id,game_mode,match_mode:EGAMETYPE.Room}.
+- **Reference server IMPLEMENTED these room subcmds (real handlers): ROOMLIST(1), CREATE(2), JOIN(3), SPECTATE(4), LEAVE(6), KICK(9), START(11), ROOMINFO(12), CHANGE(13). All other subcmds fall through to 'SubCMD não implementado'. START does the UDP handoff.**
+  - evidence: tcpp.py:3547-3583 handle_custom_room dispatch table; handlers at 3585 room_list, 3608 create, 3656 join, 3710 spectate, 3746 leave, 3783 kick, 3813 start, 3877 info, 3901 change; tcpp.py:3583 else-branch logs 'não implementado'. tcpp.py:5121 disconnect cleanup calls handle_room_leave. START (3855-3870) sends MATCHMAKINGSUSS_NTF(16) with {server_addr,secret,match_id,prepare_token,map_id,game_mode,match_mode:EGAMETYPE.Room}.
   - cmds: 1; 2; 3; 4; 6; 9; 11; 12; 13; 16
   - files: original_to_read/tcpp.py
   - confidence: high
 - **Reference server STUBBED/NEVER-HANDLED subcmds: SWITCHSEAT(20), INVITE(22), SETREADY(24) are not even defined in its runtime ECustomRoomSubCmd enum (which stops at 17); DROPMATCH(15), ROOMSTATE_NTF(17) have no handler. So seat-switching, invites, ready-state and room-list-broadcast are absent in the reference.**
-  - evidence: tcpp.py:868-887 ECustomRoomSubCmd max member ROOMSTATE_NTF=17; dispatch (3555-3581) has no branch for 15/17/20/22/24; these route to the 3583 'not implemented' log.
+  - evidence: tcpp.py:868-887 ECustomRoomSubCmd max member ROOMSTATE_NTF=17; dispatch (3555-3581) has no branch for 15/17/20/22/24; these route to the 3583 'não implementado' log.
   - cmds: 15; 17; 20; 22; 24; 25
   - files: original_to_read/tcpp.py
   - confidence: high

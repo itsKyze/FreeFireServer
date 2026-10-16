@@ -26,7 +26,7 @@ try {
 
 const VERIFY_TTL_MS = 15 * 60 * 1000; // 15 minutes transaction TTL
 const CHALLENGE_TTL_MS = 15 * 60 * 1000; // 15 minutes challenge TTL
-const COOKIE_NAME = 'euxiss_verify_session';
+const COOKIE_NAME = 'kyze_verify_session';
 
 // State Machine Enum
 const TransactionState = Object.freeze({

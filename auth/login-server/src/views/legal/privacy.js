@@ -42,7 +42,7 @@ function renderPrivacy() {
         </h2>
       </div>
       <p>
-        This Privacy Policy describes how <strong>FreeFireServer</strong> (operating as <strong>PROJECT EUXISS</strong>, "we", "us", or "our") processes, protects, and stores personal and technical information collected when you access our authentication portals, access key services, client download repositories, Discord integrations, and real-time game servers.
+        This Privacy Policy describes how <strong>FreeFireServer</strong> (operating as <strong>PROJECT KYZE</strong>, "we", "us", or "our") processes, protects, and stores personal and technical information collected when you access our authentication portals, access key services, client download repositories, Discord integrations, and real-time game servers.
       </p>
       <p>
         We believe privacy is a fundamental standard. Our backend architecture is designed with <em>Privacy by Design</em> principles: we collect only data that is strictly required to provide reliable multiplayer server emulation, enforce anti-cheat integrity, and mitigate denial-of-service threats.
@@ -362,7 +362,7 @@ function renderPrivacy() {
     activePage: 'privacy',
     title: 'Privacy Policy',
     subtitle: 'Learn how FreeFireServer collects, safeguards, and processes technical data, player credentials, and server connection telemetry.',
-    pageDescription: 'Privacy Policy for the FreeFireServer (PROJECT EUXISS) platform detailing data minimization, security measures, retention, and user rights.',
+    pageDescription: 'Privacy Policy for the FreeFireServer (PROJECT KYZE) platform detailing data minimization, security measures, retention, and user rights.',
     readingTime: '6 min read',
     toc,
     contentHtml,

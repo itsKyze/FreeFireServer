@@ -41,10 +41,6 @@ func (s *session) zoneGeometry() (center message.Vec3, outerR float64) {
 		c.X += 100
 		return c, 40
 	}
-	// 1. Training Ground (AlphaIsland)
-	if s.match != nil && (s.match.arena.City == "training" || s.player.MapID == 7 || s.player.GameMode == 23) {
-		return s.player.SpawnPos, 600.0 // Training ground has huge coverage so player never takes zone damage
-	}
 	// 2. Battle Royale (GameMode 1 = Ranked BR, 2 = Classic BR)
 	if s.player.GameMode == 1 || s.player.GameMode == 2 {
 		mapCenter := GetBRMapCenter(s.player.MapID)

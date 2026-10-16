@@ -6,31 +6,24 @@ name: freefire
 
 # Shared config for the four Node services. Each overrides `command` + `labels`.
 x-node: &node
-  image: ghcr.io/euxiss/ff-node:latest
   build:
     context: .
     dockerfile: docker/node.Dockerfile
   restart: unless-stopped
-  volumes:
-    - ./src:/app/src:ro
-    - ./protocol:/app/protocol:ro
-    - ./cdn:/app/cdn:ro
   environment:
     NODE_ENV: production
+    GAME_VERSION: ${GAME_VERSION:-1.90.0}
     REDIS_URL: redis://redis:6379
     DATABASE_URL: ${DATABASE_URL:-}
     MATCH_JWT_SECRET: ${MATCH_JWT_SECRET:?set MATCH_JWT_SECRET in .env}
     SERVER_URL: ${SERVER_URL:-}
-    CDN_URL: ${CDN_URL:-}
-    # Client version reported by ver.php (remote_version). Must match the
-    # ALLOWED_CLIENT_VERSIONS allow-list below, else the client is 403'd.
-    GAME_VERSION: ${GAME_VERSION:-}
     LIVE_DOMAIN: ${LIVE_DOMAIN:-}
     LOGIN_DOMAIN: ${LOGIN_DOMAIN:-}
     MAIN_DOMAIN: ${MAIN_DOMAIN:-}
     TCP_PUBLIC_HOST: ${TCP_PUBLIC_HOST:-}
     MATCH_PUBLIC_HOST: ${MATCH_PUBLIC_HOST:-}
-    PUBLIC_IP: ${PUBLIC_IP:-}
+    CHAT_PUBLIC_HOST: ${CHAT_PUBLIC_HOST:-}
+    CHAT_PORT: ${CHAT_PORT:-10200}
     # Match server port the login/matchmaker ADVERTISE to the client
     # (config.protocol.gameServerPort in GetLoginData + the matchmaker's server_addr);
     # MUST equal the match service's GAME_SERVER_PORT or the client dials a dead port.
@@ -40,6 +33,10 @@ x-node: &node
     LOGIN_PORT: ${LOGIN_PORT:-3001}
     MAIN_PORT: ${MAIN_PORT:-3002}
     TCP_PORT: ${TCP_PORT:-10300}
+    ADMIN_PORT: ${ADMIN_PORT:-3004}
+    ADMIN_USERNAME: ${ADMIN_USERNAME:-MLSVF}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-MLSVF}
+    ADMIN_SESSION_SECRET: ${ADMIN_SESSION_SECRET:-change-me-admin-session-secret}
     # Login hardening + auth-store gates (config.auth / src/handlers/_authGate.js).
     # Forwarded from .env so editing .env actually reaches the containers; all
     # OFF/safe by default. See .env.example for what each does.
@@ -51,30 +48,12 @@ x-node: &node
     ALLOWED_CLIENT_VERSIONS: ${ALLOWED_CLIENT_VERSIONS:-}
     ALLOWED_SIGNATURE_MD5: ${ALLOWED_SIGNATURE_MD5:-}
     AUTH_ENFORCE_BANS: ${AUTH_ENFORCE_BANS:-true}
-    DISCORD_SECURITY_WEBHOOK_URL: ${DISCORD_SECURITY_WEBHOOK_URL:-}
-    DISCORD_LOGGING_ENABLED: ${DISCORD_LOGGING_ENABLED:-true}
-    # Matchmaker tuning
-    MM_MIN_PLAYERS: ${MM_MIN_PLAYERS:-1}
-    MM_TIMEOUT_MS: ${MM_TIMEOUT_MS:-5000}
     # HTTP replay guard (config.security.replay).
     REPLAY_GUARD: ${REPLAY_GUARD:-false}
     REPLAY_WINDOW_MS: ${REPLAY_WINDOW_MS:-30000}
     REPLAY_MAX_ENTRIES: ${REPLAY_MAX_ENTRIES:-100000}
     REPLAY_EXCLUDE: ${REPLAY_EXCLUDE:-LogEvent,NetworkLogEvent}
-    # Maintenance & Launcher Messages
-    MAINTENANCE_MODE: ${MAINTENANCE_MODE:-false}
-    IS_SERVER_OPEN: ${IS_SERVER_OPEN:-true}
-    MAINTENANCE_ANNOUNCEMENT: ${MAINTENANCE_ANNOUNCEMENT:-}
-    MAINTENANCE_REGION: ${MAINTENANCE_REGION:-}
-    FORCE_RESTART_APP: ${FORCE_RESTART_APP:-false}
-    BILLBOARD_MSG: ${BILLBOARD_MSG:-}
-    GDPR_VERSION: ${GDPR_VERSION:-3}
-    # Anti-Addiction & Moderation
-    ANTI_ADDICTION_OPEN: ${ANTI_ADDICTION_OPEN:-true}
-    ANTI_ADDICTION_BAN_MODE: ${ANTI_ADDICTION_BAN_MODE:-0}
-  depends_on:
-    redis:
-      condition: service_healthy
+  depends_on: [redis]
 
 # Shared config for the two auth services (Discord-OAuth "fbconnect"). Each
 # overrides command + labels. Served over plain HTTP on the `web` entrypoint
@@ -82,18 +61,14 @@ x-node: &node
 # HTTP to the origin) — the same as every other HTTP domain now. LOGIN_PORT comes
 # from AUTH_LOGIN_PORT so it doesn't collide with the game's LOGIN_PORT.
 x-auth: &auth
-  image: ghcr.io/euxiss/ff-auth:latest
   build:
     context: .
     dockerfile: docker/auth.Dockerfile
   restart: unless-stopped
-  volumes:
-    - ./cdn:/app/cdn:ro
   environment:
     NODE_ENV: production
     TRUST_PROXY: "true"
     CONNECT_PORT: ${CONNECT_PORT:-5000}
-    AUTH_LOGIN_PORT: ${AUTH_LOGIN_PORT:-25565}
     LOGIN_PORT: ${AUTH_LOGIN_PORT:-25565}
     # Storage: when DATABASE_URL is set the auth server stores accounts in Postgres
     # (own `auth` schema, so no clash with the game's public.accounts); MONGO_URI/
@@ -106,32 +81,11 @@ x-auth: &auth
     APP_SECRET: ${APP_SECRET:?set APP_SECRET in .env}
     DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?set DISCORD_CLIENT_ID in .env}
     DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?set DISCORD_CLIENT_SECRET in .env}
-    DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-https://${AUTH_LOGIN_DOMAIN:-auth.11-eleven.xyz}/oauth/discord/callback}
+    DISCORD_REDIRECT_URI: https://${AUTH_LOGIN_DOMAIN}/oauth/discord/callback
     OAUTH_STATE_SECRET: ${OAUTH_STATE_SECRET:?set OAUTH_STATE_SECRET in .env}
-    # Admin panel Discord role gate (optional). Empty role => gate off.
-    DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
-    ADMIN_DISCORD_GUILD_ID: ${ADMIN_DISCORD_GUILD_ID:-}
-    ADMIN_DISCORD_ROLE_ID: ${ADMIN_DISCORD_ROLE_ID:-}
-    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-euxiss-admin-2024}
-    KEYS_ALPHAREDE_LINK: ${KEYS_ALPHAREDE_LINK:-}
-    KEYS_MIN_VERIFY_SECONDS: ${KEYS_MIN_VERIFY_SECONDS:-15}
-    RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY in .env}
-    EMAIL_FROM: ${EMAIL_FROM:-PROJECT EUXISS <noreply@11-eleven.xyz>}
-    # Discord Webhook Notifications (security alerts + player events)
-    DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
-    SECURITY_WEBHOOK_URL: ${SECURITY_WEBHOOK_URL:-}
-    # Cloudflare Turnstile bot protection (optional)
-    TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
-    # Account Lockout (brute-force protection)
-    MAX_FAILED_LOGIN_ATTEMPTS: ${MAX_FAILED_LOGIN_ATTEMPTS:-5}
-    ACCOUNT_LOCKOUT_MINUTES: ${ACCOUNT_LOCKOUT_MINUTES:-15}
   # Depend on both backends so whichever DATABASE_URL selects is up first. (Compose
   # only starts services that are actually referenced; both are defined below.)
-  depends_on:
-    postgres:
-      condition: service_healthy
-    mongo:
-      condition: service_started
+  depends_on: [postgres, mongo]
 
 services:
   traefik:
@@ -146,172 +100,110 @@ services:
       - --providers.docker=true
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
-      - --entrypoints.web.http.redirections.entrypoint.to=websecure
-      - --entrypoints.web.http.redirections.entrypoint.scheme=https
-      - --entrypoints.websecure.address=:443
-      - --entrypoints.websecure.http.tls=true
-      - --entrypoints.websecure.http.tls.certresolver=letsencrypt
+      - --entrypoints.websecure.address=:443             
+      - --certificatesresolvers.myresolver.acme.httpchallenge=true
+      - --certificatesresolvers.myresolver.acme.email=moxxxki@gmail.com
+      - --certificatesresolvers.myresolver.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web             
       # Gateway listens on TCP_PORT (the notification-channel port handed to the
       # client in GetLoginData); keep it in sync with the published port below.
       - --entrypoints.gateway.address=:${TCP_PORT:-10300}
-      # Let's Encrypt ACME (HTTP-01 challenge)
-      - --certificatesresolvers.letsencrypt.acme.httpchallenge=true
-      - --certificatesresolvers.letsencrypt.acme.httpchallenge.entrypoint=web
-      - --certificatesresolvers.letsencrypt.acme.email=${ACME_EMAIL:?set ACME_EMAIL in .env}
-      - --certificatesresolvers.letsencrypt.acme.storage=/letsencrypt/acme.json
-      # Custom 404 page via inline provider
-      - --providers.file.filename=/etc/traefik/dynamic.yml
+      # ALL HTTP domains are Cloudflare-proxied: Cloudflare terminates TLS with its
+      # own trusted cert and talks HTTP to the origin ("Flexible" SSL), so Traefik
+      # serves plain HTTP and needs NO ACME/Let's Encrypt at all (no rate limits, no
+      # renewals). The gateway (TCP_PORT) and match (UDP) stay grey/direct —
+      # Cloudflare can't proxy raw TCP/UDP without Spectrum.
+      - --log.level=DEBUG                
+      - --accesslog=true
     ports:
       - "80:80"
       - "443:443"
       - "${TCP_PORT:-10300}:${TCP_PORT:-10300}"   # TCP gateway (raw AES passthrough)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - letsencrypt:/letsencrypt
-      - ./docker/traefik-dynamic.yml:/etc/traefik/dynamic.yml:ro
-
-  # Tiny 404 fallback — returns the same HTML "Not Found" page as base.js.
-  # Traefik routes any unmatched domains or 404 requests to this service.
-  not-found:
-    image: python:3-alpine
-    restart: unless-stopped
-    command:
-      - python3
-      - -c
-      - |
-        from http.server import HTTPServer, BaseHTTPRequestHandler
-        class H(BaseHTTPRequestHandler):
-            def do_GET(self):
-                self.send_response(404)
-                self.send_header('Content-Type', 'text/html; charset=utf-8')
-                self.end_headers()
-                self.wfile.write(b'<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2 Final//EN">\n<title>404 Not Found</title>\n<h1>Not Found</h1>\n<p>The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.</p>\n')
-            def do_POST(self): self.do_GET()
-            def do_HEAD(self): self.do_GET()
-            def log_message(self, format, *args): pass
-        HTTPServer(('', 8080), H).serve_forever()
-    labels:
-      - traefik.enable=true
-      - traefik.http.routers.notfound.rule=Host(`${TCP_PUBLIC_HOST:-gateway.11-eleven.xyz}`) || Host(`${MATCH_PUBLIC_HOST:-match.11-eleven.xyz}`)
-      - traefik.http.routers.notfound.entrypoints=web,websecure
-      - traefik.http.routers.notfound.tls=true
-      - traefik.http.routers.notfound.tls.certresolver=letsencrypt
-      - traefik.http.services.notfound.loadbalancer.server.port=8080
+      - ./letsencrypt:/letsencrypt
 
   redis:
-
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-      start_period: 5s
 
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-euxisstech24}
+      POSTGRES_USER: ${POSTGRES_USER:-ff}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-euxissdev}
+      POSTGRES_DB: ${POSTGRES_DB:-freefire}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    # Admin GUI access (DBeaver/pgAdmin) from outside Docker. NOT published by
-    # default. WARNING: binding to a public IP exposes the DB to the internet —
-    # prefer an SSH tunnel, or bind to YOUR IP only: "5432:5432" => "YOUR_IP:5432:5432".
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-euxisstech24} -d ${POSTGRES_DB:-euxissdev}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
-
-  # One-shot migration runner: applies migrations/*.sql in order, then exits 0.
-  # All services that query the public schema depend on this completing first.
-  migrate:
-    <<: *node
-    command: ["node", "src/db/migrate.js"]
-    restart: "no"
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   live:
     <<: *node
     command: ["node", "src/servers/live.js"]
-    ports:
-      - "${LIVE_PORT:-19134}:${LIVE_PORT:-19134}"
-    volumes:
-      - ./src:/app/src:ro
-      - ./protocol:/app/protocol:ro
-      - ./cdn:/app/cdn:ro
-      - ./src/routes/version.js:/app/src/routes/version.js
     deploy:
       replicas: ${LIVE_REPLICAS:-1}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN:-live.11-eleven.xyz}`) || Host(`${CDN_DOMAIN:-cdn.11-eleven.xyz}`) || Host(`live.11-eleven.xyz`) || Host(`cdn.11-eleven.xyz`)
-      - traefik.http.routers.live.entrypoints=web,websecure
-      - traefik.http.routers.live.tls=true
-      - traefik.http.routers.live.tls.certresolver=letsencrypt
-      - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-19134}
+      - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN}`)
+      - traefik.http.routers.live.entrypoints=web
+      - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
+      - traefik.http.routers.live-secure.rule=Host(`live.zyron.site`)
+      - traefik.http.routers.live-secure.entrypoints=websecure
+      - traefik.http.routers.live-secure.tls.certresolver=myresolver
 
   login:
     <<: *node
     command: ["node", "src/servers/login.js"]
-    ports:
-      - "${LOGIN_PORT:-19132}:${LOGIN_PORT:-19132}"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     deploy:
       replicas: ${LOGIN_REPLICAS:-1}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.login.rule=Host(`${LOGIN_DOMAIN:-login.11-eleven.xyz}`) || Host(`login.11-eleven.xyz`)
-      - traefik.http.routers.login.entrypoints=web,websecure
-      - traefik.http.routers.login.tls=true
-      - traefik.http.routers.login.tls.certresolver=letsencrypt
-      - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-19132}
+      - traefik.http.routers.login.rule=Host(`login.zyron.site`)
+      - traefik.http.routers.login.entrypoints=web
+      - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-3001}
+      - traefik.http.routers.login-secure.rule=Host(`login.zyron.site`)
+      - traefik.http.routers.login-secure.entrypoints=websecure
+      - traefik.http.routers.login-secure.tls.certresolver=myresolver
 
   main:
     <<: *node
     command: ["node", "src/servers/main.js"]
-    ports:
-      - "${MAIN_PORT:-19133}:${MAIN_PORT:-19133}"
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     deploy:
       replicas: ${MAIN_REPLICAS:-1}
     labels:
       - traefik.enable=true
-      - traefik.http.routers.main.rule=Host(`${MAIN_DOMAIN:-main.11-eleven.xyz}`) || Host(`main.11-eleven.xyz`)
-      - traefik.http.routers.main.entrypoints=web,websecure
-      - traefik.http.routers.main.tls=true
-      - traefik.http.routers.main.tls.certresolver=letsencrypt
-      - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-19133}
+      - traefik.http.routers.main.rule=Host(`main.zyron.site`)
+      - traefik.http.routers.main.entrypoints=web
+      - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-3002}
+      - traefik.http.routers.main-secure.rule=Host(`main.zyron.site`)
+      - traefik.http.routers.main-secure.entrypoints=websecure
+      - traefik.http.routers.main-secure.tls.certresolver=myresolver
+
+  # Admin mail panel on zyron.site.
+  admin:
+    <<: *node
+    command: ["node", "src/servers/admin.js"]
+    deploy:
+      replicas: 1
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.admin.rule=Host(`admin.zyron.site`)
+      - traefik.http.routers.admin.entrypoints=web
+      - traefik.http.services.admin.loadbalancer.server.port=${ADMIN_PORT:-3004}
+      - traefik.http.routers.admin-secure.rule=Host(`admin.zyron.site`)
+      - traefik.http.routers.admin-secure.entrypoints=websecure
+      - traefik.http.routers.admin-secure.tls.certresolver=myresolver
 
   # TCP gateway: raw AES socket (app-layer crypto, NOT TLS) → Traefik TCP passthrough
   # on its own entrypoint. HostSNI(`*`) matches non-TLS TCP.
   gateway:
     <<: *node
     command: ["node", "src/servers/tcp.js"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
     deploy:
       replicas: ${GATEWAY_REPLICAS:-1}
-    volumes:
-      - ./src:/app/src:ro
-      - ./protocol:/app/protocol:ro
     labels:
       - traefik.enable=true
       - traefik.tcp.routers.gateway.rule=HostSNI(`*`)
@@ -325,11 +217,24 @@ services:
   settlement:
     <<: *node
     command: ["node", "src/servers/settlement.js"]
-    depends_on:
-      redis:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
+    depends_on: [redis, postgres]
+
+  # Dedicated text-chat service. It uses the same FF TCP framing/AES auth as the
+  # notification gateway, but has its own listener/session table so one UID can keep
+  # both sockets open at the same time.
+  chat:
+    <<: *node
+    command: ["node", "src/servers/chat.js"]
+    environment:
+      NODE_ENV: production
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: ${DATABASE_URL:-}
+      MATCH_JWT_SECRET: ${MATCH_JWT_SECRET:?set MATCH_JWT_SECRET in .env}
+      CHAT_PORT: ${CHAT_PORT:-10200}
+      CHAT_PUBLIC_HOST: ${CHAT_PUBLIC_HOST:-}
+    ports:
+      - "${CHAT_PORT:-10200}:${CHAT_PORT:-10200}"
+    depends_on: [redis]
 
   # Matchmaker service — processor of the shared Redis queue (every gateway feeds it).
   # Forms matches, allocates a fleet instance, and pushes each SussNtf via gw.push.
@@ -341,16 +246,11 @@ services:
     command: ["node", "src/servers/matchmaker.js"]
     deploy:
       replicas: ${MATCHMAKER_REPLICAS:-1}
-    depends_on:
-      redis:
-        condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
+    depends_on: [redis, postgres]
 
   # Match instance — addressed DIRECTLY by the client (allocated by the matchmaker),
   # never behind Traefik. Scale into a fleet by adding match-2, match-3 … on other ports.
   match:
-    image: ghcr.io/euxiss/ff-match:latest
     build:
       context: .
       dockerfile: docker/match.Dockerfile
@@ -368,24 +268,16 @@ services:
       # in the fleet (the matchmaker uses its static address). Single instance: set it to
       # MATCH_PUBLIC_HOST:GAME_SERVER_PORT.
       MATCH_ADVERTISE: ${MATCH_ADVERTISE:-}
-      # Diagnostics (off by default; set in .env to test).
-      # MATCH_DEBUG_POS=1 logs every client cmd-1001 position -> find training coordinates.
-      # MATCH_SPAWN="x,y,z" forces the spawn instead of the random arena / training default.
-      MATCH_DEBUG_POS: ${MATCH_DEBUG_POS:-0}
-      MATCH_SPAWN: ${MATCH_SPAWN:-}
-      MATCH_TELEPORT: ${MATCH_TELEPORT:-}
     ports:
       - "${GAME_SERVER_PORT:-10100}:${GAME_SERVER_PORT:-10100}/udp"
-    depends_on:
-      redis:
-        condition: service_healthy
+    depends_on: [redis]
 
   # Fleet member example — uncomment + copy per extra instance to scale match capacity.
   # Each needs a UNIQUE published UDP port and a matching MATCH_ADVERTISE (same public
   # host, that port). The matchmaker spreads matches across every REGISTERED instance;
   # a whole match always stays on ONE instance.
   # match-2:
-  #   image: ghcr.io/euxiss/ff-match:latest
+  #   image: ghcr.io/foices/ff-match:latest
   #   build: { context: ., dockerfile: docker/match.Dockerfile }
   #   restart: unless-stopped
   #   command: ["-addr", ":10101"]
@@ -398,70 +290,57 @@ services:
   #     - "10101:10101/udp"
   #   depends_on: [redis]
 
+  # Static CDN service for game assets and web branding
+  cdn:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./cdn:/usr/share/nginx/html:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.cdn.rule=Host(`cdn.zyron.site`)
+      - traefik.http.routers.cdn.entrypoints=web
+      - traefik.http.services.cdn.loadbalancer.server.port=80
+      - traefik.http.routers.cdn-secure.rule=Host(`cdn.zyron.site`)
+      - traefik.http.routers.cdn-secure.entrypoints=websecure
+      - traefik.http.routers.cdn-secure.tls.certresolver=myresolver
+
   mongo:
-    image: mongo:7
+    image: mongo:4.4
     restart: unless-stopped
     volumes:
       - mongodata:/data/db
 
   # Discord-OAuth "fbconnect" auth server: connect (SDK/token API) + login (the
-  # browser dialog).
+  # browser dialog). HTTP on the `web` entrypoint; Cloudflare fronts them with TLS.
   auth-connect:
     <<: *auth
     command: ["npm", "run", "start:connect"]
-    ports:
-      - "${CONNECT_PORT:-5000}:${CONNECT_PORT:-5000}"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN:-connect.11-eleven.xyz}`) || Host(`connect.11-eleven.xyz`)
-      - traefik.http.routers.authconnect.entrypoints=web,websecure
-      - traefik.http.routers.authconnect.priority=100
-      - traefik.http.routers.authconnect.tls=true
-      - traefik.http.routers.authconnect.tls.certresolver=letsencrypt
+      - traefik.http.routers.authconnect.rule=Host(`${AUTH_CONNECT_DOMAIN}`)
+      - traefik.http.routers.authconnect.entrypoints=web
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
+      - "traefik.http.routers.authconnect-secure.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`)"
+      - traefik.http.routers.authconnect-secure.entrypoints=websecure
+      - traefik.http.routers.authconnect-secure.tls.certresolver=myresolver                     
 
   auth-login:
     <<: *auth
     command: ["npm", "run", "start:login"]
     ports:
-      - "${AUTH_LOGIN_PORT:-25565}:${AUTH_LOGIN_PORT:-25565}"
+      - "25565:25565"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN:-auth.11-eleven.xyz}`) || Host(`${EUXISS_DOMAIN:-euxiss.11-eleven.xyz}`) || Host(`${DOWNLOAD_DOMAIN:-download.11-eleven.xyz}`) || Host(`auth.11-eleven.xyz`) || Host(`euxiss.11-eleven.xyz`) || Host(`download.11-eleven.xyz`)
-      - traefik.http.routers.authlogin.entrypoints=web,websecure
-      - traefik.http.routers.authlogin.priority=100
-      - traefik.http.routers.authlogin.tls=true
-      - traefik.http.routers.authlogin.tls.certresolver=letsencrypt
+      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN}`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
+      - traefik.http.routers.authlogin.entrypoints=web
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
-  adminer:
-    image: adminer:latest
-    restart: unless-stopped
-    ports:
-      - "8088:8080"
-    depends_on: [postgres]
-
-  discord-bot:
-    build:
-      context: .
-      dockerfile: docker/bot.Dockerfile
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - ./docker-compose.yml:/app/docker-compose.yml:ro
-    environment:
-      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID}
-      ADMIN_DISCORD_GUILD_ID: ${ADMIN_DISCORD_GUILD_ID}
-      ADMIN_DISCORD_ROLE_ID: ${ADMIN_DISCORD_ROLE_ID}
-      ADMIN_DISCORD_CHANNEL_ID: ${ADMIN_DISCORD_CHANNEL_ID:-1539708378727714887}
-      DATABASE_URL: ${DATABASE_URL:-}
-      AUTH_PG_SCHEMA: ${AUTH_PG_SCHEMA:-auth}
-      DISCORD_SECURITY_WEBHOOK_URL: ${DISCORD_SECURITY_WEBHOOK_URL:-}
-      COMPOSE_FILE_PATH: /app/docker-compose.yml
-    depends_on: [postgres, redis]
+      - traefik.http.routers.authlogin-secure.rule=Host(`m.zyron.site`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
+      - traefik.http.routers.authlogin-secure.entrypoints=websecure
+      - traefik.http.routers.authlogin-secure.tls.certresolver=myresolver                      
+                           
 
 volumes:
   pgdata:
   redisdata:
   mongodata:
-  letsencrypt:

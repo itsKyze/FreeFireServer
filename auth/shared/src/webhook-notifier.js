@@ -79,7 +79,7 @@ const webhookNotifier = {
     if (ip) fields.push({ name: 'IP', value: `\`${ip}\``, inline: true });
 
     return sendDiscordWebhook(config.DISCORD_WEBHOOK_URL, {
-      username: 'Euxiss Auth Bot',
+      username: 'Kyze Auth Bot',
       avatar_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
       embeds: [
         {
@@ -98,7 +98,7 @@ const webhookNotifier = {
    */
   notifyKeyConsumed({ key, openId, uid, ip }) {
     return sendDiscordWebhook(config.DISCORD_WEBHOOK_URL, {
-      username: 'Euxiss Auth Bot',
+      username: 'Kyze Auth Bot',
       embeds: [
         {
           title: '🔑 Registration Key Consumed',
@@ -120,7 +120,7 @@ const webhookNotifier = {
    */
   notifyRedeemCodeUsed({ code, openId, uid, rewardType, rewardAmount, ip }) {
     return sendDiscordWebhook(config.DISCORD_WEBHOOK_URL, {
-      username: 'Euxiss Auth Bot',
+      username: 'Kyze Auth Bot',
       embeds: [
         {
           title: '🎁 Gift Code Redeemed',
@@ -146,7 +146,7 @@ const webhookNotifier = {
     const url = config.SECURITY_WEBHOOK_URL || config.DISCORD_WEBHOOK_URL;
 
     return sendDiscordWebhook(url, {
-      username: 'Euxiss Security Guard',
+      username: 'Kyze Security Guard',
       embeds: [
         {
           title: `🛡️ Security Alert: ${event}`,
@@ -166,7 +166,7 @@ const webhookNotifier = {
   notifyModeration({ action, openId, uid, nickname, reason, admin }) {
     const isBan = action.toLowerCase().includes('ban') && !action.toLowerCase().includes('unban');
     return sendDiscordWebhook(config.SECURITY_WEBHOOK_URL || config.DISCORD_WEBHOOK_URL, {
-      username: 'Euxiss Moderation',
+      username: 'Kyze Moderation',
       embeds: [
         {
           title: isBan ? '🔨 Player Banned' : '🔓 Player Unbanned',
@@ -178,7 +178,7 @@ const webhookNotifier = {
             { name: 'Moderator', value: admin || 'System', inline: true },
           ],
           timestamp: new Date().toISOString(),
-          footer: { text: 'Euxiss Moderation Log' },
+          footer: { text: 'Kyze Moderation Log' },
         },
       ],
     });

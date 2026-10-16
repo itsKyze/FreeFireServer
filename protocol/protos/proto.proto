@@ -5096,7 +5096,7 @@ message CSGetPersonalVideoZoneRes {
 }
 
 message CSGetPetListRes {
-  repeated tcp.PetInfo pets = 1;
+  repeated PetInfo pets = 1;
   repeated PetSkinInfo skins = 2;
   repeated PetActionInfo actions = 3;
   repeated tcp.PetSkillInfo skills = 4;

@@ -69,25 +69,28 @@ async function guestByOpenId(openId) {
   ensure();
   if (!enabled || !openId) return null;
   const { rows } = await runQuery(
-    `SELECT open_id, uid, access_token, renovation, access_expiry, game_role
+    `SELECT open_id, uid, access_token, renovation, access_expiry
        FROM ${schema}.guests WHERE open_id = $1`,
     [openId]
   );
   return rows[0] || null;
 }
 
-// Look up a guest by its access_token (the game client's login_token). Used
-// by the login handlers to recover the real open_id when the client only sends
-// a login_token (e.g. re-login after logout) but no stable open_id.
+// Resolve the AUTH-issued browser/VK token to the canonical open_id used by
+// the game account store. No schema changes are performed here.
 async function guestByAccessToken(accessToken) {
   ensure();
   if (!enabled || !accessToken) return null;
   const { rows } = await runQuery(
-    `SELECT open_id, uid, access_token, renovation, access_expiry, game_role
-       FROM ${schema}.guests WHERE access_token = $1`,
-    [accessToken]
+    `SELECT open_id, uid, access_token, renovation, access_expiry
+       FROM ${schema}.guests WHERE access_token = $1 LIMIT 1`,
+    [String(accessToken)]
   );
-  return rows[0] || null;
+  const row = rows[0] || null;
+  if (!row) return null;
+  if (row.renovation === true) return row;
+  if (row.access_expiry != null && Number(row.access_expiry) <= Math.floor(Date.now() / 1000)) return null;
+  return row;
 }
 
 // The accounts row (game data + moderation flags) for an open_id, or null.
@@ -103,27 +106,10 @@ async function accountByOpenId(openId) {
   return rows[0] || null;
 }
 
-async function updateNickname(openId, nickname) {
-  ensure();
-  if (!enabled || !openId || !nickname) return;
-  try {
-    await runQuery(
-      `UPDATE ${schema}.accounts SET nickname = $2 WHERE open_id = $1`,
-      [openId, nickname]
-    );
-    await runQuery(
-      `UPDATE ${schema}.guests SET dc_handle = $2 WHERE open_id = $1 AND (dc_handle IS NULL OR dc_handle = '')`,
-      [openId, nickname]
-    );
-  } catch (e) {
-    logger.warn(`[authStore] updateNickname failed: ${e.message}`);
-  }
-}
-
 async function close() {
   if (pool && pool.end) {
     try { await pool.end(); } finally { pool = null; enabled = false; }
   }
 }
 
-module.exports = { isEnabled, guestByOpenId, guestByAccessToken, accountByOpenId, updateNickname, close };
+module.exports = { isEnabled, guestByOpenId, guestByAccessToken, accountByOpenId, close };

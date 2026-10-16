@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { config, signState, createRateLimiter } = require('@auth/shared');
 
-const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || 'euxiss-admin-2024').trim();
+const ADMIN_PASSWORD = (process.env.ADMIN_PASSWORD || 'kyze-admin-2024').trim();
 const COMPOSE_PATH = process.env.COMPOSE_FILE_PATH || path.resolve(__dirname, '..', '..', '..', '..', 'docker-compose.yml');
 const COMPOSE_DIR = path.dirname(COMPOSE_PATH);
 
@@ -235,7 +235,7 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys, red
   // ── Auth ──────────────────────────────────────────────────────────
   app.post('/admin/api/login', (req, res) => {
     const { password } = req.body || {};
-    const expected = (process.env.ADMIN_PASSWORD || ADMIN_PASSWORD || 'euxiss-admin-2024').trim();
+    const expected = (process.env.ADMIN_PASSWORD || ADMIN_PASSWORD || 'kyze-admin-2024').trim();
     if (!password || typeof password !== 'string') {
       return res.status(401).json({ error: 'Invalid password' });
     }
@@ -665,7 +665,7 @@ module.exports = function registerAdminRoutes(app, { guests, accounts, keys, red
       const count = Math.min(parseInt(req.body.count) || 1, 50);
       const generated = [];
       for (let i = 0; i < count; i++) {
-        const key = `EUXISS-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+        const key = `KYZE-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
         if (keys.insertKey) {
           await keys.insertKey({ key, status: 'unused', created_at: new Date().toISOString() });
         }

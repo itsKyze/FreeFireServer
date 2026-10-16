@@ -39,8 +39,7 @@ const logger = require('../logger');
 
 const db = accounts.db;
 
-const config = require('../../config/default');
-const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'ME';
+const DEFAULT_REGION = 'RU'; // empty => client prompts for region selection
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template
@@ -49,20 +48,15 @@ const DEFAULT_REGION = (config.protocol && config.protocol.defaultRegion) || 'ME
 // (htpp.py ~line 1937): sensible, non-empty defaults so the client boots
 // straight into the lobby with a usable roster, wallet and selected items.
 // Returned via a factory so every new account gets its own deep copy (no
-// mutated-prototype bugs across players).
+// shared array/object references between accounts).
 // ---------------------------------------------------------------------------
-
-function createDefaultPlayer(uid) {
+function DEFAULT_PLAYER() {
   return {
-    uid,
-    account_id: uid,
-    plat_id: 1,
-    open_id: String(uid),
-    open_id_type: '3',
-    nickname: `Player_${uid}`,
-    created_at: Math.floor(Date.now() / 1000),
-    last_login_at: Math.floor(Date.now() / 1000),
-
+    uid: 0,
+    account_id: 0,
+    open_id: null,
+    open_id_type: null,
+    nickname: 'Player',
     device_id: null,
     client_version: null,
     token: null,
@@ -71,64 +65,90 @@ function createDefaultPlayer(uid) {
     banned: false,
     account_type: 0,
     region: DEFAULT_REGION,
-    language: 'en',
+    language: null,
 
     level: 100,
-    exp: 250000,
-    rank: 21,
-    ranking_points: 3200,
-    cs_rank: 21,
-    cs_ranking_points: 3200,
-    show_rank: true,
-    peak_rank_pos: 1,
-    cs_peak_rank_pos: 1,
-    coins: 999999,
-    gems: 999999,
+    exp: 1,
+    rank: 1,
+    ranking_points: 1000,
+
+    // BO / CS-RATING ladder. This is separate from ordinary CS (match_mode=1).
+    // 21 ranks: 5..25; five stars per rank; one star per ranked victory.
+    cs_ranking: {
+      season_id: 1,
+      ranking_points: 0,
+      rank: 5,
+      star: 0,
+      max_rank: 5,
+      peak_rank_pos: 0,
+      games_played: 0,
+      wins: 0,
+      kills: 0,
+      deaths: 0,
+      damage: 0,
+      hang_ups: 0,
+      is_hang_up_ban: false,
+      star_protect_points: 0,
+      cs_ranking_bot_points: 0
+    },
+    cs_rank: 5,
+    cs_star: 0,
+    cs_ranking_points: 0,
+    coins: 100000,
+    gems: 100000,
     role: 1,
 
-skateboard_id: 0,
-    elite_pass: true,
-    ep_event_id: 44,         // Badge #4 in the badge album
-    ep_badge_count: 999,
-    ep_badge_id: 1001000044, // = 1001000000 + 44
+    skateboard_id: 0,
+    elite_pass: false,
+    ep_badge_count: 0,
+    ep_badge_id: 1001000044,
+    ep_event_id: 44,
+    ep_current_badge_count: 0,
+    ep_legacy_badge_count: 0,
+    ep_migrated_to_ep44: true,
     game_server_id: '',
 
     // Keep wallet in sync with the headline coins/gems above so the lobby
     // currency (GetLoginData) matches the wallet/backpack (GetWallet/GetBackpack).
-    wallet: { coins: 999999, gems: 999999 },
+    wallet: { coins: 100000, gems: 100000 },
+    pets: [
+      { id: 1300000001, name: 'Kitty', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: true },
+      { id: 1300000011, name: 'Mechanical Pup', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000021, name: 'Night Panther', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000031, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000041, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000051, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000061, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000071, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000081, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000091, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000101, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000111, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
+      { id: 1300000121, name: '', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false }
+    ],
 
     profile: {
       profiles: [
         {
           avatar_id: 102000004,
           clothes: [203000001, 211000000, 204000001, 205000001],
-          equiped_skills: [
-            { skill_id: 406, slot_id: 0 },   // Kelly Dash
-            { skill_id: 206, slot_id: 1 },   // Andrew Armor Specialist
-            { skill_id: 1306, slot_id: 2 },  // Antonio Gangster's Spirit (+HP)
-            { skill_id: 2006, slot_id: 3 }   // Alok Drop the Beat (Active Skill)
-          ],
+          equiped_skills: [{skill_id: 0, slot_id: 0}],
           is_selected: true,
           skin_color: 5,
-          unlocked_level: 6
+          unlocked_level: 1
         },
         {
           avatar_id: 101000001,
           clothes: [203000166],
-          equiped_skills: [
-            { skill_id: 406, slot_id: 0 },
-            { skill_id: 206, slot_id: 1 },
-            { skill_id: 1306, slot_id: 2 },
-            { skill_id: 2006, slot_id: 3 }
-          ],
+          equiped_skills: [{skill_id: 0, slot_id: 0}],
           is_selected: false,
           skin_color: 38,
-          unlocked_level: 6
+          unlocked_level: 1
         },
         {
           avatar_id: 102000005,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 406, slot_id: 0 }],
+          equiped_skills: [{skill_id: 401, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -136,7 +156,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000005,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -144,7 +164,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000006,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 306, slot_id: 0 }],
+          equiped_skills: [{skill_id: 301, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -152,7 +172,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000006,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -160,7 +180,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000007,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 706, slot_id: 0 }],
+          equiped_skills: [{skill_id: 701, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -168,7 +188,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000007,
           clothes: [203000092],
-          equiped_skills: [{ skill_id: 506, slot_id: 0 }],
+          equiped_skills: [{skill_id: 501, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -176,7 +196,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000008,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 806, slot_id: 0 }],
+          equiped_skills: [{skill_id: 801, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -184,7 +204,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000008,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 906, slot_id: 0 }],
+          equiped_skills: [{skill_id: 901, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -192,7 +212,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000009,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1006, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1001, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -200,7 +220,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000009,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -208,7 +228,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000010,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1306, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1301, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -216,7 +236,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000010,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -224,7 +244,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000011,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -232,7 +252,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000011,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1406, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1401, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -240,7 +260,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000012,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1506, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1501, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -248,7 +268,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000012,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1706, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1701, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -256,7 +276,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000013,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1806, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1801, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -264,7 +284,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000013,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 1906, slot_id: 0 }],
+          equiped_skills: [{skill_id: 1901, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -272,7 +292,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000014,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2006, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2001, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -280,7 +300,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000014,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -288,7 +308,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000015,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -296,7 +316,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000015,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2506, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2501, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -304,7 +324,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000016,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2306, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2301, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -312,7 +332,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000016,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2406, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2401, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -320,7 +340,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000017,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2706, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2701, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -328,7 +348,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000017,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2606, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2601, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -336,7 +356,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000018,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2906, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2901, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -344,7 +364,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000018,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 2806, slot_id: 0 }],
+          equiped_skills: [{skill_id: 2801, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -352,7 +372,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000019,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3006, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3001, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -360,7 +380,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000019,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -368,7 +388,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000020,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -376,7 +396,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000020,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3506, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3501, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -384,7 +404,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000021,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3306, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3301, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -392,7 +412,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000021,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3906, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3901, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -400,7 +420,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000022,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3406, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3401, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -408,7 +428,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000022,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4406, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4401, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -416,7 +436,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000023,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3606, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3601, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -424,7 +444,7 @@ skateboard_id: 0,
         {
           avatar_id: 101000023,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4806, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4801, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -432,7 +452,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000024,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 3806, slot_id: 0 }],
+          equiped_skills: [{skill_id: 3801, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -440,7 +460,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000025,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4006, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4001, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -448,7 +468,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000026,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4106, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4101, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -456,7 +476,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000027,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -464,7 +484,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000028,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4306, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4301, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -472,7 +492,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000029,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4506, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4501, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -480,7 +500,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000030,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4606, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4601, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -488,7 +508,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000031,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4706, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4701, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -496,7 +516,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000032,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 4906, slot_id: 0 }],
+          equiped_skills: [{skill_id: 4901, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -504,7 +524,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000033,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 5006, slot_id: 0 }],
+          equiped_skills: [{skill_id: 5001, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -512,7 +532,7 @@ skateboard_id: 0,
         {
           avatar_id: 102000034,
           clothes: [203000000, 204000000, 200000000, 200000000],
-          equiped_skills: [{ skill_id: 5206, slot_id: 0 }],
+          equiped_skills: [{skill_id: 5201, slot_id: 0}],
           is_selected: false,
           skin_color: 5,
           unlocked_level: 1
@@ -529,8 +549,8 @@ skateboard_id: 0,
       clothes: [203000001, 211000000, 204000001, 205000001],
       banner_id: 900000014,
       head_pic: 902000003,
-      loadouts: [406, 206, 1306, 2006],
-      slots: [406, 206, 1306, 2006, 907000010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      loadouts: [102000004, 102000005],
+      slots: [0, 0, 0, 0, 907000010, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     },
 
     backpack: { items: [] },
@@ -543,10 +563,6 @@ skateboard_id: 0,
     last_login_at: 0
   };
 }
-
-// Alias exported as DEFAULT_PLAYER so existing callers inside this module
-// and in src/db/repo/postgres.js continue to work without renaming.
-const DEFAULT_PLAYER = createDefaultPlayer;
 
 // ---------------------------------------------------------------------------
 // prepared statements
@@ -613,11 +629,45 @@ function deriveOpenId(obj) {
  * of truth; the indexed columns (PK, token) are overlaid so they stay
  * authoritative even if the JSON drifts.
  */
+function parseStateBlob(raw) {
+  if (!raw) return DEFAULT_PLAYER();
+  const text = String(raw).trim();
+  try { return JSON.parse(text); } catch (_) {}
+
+  // Recover legacy/broken rows where two JSON objects were concatenated during
+  // an interrupted migration/save (e.g. {player...}{elite_pass...}). Parse every
+  // top-level JSON object and merge them instead of throwing the whole player away.
+  const objects = [];
+  let start = -1, depth = 0, inString = false, escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === '\\') escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') { inString = true; continue; }
+    if (c === '{') { if (depth === 0) start = i; depth++; continue; }
+    if (c === '}') {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        try { objects.push(JSON.parse(text.slice(start, i + 1))); } catch (_) {}
+        start = -1;
+      }
+    }
+  }
+  if (!objects.length) throw new Error('state is not valid JSON');
+  const merged = {};
+  for (const obj of objects) Object.assign(merged, obj);
+  return merged;
+}
+
 function rowToAccount(row) {
   if (!row) return null;
   let acc;
   try {
-    acc = row.state ? JSON.parse(row.state) : DEFAULT_PLAYER();
+    acc = row.state ? parseStateBlob(row.state) : DEFAULT_PLAYER();
   } catch (err) {
     logger.warn(`[player] corrupt state for account_id=${row.account_id}: ${err.message}`);
     acc = DEFAULT_PLAYER();
@@ -739,7 +789,7 @@ function createFromLogin(loginReqObj) {
   acc.open_id = openId;
   acc.open_id_type = req.open_id_type != null ? String(req.open_id_type) : null;
   if (req.nickname) acc.nickname = String(req.nickname);
-  acc.region = req.region ? String(req.region) : DEFAULT_REGION;
+  acc.region = req.region ? String(req.region) : null;
   acc.language = req.language ? String(req.language) : null;
   acc.device_id = req.device_id ? String(req.device_id) : null;
   acc.client_version = req.client_version ? String(req.client_version) : null;
@@ -753,7 +803,6 @@ function createFromLogin(loginReqObj) {
 module.exports = {
   DEFAULT_PLAYER,
   DEFAULT_REGION,
-  GUEST_OPEN_ID,
   deriveOpenId,
   getByToken,
   getById,
@@ -761,5 +810,3 @@ module.exports = {
   createFromLogin,
   save
 };
-
-

@@ -21,7 +21,7 @@ const FRONTEND_DIR =
     }
   }) || path.resolve(__dirname, "..", "..", "frontend");
 
-const EUISS_DIR = path.join(FRONTEND_DIR, "euxiss");
+const EUISS_DIR = path.join(FRONTEND_DIR, "kyze");
 const KEYS_DIR = path.join(FRONTEND_DIR, "keys");
 const LOGIN_DIR = path.join(FRONTEND_DIR, "login");
 const REGISTER_DIR = path.join(FRONTEND_DIR, "register");
@@ -31,14 +31,14 @@ const SHOP_DIR = path.join(FRONTEND_DIR, "shop");
 const REWARD_DIR = path.join(FRONTEND_DIR, "reward");
 const ROBOTS_PATH = path.join(FRONTEND_DIR, "robots.txt");
 const SITEMAP_PATH = path.join(FRONTEND_DIR, "sitemap.xml");
-const EUXISS_SITEMAP_PATH = path.join(FRONTEND_DIR, "euxiss-sitemap.xml");
+const KYZE_SITEMAP_PATH = path.join(FRONTEND_DIR, "kyze-sitemap.xml");
 
 // Landing-page locales. A URL like /zh/ or /pt-br serves the SAME English
-// euxiss/index.html; the client-side engine (static/euxiss-i18n.js) translates
+// kyze/index.html; the client-side engine (static/kyze-i18n.js) translates
 // the DOM in the browser based on the leading path segment. Matches an
 // optional trailing slash and nothing deeper (the language menu only links to
 // the locale root).
-const EUXISS_LOCALE_RE = /^\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i;
+const KYZE_LOCALE_RE = /^\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i;
 
 function resolvePage(fallbackPath) {
   return fallbackPath;
@@ -107,9 +107,13 @@ module.exports = function registerFrontendRoutes(app) {
   });
   app.get("/sitemap.xml", (req, res) => {
     const host = getCleanHost(req);
-    // Serve domain-specific sitemap for euxiss.11-eleven.xyz
-    if (host === "euxiss.11-eleven.xyz" || host.startsWith("euxiss.")) {
-      return res.type("application/xml").sendFile(EUXISS_SITEMAP_PATH);
+    if (
+      host === "kyze.zyron.site" ||
+      host.startsWith("kyze.") ||
+      host === "kyze.zyron.site" ||
+      host.startsWith("kyze.")
+    ) {
+      return res.type("application/xml").sendFile(KYZE_SITEMAP_PATH);
     }
     res.type("application/xml").sendFile(SITEMAP_PATH);
   });
@@ -136,9 +140,9 @@ module.exports = function registerFrontendRoutes(app) {
     const host = getCleanHost(req);
 
     // ==========================================
-    // [1] download.11-eleven.xyz
+    // [1] download.zyron.site
     // ==========================================
-    if (host === "download.11-eleven.xyz" || host.startsWith("download.")) {
+    if (host === "download.zyron.site" || host.startsWith("download.")) {
       if (req.path.startsWith("/shop")) return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
       if (req.path.startsWith("/reward")) return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
       if (req.path.startsWith("/admin") || req.path.startsWith("/dash")) return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
@@ -147,20 +151,21 @@ module.exports = function registerFrontendRoutes(app) {
         req.path === "/index.html" ||
         req.path === "/download" ||
         req.path === "/download.html" ||
-        EUXISS_LOCALE_RE.test(req.path)
+        KYZE_LOCALE_RE.test(req.path)
       ) {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
       }
-      if (req.path === "/euxiss" || req.path === "/euxiss/index.html") {
+      if (req.path === "/kyze" || req.path === "/kyze/index.html") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
       return express.static(DOWNLOAD_DIR)(req, res, next);
     }
 
-    // ==========================================
-    // [2] euxiss.11-eleven.xyz
-    // ==========================================
-    if (host === "euxiss.11-eleven.xyz" || host.startsWith("euxiss.")) {
+
+    if (
+      host === "kyze.zyron.site" ||
+      host.startsWith("kyze.")
+    ) {
       if (req.path.startsWith("/shop")) {
         return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
       }
@@ -188,9 +193,9 @@ module.exports = function registerFrontendRoutes(app) {
       if (
         req.path === "/" ||
         req.path === "/index.html" ||
-        req.path === "/euxiss" ||
-        req.path === "/euxiss/" ||
-        EUXISS_LOCALE_RE.test(req.path)
+        req.path === "/kyze" ||
+        req.path === "/kyze/" ||
+        KYZE_LOCALE_RE.test(req.path)
       ) {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
@@ -198,10 +203,10 @@ module.exports = function registerFrontendRoutes(app) {
     }
 
     // ==========================================
-    // [3] auth.11-eleven.xyz & login.11-eleven.xyz
+    // [3] auth.zyron.site & login.zyron.site
     // ==========================================
     if (
-      host === "auth.11-eleven.xyz" ||
+      host === "auth.zyron.site" ||
       host.startsWith("auth.") ||
       host.startsWith("login.")
     ) {
@@ -226,7 +231,7 @@ module.exports = function registerFrontendRoutes(app) {
       if (req.path.startsWith("/download")) {
         return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
       }
-      if (req.path === "/euxiss" || req.path === "/euxiss/") {
+      if (req.path === "/kyze" || req.path === "/kyze/") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
       }
       if (
@@ -243,7 +248,7 @@ module.exports = function registerFrontendRoutes(app) {
   });
 
   // 2) Static Assets & Explicit Routes (for direct paths or localhost testing)
-  app.use("/euxiss", express.static(EUISS_DIR, { index: "index.html" }));
+  app.use("/kyze", express.static(EUISS_DIR, { index: "index.html" }));
   app.use("/login", express.static(LOGIN_DIR, { index: "index.html" }));
   app.use("/register", express.static(REGISTER_DIR, { index: "index.html" }));
   app.use("/admin", express.static(ADMIN_DIR, { index: "index.html" }));
@@ -296,14 +301,14 @@ module.exports = function registerFrontendRoutes(app) {
     if (req.path.startsWith("/dash/api/")) return next();
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
   });
-  app.get("/euxiss", (req, res) => {
+  app.get("/kyze", (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
   });
 
   // Locale landing pages — /en, /zh, /pt-br, /ar ... Also works on localhost
-  // and any host, where the host-based router above doesn't match a euxiss
-  // host. The page is translated client-side by static/euxiss-i18n.js.
-  app.get(EUXISS_LOCALE_RE, (req, res) => {
+  // and any host, where the host-based router above doesn't match a kyze
+  // host. The page is translated client-side by static/kyze-i18n.js.
+  app.get(KYZE_LOCALE_RE, (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
   });
 
@@ -344,7 +349,7 @@ module.exports = function registerFrontendRoutes(app) {
     }
   });
 
-  // Root landing page -> EUXISS Portal
+  // Root landing page -> KYZE Portal
   app.get("/", (req, res) => {
     res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
   });

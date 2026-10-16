@@ -1,31 +1,23 @@
-/**
- * GetGachaInfo (-> CSGetGachaInfoRes). Reference: get_gacha_info @4154 returns a
- * single GachaInfo with generous purchase limits. No reqType, so chest_id falls
- * back to the reference default (1001).
- *
- * Ported from ported_2.js (handleGetGachaInfo), preserving logic exactly.
- */
-
 'use strict';
-
 const { requireAccount } = require('./_shared');
+const { CHESTS } = require('./_gachaData');
 
-function handleGetGachaInfo(reqObj, ctx) {
-  const account = requireAccount(ctx);
-  if (!account) return {};
-  const chestId = reqObj.chest_id || 1001;
+function handler(req, ctx) {
+  const a = requireAccount(ctx);
+  if (!a) return {};
+  ctx.logger.info(`[gacha] GetGachaInfo uid=${a.uid} chests=${CHESTS.map(x => x.chest_id).join(',')}`);
   return {
-    gacha_info_list: [
-      {
-        chest_id: chestId,
-        lottery_count_weekly: 0,
-        next_free_time: 0,
-        not_got_num: 0,
-        limit_purchase_count_one: 999,
-        limit_purchase_count_ten: 999,
-        first_draw_reward_num: 0
-      }
-    ]
+    gacha_info_list: CHESTS.map(c => ({
+      chest_id: c.chest_id,
+      lottery_count_weekly: 0,
+      exchanged_reward_list: [],
+      next_free_time: 0,
+      not_got_num: 0,
+      limit_purchase_count_one: 999999,
+      limit_purchase_count_ten: 999999,
+      first_draw_reward_num: 0
+    })),
+    completion_backpack_list: []
   };
 }
 
@@ -33,5 +25,5 @@ module.exports = {
   endpoint: 'GetGachaInfo',
   reqType: null,
   resType: 'CSGetGachaInfoRes',
-  handler: handleGetGachaInfo
+  handler
 };

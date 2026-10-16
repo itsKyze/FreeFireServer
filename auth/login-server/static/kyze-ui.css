@@ -1,0 +1,556 @@
+
+:root {
+  /* Color Palette - Dark default */
+  --ex-bg-base: #06080a;
+  --ex-bg-surface: rgba(13, 17, 23, 0.72);
+  --ex-text-primary: #f2f5f8;
+  --ex-text-secondary: #a0aec0;
+  --ex-text-dim: #718096;
+  --ex-text-inverse: #06080a;
+
+  /* Luminous Accents */
+  --ex-accent: #00f8b9;
+  --ex-accent-rgb: 0, 248, 185;
+  --ex-accent-glow: rgba(0, 248, 185, 0.28);
+  --ex-accent-hover: #4effcb;
+  --ex-accent-soft: rgba(0, 248, 185, 0.12);
+
+  --ex-cyan: #00d8f6;
+  --ex-purple: #8b5cf6;
+  --ex-danger: #ff4757;
+  --ex-danger-bg: rgba(255, 71, 87, 0.12);
+  --ex-danger-border: rgba(255, 71, 87, 0.35);
+  --ex-success: #10b981;
+  --ex-success-bg: rgba(16, 185, 129, 0.12);
+  --ex-success-border: rgba(16, 185, 129, 0.35);
+
+  /* Material 1 - Subtle Background Glass (Navbars, page headers, footers) */
+  --ex-m1-bg: rgba(10, 13, 18, 0.65);
+  --ex-m1-border: rgba(255, 255, 255, 0.08);
+  --ex-m1-blur: 24px;
+
+  /* Material 2 - Standard Glass (Content cards, panels, list items) */
+  --ex-m2-bg: rgba(18, 24, 34, 0.62);
+  --ex-m2-border: rgba(255, 255, 255, 0.12);
+  --ex-m2-border-top: rgba(255, 255, 255, 0.22);
+  --ex-m2-blur: 28px;
+  --ex-m2-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55);
+
+  /* Material 3 - Elevated Glass (Modals, auth cards, floating dialogs) */
+  --ex-m3-bg: rgba(15, 20, 29, 0.82);
+  --ex-m3-border: rgba(255, 255, 255, 0.18);
+  --ex-m3-border-top: rgba(255, 255, 255, 0.35);
+  --ex-m3-blur: 36px;
+  --ex-m3-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  /* Material 4 - Interactive Glass (Buttons, active tabs, switches) */
+  --ex-m4-bg: rgba(255, 255, 255, 0.07);
+  --ex-m4-bg-hover: rgba(255, 255, 255, 0.12);
+  --ex-m4-border: rgba(255, 255, 255, 0.14);
+  --ex-m4-border-hover: rgba(255, 255, 255, 0.28);
+  --ex-m4-blur: 16px;
+
+  /* Geometry Tokens */
+  --ex-radius-xs: 6px;
+  --ex-radius-sm: 10px;
+  --ex-radius-md: 14px;
+  --ex-radius-lg: 20px;
+  --ex-radius-xl: 28px;
+  --ex-radius-pill: 9999px;
+
+  /* Transition Easing */
+  --ex-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ex-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ex-transition-fast: 0.18s var(--ex-ease);
+  --ex-transition-normal: 0.28s var(--ex-ease);
+
+  /* Backwards-compatibility aliases */
+  --lg-bg-base: var(--ex-bg-base);
+  --lg-bg-surface: var(--ex-bg-surface);
+  --lg-text-primary: var(--ex-text-primary);
+  --lg-text-secondary: var(--ex-text-secondary);
+  --lg-text-dim: var(--ex-text-dim);
+  --lg-text-inverse: var(--ex-text-inverse);
+  --lg-accent: var(--ex-accent);
+  --lg-accent-rgb: var(--ex-accent-rgb);
+  --lg-accent-glow: var(--ex-accent-glow);
+  --lg-accent-hover: var(--ex-accent-hover);
+  --lg-accent-soft: var(--ex-accent-soft);
+  --lg-cyan: var(--ex-cyan);
+  --lg-purple: var(--ex-purple);
+  --lg-danger: var(--ex-danger);
+  --lg-danger-bg: var(--ex-danger-bg);
+  --lg-danger-border: var(--ex-danger-border);
+  --lg-success: var(--ex-success);
+  --lg-success-bg: var(--ex-success-bg);
+  --lg-success-border: var(--ex-success-border);
+  --lg-m1-bg: var(--ex-m1-bg);
+  --lg-m1-border: var(--ex-m1-border);
+  --lg-m1-blur: var(--ex-m1-blur);
+  --lg-m2-bg: var(--ex-m2-bg);
+  --lg-m2-border: var(--ex-m2-border);
+  --lg-m2-border-top: var(--ex-m2-border-top);
+  --lg-m2-blur: var(--ex-m2-blur);
+  --lg-m2-shadow: var(--ex-m2-shadow);
+  --lg-m3-bg: var(--ex-m3-bg);
+  --lg-m3-border: var(--ex-m3-border);
+  --lg-m3-border-top: var(--ex-m3-border-top);
+  --lg-m3-blur: var(--ex-m3-blur);
+  --lg-m3-shadow: var(--ex-m3-shadow);
+  --lg-m4-bg: var(--ex-m4-bg);
+  --lg-m4-bg-hover: var(--ex-m4-bg-hover);
+  --lg-m4-border: var(--ex-m4-border);
+  --lg-m4-border-hover: var(--ex-m4-border-hover);
+  --lg-m4-blur: var(--ex-m4-blur);
+  --lg-radius-xs: var(--ex-radius-xs);
+  --lg-radius-sm: var(--ex-radius-sm);
+  --lg-radius-md: var(--ex-radius-md);
+  --lg-radius-lg: var(--ex-radius-lg);
+  --lg-radius-xl: var(--ex-radius-xl);
+  --lg-radius-pill: var(--ex-radius-pill);
+  --lg-ease: var(--ex-ease);
+  --lg-spring: var(--ex-spring);
+  --lg-transition-fast: var(--ex-transition-fast);
+  --lg-transition-normal: var(--ex-transition-normal);
+}
+
+/* Light Mode Overrides */
+[data-theme="light"],
+:root[data-theme="light"] {
+  --ex-bg-base: #f4f6f9;
+  --ex-bg-surface: rgba(255, 255, 255, 0.82);
+  --ex-text-primary: #0f172a;
+  --ex-text-secondary: #475569;
+  --ex-text-dim: #64748b;
+  --ex-text-inverse: #ffffff;
+
+  --ex-accent: #00bf8a;
+  --ex-accent-rgb: 0, 191, 138;
+  --ex-accent-glow: rgba(0, 191, 138, 0.22);
+  --ex-accent-hover: #00a87a;
+  --ex-accent-soft: rgba(0, 191, 138, 0.1);
+
+  --ex-m1-bg: rgba(255, 255, 255, 0.72);
+  --ex-m1-border: rgba(0, 0, 0, 0.08);
+  --ex-m1-blur: 24px;
+
+  --ex-m2-bg: rgba(255, 255, 255, 0.78);
+  --ex-m2-border: rgba(0, 0, 0, 0.08);
+  --ex-m2-border-top: rgba(255, 255, 255, 0.9);
+  --ex-m2-blur: 28px;
+  --ex-m2-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08);
+
+  --ex-m3-bg: rgba(255, 255, 255, 0.92);
+  --ex-m3-border: rgba(0, 0, 0, 0.1);
+  --ex-m3-border-top: rgba(255, 255, 255, 1);
+  --ex-m3-blur: 36px;
+  --ex-m3-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+
+  --ex-m4-bg: rgba(0, 0, 0, 0.04);
+  --ex-m4-bg-hover: rgba(0, 0, 0, 0.08);
+  --ex-m4-border: rgba(0, 0, 0, 0.08);
+  --ex-m4-border-hover: rgba(0, 0, 0, 0.16);
+  --ex-m4-blur: 16px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ex-bg-base: #f4f6f9;
+    --ex-bg-surface: rgba(255, 255, 255, 0.82);
+    --ex-text-primary: #0f172a;
+    --ex-text-secondary: #475569;
+    --ex-text-dim: #64748b;
+    --ex-text-inverse: #ffffff;
+
+    --ex-accent: #00bf8a;
+    --ex-accent-rgb: 0, 191, 138;
+    --ex-accent-glow: rgba(0, 191, 138, 0.22);
+    --ex-accent-hover: #00a87a;
+    --ex-accent-soft: rgba(0, 191, 138, 0.1);
+
+    --ex-m1-bg: rgba(255, 255, 255, 0.72);
+    --ex-m1-border: rgba(0, 0, 0, 0.08);
+    --ex-m1-blur: 24px;
+
+    --ex-m2-bg: rgba(255, 255, 255, 0.78);
+    --ex-m2-border: rgba(0, 0, 0, 0.08);
+    --ex-m2-border-top: rgba(255, 255, 255, 0.9);
+    --ex-m2-blur: 28px;
+    --ex-m2-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.08);
+
+    --ex-m3-bg: rgba(255, 255, 255, 0.92);
+    --ex-m3-border: rgba(0, 0, 0, 0.1);
+    --ex-m3-border-top: rgba(255, 255, 255, 1);
+    --ex-m3-blur: 36px;
+    --ex-m3-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+
+    --ex-m4-bg: rgba(0, 0, 0, 0.04);
+    --ex-m4-bg-hover: rgba(0, 0, 0, 0.08);
+    --ex-m4-border: rgba(0, 0, 0, 0.08);
+    --ex-m4-border-hover: rgba(0, 0, 0, 0.16);
+    --ex-m4-blur: 16px;
+  }
+}
+
+/* ========================================================================== */
+/* Ambient Atmospheric Background Canvas                                      */
+/* ========================================================================== */
+.ex-ambient-canvas,
+.lg-ambient-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.ex-ambient-canvas::before,
+.lg-ambient-canvas::before {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse 65% 55% at 50% 30%, var(--ex-accent-glow) 0%, rgba(var(--ex-accent-rgb), 0.03) 50%, transparent 75%);
+  filter: blur(48px);
+  opacity: 0.85;
+}
+
+.ex-ambient-canvas::after,
+.lg-ambient-canvas::after {
+  content: "";
+  position: absolute;
+  bottom: -10%;
+  right: -5%;
+  width: 700px;
+  height: 500px;
+  background: radial-gradient(ellipse 55% 45% at 50% 50%, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+  filter: blur(54px);
+  opacity: 0.7;
+}
+
+/* ========================================================================== */
+/* KYZE UI Surfaces                                                         */
+/* ========================================================================== */
+.ex-glass-1,
+.lg-glass-1 {
+  background: var(--ex-m1-bg);
+  backdrop-filter: blur(var(--ex-m1-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m1-blur));
+  border: 1px solid var(--ex-m1-border);
+}
+
+.ex-glass-2,
+.lg-glass-2 {
+  background: var(--ex-m2-bg);
+  backdrop-filter: blur(var(--ex-m2-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m2-blur));
+  border: 1px solid var(--ex-m2-border);
+  border-top: 1px solid var(--ex-m2-border-top);
+  box-shadow: var(--ex-m2-shadow);
+  border-radius: var(--ex-radius-lg);
+  position: relative;
+  transition: transform var(--ex-transition-normal), border-color var(--ex-transition-normal), box-shadow var(--ex-transition-normal);
+}
+
+.ex-glass-3,
+.lg-glass-3 {
+  background: var(--ex-m3-bg);
+  backdrop-filter: blur(var(--ex-m3-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m3-blur));
+  border: 1px solid var(--ex-m3-border);
+  border-top: 1px solid var(--ex-m3-border-top);
+  box-shadow: var(--ex-m3-shadow);
+  border-radius: var(--ex-radius-xl);
+  position: relative;
+}
+
+.ex-glass-highlight::before,
+.lg-glass-highlight::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ========================================================================== */
+/* KYZE UI Buttons                                                          */
+/* ========================================================================== */
+.ex-btn,
+.lg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: var(--ex-radius-md);
+  border: 1px solid transparent;
+  transition: all var(--ex-transition-fast);
+  user-select: none;
+  outline: none;
+  position: relative;
+}
+
+.ex-btn:active,
+.lg-btn:active {
+  transform: scale(0.98);
+}
+
+.ex-btn-primary,
+.lg-btn-primary {
+  background: var(--ex-accent);
+  color: var(--ex-text-inverse);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 24px -4px var(--ex-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.ex-btn-primary:hover,
+.lg-btn-primary:hover {
+  background: var(--ex-accent-hover);
+  box-shadow: 0 12px 30px -4px var(--ex-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+.ex-btn-secondary,
+.lg-btn-secondary {
+  background: var(--ex-m4-bg);
+  backdrop-filter: blur(var(--ex-m4-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m4-blur));
+  border-color: var(--ex-m4-border);
+  color: var(--ex-text-primary);
+}
+
+.ex-btn-secondary:hover,
+.lg-btn-secondary:hover {
+  background: var(--ex-m4-bg-hover);
+  border-color: var(--ex-m4-border-hover);
+  color: var(--ex-text-primary);
+  transform: translateY(-1px);
+}
+
+.ex-btn-pill,
+.lg-btn-pill {
+  border-radius: var(--ex-radius-pill);
+}
+
+.ex-btn-block,
+.lg-btn-block {
+  width: 100%;
+}
+
+.ex-btn-discord,
+.lg-btn-discord {
+  background: #5865f2;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  font-weight: 700;
+  font-size: 15px;
+  height: 48px;
+  box-shadow: 0 8px 24px -4px rgba(88, 101, 242, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.ex-btn-discord:hover,
+.lg-btn-discord:hover {
+  background: #4752c4;
+  color: #ffffff;
+  box-shadow: 0 12px 30px -4px rgba(88, 101, 242, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.ex-btn-discord svg,
+.lg-btn-discord svg {
+  flex-shrink: 0;
+  fill: currentColor;
+}
+
+/* ========================================================================== */
+/* KYZE UI Form Inputs                                                      */
+/* ========================================================================== */
+.ex-form-group,
+.lg-form-group {
+  margin-bottom: 20px;
+  text-align: left;
+}
+
+.ex-label,
+.lg-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ex-text-secondary);
+  margin-bottom: 8px;
+}
+
+.ex-input-wrapper,
+.lg-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ex-input,
+.lg-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: var(--ex-text-primary);
+  background: var(--ex-m4-bg);
+  backdrop-filter: blur(var(--ex-m4-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m4-blur));
+  border: 1px solid var(--ex-m4-border);
+  border-radius: var(--ex-radius-md);
+  outline: none;
+  transition: all var(--ex-transition-fast);
+}
+
+.ex-input:focus,
+.lg-input:focus {
+  border-color: var(--ex-accent);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px var(--ex-accent-soft), 0 8px 20px -6px rgba(0, 0, 0, 0.3);
+}
+
+.ex-input::placeholder,
+.lg-input::placeholder {
+  color: var(--ex-text-dim);
+}
+
+/* ========================================================================== */
+/* KYZE UI Badges & Status Indicators                                       */
+/* ========================================================================== */
+.ex-badge,
+.lg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border-radius: var(--ex-radius-pill);
+  background: var(--ex-accent-soft);
+  color: var(--ex-accent);
+  border: 1px solid rgba(var(--ex-accent-rgb), 0.25);
+}
+
+.ex-pulse-dot,
+.lg-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ex-accent);
+  box-shadow: 0 0 8px var(--ex-accent);
+  animation: exPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes exPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+/* ========================================================================== */
+/* KYZE UI Floating Navbar                                                  */
+/* ========================================================================== */
+.ex-navbar-wrap,
+.lg-navbar-wrap {
+  position: fixed;
+  top: 16px;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.ex-navbar,
+.lg-navbar {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  max-width: 1120px;
+  height: 58px;
+  padding: 0 14px 0 20px;
+  background: var(--ex-m1-bg);
+  backdrop-filter: blur(var(--ex-m1-blur));
+  -webkit-backdrop-filter: blur(var(--ex-m1-blur));
+  border: 1px solid var(--ex-m1-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--ex-radius-pill);
+  box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.4);
+}
+
+.ex-nav-brand,
+.lg-nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ex-text-primary);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+
+.ex-nav-brand span,
+.lg-nav-brand span {
+  color: var(--ex-accent);
+}
+
+.ex-nav-links,
+.lg-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ex-nav-link,
+.lg-nav-link {
+  padding: 8px 14px;
+  border-radius: var(--ex-radius-pill);
+  color: var(--ex-text-secondary);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all var(--ex-transition-fast);
+}
+
+.ex-nav-link:hover,
+.lg-nav-link:hover {
+  color: var(--ex-text-primary);
+  background: var(--ex-m4-bg-hover);
+}
+
+.ex-nav-link.is-active,
+.lg-nav-link.is-active {
+  color: var(--ex-text-primary);
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.ex-nav-actions,
+.lg-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

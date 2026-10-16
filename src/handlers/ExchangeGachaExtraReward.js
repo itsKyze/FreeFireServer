@@ -1,4 +1,5 @@
 /**
+ * [1.94.1] ExchangeGachaExtraReward (Empty -> CSExchangeGachaExtraRewardRes) 0xa1
  * ExchangeGachaExtraReward  (Empty -> CSExchangeGachaExtraRewardRes)
  * reference: handle_ExchangeGachaExtraReward @ htpp.py:6135 (empty stub).
  * resType resolved by name -> proto.CSExchangeGachaExtraRewardRes.

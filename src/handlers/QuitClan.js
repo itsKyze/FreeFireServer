@@ -1,29 +1,4 @@
-/**
- * QuitClan  (CSQuitClanReq -> Empty)
- *
- * Ported from ported_5.js (handleQuitClan). reference: quit_clan @ htpp.py:3907
- * (returns empty). We clear clan membership.
- *
- * (registered with no explicit types in the source, so reqType/resType are null
- * and resolved from endpoint_map.json by the router.)
- */
-
 'use strict';
-
-const { requireAccount } = require('./_shared');
-
-function handler(reqObj, ctx) {
-  const account = requireAccount(ctx);
-  if (!account) return {};
-  account.clan = { id: 0, name: null, role: 'none', rank: 0, points: 0, members: [] };
-  ctx.savePlayer();
-  ctx.logger.info(`[ported_5] QuitClan uid=${account.uid}`);
-  return {};
-}
-
-module.exports = {
-  endpoint: 'QuitClan',
-  reqType: null,
-  resType: null,
-  handler
-};
+const { requireAccount }=require('./_shared'); const {getRepo}=require('../db/repo');
+async function handler(req,ctx){const a=requireAccount(ctx);if(!a)return{};const id=Number(a.clan_id||a.clan?.id||0);if(id){try{await getRepo().removeClanMember(id,a.uid)}catch(e){ctx.logger.warn(`[QuitClan] ${e.message}`)}}a.clan_id=0;a.member_type=0;a.clan=null;a.clan_name='';ctx.savePlayer();return{};}
+module.exports={endpoint:'QuitClan',reqType:'CSQuitClanReq',resType:'Empty',handler};

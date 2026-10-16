@@ -155,7 +155,7 @@ router.all(
         "https://dl.cdn.freefiremobile.com/live/ABHotUpdates/",
       billboard_bg_url:
         process.env.BILLBOARD_BG_URL ||
-        "https://cdn.11-eleven.xyz/common/OB23/version/Patch_Bg.png",
+        "https://cdn.zyron.site/common/OB23/version/Patch_Bg.png",
       billboard_cdn_url:
         process.env.BILLBOARD_CDN_URL || DEFAULT_BILLBOARD_CDN_URL,
       billboard_msg: billboardMsg,

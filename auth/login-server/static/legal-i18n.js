@@ -1,5 +1,5 @@
 /*
- * EUXISS Legal Center internationalization (i18n) engine.
+ * KYZE Legal Center internationalization (i18n) engine.
  * Full Multilingual Translation Engine for:
  * - Terms of Service (/legal/terms-of-service)
  * - Privacy Policy (/legal/privacy-policy)
@@ -178,13 +178,13 @@
       "title": "شروط الخدمة",
       "subtitle": "الشروط الرسمية التي تحكم حسابات اللاعبين، برمجيات العميل، معايير اللعب النظيف، واستخدام السيرفر عبر FreeFireServer.",
       "summaryTitle": "ملخص الشروط بلغة مبسطة",
-      "summaryText": "سيرفر FreeFireServer (EUXISS) هو محاكي سيرفر خاص مجاني وغير تجاري تم إنشاؤه للأبحاث، والتجارب الشبكية، ولعب المجتمع. باستخدامك لبواباتنا، أو تحميلك لملفات العميل، أو توليد مفاتيح الوصول، أو الانضمام إلى المباريات، فإنك توافق على الالتزام بقواعد اللعب النظيف، وتجنب الغش أو استغلال الثغرات، وتدرك أن هذا المشروع مجتمعي مستقل تماماً وغير تابع لشركة Garena.",
+      "summaryText": "سيرفر FreeFireServer (KYZE) هو محاكي سيرفر خاص مجاني وغير تجاري تم إنشاؤه للأبحاث، والتجارب الشبكية، ولعب المجتمع. باستخدامك لبواباتنا، أو تحميلك لملفات العميل، أو توليد مفاتيح الوصول، أو الانضمام إلى المباريات، فإنك توافق على الالتزام بقواعد اللعب النظيف، وتجنب الغش أو استغلال الثغرات، وتدرك أن هذا المشروع مجتمعي مستقل تماماً وغير تابع لشركة Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. المقدمة ونظرة عامة",
           "heading": "المقدمة ونظرة عامة",
-          "html": "<p>مرحباً بك في <strong>FreeFireServer</strong> (الذي يعمل تحت العلامة التجارية <strong>PROJECT EUXISS</strong>، والمشار إليه هنا بـ \"FreeFireServer\" أو \"EUXISS\" أو \"نحن\"). تشكل شروط الخدمة هذه (\"الشروط\") اتفاقية ملزمة قانونياً بينك (\"المستخدم\" أو \"اللاعب\" أو \"أنت\") وبين مشغلي FreeFireServer.</p><p>تحكم هذه الشروط وصولك واستخدامك لجميع المواقع الإلكترونية، ونقاط نهاية المصادقة، وأنظمة توليد مفاتيح الوصول، ومستودعات تحميل العميل، وتكاملات بوت Discord، وبنية خوادم الألعاب الفورية المرتبطة بـ FreeFireServer (يُشار إليها مجتمعة باسم \"الخدمة\").</p><p>يرجى قراءة هذه الشروط بعناية قبل الوصول إلى أي جزء من الخدمة أو استخدامه. إذا كنت لا توافق على أي بند وارد هنا، فيجب عليك التوقف فوراً عن كل وصول وإلغاء تثبيت أي برنامج عميل مرتبط.</p>"
+          "html": "<p>مرحباً بك في <strong>FreeFireServer</strong> (الذي يعمل تحت العلامة التجارية <strong>PROJECT KYZE</strong>، والمشار إليه هنا بـ \"FreeFireServer\" أو \"KYZE\" أو \"نحن\"). تشكل شروط الخدمة هذه (\"الشروط\") اتفاقية ملزمة قانونياً بينك (\"المستخدم\" أو \"اللاعب\" أو \"أنت\") وبين مشغلي FreeFireServer.</p><p>تحكم هذه الشروط وصولك واستخدامك لجميع المواقع الإلكترونية، ونقاط نهاية المصادقة، وأنظمة توليد مفاتيح الوصول، ومستودعات تحميل العميل، وتكاملات بوت Discord، وبنية خوادم الألعاب الفورية المرتبطة بـ FreeFireServer (يُشار إليها مجتمعة باسم \"الخدمة\").</p><p>يرجى قراءة هذه الشروط بعناية قبل الوصول إلى أي جزء من الخدمة أو استخدامه. إذا كنت لا توافق على أي بند وارد هنا، فيجب عليك التوقف فوراً عن كل وصول وإلغاء تثبيت أي برنامج عميل مرتبط.</p>"
         },
         {
           "id": "acceptance",
@@ -220,7 +220,7 @@
           "id": "downloads-software",
           "title": "7. تحميل العميل والبرمجيات",
           "heading": "تنزيل العميل وسلامة البرمجيات",
-          "html": "<p>قد نوفر إمكانية الوصول إلى حزم العميل (مثل ملفات APK أو XAPK) المهيأة مسبقاً مع تجاوزات عنوان الخادم لتمكين الاتصال ببنيتنا التحتية.</p><ul><li>يتم توفير حزم العميل فقط للتوافق مع FreeFireServer وللترفيه الشخصي غير التجاري.</li><li>أنت توافق على تثبيت ملفات العميل فقط من بواباتنا الرسمية (مثل <code>download.11-eleven.xyz</code>) لضمان سلامتها وتجنب مخاطر البرمجيات الخبيثة.</li><li>أنت تقر بأن تشغيل حزم التطبيقات المعدلة على جهاز Android أو المحاكي الخاص بك يتم على مسؤوليتك وتقديرك الخاص.</li></ul>"
+          "html": "<p>قد نوفر إمكانية الوصول إلى حزم العميل (مثل ملفات APK أو XAPK) المهيأة مسبقاً مع تجاوزات عنوان الخادم لتمكين الاتصال ببنيتنا التحتية.</p><ul><li>يتم توفير حزم العميل فقط للتوافق مع FreeFireServer وللترفيه الشخصي غير التجاري.</li><li>أنت توافق على تثبيت ملفات العميل فقط من بواباتنا الرسمية (مثل <code>download.zyron.site</code>) لضمان سلامتها وتجنب مخاطر البرمجيات الخبيثة.</li><li>أنت تقر بأن تشغيل حزم التطبيقات المعدلة على جهاز Android أو المحاكي الخاص بك يتم على مسؤوليتك وتقديرك الخاص.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -238,7 +238,7 @@
           "id": "intellectual-property",
           "title": "10. الملكية الفكرية",
           "heading": "الملكية الفكرية وإخلاء مسؤولية عدم التبعية",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>إشعار العلامات التجارية الرسمي وحقوق الطرف الثالث</span></div><p><strong>FreeFireServer (PROJECT EUXISS) هو مشروع بحثي مستقل وغير تجاري.</strong> وهو غير تابع أو مصرح به أو مدعوم أو معتمد أو متصل بأي شكل من الأشكال بشركة <strong>Garena International I Private Limited</strong> أو <strong>Sea Limited</strong> أو أي من الشركات التابعة لها.</p></div><p>إن \"Free Fire\" و \"Garena\" وجميع عناوين الألعاب والشعارات ونماذج الشخصيات والأصول الصوتية والرسوم المتحركة والأعمال الفنية المرئية المرتبطة بها هي علامات تجارية مسجلة ومواد محمية بحقوق الطبع والنشر مملوكة حصرياً لشركة Garena International ومرخصيها المعنيين.</p><p>تظل جميع منطق خادم الخلفية المخصص، وتطبيقات ترجمة البروتوكول، وبنى التوافق، وبوابات الويب، والوثائق التي كتبها مجتمع FreeFireServer ملكية فكرية للمساهمين في المشروع ويتم توزيعها بموجب مبادئ المجتمع المفتوح.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>إشعار العلامات التجارية الرسمي وحقوق الطرف الثالث</span></div><p><strong>FreeFireServer (PROJECT KYZE) هو مشروع بحثي مستقل وغير تجاري.</strong> وهو غير تابع أو مصرح به أو مدعوم أو معتمد أو متصل بأي شكل من الأشكال بشركة <strong>Garena International I Private Limited</strong> أو <strong>Sea Limited</strong> أو أي من الشركات التابعة لها.</p></div><p>إن \"Free Fire\" و \"Garena\" وجميع عناوين الألعاب والشعارات ونماذج الشخصيات والأصول الصوتية والرسوم المتحركة والأعمال الفنية المرئية المرتبطة بها هي علامات تجارية مسجلة ومواد محمية بحقوق الطبع والنشر مملوكة حصرياً لشركة Garena International ومرخصيها المعنيين.</p><p>تظل جميع منطق خادم الخلفية المخصص، وتطبيقات ترجمة البروتوكول، وبنى التوافق، وبوابات الويب، والوثائق التي كتبها مجتمع FreeFireServer ملكية فكرية للمساهمين في المشروع ويتم توزيعها بموجب مبادئ المجتمع المفتوح.</p>"
         },
         {
           "id": "service-availability",
@@ -286,7 +286,7 @@
           "id": "contact-information",
           "title": "18. معلومات التواصل",
           "heading": "معلومات الاتصال والدعم",
-          "html": "<p>إذا كانت لديك أي أسئلة أو إشعارات قانونية أو ملاحظات بخصوص شروط الخدمة هذه، يرجى التواصل مع فريقنا عبر قنواتنا الرسمية:</p><ul><li><strong>بريد الدعم الرسمي:</strong> <code>support@11-eleven.xyz</code></li><li><strong>الاستفسارات القانونية والانتهاكات:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>سيرفر Discord المجتمعي:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>إذا كانت لديك أي أسئلة أو إشعارات قانونية أو ملاحظات بخصوص شروط الخدمة هذه، يرجى التواصل مع فريقنا عبر قنواتنا الرسمية:</p><ul><li><strong>بريد الدعم الرسمي:</strong> <code>support@zyron.site</code></li><li><strong>الاستفسارات القانونية والانتهاكات:</strong> <code>legal@zyron.site</code></li><li><strong>سيرفر Discord المجتمعي:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -300,7 +300,7 @@
           "id": "introduction",
           "title": "1. المقدمة وفلسفة الخصوصية",
           "heading": "المقدمة وفلسفة الخصوصية",
-          "html": "<p>توضح سياسة الخصوصية هذه كيف يقوم <strong>FreeFireServer</strong> (الذي يعمل باسم <strong>PROJECT EUXISS</strong>، والمشار إليه بـ \"نحن\") بمعالجة وحماية وتخزين المعلومات الشخصية والتقنية التي يتم جمعها عند وصولك إلى بوابات المصادقة، وخدمات مفاتيح الوصول، ومستودعات تحميل العميل، وتكاملات Discord، وخوادم الألعاب الفورية.</p><p>نحن نؤمن بأن الخصوصية معيار أساسي. تم تصميم بنية خادمنا الخلفية وفقاً لمبادئ <em>الخصوصية حسب التصميم</em>: فنحن نجمع فقط البيانات المطلوبة بشكل صارم لتوفير محاكاة خادم ألعاب متعددة اللاعبين موثوقة، وفرض نزاهة مكافحة الغش، والتخفيف من تهديدات حجب الخدمة.</p>"
+          "html": "<p>توضح سياسة الخصوصية هذه كيف يقوم <strong>FreeFireServer</strong> (الذي يعمل باسم <strong>PROJECT KYZE</strong>، والمشار إليه بـ \"نحن\") بمعالجة وحماية وتخزين المعلومات الشخصية والتقنية التي يتم جمعها عند وصولك إلى بوابات المصادقة، وخدمات مفاتيح الوصول، ومستودعات تحميل العميل، وتكاملات Discord، وخوادم الألعاب الفورية.</p><p>نحن نؤمن بأن الخصوصية معيار أساسي. تم تصميم بنية خادمنا الخلفية وفقاً لمبادئ <em>الخصوصية حسب التصميم</em>: فنحن نجمع فقط البيانات المطلوبة بشكل صارم لتوفير محاكاة خادم ألعاب متعددة اللاعبين موثوقة، وفرض نزاهة مكافحة الغش، والتخفيف من تهديدات حجب الخدمة.</p>"
         },
         {
           "id": "information-collected",
@@ -354,13 +354,13 @@
           "id": "children-privacy",
           "title": "10. خصوصية الأطفال",
           "heading": "حماية خصوصية الأطفال",
-          "html": "<p>تعد حماية خصوصية صغار السن أمراً أساسياً. لا يجمع FreeFireServer عن علم معلومات شخصية من الأطفال دون سن 13 عاماً أو يطلبها.</p><p>إذا اكتشفنا أنه تم تسجيل حساب بواسطة مستخدم يقل عمره عن 13 عاماً دون موافقة يمكن التحقق منها من الوالدين، فسنقوم على الفور بحذف سجل الحساب والبيانات المرتبطة به من خوادمنا. إذا كنت تعتقد أن طفلاً دون سن 13 عاماً قد قدم لنا بيانات، يرجى الاتصال بفريقنا فوراً على <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>تعد حماية خصوصية صغار السن أمراً أساسياً. لا يجمع FreeFireServer عن علم معلومات شخصية من الأطفال دون سن 13 عاماً أو يطلبها.</p><p>إذا اكتشفنا أنه تم تسجيل حساب بواسطة مستخدم يقل عمره عن 13 عاماً دون موافقة يمكن التحقق منها من الوالدين، فسنقوم على الفور بحذف سجل الحساب والبيانات المرتبطة به من خوادمنا. إذا كنت تعتقد أن طفلاً دون سن 13 عاماً قد قدم لنا بيانات، يرجى الاتصال بفريقنا فوراً على <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "user-rights",
           "title": "11. حقوقك وحذف البيانات",
           "heading": "حقوقك وطلبات حذف البيانات",
-          "html": "<p>اعتماداً على ولايتك القضائية، قد تكون لديك حقوق محددة فيما يتعلق بمعلوماتك الشخصية، بما في ذلك:</p><ul><li><strong>الحق في الوصول وقابلية النقل:</strong> يمكنك طلب نسخة من المعلومات الشخصية المرتبطة بمعرف اللاعب (UID) الخاص بك.</li><li><strong>الحق في التصحيح:</strong> يمكنك تحديث اسم المستخدم أو بيانات الاعتماد من خلال إعدادات ملفك الشخصي.</li><li><strong>الحق في المحو (حذف الحساب):</strong> يمكنك طلب الحذف الدائم لحساب اللاعب وبيانات اقتران Discord والإحصائيات المخزنة عن طريق الاتصال بفريق الدعم لدينا.</li><li><strong>الحق في سحب الموافقة:</strong> يمكنك سحب تفضيلات ملفات تعريف الارتباط في أي وقت عبر نافذة خيارات الخصوصية.</li></ul><p>لتقديم طلب رسمي لحذف البيانات أو الوصول إليها، أرسل بريداً إلكترونياً إلى <code>privacy@11-eleven.xyz</code> مع اسم المستخدم المسجل أو معرف اللاعب. يتم التحقق من الطلبات ومعالجتها خلال 14 يوم عمل.</p>"
+          "html": "<p>اعتماداً على ولايتك القضائية، قد تكون لديك حقوق محددة فيما يتعلق بمعلوماتك الشخصية، بما في ذلك:</p><ul><li><strong>الحق في الوصول وقابلية النقل:</strong> يمكنك طلب نسخة من المعلومات الشخصية المرتبطة بمعرف اللاعب (UID) الخاص بك.</li><li><strong>الحق في التصحيح:</strong> يمكنك تحديث اسم المستخدم أو بيانات الاعتماد من خلال إعدادات ملفك الشخصي.</li><li><strong>الحق في المحو (حذف الحساب):</strong> يمكنك طلب الحذف الدائم لحساب اللاعب وبيانات اقتران Discord والإحصائيات المخزنة عن طريق الاتصال بفريق الدعم لدينا.</li><li><strong>الحق في سحب الموافقة:</strong> يمكنك سحب تفضيلات ملفات تعريف الارتباط في أي وقت عبر نافذة خيارات الخصوصية.</li></ul><p>لتقديم طلب رسمي لحذف البيانات أو الوصول إليها، أرسل بريداً إلكترونياً إلى <code>privacy@zyron.site</code> مع اسم المستخدم المسجل أو معرف اللاعب. يتم التحقق من الطلبات ومعالجتها خلال 14 يوم عمل.</p>"
         },
         {
           "id": "policy-changes",
@@ -372,7 +372,7 @@
           "id": "contact-privacy",
           "title": "13. التواصل بشأن الخصوصية",
           "heading": "معلومات الاتصال بالخصوصية",
-          "html": "<p>إذا كانت لديك أسئلة أو استفسارات أو طلبات بخصوص سياسة الخصوصية هذه أو ممارسات معالجة البيانات لدينا، يرجى الاتصال بفريق الخصوصية وحماية البيانات لدينا:</p><ul><li><strong>بريد مسؤول الخصوصية:</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>الدعم العام:</strong> <code>support@11-eleven.xyz</code></li><li><strong>سيرفر Discord المجتمعي:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>إذا كانت لديك أسئلة أو استفسارات أو طلبات بخصوص سياسة الخصوصية هذه أو ممارسات معالجة البيانات لدينا، يرجى الاتصال بفريق الخصوصية وحماية البيانات لدينا:</p><ul><li><strong>بريد مسؤول الخصوصية:</strong> <code>privacy@zyron.site</code></li><li><strong>الدعم العام:</strong> <code>support@zyron.site</code></li><li><strong>سيرفر Discord المجتمعي:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -398,7 +398,7 @@
           "id": "cookie-inventory",
           "title": "3. قائمة الكوكيز النشطة",
           "heading": "قائمة ملفات تعريف الارتباط ومفاتيح التخزين النشطة",
-          "html": "<p>يوضح الجدول التالي ملفات تعريف الارتباط الدقيقة ومفاتيح التخزين المستخدمة عبر بوابات الويب الخاصة بـ FreeFireServer:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>المفتاح / الاسم</th><th>النوع</th><th>المزود</th><th>الغرض</th><th>المدة</th><th>الفئة</th></tr></thead><tbody><tr><td><code>euxiss_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (طرف أول)</td><td>يخزن رمز JWT المشفر للحفاظ على مصادقة اللاعب عبر لوحات التحكم.</td><td>30 يوماً</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (طرف أول)</td><td>يسجل تفضيلات الموافقة على فئات ملفات تعريف الارتباط (ضروري / تحليلات / تسويق).</td><td>180 يوماً</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (طرف أول)</td><td>يحفظ تفضيلات سمة واجهة المستخدم (الوضع الداكن / الوضع الفاتح) والمؤثرات الصوتية.</td><td>دائم</td><td><span class=\"section-num\" style=\"font-size: 11px;\">وظيفي</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (طرف أول)</td><td>معرف مؤقت يُستخدم أثناء مصادقة Discord OAuth واقتران التسجيل.</td><td>الجلسة فقط</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (CDN طرف ثالث)</td><td>رمز إدارة بوتات Cloudflare يُستخدم للتمييز بين البشر وبوتات الهجوم الآلية.</td><td>30 دقيقة – 1 سنة</td><td><span class=\"section-num\" style=\"font-size: 11px;\">أمان</span></td></tr></tbody></table></div>"
+          "html": "<p>يوضح الجدول التالي ملفات تعريف الارتباط الدقيقة ومفاتيح التخزين المستخدمة عبر بوابات الويب الخاصة بـ FreeFireServer:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>المفتاح / الاسم</th><th>النوع</th><th>المزود</th><th>الغرض</th><th>المدة</th><th>الفئة</th></tr></thead><tbody><tr><td><code>kyze_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (طرف أول)</td><td>يخزن رمز JWT المشفر للحفاظ على مصادقة اللاعب عبر لوحات التحكم.</td><td>30 يوماً</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (طرف أول)</td><td>يسجل تفضيلات الموافقة على فئات ملفات تعريف الارتباط (ضروري / تحليلات / تسويق).</td><td>180 يوماً</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (طرف أول)</td><td>يحفظ تفضيلات سمة واجهة المستخدم (الوضع الداكن / الوضع الفاتح) والمؤثرات الصوتية.</td><td>دائم</td><td><span class=\"section-num\" style=\"font-size: 11px;\">وظيفي</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (طرف أول)</td><td>معرف مؤقت يُستخدم أثناء مصادقة Discord OAuth واقتران التسجيل.</td><td>الجلسة فقط</td><td><span class=\"section-num\" style=\"font-size: 11px;\">ضروري</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (CDN طرف ثالث)</td><td>رمز إدارة بوتات Cloudflare يُستخدم للتمييز بين البشر وبوتات الهجوم الآلية.</td><td>30 دقيقة – 1 سنة</td><td><span class=\"section-num\" style=\"font-size: 11px;\">أمان</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -440,7 +440,7 @@
           "id": "contact-us",
           "title": "10. معلومات التواصل",
           "heading": "الاتصال والاستفسارات",
-          "html": "<p>إذا كانت لديك أسئلة بخصوص ممارسات ملفات تعريف الارتباط الخاصة بنا أو كنت بحاجة إلى مساعدة في إدارة إعدادات التخزين الخاصة بك، يرجى الاتصال بفريقنا:</p><ul><li><strong>بريد دعم الخصوصية:</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>الدعم العام:</strong> <code>support@11-eleven.xyz</code></li><li><strong>دعم Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>إذا كانت لديك أسئلة بخصوص ممارسات ملفات تعريف الارتباط الخاصة بنا أو كنت بحاجة إلى مساعدة في إدارة إعدادات التخزين الخاصة بك، يرجى الاتصال بفريقنا:</p><ul><li><strong>بريد دعم الخصوصية:</strong> <code>privacy@zyron.site</code></li><li><strong>الدعم العام:</strong> <code>support@zyron.site</code></li><li><strong>دعم Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     }
@@ -450,13 +450,13 @@
       "title": "서비스 약관",
       "subtitle": "FreeFireServer 전반의 플레이어 계정, 클라이언트 소프트웨어, 공정 플레이 기준 및 서버 이용을 규율하는 공식 약관.",
       "summaryTitle": "쉬운 언어로 요약",
-      "summaryText": "FreeFireServer(EUXISS)는 연구, 네트워크 실험 및 커뮤니티 플레이를 위해 제작된 무료 비상업적 프라이빗 서버 에뮬레이터입니다. 포털 이용, 클라이언트 파일 다운로드, 액세스 키 생성 또는 매치 참여를 통해 귀하는 공정 플레이 규칙을 준수하고 치트 및 악용을 방지하며, 본 프로젝트가 Garena와 무관한 독립 커뮤니티 프로젝트임을 이해하고 동의합니다.",
+      "summaryText": "FreeFireServer(KYZE)는 연구, 네트워크 실험 및 커뮤니티 플레이를 위해 제작된 무료 비상업적 프라이빗 서버 에뮬레이터입니다. 포털 이용, 클라이언트 파일 다운로드, 액세스 키 생성 또는 매치 참여를 통해 귀하는 공정 플레이 규칙을 준수하고 치트 및 악용을 방지하며, 본 프로젝트가 Garena와 무관한 독립 커뮤니티 프로젝트임을 이해하고 동의합니다.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. 소개 및 개요",
           "heading": "소개 및 개요",
-          "html": "<p><strong>FreeFireServer</strong>(<strong>PROJECT EUXISS</strong> 브랜드로 운영되며, 이하 \"FreeFireServer\", \"EUXISS\", \"당사\" 또는 \"우리\"라 함)에 오신 것을 환영합니다. 본 서비스 약관(\"약관\")은 귀하(\"사용자\", \"플레이어\" 또는 \"귀하\")와 FreeFireServer 운영진 간의 법적 구속력이 있는 계약을 구성합니다.</p><p>본 약관은 FreeFireServer와 관련된 모든 웹사이트, 인증 엔드포인트, 액세스 키 생성기, 클라이언트 다운로드 저장소, Discord 봇 통합 및 실시간 게임 서버 인프라(통칭하여 \"서비스\")에 대한 귀하의 접근 및 이용에 적용됩니다.</p><p>서비스의 구성 요소를 이용하기 전에 본 약관을 주의 깊게 읽어 주십시오. 본 약관의 조항에 동의하지 않는 경우 즉시 모든 접근을 중단하고 관련 클라이언트 소프트웨어를 삭제해야 합니다.</p>"
+          "html": "<p><strong>FreeFireServer</strong>(<strong>PROJECT KYZE</strong> 브랜드로 운영되며, 이하 \"FreeFireServer\", \"KYZE\", \"당사\" 또는 \"우리\"라 함)에 오신 것을 환영합니다. 본 서비스 약관(\"약관\")은 귀하(\"사용자\", \"플레이어\" 또는 \"귀하\")와 FreeFireServer 운영진 간의 법적 구속력이 있는 계약을 구성합니다.</p><p>본 약관은 FreeFireServer와 관련된 모든 웹사이트, 인증 엔드포인트, 액세스 키 생성기, 클라이언트 다운로드 저장소, Discord 봇 통합 및 실시간 게임 서버 인프라(통칭하여 \"서비스\")에 대한 귀하의 접근 및 이용에 적용됩니다.</p><p>서비스의 구성 요소를 이용하기 전에 본 약관을 주의 깊게 읽어 주십시오. 본 약관의 조항에 동의하지 않는 경우 즉시 모든 접근을 중단하고 관련 클라이언트 소프트웨어를 삭제해야 합니다.</p>"
         },
         {
           "id": "acceptance",
@@ -492,7 +492,7 @@
           "id": "downloads-software",
           "title": "7. 클라이언트 다운로드 및 소프트웨어",
           "heading": "클라이언트 다운로드 및 소프트웨어 무결성",
-          "html": "<p>당사는 당사 인프라와의 통신을 가능하게 하도록 서버 호스트 오버라이드가 사전 구성된 클라이언트 패키지(예: APK 또는 XAPK 파일)에 대한 접근을 제공할 수 있습니다.</p><ul><li>클라이언트 패키지는 오직 FreeFireServer와의 호환성 및 개인적, 비상업적 오락 목적으로만 제공됩니다.</li><li>무결성을 보장하고 악성코드 위험을 방지하기 위해 공식 포털(예: <code>download.11-eleven.xyz</code>)에서만 클라이언트 파일을 설치하는 데 동의합니다.</li><li>Android 기기나 에뮬레이터에서 수정된 애플리케이션 패키지를 실행하는 것은 전적으로 귀하의 위험 부담과 재량에 따릅니다.</li></ul>"
+          "html": "<p>당사는 당사 인프라와의 통신을 가능하게 하도록 서버 호스트 오버라이드가 사전 구성된 클라이언트 패키지(예: APK 또는 XAPK 파일)에 대한 접근을 제공할 수 있습니다.</p><ul><li>클라이언트 패키지는 오직 FreeFireServer와의 호환성 및 개인적, 비상업적 오락 목적으로만 제공됩니다.</li><li>무결성을 보장하고 악성코드 위험을 방지하기 위해 공식 포털(예: <code>download.zyron.site</code>)에서만 클라이언트 파일을 설치하는 데 동의합니다.</li><li>Android 기기나 에뮬레이터에서 수정된 애플리케이션 패키지를 실행하는 것은 전적으로 귀하의 위험 부담과 재량에 따릅니다.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -510,7 +510,7 @@
           "id": "intellectual-property",
           "title": "10. 지식 재산권",
           "heading": "지식 재산권 및 비제휴 고지",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>공식 상표 고지 및 제3자 권리</span></div><p><strong>FreeFireServer(PROJECT EUXISS)는 독립적인 비상업적 연구 프로젝트입니다.</strong> 본 프로젝트는 <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> 또는 그 계열사/자회사와 제휴, 승인, 후원, 보증 또는 연결되어 있지 않습니다.</p></div><p>\"Free Fire\", \"Garena\", 모든 관련 게임 타이틀, 로고, 캐릭터 모델, 오디오 에셋, 애니메이션 및 시각적 저작물은 Garena International 및 해당 라이선서가 독점 소유한 등록 상표 및 저작물입니다.</p><p>FreeFireServer 커뮤니티에서 개발한 모든 커스텀 백엔드 서버 로직, 프로토콜 변환 구현, 매치메이킹 아키텍처, 웹 포털 및 문서는 프로젝트 기여자의 지식 재산으로 유지되며 오픈 커뮤니티 원칙에 따라 배포됩니다.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>공식 상표 고지 및 제3자 권리</span></div><p><strong>FreeFireServer(PROJECT KYZE)는 독립적인 비상업적 연구 프로젝트입니다.</strong> 본 프로젝트는 <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> 또는 그 계열사/자회사와 제휴, 승인, 후원, 보증 또는 연결되어 있지 않습니다.</p></div><p>\"Free Fire\", \"Garena\", 모든 관련 게임 타이틀, 로고, 캐릭터 모델, 오디오 에셋, 애니메이션 및 시각적 저작물은 Garena International 및 해당 라이선서가 독점 소유한 등록 상표 및 저작물입니다.</p><p>FreeFireServer 커뮤니티에서 개발한 모든 커스텀 백엔드 서버 로직, 프로토콜 변환 구현, 매치메이킹 아키텍처, 웹 포털 및 문서는 프로젝트 기여자의 지식 재산으로 유지되며 오픈 커뮤니티 원칙에 따라 배포됩니다.</p>"
         },
         {
           "id": "service-availability",
@@ -558,7 +558,7 @@
           "id": "contact-information",
           "title": "18. 연락처",
           "heading": "연락처 및 지원 정보",
-          "html": "<p>본 서비스 약관에 관한 질문, 법적 통지 또는 피드백이 있는 경우 공식 채널을 통해 당사 팀에 문의해 주십시오:</p><ul><li><strong>공식 지원 이메일:</strong> <code>support@11-eleven.xyz</code></li><li><strong>법적 및 권리 침해 문의:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>공식 Discord 커뮤니티:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>본 서비스 약관에 관한 질문, 법적 통지 또는 피드백이 있는 경우 공식 채널을 통해 당사 팀에 문의해 주십시오:</p><ul><li><strong>공식 지원 이메일:</strong> <code>support@zyron.site</code></li><li><strong>법적 및 권리 침해 문의:</strong> <code>legal@zyron.site</code></li><li><strong>공식 Discord 커뮤니티:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -572,7 +572,7 @@
           "id": "introduction",
           "title": "1. 소개 및 개인정보 철학",
           "heading": "소개 및 개인정보 처리 철학",
-          "html": "<p>본 개인정보 처리방침은 <strong>FreeFireServer</strong>(<strong>PROJECT EUXISS</strong>로 운영되며, 이하 \"당사\")가 인증 포털, 액세스 키 서비스, 클라이언트 다운로드 저장소, Discord 통합 및 실시간 게임 서버에 접근할 때 수집되는 개인 및 기술 정보를 어떻게 처리, 보호 및 저장하는지 설명합니다.</p><p>우리는 프라이버시가 근본적인 기준이라고 믿습니다. 당사의 백엔드 아키텍처는 <em>설계 단계부터 프라이버시(Privacy by Design)</em> 원칙으로 설계되었습니다. 안정적인 멀티플레이어 서버 에뮬레이션을 제공하고 안티치트 무결성을 시행하며 서비스 거부 위협을 완화하는 데 엄격히 필요한 데이터만 수집합니다.</p>"
+          "html": "<p>본 개인정보 처리방침은 <strong>FreeFireServer</strong>(<strong>PROJECT KYZE</strong>로 운영되며, 이하 \"당사\")가 인증 포털, 액세스 키 서비스, 클라이언트 다운로드 저장소, Discord 통합 및 실시간 게임 서버에 접근할 때 수집되는 개인 및 기술 정보를 어떻게 처리, 보호 및 저장하는지 설명합니다.</p><p>우리는 프라이버시가 근본적인 기준이라고 믿습니다. 당사의 백엔드 아키텍처는 <em>설계 단계부터 프라이버시(Privacy by Design)</em> 원칙으로 설계되었습니다. 안정적인 멀티플레이어 서버 에뮬레이션을 제공하고 안티치트 무결성을 시행하며 서비스 거부 위협을 완화하는 데 엄격히 필요한 데이터만 수집합니다.</p>"
         },
         {
           "id": "information-collected",
@@ -626,13 +626,13 @@
           "id": "children-privacy",
           "title": "10. 아동 개인정보",
           "heading": "아동 개인정보 보호",
-          "html": "<p>미성년자의 개인정보 보호는 필수적입니다. FreeFireServer는 만 13세 미만 아동의 개인정보를 고의로 수집하거나 요구하지 않습니다.</p><p>검증 가능한 부모 동의 없이 만 13세 미만 사용자가 계정을 등록한 사실을 발견하면 즉시 서버에서 계정 기록 및 관련 데이터를 삭제합니다. 만 13세 미만 아동이 당사에 데이터를 제공했다고 판단되면 <code>privacy@11-eleven.xyz</code>로 즉시 문의해 주십시오.</p>"
+          "html": "<p>미성년자의 개인정보 보호는 필수적입니다. FreeFireServer는 만 13세 미만 아동의 개인정보를 고의로 수집하거나 요구하지 않습니다.</p><p>검증 가능한 부모 동의 없이 만 13세 미만 사용자가 계정을 등록한 사실을 발견하면 즉시 서버에서 계정 기록 및 관련 데이터를 삭제합니다. 만 13세 미만 아동이 당사에 데이터를 제공했다고 판단되면 <code>privacy@zyron.site</code>로 즉시 문의해 주십시오.</p>"
         },
         {
           "id": "user-rights",
           "title": "11. 이용자 권리 및 삭제 요청",
           "heading": "귀하의 권리 및 데이터 삭제 요청",
-          "html": "<p>귀하의 관할 구역에 따라 귀하는 다음과 같은 개인정보 관련 권리를 가질 수 있습니다:</p><ul><li><strong>접근 및 이동 권리:</strong> 플레이어 UID와 연결된 개인정보 사본을 요청할 수 있습니다.</li><li><strong>정정 권리:</strong> 프로필 설정을 통해 사용자명이나 자격 증명을 업데이트할 수 있습니다.</li><li><strong>삭제 권리(계정 삭제):</strong> 지원팀에 문의하여 플레이어 계정, Discord 페어링 메타데이터, 저장된 전적의 영구 삭제를 요청할 수 있습니다.</li><li><strong>동의 철회 권리:</strong> 개인정보 설정 모달을 통해 언제든지 쿠키 설정을 철회할 수 있습니다.</li></ul><p>공식 데이터 삭제 또는 접근 요청을 제출하려면 등록된 사용자명 또는 플레이어 UID를 포함하여 <code>privacy@11-eleven.xyz</code>로 이메일을 보내주십시오. 요청은 영업일 기준 14일 이내에 검증 및 처리됩니다.</p>"
+          "html": "<p>귀하의 관할 구역에 따라 귀하는 다음과 같은 개인정보 관련 권리를 가질 수 있습니다:</p><ul><li><strong>접근 및 이동 권리:</strong> 플레이어 UID와 연결된 개인정보 사본을 요청할 수 있습니다.</li><li><strong>정정 권리:</strong> 프로필 설정을 통해 사용자명이나 자격 증명을 업데이트할 수 있습니다.</li><li><strong>삭제 권리(계정 삭제):</strong> 지원팀에 문의하여 플레이어 계정, Discord 페어링 메타데이터, 저장된 전적의 영구 삭제를 요청할 수 있습니다.</li><li><strong>동의 철회 권리:</strong> 개인정보 설정 모달을 통해 언제든지 쿠키 설정을 철회할 수 있습니다.</li></ul><p>공식 데이터 삭제 또는 접근 요청을 제출하려면 등록된 사용자명 또는 플레이어 UID를 포함하여 <code>privacy@zyron.site</code>로 이메일을 보내주십시오. 요청은 영업일 기준 14일 이내에 검증 및 처리됩니다.</p>"
         },
         {
           "id": "policy-changes",
@@ -644,7 +644,7 @@
           "id": "contact-privacy",
           "title": "13. 개인정보 문의",
           "heading": "개인정보 보호 연락처",
-          "html": "<p>본 개인정보 처리방침 또는 당사의 데이터 처리 관행에 대한 질문, 우려 또는 요청이 있는 경우 개인정보 및 데이터 보호팀에 문의하십시오:</p><ul><li><strong>개인정보 보호 책임자 이메일:</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>일반 지원:</strong> <code>support@11-eleven.xyz</code></li><li><strong>공식 Discord 커뮤니티:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>본 개인정보 처리방침 또는 당사의 데이터 처리 관행에 대한 질문, 우려 또는 요청이 있는 경우 개인정보 및 데이터 보호팀에 문의하십시오:</p><ul><li><strong>개인정보 보호 책임자 이메일:</strong> <code>privacy@zyron.site</code></li><li><strong>일반 지원:</strong> <code>support@zyron.site</code></li><li><strong>공식 Discord 커뮤니티:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -670,7 +670,7 @@
           "id": "cookie-inventory",
           "title": "3. 활성 쿠키 목록",
           "heading": "활성 쿠키 및 스토리지 키 목록",
-          "html": "<p>다음 표는 FreeFireServer 웹 포털에서 사용되는 정확한 쿠키 및 스토리지 키를 보여줍니다:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>키 / 이름</th><th>유형</th><th>제공자</th><th>목적</th><th>유효 기간</th><th>카테고리</th></tr></thead><tbody><tr><td><code>euxiss_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (자사)</td><td>대시보드 전반에서 플레이어 인증을 유지하기 위한 암호화된 JWT 토큰 저장.</td><td>30일</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (자사)</td><td>쿠키 카테고리 동의 환경 설정(필수 / 분석 / 마케팅) 기록.</td><td>180일</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (자사)</td><td>UI 테마 환경 설정(다크 모드 / 라이트 모드) 및 음향 효과 토글 저장.</td><td>영구</td><td><span class=\"section-num\" style=\"font-size: 11px;\">기능</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (자사)</td><td>Discord OAuth 인증 및 등록 페어링 중에 사용되는 임시 식별자.</td><td>세션 전용</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (제3자 CDN)</td><td>인간과 자동화된 공격 봇을 구별하기 위한 Cloudflare 봇 관리 토큰.</td><td>30분 ~ 1년</td><td><span class=\"section-num\" style=\"font-size: 11px;\">보안</span></td></tr></tbody></table></div>"
+          "html": "<p>다음 표는 FreeFireServer 웹 포털에서 사용되는 정확한 쿠키 및 스토리지 키를 보여줍니다:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>키 / 이름</th><th>유형</th><th>제공자</th><th>목적</th><th>유효 기간</th><th>카테고리</th></tr></thead><tbody><tr><td><code>kyze_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (자사)</td><td>대시보드 전반에서 플레이어 인증을 유지하기 위한 암호화된 JWT 토큰 저장.</td><td>30일</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (자사)</td><td>쿠키 카테고리 동의 환경 설정(필수 / 분석 / 마케팅) 기록.</td><td>180일</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (자사)</td><td>UI 테마 환경 설정(다크 모드 / 라이트 모드) 및 음향 효과 토글 저장.</td><td>영구</td><td><span class=\"section-num\" style=\"font-size: 11px;\">기능</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (자사)</td><td>Discord OAuth 인증 및 등록 페어링 중에 사용되는 임시 식별자.</td><td>세션 전용</td><td><span class=\"section-num\" style=\"font-size: 11px;\">필수</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (제3자 CDN)</td><td>인간과 자동화된 공격 봇을 구별하기 위한 Cloudflare 봇 관리 토큰.</td><td>30분 ~ 1년</td><td><span class=\"section-num\" style=\"font-size: 11px;\">보안</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -712,7 +712,7 @@
           "id": "contact-us",
           "title": "10. 문의",
           "heading": "연락처 및 문의",
-          "html": "<p>당사의 쿠키 사용 관행에 대해 질문이 있거나 스토리지 설정 관리에 도움이 필요한 경우 당사 팀에 문의하십시오:</p><ul><li><strong>개인정보 지원 이메일:</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>일반 지원:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Discord 지원:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>당사의 쿠키 사용 관행에 대해 질문이 있거나 스토리지 설정 관리에 도움이 필요한 경우 당사 팀에 문의하십시오:</p><ul><li><strong>개인정보 지원 이메일:</strong> <code>privacy@zyron.site</code></li><li><strong>일반 지원:</strong> <code>support@zyron.site</code></li><li><strong>Discord 지원:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     }
@@ -722,13 +722,13 @@
       "title": "服务条款",
       "subtitle": "管理 FreeFireServer 玩家账户、客户端软件、公平游戏标准及服务器使用的官方条款。",
       "summaryTitle": "通俗易懂的条款摘要",
-      "summaryText": "FreeFireServer（EUXISS）是一款免费、非商业性质的私人服务器模拟器，专为研究、网络实验和社区游戏而创建。使用我们的门户、下载客户端文件、生成访问密钥或加入比赛即表示您同意遵守公平游戏规则，不使用作弊或利用漏洞，并理解本项目与 Garena 完全独立、无任何隶属关系。",
+      "summaryText": "FreeFireServer（KYZE）是一款免费、非商业性质的私人服务器模拟器，专为研究、网络实验和社区游戏而创建。使用我们的门户、下载客户端文件、生成访问密钥或加入比赛即表示您同意遵守公平游戏规则，不使用作弊或利用漏洞，并理解本项目与 Garena 完全独立、无任何隶属关系。",
       "sections": [
         {
           "id": "introduction",
           "title": "1. 简介与概览",
           "heading": "简介与概览",
-          "html": "<p>欢迎使用 <strong>FreeFireServer</strong>（以 <strong>PROJECT EUXISS</strong> 品牌运营，本文中简称为 \"FreeFireServer\"、\"EUXISS\"、\"我们\"）。本服务条款（\"条款\"）构成您（\"用户\"、\"玩家\"或\"您\"）与 FreeFireServer 运营团队之间具有法律约束力的协议。</p><p>本条款适用于您访问和使用与 FreeFireServer 关联的所有网站、认证端点、访问密钥生成系统、客户端下载库、Discord 机器人集成以及实时游戏服务器基础设施（统称为\"服务\"）。</p><p>在访问或使用本服务的任何部分之前，请仔细阅读本条款。如果您不同意此处规定的任何条款，您必须立即停止所有访问并卸载任何关联的客户端软件。</p>"
+          "html": "<p>欢迎使用 <strong>FreeFireServer</strong>（以 <strong>PROJECT KYZE</strong> 品牌运营，本文中简称为 \"FreeFireServer\"、\"KYZE\"、\"我们\"）。本服务条款（\"条款\"）构成您（\"用户\"、\"玩家\"或\"您\"）与 FreeFireServer 运营团队之间具有法律约束力的协议。</p><p>本条款适用于您访问和使用与 FreeFireServer 关联的所有网站、认证端点、访问密钥生成系统、客户端下载库、Discord 机器人集成以及实时游戏服务器基础设施（统称为\"服务\"）。</p><p>在访问或使用本服务的任何部分之前，请仔细阅读本条款。如果您不同意此处规定的任何条款，您必须立即停止所有访问并卸载任何关联的客户端软件。</p>"
         },
         {
           "id": "acceptance",
@@ -764,7 +764,7 @@
           "id": "downloads-software",
           "title": "7. 客户端下载与软件",
           "heading": "客户端下载与软件完整性",
-          "html": "<p>我们可能会提供预先配置了服务器主机覆盖的客户端软件包（例如 APK 或 XAPK 文件），以实现与我们基础设施的通信。</p><ul><li>客户端软件包仅为与 FreeFireServer 的兼容性以及个人非商业娱乐目的而提供。</li><li>您同意仅从我们的官方门户（例如 <code>download.11-eleven.xyz</code>）安装客户端文件，以确保完整性并防止恶意软件风险。</li><li>您承认在 Android 设备或模拟器上运行修改后的应用程序包完全由您自担风险并自行决定。</li></ul>"
+          "html": "<p>我们可能会提供预先配置了服务器主机覆盖的客户端软件包（例如 APK 或 XAPK 文件），以实现与我们基础设施的通信。</p><ul><li>客户端软件包仅为与 FreeFireServer 的兼容性以及个人非商业娱乐目的而提供。</li><li>您同意仅从我们的官方门户（例如 <code>download.zyron.site</code>）安装客户端文件，以确保完整性并防止恶意软件风险。</li><li>您承认在 Android 设备或模拟器上运行修改后的应用程序包完全由您自担风险并自行决定。</li></ul>"
         },
         {
           "id": "fair-play",
@@ -782,7 +782,7 @@
           "id": "intellectual-property",
           "title": "10. 知识产权",
           "heading": "知识产权与非隶属声明",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>官方商标声明与第三方权利</span></div><p><strong>FreeFireServer（PROJECT EUXISS）是一个独立的非商业研究项目。</strong> 它与 <strong>Garena International I Private Limited</strong>、<strong>Sea Limited</strong> 或其任何附属公司或子公司没有任何隶属、授权、赞助、认可或关联。</p></div><p>\"Free Fire\"、\"Garena\" 以及所有相关的游戏标题、徽标、角色模型、音频素材、动画和视觉艺术作品均为 Garena International 及其各自许可方独家拥有的注册商标和受版权保护的材料。</p><p>由 FreeFireServer 社区开发的所有自定义后端服务器逻辑、协议转换实现、匹配架构、Web 门户和文档均保留为项目贡献者的知识产权，并根据开放社区原则进行分发。</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>官方商标声明与第三方权利</span></div><p><strong>FreeFireServer（PROJECT KYZE）是一个独立的非商业研究项目。</strong> 它与 <strong>Garena International I Private Limited</strong>、<strong>Sea Limited</strong> 或其任何附属公司或子公司没有任何隶属、授权、赞助、认可或关联。</p></div><p>\"Free Fire\"、\"Garena\" 以及所有相关的游戏标题、徽标、角色模型、音频素材、动画和视觉艺术作品均为 Garena International 及其各自许可方独家拥有的注册商标和受版权保护的材料。</p><p>由 FreeFireServer 社区开发的所有自定义后端服务器逻辑、协议转换实现、匹配架构、Web 门户和文档均保留为项目贡献者的知识产权，并根据开放社区原则进行分发。</p>"
         },
         {
           "id": "service-availability",
@@ -830,7 +830,7 @@
           "id": "contact-information",
           "title": "18. 联系方式",
           "heading": "联系方式与支持信息",
-          "html": "<p>如果您对本服务条款有任何问题、法律通知或反馈，请通过我们的官方渠道与我们的团队取得联系：</p><ul><li><strong>官方支持邮箱：</strong> <code>support@11-eleven.xyz</code></li><li><strong>法律与违规申诉：</strong> <code>legal@11-eleven.xyz</code></li><li><strong>官方 Discord 社区：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>如果您对本服务条款有任何问题、法律通知或反馈，请通过我们的官方渠道与我们的团队取得联系：</p><ul><li><strong>官方支持邮箱：</strong> <code>support@zyron.site</code></li><li><strong>法律与违规申诉：</strong> <code>legal@zyron.site</code></li><li><strong>官方 Discord 社区：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -844,7 +844,7 @@
           "id": "introduction",
           "title": "1. 简介与隐私理念",
           "heading": "简介与隐私处理理念",
-          "html": "<p>本隐私政策说明了 <strong>FreeFireServer</strong>（以 <strong>PROJECT EUXISS</strong> 运营，以下简称\"我们\"）在您访问我们的认证门户、访问密钥服务、客户端下载库、Discord 集成和实时游戏服务器时，如何处理、保护和存储所收集的个人及技术信息。</p><p>我们认为隐私是一项基本标准。我们的后端架构遵循<em>从设计阶段融入隐私（Privacy by Design）</em>原则：我们仅收集提供可靠的多人游戏服务器模拟、执行反作弊完整性以及缓解拒绝服务威胁所严格需要的数据。</p>"
+          "html": "<p>本隐私政策说明了 <strong>FreeFireServer</strong>（以 <strong>PROJECT KYZE</strong> 运营，以下简称\"我们\"）在您访问我们的认证门户、访问密钥服务、客户端下载库、Discord 集成和实时游戏服务器时，如何处理、保护和存储所收集的个人及技术信息。</p><p>我们认为隐私是一项基本标准。我们的后端架构遵循<em>从设计阶段融入隐私（Privacy by Design）</em>原则：我们仅收集提供可靠的多人游戏服务器模拟、执行反作弊完整性以及缓解拒绝服务威胁所严格需要的数据。</p>"
         },
         {
           "id": "information-collected",
@@ -898,13 +898,13 @@
           "id": "children-privacy",
           "title": "10. 儿童隐私",
           "heading": "儿童隐私保护",
-          "html": "<p>保护未成年人的隐私至关重要。FreeFireServer 不会故意收集或索取 13 岁以下儿童的个人信息。</p><p>如果我们发现在没有经证实的可验证父母同意的情况下由 13 岁以下用户注册了账户，我们将立即从我们的服务器中清除该账户记录及相关数据。如果您认为 13 岁以下儿童向我们提供了数据，请立即通过 <code>privacy@11-eleven.xyz</code> 与我们的团队联系。</p>"
+          "html": "<p>保护未成年人的隐私至关重要。FreeFireServer 不会故意收集或索取 13 岁以下儿童的个人信息。</p><p>如果我们发现在没有经证实的可验证父母同意的情况下由 13 岁以下用户注册了账户，我们将立即从我们的服务器中清除该账户记录及相关数据。如果您认为 13 岁以下儿童向我们提供了数据，请立即通过 <code>privacy@zyron.site</code> 与我们的团队联系。</p>"
         },
         {
           "id": "user-rights",
           "title": "11. 用户权利与删除请求",
           "heading": "您的权利与数据删除请求",
-          "html": "<p>根据您所在的司法管辖区，您可能对您的个人信息拥有特定权利，包括：</p><ul><li><strong>访问与便携权：</strong> 您可以索取与您的玩家 UID 关联的个人信息副本。</li><li><strong>更正权：</strong> 您可以通过个人资料设置更新您的用户名或凭据。</li><li><strong>删除权（注销账户）：</strong> 您可以通过联系我们的支持团队，请求永久删除您的玩家账户、Discord 绑定元数据和存储的战绩。</li><li><strong>撤回同意权：</strong> 您可以随时通过\"隐私选择\"弹窗撤回您的 Cookie 偏好设置。</li></ul><p>要提交正式的数据删除或访问请求，请发送电子邮件至 <code>privacy@11-eleven.xyz</code>，并附上您注册的用户名或玩家 UID。请求将在 14 个工作日内得到验证和处理。</p>"
+          "html": "<p>根据您所在的司法管辖区，您可能对您的个人信息拥有特定权利，包括：</p><ul><li><strong>访问与便携权：</strong> 您可以索取与您的玩家 UID 关联的个人信息副本。</li><li><strong>更正权：</strong> 您可以通过个人资料设置更新您的用户名或凭据。</li><li><strong>删除权（注销账户）：</strong> 您可以通过联系我们的支持团队，请求永久删除您的玩家账户、Discord 绑定元数据和存储的战绩。</li><li><strong>撤回同意权：</strong> 您可以随时通过\"隐私选择\"弹窗撤回您的 Cookie 偏好设置。</li></ul><p>要提交正式的数据删除或访问请求，请发送电子邮件至 <code>privacy@zyron.site</code>，并附上您注册的用户名或玩家 UID。请求将在 14 个工作日内得到验证和处理。</p>"
         },
         {
           "id": "policy-changes",
@@ -916,7 +916,7 @@
           "id": "contact-privacy",
           "title": "13. 隐私联系方式",
           "heading": "隐私联系信息",
-          "html": "<p>如果您对本隐私政策或我们的数据处理做法有任何疑问、疑虑或请求，请联系我们的隐私与数据保护团队：</p><ul><li><strong>隐私官员邮箱：</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>综合支持：</strong> <code>support@11-eleven.xyz</code></li><li><strong>官方 Discord 社区：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>如果您对本隐私政策或我们的数据处理做法有任何疑问、疑虑或请求，请联系我们的隐私与数据保护团队：</p><ul><li><strong>隐私官员邮箱：</strong> <code>privacy@zyron.site</code></li><li><strong>综合支持：</strong> <code>support@zyron.site</code></li><li><strong>官方 Discord 社区：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -942,7 +942,7 @@
           "id": "cookie-inventory",
           "title": "3. 有效 Cookie 清单",
           "heading": "当前活跃的 Cookie 与存储键清单",
-          "html": "<p>下表列出了 FreeFireServer Web 门户中使用的确切 Cookie 和存储键：</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>键 / 名称</th><th>类型</th><th>提供者</th><th>目的</th><th>有效期</th><th>类别</th></tr></thead><tbody><tr><td><code>euxiss_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (第一方)</td><td>存储加密的 JWT 令牌以保持玩家在仪表盘间的身份认证。</td><td>30 天</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (第一方)</td><td>记录您的 Cookie 类别同意偏好（必要 / 分析 / 营销）。</td><td>180 天</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (第一方)</td><td>保存 UI 主题偏好（深色模式 / 浅色模式）和音效开关。</td><td>永久</td><td><span class=\"section-num\" style=\"font-size: 11px;\">功能</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (第一方)</td><td>Discord OAuth 认证和注册配对期间使用的临时标识符。</td><td>仅限会话</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (第三方 CDN)</td><td>Cloudflare 机器人管理令牌，用于区分真人与自动化攻击机器人。</td><td>30 分钟 – 1 年</td><td><span class=\"section-num\" style=\"font-size: 11px;\">安全</span></td></tr></tbody></table></div>"
+          "html": "<p>下表列出了 FreeFireServer Web 门户中使用的确切 Cookie 和存储键：</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>键 / 名称</th><th>类型</th><th>提供者</th><th>目的</th><th>有效期</th><th>类别</th></tr></thead><tbody><tr><td><code>kyze_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (第一方)</td><td>存储加密的 JWT 令牌以保持玩家在仪表盘间的身份认证。</td><td>30 天</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (第一方)</td><td>记录您的 Cookie 类别同意偏好（必要 / 分析 / 营销）。</td><td>180 天</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (第一方)</td><td>保存 UI 主题偏好（深色模式 / 浅色模式）和音效开关。</td><td>永久</td><td><span class=\"section-num\" style=\"font-size: 11px;\">功能</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (第一方)</td><td>Discord OAuth 认证和注册配对期间使用的临时标识符。</td><td>仅限会话</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必要</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (第三方 CDN)</td><td>Cloudflare 机器人管理令牌，用于区分真人与自动化攻击机器人。</td><td>30 分钟 – 1 年</td><td><span class=\"section-num\" style=\"font-size: 11px;\">安全</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -984,7 +984,7 @@
           "id": "contact-us",
           "title": "10. 联系方式",
           "heading": "联系与咨询",
-          "html": "<p>如果您对我们的 Cookie 做法有疑问或在管理存储设置方面需要帮助，请联系我们的团队：</p><ul><li><strong>隐私支持邮箱：</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>综合支持：</strong> <code>support@11-eleven.xyz</code></li><li><strong>Discord 支持：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>如果您对我们的 Cookie 做法有疑问或在管理存储设置方面需要帮助，请联系我们的团队：</p><ul><li><strong>隐私支持邮箱：</strong> <code>privacy@zyron.site</code></li><li><strong>综合支持：</strong> <code>support@zyron.site</code></li><li><strong>Discord 支持：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     }
@@ -994,13 +994,13 @@
       "title": "利用規約",
       "subtitle": "FreeFireServer のプレイヤーアカウント、クライアントソフトウェア、フェアプレイ基準およびサーバー利用を規定する公式の法的規約。",
       "summaryTitle": "規約の概要（わかりやすい解説）",
-      "summaryText": "FreeFireServer (EUXISS) は、研究、ネットワーク実験、コミュニティプレイのために作成された無料の非営利プライベートサーバーエミュレータです。本ポータルを利用し、クライアントファイルをダウンロードし、アクセスキーを生成し、試合に参加することにより、フェアプレイ規則を遵守し、チートや不正行為を行わず、本プロジェクトが Garena とは無関係の独立したコミュニティプロジェクトであることを理解し同意したものとみなされます。",
+      "summaryText": "FreeFireServer (KYZE) は、研究、ネットワーク実験、コミュニティプレイのために作成された無料の非営利プライベートサーバーエミュレータです。本ポータルを利用し、クライアントファイルをダウンロードし、アクセスキーを生成し、試合に参加することにより、フェアプレイ規則を遵守し、チートや不正行為を行わず、本プロジェクトが Garena とは無関係の独立したコミュニティプロジェクトであることを理解し同意したものとみなされます。",
       "sections": [
         {
           "id": "introduction",
           "title": "1. はじめに＆概要",
           "heading": "はじめに＆概要",
-          "html": "<p><strong>FreeFireServer</strong>（<strong>PROJECT EUXISS</strong> ブランドとして運営、以下「FreeFireServer」「EUXISS」「当方」といいます）へようこそ。本利用規約（以下「本規約」）は、お客様（「ユーザー」「プレイヤー」または「あなた」）と FreeFireServer 運営者との間で法的に拘束力を持つ合意を形成します。</p><p>本規約は、FreeFireServer に関連するすべてのウェブサイト、認証エンドポイント、アクセスキー生成システム、クライアントダウンロードリポジトリ、Discord ボット連携、およびリアルタイムゲームサーバーインフラストラクチャ（総称して「本サービス」）へのアクセスおよび利用に適用されます。</p><p>本サービスのいかなる部分にアクセスまたは利用する前にも、本規約を注意深くお読みください。本規約の条項に同意されない場合は、直ちにすべてのアクセスを停止し、関連するクライアントソフトウェアをアンインストールしてください。</p>"
+          "html": "<p><strong>FreeFireServer</strong>（<strong>PROJECT KYZE</strong> ブランドとして運営、以下「FreeFireServer」「KYZE」「当方」といいます）へようこそ。本利用規約（以下「本規約」）は、お客様（「ユーザー」「プレイヤー」または「あなた」）と FreeFireServer 運営者との間で法的に拘束力を持つ合意を形成します。</p><p>本規約は、FreeFireServer に関連するすべてのウェブサイト、認証エンドポイント、アクセスキー生成システム、クライアントダウンロードリポジトリ、Discord ボット連携、およびリアルタイムゲームサーバーインフラストラクチャ（総称して「本サービス」）へのアクセスおよび利用に適用されます。</p><p>本サービスのいかなる部分にアクセスまたは利用する前にも、本規約を注意深くお読みください。本規約の条項に同意されない場合は、直ちにすべてのアクセスを停止し、関連するクライアントソフトウェアをアンインストールしてください。</p>"
         },
         {
           "id": "acceptance",
@@ -1036,7 +1036,7 @@
           "id": "downloads-software",
           "title": "7. ダウンロードとソフトウェア",
           "heading": "クライアントダウンロードとソフトウェアの完全性",
-          "html": "<p>当方は、当方のインフラとの通信を可能にするためにサーバーホストの上書きがあらかじめ設定されたクライアントパッケージ（APK または XAPK ファイル）へのアクセスを提供する場合があります。</p><ul><li>クライアントパッケージは、FreeFireServer との互換性および個人的・非商業的な娯楽目的でのみ提供されます。</li><li>安全性を確保しマルウェアのリスクを防ぐため、必ず公式ポータル（<code>download.11-eleven.xyz</code> など）からのみクライアントファイルをインストールしてください。</li><li>Android 端末やエミュレータ上で改変されたアプリケーションを実行することは、お客様自身の自己責任で行われることを了承するものとします。</li></ul>"
+          "html": "<p>当方は、当方のインフラとの通信を可能にするためにサーバーホストの上書きがあらかじめ設定されたクライアントパッケージ（APK または XAPK ファイル）へのアクセスを提供する場合があります。</p><ul><li>クライアントパッケージは、FreeFireServer との互換性および個人的・非商業的な娯楽目的でのみ提供されます。</li><li>安全性を確保しマルウェアのリスクを防ぐため、必ず公式ポータル（<code>download.zyron.site</code> など）からのみクライアントファイルをインストールしてください。</li><li>Android 端末やエミュレータ上で改変されたアプリケーションを実行することは、お客様自身の自己責任で行われることを了承するものとします。</li></ul>"
         },
         {
           "id": "fair-play",
@@ -1054,7 +1054,7 @@
           "id": "intellectual-property",
           "title": "10. 知的財産権",
           "heading": "知的財産権と非提携に関する免責条項",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>公式商標表示および第三者の権利</span></div><p><strong>FreeFireServer (PROJECT EUXISS) は独立した非営利の研究プロジェクトです。</strong> 本プロジェクトは、<strong>Garena International I Private Limited</strong>、<strong>Sea Limited</strong>、またはその関連会社・子会社とは一切提携、承認、後援、推奨されておらず、関係もありません。</p></div><p>「Free Fire」、「Garena」、および関連するすべてのゲームタイトル、ロゴ、キャラクターモデル、音声、アニメーション、ビジュアルアートワークは、Garena International およびそのライセンサーが独占的に所有する登録商標および著作物です。</p><p>FreeFireServer コミュニティによって作成されたすべてのカスタムバックエンドロジック、プロトコル変換実装、マッチメイキング設計、Web ポータル、およびドキュメントは、プロジェクト貢献者の知的財産であり、オープンコミュニティの原則に基づいて配布されます。</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>公式商標表示および第三者の権利</span></div><p><strong>FreeFireServer (PROJECT KYZE) は独立した非営利の研究プロジェクトです。</strong> 本プロジェクトは、<strong>Garena International I Private Limited</strong>、<strong>Sea Limited</strong>、またはその関連会社・子会社とは一切提携、承認、後援、推奨されておらず、関係もありません。</p></div><p>「Free Fire」、「Garena」、および関連するすべてのゲームタイトル、ロゴ、キャラクターモデル、音声、アニメーション、ビジュアルアートワークは、Garena International およびそのライセンサーが独占的に所有する登録商標および著作物です。</p><p>FreeFireServer コミュニティによって作成されたすべてのカスタムバックエンドロジック、プロトコル変換実装、マッチメイキング設計、Web ポータル、およびドキュメントは、プロジェクト貢献者の知的財産であり、オープンコミュニティの原則に基づいて配布されます。</p>"
         },
         {
           "id": "service-availability",
@@ -1102,7 +1102,7 @@
           "id": "contact-information",
           "title": "18. お問い合わせ",
           "heading": "お問い合わせとサポート情報",
-          "html": "<p>本利用規約に関するご質問、法的通知、フィードバックは、以下の公式窓口よりお問い合わせください：</p><ul><li><strong>公式サポートメール：</strong> <code>support@11-eleven.xyz</code></li><li><strong>法務・権利侵害窓口：</strong> <code>legal@11-eleven.xyz</code></li><li><strong>公式 Discord コミュニティ：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>本利用規約に関するご質問、法的通知、フィードバックは、以下の公式窓口よりお問い合わせください：</p><ul><li><strong>公式サポートメール：</strong> <code>support@zyron.site</code></li><li><strong>法務・権利侵害窓口：</strong> <code>legal@zyron.site</code></li><li><strong>公式 Discord コミュニティ：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -1116,7 +1116,7 @@
           "id": "introduction",
           "title": "1. はじめに＆プライバシー理念",
           "heading": "はじめに＆プライバシー保護理念",
-          "html": "<p>本プライバシーポリシーは、<strong>FreeFireServer</strong>（<strong>PROJECT EUXISS</strong> として運営、以下「当方」）が、認証ポータル、アクセスキーサービス、クライアントダウンロードリポジトリ、Discord 連携、リアルタイムゲームサーバーへのアクセス時に収集される個人情報および技術情報をどのように処理、保護、保存するかを説明するものです。</p><p>当方はプライバシーを基本的基準と考えています。バックエンドアーキテクチャは<em>プライバシー・バイ・デザイン（設計段階からのプライバシー保護）</em>原則に基づいて構築されており、安定したマルチプレイヤーサーバー機能の提供、アンチチートの完全性の確保、DDoS 攻撃の緩和に厳格に必要なデータのみを収集します。</p>"
+          "html": "<p>本プライバシーポリシーは、<strong>FreeFireServer</strong>（<strong>PROJECT KYZE</strong> として運営、以下「当方」）が、認証ポータル、アクセスキーサービス、クライアントダウンロードリポジトリ、Discord 連携、リアルタイムゲームサーバーへのアクセス時に収集される個人情報および技術情報をどのように処理、保護、保存するかを説明するものです。</p><p>当方はプライバシーを基本的基準と考えています。バックエンドアーキテクチャは<em>プライバシー・バイ・デザイン（設計段階からのプライバシー保護）</em>原則に基づいて構築されており、安定したマルチプレイヤーサーバー機能の提供、アンチチートの完全性の確保、DDoS 攻撃の緩和に厳格に必要なデータのみを収集します。</p>"
         },
         {
           "id": "information-collected",
@@ -1170,13 +1170,13 @@
           "id": "children-privacy",
           "title": "10. お子様のプライバシー",
           "heading": "お子様のプライバシー保護",
-          "html": "<p>未成年者のプライバシー保護は極めて重要です。FreeFireServer は、13歳未満のお子様から故意に個人情報を収集または要求することはありません。</p><p>確認可能な保護者の同意なしに13歳未満のユーザーによってアカウントが登録されたことが判明した場合、速やかにサーバーからアカウント情報および関連データを消去します。13歳未満のお子様が当方にデータを提供したと思われる場合は、直ちに <code>privacy@11-eleven.xyz</code> までご連絡ください。</p>"
+          "html": "<p>未成年者のプライバシー保護は極めて重要です。FreeFireServer は、13歳未満のお子様から故意に個人情報を収集または要求することはありません。</p><p>確認可能な保護者の同意なしに13歳未満のユーザーによってアカウントが登録されたことが判明した場合、速やかにサーバーからアカウント情報および関連データを消去します。13歳未満のお子様が当方にデータを提供したと思われる場合は、直ちに <code>privacy@zyron.site</code> までご連絡ください。</p>"
         },
         {
           "id": "user-rights",
           "title": "11. お客様の権利と削除要求",
           "heading": "お客様の権利およびデータ削除申請",
-          "html": "<p>居住地域の法令に基づき、お客様は個人情報に関して以下の権利を有する場合があります：</p><ul><li><strong>アクセスおよびポータビリティの権利：</strong> プレイヤー UID に関連付けられた個人情報のコピーを要求できます。</li><li><strong>訂正の権利：</strong> プロフィール設定を通じてユーザー名や認証情報を更新できます。</li><li><strong>消去の権利（アカウント削除）：</strong> サポートチームに連絡して、アカウント、Discord 連携データ、戦績の完全消去を要求できます。</li><li><strong>同意撤回の権利：</strong> プライバシー選択モーダルを通じて、いつでも Cookie の設定を取り消すことができます。</li></ul><p>正式なデータ削除または開示請求を行うには、登録ユーザー名またはプレイヤー UID を記載の上、<code>privacy@11-eleven.xyz</code> までメールをお送りください。申請は14営業日以内に確認および処理されます。</p>"
+          "html": "<p>居住地域の法令に基づき、お客様は個人情報に関して以下の権利を有する場合があります：</p><ul><li><strong>アクセスおよびポータビリティの権利：</strong> プレイヤー UID に関連付けられた個人情報のコピーを要求できます。</li><li><strong>訂正の権利：</strong> プロフィール設定を通じてユーザー名や認証情報を更新できます。</li><li><strong>消去の権利（アカウント削除）：</strong> サポートチームに連絡して、アカウント、Discord 連携データ、戦績の完全消去を要求できます。</li><li><strong>同意撤回の権利：</strong> プライバシー選択モーダルを通じて、いつでも Cookie の設定を取り消すことができます。</li></ul><p>正式なデータ削除または開示請求を行うには、登録ユーザー名またはプレイヤー UID を記載の上、<code>privacy@zyron.site</code> までメールをお送りください。申請は14営業日以内に確認および処理されます。</p>"
         },
         {
           "id": "policy-changes",
@@ -1188,7 +1188,7 @@
           "id": "contact-privacy",
           "title": "13. プライバシー窓口",
           "heading": "プライバシー窓口とお問い合わせ",
-          "html": "<p>本プライバシーポリシーまたは当方のデータ取り扱いに関するご質問、懸念、ご要望がございましたら、プライバシー保護チームまでお問い合わせください：</p><ul><li><strong>プライバシー担当メール：</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>総合サポート：</strong> <code>support@11-eleven.xyz</code></li><li><strong>公式 Discord コミュニティ：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>本プライバシーポリシーまたは当方のデータ取り扱いに関するご質問、懸念、ご要望がございましたら、プライバシー保護チームまでお問い合わせください：</p><ul><li><strong>プライバシー担当メール：</strong> <code>privacy@zyron.site</code></li><li><strong>総合サポート：</strong> <code>support@zyron.site</code></li><li><strong>公式 Discord コミュニティ：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -1214,7 +1214,7 @@
           "id": "cookie-inventory",
           "title": "3. 有効な Cookie 一覧",
           "heading": "有効な Cookie およびストレージキー一覧",
-          "html": "<p>以下の表は、FreeFireServer Web ポータルで使用されている Cookie およびストレージキーの詳細を示しています：</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>キー / 名前</th><th>タイプ</th><th>提供者</th><th>目的</th><th>有効期間</th><th>カテゴリ</th></tr></thead><tbody><tr><td><code>euxiss_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (自社)</td><td>ダッシュボード間でのログイン状態を維持するための暗号化 JWT トークン。</td><td>30日間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (自社)</td><td>Cookie カテゴリの同意設定（必須 / 分析 / マーケティング）を記録。</td><td>180日間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (自社)</td><td>UI テーマ設定（ダークモード / ライトモード）および効果音のオン・オフを保持。</td><td>永続</td><td><span class=\"section-num\" style=\"font-size: 11px;\">機能</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (自社)</td><td>Discord OAuth 認証および登録ペアリング時に使用される一時識別子。</td><td>セッション中のみ</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (サードパーティ CDN)</td><td>人間と自動攻撃ボットを区別するための Cloudflare ボット管理トークン。</td><td>30分 〜 1年間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">セキュリティ</span></td></tr></tbody></table></div>"
+          "html": "<p>以下の表は、FreeFireServer Web ポータルで使用されている Cookie およびストレージキーの詳細を示しています：</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>キー / 名前</th><th>タイプ</th><th>提供者</th><th>目的</th><th>有効期間</th><th>カテゴリ</th></tr></thead><tbody><tr><td><code>kyze_session</code> / <code>token</code></td><td>HTTP Cookie / LocalStorage</td><td>FreeFireServer (自社)</td><td>ダッシュボード間でのログイン状態を維持するための暗号化 JWT トークン。</td><td>30日間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>LocalStorage / Cookie</td><td>FreeFireServer (自社)</td><td>Cookie カテゴリの同意設定（必須 / 分析 / マーケティング）を記録。</td><td>180日間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer (自社)</td><td>UI テーマ設定（ダークモード / ライトモード）および効果音のオン・オフを保持。</td><td>永続</td><td><span class=\"section-num\" style=\"font-size: 11px;\">機能</span></td></tr><tr><td><code>pair_id</code> / <code>guest_id</code></td><td>SessionStorage</td><td>FreeFireServer (自社)</td><td>Discord OAuth 認証および登録ペアリング時に使用される一時識別子。</td><td>セッション中のみ</td><td><span class=\"section-num\" style=\"font-size: 11px;\">必須</span></td></tr><tr><td><code>__cf_bm</code> / <code>cf_clearance</code></td><td>HTTP Cookie</td><td>Cloudflare (サードパーティ CDN)</td><td>人間と自動攻撃ボットを区別するための Cloudflare ボット管理トークン。</td><td>30分 〜 1年間</td><td><span class=\"section-num\" style=\"font-size: 11px;\">セキュリティ</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -1256,7 +1256,7 @@
           "id": "contact-us",
           "title": "10. お問い合わせ",
           "heading": "お問い合わせ窓口",
-          "html": "<p>Cookie の取り扱いに関するご質問や、設定管理に関するサポートが必要な場合は、当方までお問い合わせください：</p><ul><li><strong>プライバシーサポートメール：</strong> <code>privacy@11-eleven.xyz</code></li><li><strong>総合サポート：</strong> <code>support@11-eleven.xyz</code></li><li><strong>公式 Discord サポート：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Cookie の取り扱いに関するご質問や、設定管理に関するサポートが必要な場合は、当方までお問い合わせください：</p><ul><li><strong>プライバシーサポートメール：</strong> <code>privacy@zyron.site</code></li><li><strong>総合サポート：</strong> <code>support@zyron.site</code></li><li><strong>公式 Discord サポート：</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     }
@@ -1266,13 +1266,13 @@
       "title": "Nutzungsbedingungen",
       "subtitle": "Offizielle Bedingungen für Spielerkonten, Client-Software, Fair-Play-Standards und Servernutzung bei FreeFireServer.",
       "summaryTitle": "Zusammenfassung in einfacher Sprache",
-      "summaryText": "FreeFireServer (EUXISS) ist ein kostenloser, nicht-kommerzieller privater Server-Emulator für Forschung, Netzwerkexperimente und Community-Play. Durch die Nutzung unserer Portale, das Herunterladen des Clients, das Generieren von Schlüsseln oder die Teilnahme an Spielen stimmen Sie den Fair-Play-Regeln zu, verpflichten sich, nicht zu cheaten oder Exploits zu nutzen, und erkennen an, dass dieses Projekt unabhängig von Garena ist.",
+      "summaryText": "FreeFireServer (KYZE) ist ein kostenloser, nicht-kommerzieller privater Server-Emulator für Forschung, Netzwerkexperimente und Community-Play. Durch die Nutzung unserer Portale, das Herunterladen des Clients, das Generieren von Schlüsseln oder die Teilnahme an Spielen stimmen Sie den Fair-Play-Regeln zu, verpflichten sich, nicht zu cheaten oder Exploits zu nutzen, und erkennen an, dass dieses Projekt unabhängig von Garena ist.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Einführung & Überblick",
           "heading": "Einführung & Überblick",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -1308,7 +1308,7 @@
           "id": "downloads-software",
           "title": "7. Client-Download & Software",
           "heading": "Client-Downloads & Software-Integrität",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -1326,7 +1326,7 @@
           "id": "intellectual-property",
           "title": "10. Geistiges Eigentum",
           "heading": "Geistiges Eigentum & Nicht-Affiliations-Hinweis",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -1374,7 +1374,7 @@
           "id": "contact-information",
           "title": "18. Kontaktinformationen",
           "heading": "Kontaktinformationen & Support",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -1388,7 +1388,7 @@
           "id": "introduction",
           "title": "1. Einleitung & Datenschutzphilosophie",
           "heading": "Einleitung & Datenschutzphilosophie",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -1448,7 +1448,7 @@
           "id": "user-rights",
           "title": "11. Benutzerrechte & Löschanfragen",
           "heading": "Ihre Rechte & Datenlöschung",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -1460,7 +1460,7 @@
           "id": "contact-privacy",
           "title": "13. Datenschutz-Kontakt",
           "heading": "Kontakt für Datenschutzanfragen",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -1486,7 +1486,7 @@
           "id": "cookie-inventory",
           "title": "3. Aktive Cookie-Liste",
           "heading": "Übersicht aktiver Cookies & Speicherschlüssel",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -1528,7 +1528,7 @@
           "id": "contact-us",
           "title": "10. Kontakt",
           "heading": "Kontakt für Anfragen",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -1538,13 +1538,13 @@
       "title": "Conditions d'utilisation",
       "subtitle": "Conditions officielles régissant les comptes de joueurs, les logiciels clients, les normes de fair-play et l'utilisation des serveurs sur FreeFireServer.",
       "summaryTitle": "Résumé en langage simple",
-      "summaryText": "FreeFireServer (EUXISS) est un émulateur de serveur privé gratuit et non commercial créé pour la recherche, l'expérimentation réseau et le jeu en communauté. En accédant à nos portails, en téléchargeant le client ou en générant des clés, vous acceptez les règles de fair-play et confirmez que ce projet est indépendant de Garena.",
+      "summaryText": "FreeFireServer (KYZE) est un émulateur de serveur privé gratuit et non commercial créé pour la recherche, l'expérimentation réseau et le jeu en communauté. En accédant à nos portails, en téléchargeant le client ou en générant des clés, vous acceptez les règles de fair-play et confirmez que ce projet est indépendant de Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Introduction et aperçu",
           "heading": "Introduction et aperçu",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -1580,7 +1580,7 @@
           "id": "downloads-software",
           "title": "7. Téléchargement client et logiciel",
           "heading": "Téléchargement client et logiciel",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -1598,7 +1598,7 @@
           "id": "intellectual-property",
           "title": "10. Propriété intellectuelle",
           "heading": "Propriété intellectuelle",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -1646,7 +1646,7 @@
           "id": "contact-information",
           "title": "18. Coordonnées",
           "heading": "Coordonnées",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -1660,7 +1660,7 @@
           "id": "introduction",
           "title": "1. Introduction et philosophie",
           "heading": "Introduction et philosophie",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -1720,7 +1720,7 @@
           "id": "user-rights",
           "title": "11. Droits des utilisateurs",
           "heading": "Droits des utilisateurs",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -1732,7 +1732,7 @@
           "id": "contact-privacy",
           "title": "13. Contact confidentialité",
           "heading": "Contact confidentialité",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -1758,7 +1758,7 @@
           "id": "cookie-inventory",
           "title": "3. Liste des cookies actifs",
           "heading": "Liste des cookies actifs",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -1800,7 +1800,7 @@
           "id": "contact-us",
           "title": "10. Contact",
           "heading": "Contact",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -1810,13 +1810,13 @@
       "title": "Términos de servicio",
       "subtitle": "Términos oficiales que rigen las cuentas de jugadores, el software cliente, los estándares de juego limpio y el uso del servidor en FreeFireServer.",
       "summaryTitle": "Resumen en lenguaje sencillo",
-      "summaryText": "FreeFireServer (EUXISS) es un emulador de servidor privado gratuito y no comercial para investigación, pruebas de red y juego en comunidad. Al utilizar nuestros portales, descargar el cliente o generar claves, aceptas las reglas de juego limpio y entiendes que este proyecto es independiente de Garena.",
+      "summaryText": "FreeFireServer (KYZE) es un emulador de servidor privado gratuito y no comercial para investigación, pruebas de red y juego en comunidad. Al utilizar nuestros portales, descargar el cliente o generar claves, aceptas las reglas de juego limpio y entiendes que este proyecto es independiente de Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Introducción y descripción general",
           "heading": "Introducción y descripción general",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -1852,7 +1852,7 @@
           "id": "downloads-software",
           "title": "7. Descarga del cliente y software",
           "heading": "Descarga del cliente y software",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -1870,7 +1870,7 @@
           "id": "intellectual-property",
           "title": "10. Propiedad intelectual",
           "heading": "Propiedad intelectual",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -1918,7 +1918,7 @@
           "id": "contact-information",
           "title": "18. Información de contacto",
           "heading": "Información de contacto",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -1932,7 +1932,7 @@
           "id": "introduction",
           "title": "1. Introducción y filosofía",
           "heading": "Introducción y filosofía",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -1992,7 +1992,7 @@
           "id": "user-rights",
           "title": "11. Derechos del usuario",
           "heading": "Derechos del usuario",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -2004,7 +2004,7 @@
           "id": "contact-privacy",
           "title": "13. Contacto de privacidad",
           "heading": "Contacto de privacidad",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -2030,7 +2030,7 @@
           "id": "cookie-inventory",
           "title": "3. Lista de cookies activas",
           "heading": "Lista de cookies activas",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -2072,7 +2072,7 @@
           "id": "contact-us",
           "title": "10. Contacto",
           "heading": "Contacto",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -2082,13 +2082,13 @@
       "title": "Termos de Serviço",
       "subtitle": "Termos oficiais que regem contas de jogadores, software cliente, padrões de jogo justo e uso do servidor no FreeFireServer.",
       "summaryTitle": "Resumo em linguagem simples",
-      "summaryText": "O FreeFireServer (EUXISS) é um emulador de servidor privado gratuito e não comercial para pesquisa, experimentos de rede e jogo comunitário. Ao usar nossos portais, baixar o cliente ou gerar chaves, você concorda com o jogo justo e reconhece a independência em relação à Garena.",
+      "summaryText": "O FreeFireServer (KYZE) é um emulador de servidor privado gratuito e não comercial para pesquisa, experimentos de rede e jogo comunitário. Ao usar nossos portais, baixar o cliente ou gerar chaves, você concorda com o jogo justo e reconhece a independência em relação à Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Introdução e Visão Geral",
           "heading": "Introdução e Visão Geral",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -2124,7 +2124,7 @@
           "id": "downloads-software",
           "title": "7. Download do Cliente e Software",
           "heading": "Download do Cliente e Software",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -2142,7 +2142,7 @@
           "id": "intellectual-property",
           "title": "10. Propriedade Intelectual",
           "heading": "Propriedade Intelectual",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -2190,7 +2190,7 @@
           "id": "contact-information",
           "title": "18. Informações de Contato",
           "heading": "Informações de Contato",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -2204,7 +2204,7 @@
           "id": "introduction",
           "title": "1. Introdução e Filosofia",
           "heading": "Introdução e Filosofia",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -2264,7 +2264,7 @@
           "id": "user-rights",
           "title": "11. Direitos do Usuário",
           "heading": "Direitos do Usuário",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -2276,7 +2276,7 @@
           "id": "contact-privacy",
           "title": "13. Contato de Privacidade",
           "heading": "Contato de Privacidade",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -2302,7 +2302,7 @@
           "id": "cookie-inventory",
           "title": "3. Lista de cookies ativos",
           "heading": "Lista de cookies ativos",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -2344,7 +2344,7 @@
           "id": "contact-us",
           "title": "10. Contato",
           "heading": "Contato",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -2354,13 +2354,13 @@
       "title": "Условия использования",
       "subtitle": "Официальные условия, регулирующие учётные записи игроков, клиентское ПО, правила честной игры и использование серверов FreeFireServer.",
       "summaryTitle": "Краткое изложение условий",
-      "summaryText": "FreeFireServer (EUXISS) — бесплатный некоммерческий эмулятор приватного сервера для исследований, сетевых тестов и игры сообщества. Используя наши сервисы, вы соглашаетесь соблюдать правила честной игры и подтверждаете независимость проекта от Garena.",
+      "summaryText": "FreeFireServer (KYZE) — бесплатный некоммерческий эмулятор приватного сервера для исследований, сетевых тестов и игры сообщества. Используя наши сервисы, вы соглашаетесь соблюдать правила честной игры и подтверждаете независимость проекта от Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Введение и обзор",
           "heading": "Введение и обзор",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -2396,7 +2396,7 @@
           "id": "downloads-software",
           "title": "7. Загрузка клиента и ПО",
           "heading": "Загрузка клиента и ПО",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -2414,7 +2414,7 @@
           "id": "intellectual-property",
           "title": "10. Интеллектуальная собственность",
           "heading": "Интеллектуальная собственность",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -2462,7 +2462,7 @@
           "id": "contact-information",
           "title": "18. Контактная информация",
           "heading": "Контактная информация",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -2476,7 +2476,7 @@
           "id": "introduction",
           "title": "1. Введение и философия",
           "heading": "Введение и философия",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -2536,7 +2536,7 @@
           "id": "user-rights",
           "title": "11. Права пользователей",
           "heading": "Права пользователей",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -2548,7 +2548,7 @@
           "id": "contact-privacy",
           "title": "13. Контакт по конфиденциальности",
           "heading": "Контакт по конфиденциальности",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -2574,7 +2574,7 @@
           "id": "cookie-inventory",
           "title": "3. Список активных cookie",
           "heading": "Список активных cookie",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -2616,7 +2616,7 @@
           "id": "contact-us",
           "title": "10. Контакт",
           "heading": "Контакт",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -2626,13 +2626,13 @@
       "title": "Termini di servizio",
       "subtitle": "Termini ufficiali che regolano gli account dei giocatori, il software client, gli standard di fair play e l'uso del server su FreeFireServer.",
       "summaryTitle": "Riepilogo in parole semplici",
-      "summaryText": "FreeFireServer (EUXISS) è un emulatore di server privato gratuito e non commerciale per ricerca, test di rete e gioco di comunità. Utilizzando i nostri portali, accetti le regole del fair play e riconosci che questo progetto è indipendente da Garena.",
+      "summaryText": "FreeFireServer (KYZE) è un emulatore di server privato gratuito e non commerciale per ricerca, test di rete e gioco di comunità. Utilizzando i nostri portali, accetti le regole del fair play e riconosci che questo progetto è indipendente da Garena.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Introduzione e panoramica",
           "heading": "Introduzione e panoramica",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -2668,7 +2668,7 @@
           "id": "downloads-software",
           "title": "7. Download del client e software",
           "heading": "Download del client e software",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -2686,7 +2686,7 @@
           "id": "intellectual-property",
           "title": "10. Proprietà intellettuale",
           "heading": "Proprietà intellettuale",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -2734,7 +2734,7 @@
           "id": "contact-information",
           "title": "18. Informazioni di contatto",
           "heading": "Informazioni di contatto",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -2748,7 +2748,7 @@
           "id": "introduction",
           "title": "1. Introduzione e filosofia",
           "heading": "Introduzione e filosofia",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -2808,7 +2808,7 @@
           "id": "user-rights",
           "title": "11. Diritti degli utenti",
           "heading": "Diritti degli utenti",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -2820,7 +2820,7 @@
           "id": "contact-privacy",
           "title": "13. Contatto privacy",
           "heading": "Contatto privacy",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -2846,7 +2846,7 @@
           "id": "cookie-inventory",
           "title": "3. Elenco cookie attivi",
           "heading": "Elenco cookie attivi",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -2888,7 +2888,7 @@
           "id": "contact-us",
           "title": "10. Contatto",
           "heading": "Contatto",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -2898,13 +2898,13 @@
       "title": "Hizmet Koşulları",
       "subtitle": "FreeFireServer genelinde oyuncu hesaplarını, istemci yazılımını, adil oyun standartlarını ve sunucu kullanımını düzenleyen resmi koşullar.",
       "summaryTitle": "Sade Bir Dille Özet",
-      "summaryText": "FreeFireServer (EUXISS), araştırma, ağ testleri ve topluluk oyunu için oluşturulmuş ücretsiz, ticari olmayan bir özel sunucu öykünücüsüdür. Hizmetlerimizi kullanarak adil oyun kurallarına uymayı kabul eder ve projenin Garena'dan bağımsız olduğunu onaylarsınız.",
+      "summaryText": "FreeFireServer (KYZE), araştırma, ağ testleri ve topluluk oyunu için oluşturulmuş ücretsiz, ticari olmayan bir özel sunucu öykünücüsüdür. Hizmetlerimizi kullanarak adil oyun kurallarına uymayı kabul eder ve projenin Garena'dan bağımsız olduğunu onaylarsınız.",
       "sections": [
         {
           "id": "introduction",
           "title": "1. Giriş ve Genel Bakış",
           "heading": "Giriş ve Genel Bakış",
-          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT EUXISS</strong>, hierin als „FreeFireServer“, „EUXISS“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
+          "html": "<p>Willkommen bei <strong>FreeFireServer</strong> (betrieben unter der Marke <strong>PROJECT KYZE</strong>, hierin als „FreeFireServer“, „KYZE“, „wir“, „uns“ oder „unser“ bezeichnet). Diese Nutzungsbedingungen („Bedingungen“) stellen eine rechtsverbindliche Vereinbarung zwischen Ihnen („Benutzer“, „Spieler“ oder „Sie“) und den Betreibern von FreeFireServer dar.</p><p>Diese Bedingungen regeln Ihren Zugriff auf und die Nutzung aller Websites, Authentifizierungsendpunkte, Zugriffsschlüssel-Generatoren, Client-Download-Repositories, Discord-Bot-Integrationen und Echtzeit-Spielserver-Infrastrukturen im Zusammenhang mit FreeFireServer (zusammenfassend „Dienst“).</p><p>Bitte lesen Sie diese Bedingungen sorgfältig durch, bevor Sie auf Komponenten des Dienstes zugreifen. Wenn Sie einer Bestimmung nicht zustimmen, müssen Sie den Zugriff sofort einstellen und die Client-Software deinstallieren.</p>"
         },
         {
           "id": "acceptance",
@@ -2940,7 +2940,7 @@
           "id": "downloads-software",
           "title": "7. İstemci İndirme ve Yazılım",
           "heading": "İstemci İndirme ve Yazılım",
-          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.11-eleven.xyz</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
+          "html": "<p>Wir stellen vorkonfigurierte Client-Pakete (APK/XAPK) für die Serverkommunikation bereit.</p><ul><li>Client-Pakete dienen ausschließlich der Kompatibilität mit FreeFireServer und dem persönlichen, nicht-kommerziellen Spiel.</li><li>Installieren Sie Client-Dateien nur von unseren offiziellen Portalen (z. B. <code>download.zyron.site</code>).</li><li>Die Ausführung modifizierter Pakete auf Ihrem Gerät/Emulator erfolgt auf eigenes Risiko.</li></ul>"
         },
         {
           "id": "fair-play",
@@ -2958,7 +2958,7 @@
           "id": "intellectual-property",
           "title": "10. Fikri Mülkiyet",
           "heading": "Fikri Mülkiyet",
-          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT EUXISS) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
+          "html": "<div class=\"callout-box warning\"><div class=\"callout-header\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"></path><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"></line><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"></line></svg><span>Offizieller Markenhinweis & Rechte Dritter</span></div><p><strong>FreeFireServer (PROJECT KYZE) ist ein unabhängiges, nicht-kommerzielles Forschungsprojekt.</strong> Es steht in KEINER Verbindung zu <strong>Garena International I Private Limited</strong>, <strong>Sea Limited</strong> oder deren Tochtergesellschaften.</p></div><p>„Free Fire“, „Garena“ sowie zugehörige Logos, Charaktermodelle, Audios und Animationen sind eingetragene Marken und urheberrechtlich geschütztes Eigentum von Garena International.</p><p>Alle von der FreeFireServer-Community erstellten Backend-Serverlogiken, Protokollübersetzungen und Webportale bleiben geistiges Eigentum der Projekt-Mitwirkenden und werden unter Open-Community-Prinzipien bereitgestellt.</p>"
         },
         {
           "id": "service-availability",
@@ -3006,7 +3006,7 @@
           "id": "contact-information",
           "title": "18. İletişim Bilgileri",
           "heading": "İletişim Bilgileri",
-          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@11-eleven.xyz</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@11-eleven.xyz</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
+          "html": "<p>Bei Fragen oder rechtlichen Mitteilungen kontaktieren Sie uns über:</p><ul><li><strong>Support-E-Mail:</strong> <code>support@zyron.site</code></li><li><strong>Rechtsabteilung:</strong> <code>legal@zyron.site</code></li><li><strong>Offizieller Discord:</strong> <a href=\"https://discord.gg/lonowin\" target=\"_blank\" rel=\"noopener noreferrer\">https://discord.gg/lonowin</a></li></ul>"
         }
       ]
     },
@@ -3020,7 +3020,7 @@
           "id": "introduction",
           "title": "1. Giriş ve Gizlilik Felsefesi",
           "heading": "Giriş ve Gizlilik Felsefesi",
-          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT EUXISS</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
+          "html": "<p>Diese Datenschutzerklärung beschreibt, wie <strong>FreeFireServer</strong> (betrieben als <strong>PROJECT KYZE</strong>, „wir“) personenbezogene und technische Daten bei der Nutzung unserer Portale, Schlüssel, Downloads und Server verarbeitet.</p><p>Unsere Architektur folgt dem <em>Privacy-by-Design</em>-Prinzip: Wir erfassen ausschließlich Daten, die für zuverlässige Serveremulation, Anti-Cheat-Integrität und DDoS-Abwehr zwingend erforderlich sind.</p>"
         },
         {
           "id": "information-collected",
@@ -3080,7 +3080,7 @@
           "id": "user-rights",
           "title": "11. Kullanıcı Hakları",
           "heading": "Kullanıcı Hakları",
-          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@11-eleven.xyz</code>.</p>"
+          "html": "<p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Widerruf. Wenden Sie sich an <code>privacy@zyron.site</code>.</p>"
         },
         {
           "id": "policy-changes",
@@ -3092,7 +3092,7 @@
           "id": "contact-privacy",
           "title": "13. Gizlilik İletişimi",
           "heading": "Gizlilik İletişimi",
-          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Datenschutzfragen richten Sie an: <code>privacy@zyron.site</code></p>"
         }
       ]
     },
@@ -3118,7 +3118,7 @@
           "id": "cookie-inventory",
           "title": "3. Aktif Çerez Listesi",
           "heading": "Aktif Çerez Listesi",
-          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>euxiss_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
+          "html": "<p>Aktive Einträge:</p><div class=\"table-container\"><table class=\"legal-table\"><thead><tr><th>Schlüssel</th><th>Typ</th><th>Anbieter</th><th>Zweck</th><th>Dauer</th><th>Kategorie</th></tr></thead><tbody><tr><td><code>kyze_session</code></td><td>Cookie/Storage</td><td>FreeFireServer</td><td>JWT-Sitzungstoken</td><td>30 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_cookie_consent</code></td><td>Storage/Cookie</td><td>FreeFireServer</td><td>Zustimmungspräferenzen</td><td>180 Tage</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>site_prefs</code></td><td>LocalStorage</td><td>FreeFireServer</td><td>Theme & Soundeinstellungen</td><td>Dauerhaft</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Funktional</span></td></tr><tr><td><code>pair_id</code></td><td>SessionStorage</td><td>FreeFireServer</td><td>Discord OAuth-Kopplung</td><td>Sitzung</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Notwendig</span></td></tr><tr><td><code>__cf_bm</code></td><td>HTTP Cookie</td><td>Cloudflare</td><td>Bot-Schutz & WAF</td><td>30 Min – 1 Jahr</td><td><span class=\"section-num\" style=\"font-size: 11px;\">Sicherheit</span></td></tr></tbody></table></div>"
         },
         {
           "id": "cookie-categories",
@@ -3160,7 +3160,7 @@
           "id": "contact-us",
           "title": "10. İletişim",
           "heading": "İletişim",
-          "html": "<p>Fragen zu Cookies: <code>privacy@11-eleven.xyz</code></p>"
+          "html": "<p>Fragen zu Cookies: <code>privacy@zyron.site</code></p>"
         }
       ]
     }
@@ -3185,7 +3185,7 @@
     if (SUPPORTED.indexOf(byQuery) !== -1) return byQuery;
 
     var saved = "";
-    try { saved = normalizeLocale(localStorage.getItem("euxiss_lang") || ""); } catch (e) {}
+    try { saved = normalizeLocale(localStorage.getItem("kyze_lang") || ""); } catch (e) {}
     if (SUPPORTED.indexOf(saved) !== -1) return saved;
 
     return "en";

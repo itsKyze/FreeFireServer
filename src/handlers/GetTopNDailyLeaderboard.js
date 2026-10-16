@@ -8,28 +8,11 @@
 
 'use strict';
 
-'use strict';
+const { requireAccount } = require('./_shared');
 
-const { requireAccount, accountToBasic, DEFAULT_REGION } = require('./_shared');
-const { getRepo } = require('../db/repo');
-
-async function handleGetTopNDailyLeaderboard(reqObj, ctx) {
-  const account = requireAccount(ctx);
-  if (!account) return {};
-
-  const region = account.region || DEFAULT_REGION;
-  const topAccounts = await getRepo().getLeaderboard(region, 50, 0);
-
-  const items = topAccounts.map((acc, index) => ({
-    rank: index + 1,
-    score: acc.ranking_points || (acc.level * 10),
-    basic_info: accountToBasic(acc)
-  }));
-
-  return {
-    items,
-    leaderboard_size: items.length
-  };
+function handleGetTopNDailyLeaderboard(reqObj, ctx) {
+  if (!requireAccount(ctx)) return {};
+  return {}; // items: [], leaderboard_size: 0
 }
 
 module.exports = {

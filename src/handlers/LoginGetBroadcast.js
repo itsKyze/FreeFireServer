@@ -6,13 +6,13 @@
  * broadcast message. LoginGet* endpoints are public (no token), so no account.
  */
 
-const { DEFAULT_REGION } = require('./_shared');
+'use strict';
 
 function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Welcome to Euxiss Server', language: 'en', region: DEFAULT_REGION }
+        { content: 'Добро пожаловать во Free Fire 2022 | Telegram: @web3_prod', language: 'ru-RU', region: 'RU' }
       ]
     },
     broadcast_res: {
@@ -20,7 +20,7 @@ function handler(reqObj, ctx) {
         {
           nickname: 'System',
           navigation_type: 0,
-          source: 'Welcome to Euxiss Server',
+          source: 'Добро пожаловать во Free Fire 2022 | Telegram: @web3_prod',
           item_id: 0,
           time_stamp: Date.now(),
           source_id: 1

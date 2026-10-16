@@ -1,39 +1,42 @@
 /**
- * SelectProfile (CSSelectProfileReq -> CSSelectProfileRes)
+ * SelectProfile  (CSSelectProfileReq -> CSSelectProfileRes)
  *
- * Selects a character (avatar_id) in real-time, synchronizes the player's active
- * avatar, clothes, and equipped skills, saves to DB, and returns the selected profile
- * so the game UI updates immediately.
+ * Reference: select_profile @ htpp.py:2810. Flag the requested avatar as
+ * selected (clearing the others), sync selected_items from it, persist, and
+ * return the selected AvatarProfile. (sync_selected_items_from_profile
+ * @ htpp.py:842)
+ *
+ * Ported from ported_6.js (handleSelectProfile), preserving logic exactly.
  */
 
 'use strict';
 
-const { requireAccount, syncSelectedItemsFromProfile } = require('./_shared');
-const { getRepo } = require('../db/repo');
+const { requireAccount, syncSelectedItemsFromProfile, ensureCharacterSkillProgression } = require('./_shared');
 
-async function handleSelectProfile(reqObj, ctx) {
+function handleSelectProfile(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
 
-  const selectedId = Number(reqObj && reqObj.avatar_id);
-  const profiles = (account.profile && account.profile.profiles) || [];
+  if (ensureCharacterSkillProgression(account)) ctx.savePlayer();
+  const selectedId = reqObj.avatar_id;
+  const profiles =
+    (account.profile && account.profile.profiles) || [];
 
   let selected = null;
   for (const profile of profiles) {
-    const isSel = Number(profile.avatar_id) === selectedId;
+    const isSel = profile.avatar_id === selectedId;
     profile.is_selected = isSel;
     if (isSel) selected = profile;
   }
 
   if (!selected) {
-    ctx.logger.warn(`[SelectProfile] avatar not found: ${selectedId}`);
+    ctx.logger.warn(`[ported_6] SelectProfile avatar not found: ${selectedId}`);
     return {};
   }
 
   syncSelectedItemsFromProfile(account, selected);
   ctx.savePlayer();
-  await getRepo().save(account);
-  ctx.logger.info(`[SelectProfile] uid=${account.uid} avatar_id=${selectedId} level=${selected.unlocked_level}`);
+  ctx.logger.info(`[ported_6] SelectProfile uid=${account.uid} avatar_id=${selectedId}`);
 
   return {
     profile: {

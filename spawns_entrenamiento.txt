@@ -1,0 +1,1640 @@
+=====================================================================
+Free Fire v1.70.0 - Alpha Island / Campo de Entrenamiento
+Análisis Completo
+Fuente: assets/bin/Data/level41
+(Unity 2018.4.11f1, 3,381,980 B)
+================================
+
+TABLA DE CONTENIDOS
+
+1. Descripción general de la escena
+2. Definiciones de zonas
+3. Puntos de aparición
+4. Nivel de superficie - Arena principal de batalla
+5. Nivel de superficie - Isla social / Zona de descanso
+6. Nivel de superficie - Circuito de carreras de vehículos
+7. Nivel subterráneo 1 - Sala de entrenamiento / Tienda de armas
+8. Nivel subterráneo 2 - Zonas profundas
+9. Soportes de armas con disparo automático
+10. Cajas / Contenedores de armas
+11. Efectos visuales y decoraciones
+12. Colisionadores dinámicos del nivel
+13. Colocación de césped y escenario
+14. Referencias de configuración del servidor
+15. Cómo funciona SCENE_PVP_ALPHAISLAND
+
+=====================================================================
+
+1. DESCRIPCIÓN GENERAL DE LA ESCENA
+   =====================================================================
+
+Ruta de la escena:
+
+```
+Scenes/Game/PVP_AlphaIsland
+```
+
+Versión de Unity:
+
+```
+2018.4.11f1
+```
+
+Archivo:
+
+```
+level41 (3.38 MB)
+```
+
+La escena tiene 4 capas verticales separadas por elevación Y:
+
+Superficie (y ~8-14):
+Arena principal de batalla, isla social y circuito de carreras.
+
+Subterráneo -1 (y ~-180):
+Salas interiores, sala de entrenamiento, tienda de armas y cine.
+
+Subterráneo -2 (y ~-360):
+Sala de granadas y práctica de paredes de hielo.
+
+Aparición en el cielo (y ~69):
+Puntos de entrada desde avión/paracaídas.
+
+Total de objetos extraídos:
+
+```
+~240 objetos con posiciones explícitas.
+```
+
+Sistema de coordenadas:
+
+```
+Unity
+X = derecha
+Y = arriba
+Z = adelante
+```
+
+Extensión del mapa en la superficie:
+
+```
+X desde -200 hasta +147
+Z desde -200 hasta +89
+```
+
+Pero el área principal jugable es:
+
+```
+X: -52 hasta +97
+Z: -25 hasta +89
+```
+
+=====================================================================
+2. DEFINICIONES DE ZONAS
+========================
+
+Zone0_Public
+
+```
+(0.00, 0.00, 0.00)
+
+Zona pública principal.
+```
+
+Zone1_Social
+
+```
+(0.00, 0.00, 0.00)
+
+Zona social.
+```
+
+Zone2_Battle
+
+```
+(0.00, 0.00, 0.00)
+
+Zona de batalla.
+```
+
+Zone3_Video
+
+```
+(0.00, -180.00, 0.00)
+
+Cine subterráneo.
+```
+
+Zone4_IceWallPractice
+
+```
+(0.00, -180.00, -200.00)
+
+Zona subterránea de práctica de paredes de hielo.
+```
+
+Zone5_Grenade
+
+```
+(200.00, -360.00, 0.00)
+
+Zona profunda de entrenamiento con granadas.
+```
+
+Zone7_SkyDiving
+
+```
+(0.00, 0.00, 0.00)
+
+Zona de salto/paracaidismo.
+```
+
+DamageZone
+
+```
+(0.00, 0.00, 0.00)
+
+Zona que causa daño fuera de los límites.
+```
+
+ZeppelinZone
+
+```
+(0.00, 0.00, 0.00)
+
+Zona relacionada con dirigibles.
+```
+
+randomArea
+
+```
+(0.00, 0.00, 0.00)
+
+Área de aparición aleatoria.
+```
+
+=====================================================================
+3. PUNTOS DE APARICIÓN
+======================
+
+PlayerSpawnRegion
+
+```
+(63.25, 11.51, 16.43)
+
+Punto de aparición terrestre en el área principal.
+```
+
+Aparición desde avión / vuelo:
+
+SpawnPoint
+
+```
+(147.07, 68.95, -31.91)
+```
+
+SpawnPoint (1)
+
+```
+(143.35, 68.94, -28.30)
+```
+
+Vallas y límites alrededor de la zona de aparición:
+
+area (2)
+
+```
+(-23.66, -15.75, -1.33)
+```
+
+area (3)
+
+```
+(-26.19, -15.75, -1.33)
+```
+
+area (4)
+
+```
+(-15.10, -14.65, -1.32)
+```
+
+area (5)
+
+```
+(-9.57, -14.65, -1.32)
+```
+
+BattleFence
+
+```
+(0, -0.84, 0)
+```
+
+SpawnAreaFence_Dynamic
+
+```
+Múltiples posiciones.
+```
+
+L_SpawnAreaFence
+
+```
+Más de 24 instancias numeradas.
+```
+
+=====================================================================
+4. NIVEL DE SUPERFICIE - ARENA PRINCIPAL DE BATALLA
+(y ~8-14)
+=========
+
+Esta zona permite:
+
+* Reaparición ilimitada.
+* Matar a otros jugadores reales.
+* Práctica de puntería.
+* Entrenamiento de combate.
+
+Es la zona más grande y ocupa aproximadamente:
+
+```
+100 x 80 unidades.
+```
+
+## INSTALACIONES DE ENTRENAMIENTO
+
+TrainingArea
+
+```
+(61.99, 26.90, 58.69)
+```
+
+M_Training_Leaderboard
+
+```
+(71.23, 13.97, 24.50)
+```
+
+M_Training_Leaderboard
+
+```
+(14.97, -180.29, -10.30)
+
+Copia ubicada en el interior.
+```
+
+LevelBattleZone1003
+
+```
+(63.20, 14.20, 24.20)
+
+Marcador central.
+```
+
+LevelBattleZone1004
+
+```
+(7.80, 21.10, 51.60)
+
+Marcador elevado.
+```
+
+LevelBattleZone1005
+
+```
+(0.00, 2.62, 0.00)
+```
+
+LevelBattleZone1006
+
+```
+(0.00, 2.61, 0.00)
+```
+
+LevelBattleZone1007
+
+```
+(-200.00, 2.61, -200.00)
+
+Límite en una esquina lejana.
+```
+
+## WAYPOINTS DE LA ZONA DE BATALLA
+
+Utilizados para rutas de NPC, zonas de aparición o lógica interna.
+
+Zone_0
+
+```
+(37.82, 8.61, 16.39)
+```
+
+Zone_1
+
+```
+(40.03, 8.61, 23.82)
+```
+
+Zone_2
+
+```
+(48.33, 8.61, 25.21)
+```
+
+Zone_3
+
+```
+(47.64, 8.61, 60.51)
+```
+
+Zone_4
+
+```
+(47.24, 8.61, 45.14)
+```
+
+Zone_5
+
+```
+(22.95, 8.61, 13.91)
+```
+
+Zone_6
+
+```
+(-8.19, 8.61, 14.60)
+```
+
+Zone_7
+
+```
+(-32.98, 8.61, 15.89)
+```
+
+Zone_8
+
+```
+(-26.54, 9.77, 27.79)
+```
+
+Zone_9
+
+```
+(-35.16, 9.39, 39.49)
+```
+
+Zone_10
+
+```
+(-29.42, 9.38, 54.56)
+```
+
+Zone_11
+
+```
+(-34.17, 8.61, 66.76)
+```
+
+Zone_12
+
+```
+(-35.50, 8.61, 88.30)
+```
+
+Zone_13
+
+```
+(-16.00, 8.61, 89.00)
+```
+
+Zone_14
+
+```
+(21.60, 8.61, 89.40)
+```
+
+Zone_15
+
+```
+(46.20, 8.61, 70.40)
+```
+
+Zone_16
+
+```
+(28.20, 8.61, 75.20)
+```
+
+Zone_17
+
+```
+(22.00, 8.61, 65.80)
+```
+
+Zone_18
+
+```
+(-9.80, 8.61, 71.00)
+```
+
+Zone_19
+
+```
+(-15.70, 8.61, 60.00)
+```
+
+Zone_20
+
+```
+(-6.80, 8.61, 60.00)
+```
+
+Zone_21
+
+```
+(13.90, 8.61, 71.30)
+```
+
+Zone_22
+
+```
+(40.10, 8.61, 33.50)
+```
+
+Zone_23
+
+```
+(28.80, 8.61, 49.70)
+```
+
+Zone_24
+
+```
+(36.90, 8.61, 65.80)
+```
+
+Zone_25
+
+```
+(2.10, 8.61, 89.00)
+```
+
+Zone_26
+
+```
+(4.84, 10.04, 48.71)
+```
+
+Zone_27
+
+```
+(14.40, 9.61, 41.10)
+```
+
+Zone_28
+
+```
+(6.20, 9.24, 27.30)
+```
+
+Zone_29
+
+```
+(-9.80, 9.24, 30.69)
+```
+
+Zone_30
+
+```
+(-19.46, 9.24, 37.16)
+```
+
+Zone_31
+
+```
+(-6.65, 9.24, 41.54)
+```
+
+Zone_32
+
+```
+(-14.05, 9.24, 47.09)
+```
+
+Zone_33
+
+```
+(-6.06, 9.24, 50.75)
+```
+
+Zone_34
+
+```
+(-21.67, 9.24, 74.88)
+```
+
+Zone_35
+
+```
+(-22.42, 9.24, 79.87)
+```
+
+Zone_36
+
+```
+(-4.29, 8.91, 79.87)
+```
+
+Zone_37
+
+```
+(2.98, 8.91, 79.87)
+```
+
+Zone_38
+
+```
+(10.09, 8.91, 79.87)
+```
+
+Zone_39
+
+```
+(10.09, 12.83, 79.87)
+```
+
+Zone_40
+
+```
+(2.98, 12.83, 79.87)
+```
+
+Zone_41
+
+```
+(-4.29, 12.83, 79.87)
+```
+
+=====================================================================
+5. NIVEL DE SUPERFICIE - ISLA SOCIAL / ZONA DE DESCANSO
+(y ~10)
+=======
+
+Área separada destinada a:
+
+* Pasar el tiempo con amigos.
+* Socializar.
+* Esperar.
+* Actividades sin combate.
+
+M_Train_WaitingIsland
+
+```
+(96.84, 9.94, 38.26)
+
+Isla principal.
+```
+
+M_Train_WaitingIsland (1)
+
+```
+(83.70, 9.96, 24.99)
+
+Segunda estructura.
+```
+
+Train_WaitingIsland_LOD0
+
+```
+(0.00, 0.00, 0.00)
+```
+
+Train_WaitingIsland_LOD1
+
+```
+(0.00, 0.00, 0.00)
+```
+
+## TRIGGERS DE LA ZONA SOCIAL
+
+SocialZone
+
+```
+(0.00, 0.00, 0.00)
+
+Objeto padre de la zona.
+```
+
+SocialZone_0
+
+```
+(59.00, 11.22, -9.60)
+```
+
+SocialZone_1
+
+```
+(63.99, 11.22, -9.96)
+```
+
+SocialZone_2
+
+```
+(58.62, 11.22, -15.03)
+```
+
+SocialZone_3
+
+```
+(63.76, 11.22, -14.87)
+```
+
+=====================================================================
+6. NIVEL DE SUPERFICIE - CIRCUITO DE CARRERAS
+(y ~8-14)
+=========
+
+Zona de carreras de vehículos ubicada en el cuadrante de X negativa.
+
+VFX_Training_Race_Indicator
+
+```
+(-52.52, 13.90, -25.17)
+
+Línea de salida.
+```
+
+VFX_Training_Race_Checkpoint
+
+```
+(-48.13, 8.66, 19.29)
+
+Punto de control.
+```
+
+VFX_Training_Race_Final
+
+```
+(-47.79, 8.37, -22.76)
+
+Línea de meta.
+```
+
+El circuito recorre aproximadamente:
+
+```
+(-52, -25)
+    ↓
+(-48, 19)
+    ↓
+(-48, -22)
+```
+
+=====================================================================
+7. NIVEL SUBTERRÁNEO 1
+SALA DE ENTRENAMIENTO / TIENDA DE ARMAS
+(y ~-180)
+=========
+
+Esta es la sala cerrada a la que se entra desde la superficie.
+
+Contiene:
+
+* Pantallas del campo de tiro.
+* Tienda de armas.
+* Mesas de armas.
+* Área de teletransportación.
+* Transporte hacia la arena exterior.
+* Sofás.
+* Cajas de voz.
+* Cine.
+
+## EDIFICIO PRINCIPAL
+
+M_AlphaIsland_Interior_01
+
+```
+(0.00, -180.00, 0.00)
+
+Raíz principal del edificio.
+```
+
+## MUEBLES Y PANTALLAS
+
+S_AlphaIsland_Screen_01
+
+```
+(4.41, -176.38, 2.11)
+
+Pantalla izquierda.
+```
+
+S_AlphaIsland_Screen_01 (1)
+
+```
+(4.41, -176.38, -2.17)
+
+Pantalla derecha.
+```
+
+S_AlphaIsland_Screen_02
+
+```
+(-4.48, -179.20, 0.00)
+
+Pantalla central.
+```
+
+S_AlphaIsland_Door_01
+
+```
+(-4.37, -180.00, -5.95)
+
+Puerta.
+```
+
+S_AlphaIsland_Table_01
+
+```
+(-1.97, -179.98, 0.22)
+
+Mesa.
+```
+
+S_Alphalsland_sofa_01
+
+```
+(0.00, -179.98, 0.19)
+
+Sofá.
+```
+
+S_AlphaIsland_Sofa_02
+
+```
+(3.24, -179.84, 4.26)
+```
+
+S_AlphaIsland_Sofa_02 (1)
+
+```
+(3.24, -179.84, 2.09)
+```
+
+S_AlphaIsland_Sofa_02 (2)
+
+```
+(3.24, -179.84, -2.15)
+```
+
+S_AlphaIsland_Sofa_02 (3)
+
+```
+(3.24, -179.84, -4.36)
+```
+
+S_AlphaIsland_VoiceBox
+
+```
+(4.16, -176.38, -0.17)
+```
+
+S_AlphaIsland_VoiceBox (1)
+
+```
+(4.16, -176.38, 4.20)
+```
+
+S_AlphaIsland_VoiceBox (2)
+
+```
+(4.16, -176.38, -4.28)
+```
+
+M_Training_Leaderboard
+
+```
+(14.97, -180.29, -10.30)
+
+Tabla de clasificación interior.
+```
+
+M_AlphaIsland_Gloo
+
+```
+(0.00, -3.16, 1.02)
+
+Elemento relacionado con la pared Gloo.
+```
+
+## SALA DE ENTRENAMIENTO CON GRANADAS
+
+Tra_Grenade_Trainingroom
+
+```
+(0.00, -183.16, 1.02)
+```
+
+La sala tiene múltiples colisionadores.
+
+Límites aproximados:
+
+```
+X: ±15
+Z: ±16
+Centro: y = -183
+```
+
+Zone3_Video
+
+```
+(0, -180, 0)
+
+Cine subterráneo.
+```
+
+Zone4_IceWallPractice
+
+```
+(0, -180, -200)
+
+Zona de práctica de paredes de hielo.
+```
+
+=====================================================================
+8. NIVEL SUBTERRÁNEO 2 - ZONAS PROFUNDAS
+(y ~-360)
+=========
+
+Zone5_Grenade
+
+```
+(200.00, -360.00, 0.00)
+```
+
+Zona profunda destinada al entrenamiento con granadas.
+
+=====================================================================
+9. SOPORTES DE ARMAS CON DISPARO AUTOMÁTICO
+CAMPO DE TIRO
+=============
+
+Existen aproximadamente 42 soportes automáticos de armas.
+
+Objeto padre:
+
+```
+AutoAttackWeapons
+```
+
+Posición:
+
+```
+(0,0,0)
+```
+
+Las siguientes posiciones son relativas al objeto padre.
+
+## TIPO 1
+
+8 soportes distribuidos circularmente:
+
+```
+(4.00, 0.00, 10.00)
+(4.00, 0.00, -10.00)
+(-4.00, 0.00, 10.00)
+(-4.00, 0.00, -10.00)
+
+(10.00, 0.00, 4.00)
+(10.00, 0.00, -4.00)
+(-10.00, 0.00, 4.00)
+(-10.00, 0.00, -4.00)
+```
+
+## TIPO 2
+
+8 soportes con distribución más cerrada:
+
+```
+(0.50, 0.00, 10.00)
+(-0.50, 0.00, 10.00)
+
+(0.50, 0.00, -10.00)
+(-0.50, 0.00, -10.00)
+
+(10.00, 0.00, 0.50)
+(10.00, 0.00, -0.50)
+
+(-10.00, 0.00, 0.50)
+(-10.00, 0.00, -0.50)
+```
+
+## TIPO 4
+
+8 soportes con distribución media:
+
+```
+(1.50, 0.00, 7.00)
+(1.50, 0.00, -7.00)
+
+(-1.50, 0.00, 7.00)
+(-1.50, 0.00, -7.00)
+
+(7.00, 0.00, 1.50)
+(7.00, 0.00, -1.50)
+
+(-7.00, 0.00, 1.50)
+(-7.00, 0.00, -1.50)
+```
+
+## SOPORTES NORMALES
+
+5 soportes adicionales:
+
+```
+(-1.00, 0.00, -13.00)
+(1.00, 0.00, 13.00)
+(13.00, 0.00, 1.00)
+(13.00, 0.00, -1.00)
+(-13.00, 0.00, 1.00)
+```
+
+=====================================================================
+10. CAJAS / CONTENEDORES DE ARMAS
+=================================
+
+WeaponBox_Group
+
+```
+(62.24, 12.73, 11.91)
+
+Grupo principal de cajas.
+```
+
+Dentro del grupo:
+
+S_WeaponBox1
+
+```
+(0.00, 0.00, 0.00)
+
+3 instancias.
+```
+
+S_WeaponBox1_Open
+
+```
+(2.44, -0.95, 0.03)
+```
+
+S_WeaponBox1_Open (1)
+
+```
+(0.26, -0.95, -0.09)
+```
+
+S_WeaponBox1_Open (2)
+
+```
+(-2.03, -0.95, -0.01)
+```
+
+## CONTENEDORES DE BOTÍN
+
+64 instancias de cada tipo:
+
+WeaponGoodContainer
+
+```
+Contenedor de botín de alta calidad.
+```
+
+WeaponNormalContainer
+
+```
+Contenedor de botín normal.
+```
+
+WeaponBadContainer
+
+```
+Contenedor de botín de baja calidad.
+```
+
+## MODELOS LOD
+
+WeaponBOX_Closed_LOD0
+WeaponBOX_Closed_LOD1
+WeaponBOX_Closed_LOD2
+
+WeaponBox1_Open_LOD0
+WeaponBox1_Open_LOD1
+WeaponBox1_Open_LOD2
+
+## EFECTOS VISUALES DE RESALTADO
+
+S_VFX_TrainingWeaponboxHl
+
+```
+(2.44, -0.95, 0.03)
+```
+
+S_VFX_TrainingWeaponboxHl
+
+```
+(0.26, -0.95, -0.09)
+```
+
+S_VFX_TrainingWeaponboxHl
+
+```
+(-2.03, -0.95, -0.01)
+```
+
+=====================================================================
+11. EFECTOS VISUALES / DECORACIONES
+===================================
+
+Efectos visuales específicos del entrenamiento:
+
+FF_VFX_Training4
+
+```
+(43.14, 9.49, 14.59)
+```
+
+FF_VFX_Training5
+
+```
+(-20.32, 9.38, 22.01)
+```
+
+FF_VFX_Training6
+
+```
+(-10.28, 13.25, 80.89)
+```
+
+FF_VFX_Training7
+
+```
+(56.14, 11.98, 11.52)
+```
+
+FF_VFX_Training8
+
+```
+(70.99, 11.83, 19.01)
+```
+
+## DECORACIONES RELATIVAS
+
+S_FF_VFX_Training1(1)
+
+```
+(-2.00, -0.32, -0.02)
+```
+
+S_FF_VFX_Training2(1)
+
+```
+(0.28, -0.32, -0.02)
+```
+
+S_FF_VFX_Training3(1)
+
+```
+(2.49, -0.32, -0.02)
+```
+
+## LÍMITES Y ENTRADAS
+
+VFX_SpawnAreaFence
+
+```
+(0.00, 0.00, 0.00)
+
+4 instancias.
+```
+
+VFX_Training_ShootingEntry
+
+```
+(0.00, 0.00, 0.00)
+
+4 instancias.
+```
+
+=====================================================================
+12. COLISIONADORES DINÁMICOS DEL NIVEL
+======================================
+
+LevelDynamicCollider1001 hasta LevelDynamicCollider1014
+
+Estos representan diversos:
+
+* Límites.
+* Barreras.
+* Triggers.
+* Colisionadores dinámicos.
+
+Sus posiciones cubren aproximadamente un radio de:
+
+```
+50 a 200 unidades desde el centro.
+```
+
+=====================================================================
+13. CÉSPED Y ESCENARIO
+MUESTRA LA EXTENSIÓN DEL TERRENO
+================================
+
+Las zonas de césped indican dónde existe terreno.
+
+AlphaIsland_Grass_A
+
+```
+(-16.80, 9.86, -39.96)
+```
+
+AlphaIsland_Grass_B
+
+```
+(-4.10, 9.80, -35.45)
+```
+
+AlphaIsland_Grass_B (1)
+
+```
+(-20.28, 9.74, -55.60)
+```
+
+AlphaIsland_Grass_B (2)
+
+```
+(-13.83, 9.55, -56.61)
+```
+
+AlphaIsland_Grass_B (3)
+
+```
+(112.22, 8.60, -6.17)
+```
+
+AlphaIsland_Grass_B (4)
+
+```
+(91.73, 8.63, -44.17)
+```
+
+AlphaIsland_Grass_B (5)
+
+```
+(8.45, 8.57, 22.77)
+```
+
+AlphaIsland_Grass_B (6)
+
+```
+(5.80, 8.57, 59.53)
+```
+
+AlphaIsland_Grass_B (7)
+
+```
+(15.22, 8.57, 55.98)
+```
+
+AlphaIsland_Grass_B (8)
+
+```
+(-1.36, 8.57, 27.01)
+```
+
+AlphaIsland_Grass_B (9)
+
+```
+(-21.32, 8.57, 27.01)
+```
+
+AlphaIsland_Grass_C
+
+```
+(18.57, 9.80, -37.29)
+```
+
+AlphaIsland_Grass_C (1)
+
+```
+(-20.16, 9.69, -72.28)
+```
+
+AlphaIsland_Grass_C (2)
+
+```
+(108.05, 8.51, -37.29)
+```
+
+AlphaIsland_Grass_D
+
+```
+(31.20, 9.85, -37.31)
+```
+
+AlphaIsland_Grass_D (1)
+
+```
+(116.42, 8.62, -33.05)
+```
+
+AlphaIsland_Grass_D (2)
+
+```
+(95.50, 8.62, -37.69)
+```
+
+AlphaIsland_Grass_D (3)
+
+```
+(112.25, 8.58, -19.45)
+```
+
+AlphaIsland_Grass_D (4)
+
+```
+(-18.94, 20.73, -136.16)
+
+Nota: posición elevada.
+```
+
+AlphaIsland_Grass_D (5)
+
+```
+(-25.48, 20.73, -140.52)
+
+Nota: posición elevada.
+```
+
+AlphaIsland_Grass_D (6)
+
+```
+(35.01, 8.57, 67.39)
+```
+
+AlphaIsland_Grass_D (7)
+
+```
+(29.68, 8.57, 80.82)
+```
+
+AlphaIsland_Grass_D (8)
+
+```
+(45.71, 8.57, 70.92)
+```
+
+AlphaIsland_Grass_D (9)
+
+```
+(43.10, 8.57, 81.56)
+```
+
+AlphaIsland_Grass_E
+
+```
+(43.99, 9.85, -37.47)
+```
+
+AlphaIsland_Grass_E (1)
+
+```
+(112.11, 8.61, 7.77)
+```
+
+## EXTREMOS DEL TERRENO
+
+X mínima:
+
+```
+-25.48
+```
+
+X máxima:
+
+```
+116.42
+```
+
+Z mínima:
+
+```
+-140.52
+```
+
+Z máxima:
+
+```
+81.56
+```
+
+Rango de altura Y:
+
+```
+8.51 hasta 20.73
+```
+
+## TERRENO Y ENTORNO
+
+OB26_AlphaIsland_Terrain
+
+```
+(0.00, 0.00, 0.00)
+
+Terreno principal.
+```
+
+OB26_AlphaIsland_Ocean
+
+```
+(0.00, -20.00, 0.00)
+
+Plano del océano.
+```
+
+OB26_AlphaIsland_Lakes
+
+```
+(122.03, 8.00, -63.48)
+
+Lago.
+```
+
+=====================================================================
+14. REFERENCIAS DE CONFIGURACIÓN DEL SERVIDOR
+NO INCLUIDAS EN EL OBB LOCAL
+============================
+
+Las siguientes configuraciones son referenciadas por resconf,
+pero se descargan desde los servidores CDN del juego durante
+la ejecución.
+
+Config/PVP_AlphaIsland_Training/GameModeSetting
+
+Contiene:
+
+* Reglas del modo de juego.
+* Configuración de reaparición.
+* Temporizadores.
+* Límites de asesinatos.
+
+Config/PVP_AlphaIsland_Training/WeaponboxCatagSettings
+
+Contiene:
+
+* Tablas de botín.
+* Configuración de categorías de cajas de armas.
+
+Config/PVP_AlphaIsland_Training/TrainingMiniGame
+
+Contiene:
+
+* Definiciones de minijuegos.
+* Disparo a objetivos.
+* Carreras.
+* Eventos.
+
+Config/PVP_AlphaIsland_Training/TrainingEsportsHallOfFame
+
+Contiene:
+
+* Datos de clasificación de esports.
+* Salón de la fama.
+
+Estas configuraciones pueden actualizarse sin necesidad de
+publicar una nueva actualización de la aplicación.
+
+=====================================================================
+15. CÓMO FUNCIONA SCENE_PVP_ALPHAISLAND
+COMUNICACIÓN CON EL SERVIDOR
+============================
+
+## ¿QUÉ ES SCENE_PVP_ALPHAISLAND?
+
+Es el identificador de la escena Unity utilizada para el
+Campo de Entrenamiento Alpha Island.
+
+Definido en resconf como:
+
+{"name":"SCENE_PVP_ALPHAISLAND","url":"Scenes/Game/PVP_AlphaIsland"}
+
+El archivo de la escena es:
+
+assets/bin/Data/level41
+
+Los archivos utilizan recursos UnityFS y datos comprimidos.
+
+---
+
+1. EL JUGADOR ENTRA AL MODO ENTRENAMIENTO
+
+---
+
+El proceso funciona aproximadamente así:
+
+* El cliente solicita entrar al servidor.
+
+* El servidor valida la región.
+
+* Se verifica EnableIngameKillRegion.
+
+* El servidor asigna un espacio para la sesión.
+
+* El servidor responde con el ID:
+
+  ```
+  SCENE_PVP_ALPHAISLAND
+  ```
+
+* El cliente carga:
+
+  ```
+  level41
+  ```
+
+* También carga todos los Asset Bundles necesarios para la escena.
+
+---
+
+2. EL SERVIDOR ENVÍA LAS CONFIGURACIONES
+
+---
+
+El servidor puede enviar:
+
+Config/PVP_AlphaIsland_Training/GameModeSetting
+
+Para:
+
+* Reglas de reaparición.
+* Restricciones de armas.
+* Duración de rondas.
+
+Config/PVP_AlphaIsland_Training/WeaponboxCatagSettings
+
+Para:
+
+* Tablas de botín.
+* Configuración de las cajas.
+
+Config/PVP_AlphaIsland_Training/TrainingMiniGame
+
+Para:
+
+* Minijuegos activos.
+* Datos de clasificación.
+* Temporizadores.
+
+---
+
+3. GESTIÓN DEL ESTADO DEL JUGADOR
+
+---
+
+El servidor realiza seguimiento de cada jugador.
+
+Puede determinar en qué zona se encuentra.
+
+Por ejemplo:
+
+Cuando un jugador entra en la sala interior:
+
+```
+y = -180
+```
+
+El servidor gestiona la lógica de teletransportación mediante
+paquetes RUDP.
+
+Cuando el jugador es transportado a la arena de superficie:
+
+```
+y ≈ 8-14
+```
+
+Se activa el modo PvP:
+
+* Daño habilitado.
+* Combate habilitado.
+* Reaparición ilimitada.
+
+La isla social funciona como zona segura, donde el PvP está
+deshabilitado.
+
+---
+
+4. EVENTOS DE LA PARTIDA MEDIANTE RUDP
+
+---
+
+El servidor controla eventos como:
+
+## EVENTOS DE MUERTE
+
+* Un jugador mata a otro.
+* El evento se transmite a los jugadores.
+* Se inicia el temporizador de reaparición.
+
+## RACHAS DE ASESINATOS
+
+Los anuncios de rachas se activan desde el servidor.
+
+Los límites o niveles pueden estar definidos en:
+
+```
+Config/KillSound
+```
+
+## PUNTUACIONES Y CLASIFICACIONES
+
+* El servidor actualiza las puntuaciones.
+* Los datos de clasificación se envían periódicamente.
+
+## CARRERAS DE VEHÍCULOS
+
+Los cruces de checkpoints son verificados por el servidor.
+
+---
+
+5. SALIDA DEL MODO
+
+---
+
+Cuando el jugador sale:
+
+* Regresa al lobby.
+* El servidor libera el espacio de la sesión.
+* El cliente descarga o libera la escena:
+
+  ```
+  level41
+  ```
+
+=====================================================================
+PUNTO CLAVE
+===========
+
+El archivo de escena:
+
+```
+level41
+```
+
+SOLO contiene principalmente:
+
+* Geometría estática.
+* Colisionadores.
+* Puntos de aparición.
+* Referencias de efectos visuales.
+* Estructuras del mapa.
+
+Las reglas reales del juego, como:
+
+* Tiempo de reaparición.
+* Límites de asesinatos.
+* Disponibilidad de armas.
+* Tablas de botín.
+* Configuración de minijuegos.
+* Sonidos.
+* Eventos.
+
+Provienen de configuraciones remotas del servidor/CDN.
+
+Esto permite que los desarrolladores modifiquen las reglas del
+Campo de Entrenamiento sin necesidad de actualizar la aplicación.
+
+La teletransportación entre:
+
+Interior:
+
+```
+y = -180
+```
+
+y la superficie:
+
+```
+y ≈ 8-14
+```
+
+probablemente está implementada mediante código compilado en:
+
+```
+libil2cpp.so
+```
+
+y es activada mediante comandos o eventos enviados por el servidor
+a través de RUDP.
+
+=====================================================================
+FIN DEL ARCHIVO
+===============

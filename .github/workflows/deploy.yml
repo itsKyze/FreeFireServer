@@ -3,7 +3,7 @@ name: build-deploy
 # Build a per-module image, push to GHCR, then have the VPS pull + restart.
 # Secrets required (repo settings → Secrets and variables → Actions):
 #   VPS_HOST, VPS_USER, VPS_SSH_KEY   — SSH into the OCI VPS
-# GITHUB_TOKEN (auto) pushes to ghcr.io/euxiss/*.
+# GITHUB_TOKEN (auto) pushes to ghcr.io/itsKyze/*.
 on:
   push:
     branches: [main, feat/infra-migration]
@@ -11,7 +11,7 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  OWNER: euxiss
+  OWNER: itsKyze
 
 jobs:
   build:

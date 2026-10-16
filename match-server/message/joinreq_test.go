@@ -84,13 +84,13 @@ func TestParseJoinMatchReqBogusLen(t *testing.T) {
 	}
 }
 
-// euxiss440Hex is a real cmd 440 (JOIN_MATCH_POST) payload captured when "euxiss" joined
+// itsKyze440Hex is a real cmd 440 (JOIN_MATCH_POST) payload captured when "itsKyze" joined
 // with a large prepare_token split across cmd 439/440. The token's tail — the remaining
 // 17 signature chars — is the trailing length-prefixed field ("-TTIfydNeKqkyRKlA").
-const euxiss440Hex = "81969800000000000700000000000000010f07000000000000000100000000000000000101020300072200000068747470733a2f2f62726e6574776f726b2e6767626c7565736861726b2e636f6d2f6400000001000000000406000000312e37302e310a0000003230313931313439373100000000819698000000000006000000666f696365730000000000000000000000000000110000002d5454496679644e654b716b79524b6c41"
+const itsKyze440Hex = "81969800000000000700000000000000010f07000000000000000100000000000000000101020300072200000068747470733a2f2f62726e6574776f726b2e6767626c7565736861726b2e636f6d2f6400000001000000000406000000312e37302e310a0000003230313931313439373100000000819698000000000006000000666f696365730000000000000000000000000000110000002d5454496679644e654b716b79524b6c41"
 
 func TestLastJWTFieldSplitTail(t *testing.T) {
-	b, err := hex.DecodeString(euxiss440Hex)
+	b, err := hex.DecodeString(itsKyze440Hex)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func TestIsCompleteJWT(t *testing.T) {
 // TestReassembleSplitToken mirrors handleJoinMatchPost's reassembly: the 439 chunk
 // (missing its signature tail) plus the 440 tail must form a complete JWT.
 func TestReassembleSplitToken(t *testing.T) {
-	b, _ := hex.DecodeString(euxiss440Hex)
+	b, _ := hex.DecodeString(itsKyze440Hex)
 	chunk439 := jwtHeaderMarker + ".eyJhaWQiOjF9.qBHR-qMQPB_puvHlSxfE2Ivtnw" // 26-char partial sig
 	tok := ExtractJWT([]byte(chunk439))
 	if !IsCompleteJWT(tok) {

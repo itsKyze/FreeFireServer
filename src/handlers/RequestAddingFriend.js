@@ -18,9 +18,11 @@ const { EProtocol, EFriend } = require('../tcp/protocol');
 async function handleRequestAddingFriend(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
-  const adder = reqObj.adder || account.uid;
-  const addee = reqObj.addee;
-  if (!adder || !addee) return {};
+  const adder = Number(reqObj.adder || account.uid);
+  const addee = Number(reqObj.addee || 0);
+  // Self-friend requests are invalid and were the source of stale self entries
+  // in older state blobs. Do not create or push them.
+  if (!adder || !addee || adder === addee || adder !== Number(account.uid)) return {};
 
   await getRepo().addRequest(addee, adder);
   ctx.logger.info(`[ported_2] RequestAddingFriend ${adder} -> ${addee}`);
@@ -33,7 +35,7 @@ async function handleRequestAddingFriend(reqObj, ctx) {
   // so this is purely a latency win. Best-effort — never affects the response.
   try {
     const bus = getBus();
-    if (bus && (await bus.getNode(Number(addee)))) {
+    if (bus) {
       const adderAcc = Number(adder) === Number(account.uid) ? account : await getRepo().getById(adder);
       const T = lookup('AccountInfoBasic');
       if (adderAcc && T) {
@@ -44,17 +46,11 @@ async function handleRequestAddingFriend(reqObj, ctx) {
           cmd: EFriend.REQUEST_NTF,
           content
         });
-        ctx.logger.info(`[friend] pushed REQUEST_NTF -> uid=${addee} (adder=${adder})`);
-
-        // If the requesting player has active anti-addiction or restriction info, notify recipient
-        if (adderAcc.ban_mode || adderAcc.anti_addiction) {
-          const { sendPlayerAntiAddictionNtf } = require('../tcp/antiaddiction');
-          await sendPlayerAntiAddictionNtf(Number(addee), adderAcc.nickname || '', adderAcc.ban_mode || 0);
-        }
+        ctx.logger.info(`[ported_2] pushed REQUEST_NTF -> uid=${addee} (adder=${adder})`);
       }
     }
   } catch (err) {
-    ctx.logger.warn(`[friend] friend-request push failed: ${err.message}`);
+    ctx.logger.warn(`[ported_2] friend-request push failed: ${err.message}`);
   }
   return {};
 }

@@ -19,6 +19,10 @@ module.exports = {
   async getByIds(ids) {
     return (ids || []).map((id) => player.getById(id)).filter(Boolean);
   },
+  async listAccounts(limit = 500) {
+    const rows = accounts.db.prepare('SELECT account_id FROM accounts ORDER BY account_id LIMIT ?').all(Math.max(1, Math.min(1000, Number(limit) || 500)));
+    return rows.map((r) => player.getById(r.account_id)).filter(Boolean);
+  },
   async searchByNickname(pattern) {
     return accounts.db
       .prepare('SELECT account_id FROM accounts WHERE nickname LIKE ? COLLATE NOCASE LIMIT 20')
@@ -31,13 +35,6 @@ module.exports = {
   async save(account) {
     return player.save(account);
   },
-  async getLeaderboard(region = player.DEFAULT_REGION, limit = 50, offset = 0) {
-    const reg = region || player.DEFAULT_REGION;
-    const rows = accounts.db
-      .prepare(`SELECT * FROM accounts WHERE region = ? OR ? = '' ORDER BY level DESC, account_id ASC LIMIT ? OFFSET ?`)
-      .all(reg, reg, limit, offset);
-    return rows.map((r) => player.getById(r.account_id)).filter(Boolean);
-  },
   // Settlement writes the Postgres match_results ledger; the SQLite accounts store has
   // no such table. The settlement worker refuses to start without DATABASE_URL, so this
   // only trips if something misroutes to the SQLite backend.
@@ -45,10 +42,21 @@ module.exports = {
     throw new Error('settleMatchResult requires the Postgres backend (set DATABASE_URL)');
   },
 
+  async getMatchStatsHistory(accountId, limit = 20) {
+    const account = player.getById(Number(accountId || 0));
+    if (!account) return [];
+    const list = Array.isArray(account.match_history)
+      ? account.match_history
+      : Array.isArray(account.match_stats_history) ? account.match_stats_history : [];
+    return list.slice(0, Math.max(1, Math.min(50, Number(limit) || 20)));
+  },
+
   // --- friends / friend-requests (blob-backed; mirrors the pre-relational behaviour) --
   async getFriendIds(uid) {
     const a = player.getById(uid);
-    return a && Array.isArray(a.friends) ? a.friends.map(Number) : [];
+    return a && Array.isArray(a.friends)
+      ? a.friends.map(Number).filter((id) => Number.isSafeInteger(id) && id > 0 && id !== Number(uid))
+      : [];
   },
   async getRequestIds(uid) {
     const a = player.getById(uid);
@@ -87,6 +95,15 @@ module.exports = {
       acc.friends = acc.friends.filter((f) => Number(f) !== Number(other));
       player.save(acc);
     }
+  },
+
+  async searchClansByName(name, limit = 20) { return []; },
+
+  // Legacy profile handlers call this hook before building clan data. SQLite has
+  // no relational clans table in this deployment, so there is nothing to repair;
+  // returning the account makes the hook safe on both backends.
+  async repairLegacyClan(account) {
+    return account || null;
   },
 
   async close() {}

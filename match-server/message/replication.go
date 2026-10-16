@@ -285,6 +285,7 @@ type PRIState struct {
 	SpeedScale         uint16 // GAMEMODE_SPEEDSCALE (field 50), percent (mul*100); 0 = omit (default 1.0x)
 	JumpScale          uint16 // GAMEMODE_JUMPHEIGHTSCALE (field 52), percent (mul*100); 0 = omit
 	ObCount            byte   // OB_COUNT (field 14) — spectators watching this player (the "N watching" badge)
+	TrainingZone       byte   // TRAINING_ZONE_TYPE (field 37) — current Training area
 }
 
 func PRIHPBlock(st PRIState) []byte {
@@ -318,15 +319,15 @@ func PRIHPBlock(st PRIState) []byte {
 		{RepU16, 22, 0},                // MAX_HYPE
 		{RepU32, 26, 0},
 		{RepU64, 27, 0},
-		{RepU16, 28, uint64(st.Score)},      // SCORE (CS round wins, packed own|oppo<<8)
-		{RepU8, 29, uint64(st.Deaths)},      // DEAD_COUNT
-		{RepU8, 30, uint64(st.Kills)},       // ASSIST_COUNT
-		{RepU32, 31, uint64(st.Damage)},     // TOTAL_DAMAGE
-		{RepU16, 32, uint64(st.Coins)},      // CUR_COIN (buy-phase money shown in the shop)
-		{RepU16, 33, uint64(st.EarnedCoin)}, // EARNED_COIN
-		{RepU8, 34, uint64(st.Faction)},     // FACTION_ID (0/1 = which gate team)
-		{RepU32, 36, 0},                     // THROW_KNIFE_PHASE
-		{RepU8, 37, 0},                      // TRAINING_ZONE_TYPE
+		{RepU16, 28, uint64(st.Score)},       // SCORE (CS round wins, packed own|oppo<<8)
+		{RepU8, 29, uint64(st.Deaths)},       // DEAD_COUNT
+		{RepU8, 30, uint64(st.Kills)},        // ASSIST_COUNT
+		{RepU32, 31, uint64(st.Damage)},      // TOTAL_DAMAGE
+		{RepU16, 32, uint64(st.Coins)},       // CUR_COIN (buy-phase money shown in the shop)
+		{RepU16, 33, uint64(st.EarnedCoin)},  // EARNED_COIN
+		{RepU8, 34, uint64(st.Faction)},      // FACTION_ID (0/1 = which gate team)
+		{RepU32, 36, 0},                      // THROW_KNIFE_PHASE
+		{RepU8, 37, uint64(st.TrainingZone)}, // TRAINING_ZONE_TYPE
 		{RepU8, 38, 0},
 	}
 	// Custom-room move-speed / jump-height multipliers (percent). Emitted ONLY when set — the client

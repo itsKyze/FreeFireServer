@@ -119,6 +119,8 @@ const (
 	CmdTrainingReqAddInventory = 326 // client -> server: RUDP_TRAINING_REQUESTADDINVENTORY — player walked up to a weapon rack and asks for the item to be added DIRECTLY to inventory. The real "grant" path (no menu). Payload observed [u32 entity][u32 rackID][u8 action].
 	CmdTrainingIntoPortal      = 330 // client -> server: RUDP_TRAINING_INTOPROTAl — player stepped INTO A PORTAL (not a weapon rack; the old "RACK_SELECT" label was wrong). Telemetry; client drives its own portal teleport.
 	CmdTrainingEnterInvShop    = 334 // client -> server: RUDP_TRAINING_ENTERINVERTORYSHOP — player OPENED THE INVENTORY-SHOP MENU (the old "USE_RACK pickup" label was wrong). Menu-open telemetry, NOT an item pickup.
+	CmdTrainingExchangeShop    = 322 // server -> client: Training shop catalogue payload.
+	CmdTrainingShowShop        = 323 // server -> client: Training shop open/selection payload.
 
 	// Battle Royale specific commands (S→C)
 	CmdAirDrop = 175 // server -> client: RUDP_AIR_DROP — announces an AirDrop landing ([i32 X mm][i32 Y mm][i32 Z mm][u32 dropID])

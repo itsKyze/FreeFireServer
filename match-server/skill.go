@@ -102,67 +102,67 @@ var skillDB = map[uint32]skillDef{
 	// ── ACTIVE SKILLS ───────────────────────────────────────────────────────────
 
 	// Alok — Drop the Beat (heals 5 HP/s for 5 s, 15 s CD, 15% speed boost)
-	2006: {name: "Alok (Drop the Beat)", active: true, durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
-	4706: {name: "Alok Awakened", active: true, durationMs: 5000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
+	2006: {name: "Alok (Drop the Beat)", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
+	4706: {name: "Alok Awakened", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 5, speedBoost: true},
 
 	// Chrono — Time Turner (force field barrier, 8 s duration, 40 s CD)
-	3006: {name: "Chrono (Time Turner)", active: true, durationMs: 8000, cooldownMs: 40000},
-	3406: {name: "Chrono Variant", active: true, durationMs: 8000, cooldownMs: 40000},
-	3456: {name: "Chrono Max", active: true, durationMs: 8000, cooldownMs: 40000},
+	3006: {name: "Chrono (Time Turner)", active: true, durationMs: 10000, cooldownMs: 15000},
+	3406: {name: "Chrono Variant", active: true, durationMs: 10000, cooldownMs: 15000},
+	3456: {name: "Chrono Max", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// Skyler — Riptide Rhythm (sonic wave, heals 25 HP, 40 s CD)
-	3206: {name: "Skyler (Riptide Rhythm)", active: true, durationMs: 2000, cooldownMs: 40000, healFlat: 25},
-	2206: {name: "Skyler Variant", active: true, durationMs: 2000, cooldownMs: 40000, healFlat: 25},
+	3206: {name: "Skyler (Riptide Rhythm)", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 25},
+	2206: {name: "Skyler Variant", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 25},
 
 	// Steffie — Painted Refuge (graffiti area, 5 s, 30 s CD, heals 15 HP)
-	2306: {name: "Steffie (Painted Refuge)", active: true, durationMs: 5000, cooldownMs: 30000, healFlat: 15},
-	8006: {name: "Steffie Variant", active: true, durationMs: 5000, cooldownMs: 30000, healFlat: 15},
+	2306: {name: "Steffie (Painted Refuge)", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 15},
+	8006: {name: "Steffie Variant", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 15},
 
 	// Xayne — Xtreme Encounter (instant burst 80 HP, 60 s CD)
-	3306:  {name: "Xayne (Xtreme Encounter)", active: true, durationMs: 5000, cooldownMs: 60000, healFlat: 80},
-	12006: {name: "Xayne Variant", active: true, durationMs: 5000, cooldownMs: 60000, healFlat: 80},
+	3306:  {name: "Xayne (Xtreme Encounter)", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 80},
+	12006: {name: "Xayne Variant", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 80},
 
 	// Dimitri — Healing Heartbeat (heals 3 HP/s for 6 s, 60 s CD)
-	3606:  {name: "Dimitri (Healing Heartbeat)", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
-	13006: {name: "Dimitri Variant", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 3},
+	3606:  {name: "Dimitri (Healing Heartbeat)", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 3},
+	13006: {name: "Dimitri Variant", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 3},
 
 	// Kenta — Swordsman's Wrath (frontal barrier shield, 4 s, 45 s CD)
-	4106:  {name: "Kenta (Swordsman's Wrath)", active: true, durationMs: 4000, cooldownMs: 45000},
-	15006: {name: "Kenta Variant", active: true, durationMs: 4000, cooldownMs: 45000},
+	4106:  {name: "Kenta (Swordsman's Wrath)", active: true, durationMs: 10000, cooldownMs: 15000},
+	15006: {name: "Kenta Variant", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// Tatsuya — Rebel Rush (rapid sprint dash, 1 s, 15 s CD)
-	4306:  {name: "Tatsuya (Rebel Rush)", active: true, durationMs: 1000, cooldownMs: 15000, speedBoost: true},
-	18006: {name: "Tatsuya Variant", active: true, durationMs: 1000, cooldownMs: 15000, speedBoost: true},
+	4306:  {name: "Tatsuya (Rebel Rush)", active: true, durationMs: 10000, cooldownMs: 15000, speedBoost: true},
+	18006: {name: "Tatsuya Variant", active: true, durationMs: 10000, cooldownMs: 15000, speedBoost: true},
 
 	// Santino — Shape Splitter (spawn mannequin, 8 s, 60 s CD)
-	4506:  {name: "Santino (Shape Splitter)", active: true, durationMs: 8000, cooldownMs: 60000},
-	19006: {name: "Santino Variant", active: true, durationMs: 8000, cooldownMs: 60000},
+	4506:  {name: "Santino (Shape Splitter)", active: true, durationMs: 10000, cooldownMs: 15000},
+	19006: {name: "Santino Variant", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// Orion — Crimson Crush (crimson shield, 3 s, 15 s CD, 10 HP/s)
-	4606:  {name: "Orion (Crimson Crush)", active: true, durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
-	21006: {name: "Orion Variant Legacy", active: true, durationMs: 3000, cooldownMs: 15000, healPerSec: 10},
+	4606:  {name: "Orion (Crimson Crush)", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 10},
+	21006: {name: "Orion Variant Legacy", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 10},
 
 	// Iris — Wall Brawl (track and penetrate gloo walls, 10 s, 45 s CD)
-	4806:  {name: "Iris (Wall Brawl)", active: true, durationMs: 10000, cooldownMs: 45000},
-	17006: {name: "Iris Variant", active: true, durationMs: 10000, cooldownMs: 45000},
+	4806:  {name: "Iris (Wall Brawl)", active: true, durationMs: 10000, cooldownMs: 15000},
+	17006: {name: "Iris Variant", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// A124 — Thrill of Battle (instant EP→HP conversion ~50 HP, 10 s CD)
-	1906: {name: "A124 (Thrill of Battle)", active: true, durationMs: 0, cooldownMs: 10000, healFlat: 50},
-	1406: {name: "A124 Variant", active: true, durationMs: 0, cooldownMs: 10000, healFlat: 50},
+	1906: {name: "A124 (Thrill of Battle)", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 50},
+	1406: {name: "A124 Variant", active: true, durationMs: 10000, cooldownMs: 15000, healFlat: 50},
 
 	// Wukong — Camouflage (bush disguise, 15 s, 120 s CD)
-	606: {name: "Wukong (Camouflage)", active: true, durationMs: 15000, cooldownMs: 120000},
+	606: {name: "Wukong (Camouflage)", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// K (Captain Booyah) — Master of All (heals 4 HP/s for 6 s, 60 s CD)
-	3706:  {name: "K (Captain Booyah)", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
-	14006: {name: "K Variant", active: true, durationMs: 6000, cooldownMs: 60000, healPerSec: 4},
+	3706:  {name: "K (Captain Booyah)", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 4},
+	14006: {name: "K Variant", active: true, durationMs: 10000, cooldownMs: 15000, healPerSec: 4},
 
 	// Clu — Tracing Steps (reveals non-prone enemies, 5 s, 50 s CD)
-	2706: {name: "Clu (Tracing Steps)", active: true, durationMs: 5000, cooldownMs: 50000},
-	9006: {name: "Clu Variant", active: true, durationMs: 5000, cooldownMs: 50000},
+	2706: {name: "Clu (Tracing Steps)", active: true, durationMs: 10000, cooldownMs: 15000},
+	9006: {name: "Clu Variant", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// Ignis — Flame Mirage (screen fire wall, 8 s, 60 s CD)
-	5006: {name: "Ignis (Flame Mirage)", active: true, durationMs: 8000, cooldownMs: 60000},
+	5006: {name: "Ignis (Flame Mirage)", active: true, durationMs: 10000, cooldownMs: 15000},
 
 	// ── PASSIVE SKILLS (active = false) ─────────────────────────────────────────
 

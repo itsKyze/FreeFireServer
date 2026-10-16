@@ -51,5 +51,5 @@ func SyncRegionActivities(activities []string, styleA, styleB, styleC string, po
 // map's jump pads / invisible boxes appear. (If a map ever needs live region events, populate the
 // activity list instead.)
 func SyncRegionActivitiesDefault() []byte {
-	return SyncRegionActivities([]string{"DEFAULT"}, "https://cdn.11-eleven.xyz/assets/branding/banner-main.png", "", "", RegionActivityPool{})
+	return SyncRegionActivities([]string{"DEFAULT"}, "https://cdn.zyron.site/assets/branding/banner-main.png", "", "", RegionActivityPool{})
 }

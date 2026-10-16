@@ -1,42 +1,45 @@
 /**
+ * [1.94.1] GetPlayerRankingInfo (CSPlayerRankingInfoReq -> CSPlayerRankingInfoRes) 0x82
  * GetPlayerRankingInfo  (CSPlayerRankingInfoReq -> CSPlayerRankingInfoRes)
  *
  * Ported from ported_1.js (handleGetPlayerRankingInfo).
  * reference: @4250 / build_player_ranking_info_protobuf @4196.
  */
 
-"use strict";
+'use strict';
 
-const { requireAccount } = require("./_shared");
+const { requireAccount } = require('./_shared');
 
 function handleGetPlayerRankingInfo(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
   const rank = account.rank || 1;
   const points = account.ranking_points || 0;
-  ctx.logger.info(
-    `[ported_1] GetPlayerRankingInfo uid=${account.uid} rank=${rank} points=${points}`,
-  );
+  ctx.logger.info(`[ported_1] GetPlayerRankingInfo uid=${account.uid} rank=${rank} points=${points}`);
   return {
     account_id: account.uid,
-    season_id: 24,
+    season_id: 1,
     rank,
     max_rank: rank,
     ranking_points: points,
     show_rank: true,
-    match_token_num: account.match_token_num || 100,
+    match_token_num: account.match_token_num || 0,
     ranking_bot_points: 0,
-    peak_rank_pos: account.peak_rank_pos || 1,
+    peak_rank_pos: 0,
+    // 1.94.1 additions (CSPlayerRankingInfoRes 11-13)
+    reset_reward: false,
+    season_reset_rank: 0,
+    games_played: 0
     // NOTE: last_season_info intentionally OMITTED. Advertising a prior season
-    // makes the 1.70 client pop the "past season ranking" dialog,
+    // (season 6 here) makes the 1.70 client pop the "past season ranking" dialog,
     // whose tier/particle animation then spawns particles unbounded and crashes
     // the game. Fresh accounts have no completed prior season, so we report none.
   };
 }
 
 module.exports = {
-  endpoint: "GetPlayerRankingInfo",
-  reqType: "CSPlayerRankingInfoReq",
-  resType: "CSPlayerRankingInfoRes",
-  handler: handleGetPlayerRankingInfo,
+  endpoint: 'GetPlayerRankingInfo',
+  reqType: 'CSPlayerRankingInfoReq',
+  resType: 'CSPlayerRankingInfoRes',
+  handler: handleGetPlayerRankingInfo
 };

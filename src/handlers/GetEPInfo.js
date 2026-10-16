@@ -1,71 +1,125 @@
 'use strict';
 
-/**
- * GetEPInfo  (Empty -> CSGetEPInfoRes)
- *
- * EP44 = Badge #4 in the badge album.
- * Shows one Elite Pass only — Elite Pass Plus is disabled.
- */
-
 const { requireAccount } = require('./_shared');
+const { EP_EVENT_ID, EP_MISSIONS, ensureState } = require('../ep/missions');
+const { CURRENT_BADGE_ID, ensureCurrentBadge } = require('../ep/badges');
+
+const STATUS = Object.freeze({ ONGOING: 0, REACHED: 1, CLAIMED: 2 });
+
+function uint(v, fallback = 0) {
+  const n = Number(v);
+  return Number.isSafeInteger(n) && n >= 0 ? n : fallback;
+}
+
+function challengeState(account) {
+  return ensureState(account);
+}
+
+function makeChallenge(state, mission, now) {
+  const raw = state[mission.id] || {};
+  const current = Math.min(mission.target, uint(raw.current, 0));
+  const status = raw.status === STATUS.CLAIMED
+    ? STATUS.CLAIMED
+    : current >= mission.target ? STATUS.REACHED : STATUS.ONGOING;
+
+  return {
+    challenge_id: mission.id,
+    status,
+    update_time: uint(raw.update_time, now),
+    role_condition: [],
+    count_type: mission.condition,
+    player_count: 0,
+    conditions: [{
+      condition_type: mission.condition,
+      current_value: current,
+      target_value: mission.target,
+      sub_condition: []
+    }],
+    match_mode: 0,
+    date: 0,
+    challenge_type: 0,
+    special_challenge: 0,
+    daily_count: current,
+    is_daily_quest: !!mission.daily,
+    is_unfinished_daily_quest: status !== STATUS.CLAIMED && status !== STATUS.REACHED,
+    max_daily_count: mission.target,
+    week_id: 1,
+    game_modes: [15]
+  };
+}
 
 function handleGetEPInfo(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
 
   const now = Math.floor(Date.now() / 1000);
+  const { currentCount: count, changed: badgeChanged } = ensureCurrentBadge(account);
+  const epEventId = EP_EVENT_ID;
+  account.ep_event_id = EP_EVENT_ID;
+  const state = challengeState(account);
 
-  // EP season 44. Override via EP_EVENT_ID env var or per-account field.
-  const epEventId = account.ep_event_id
-    || Number(process.env.EP_EVENT_ID)
-    || 44;
-
-  const count = account.ep_badge_count || 999;
-
-  // Reward track:
-  //   is_ep: 0 = Free Pass tier  (visible to everyone)
-  //   is_ep: 1 = Elite Pass tier (requires owned_pass = true)
-  // NOTE: is_ep:2 (Elite Pass Plus) is intentionally omitted
-  //       to prevent the client from rendering a second pass tab.
+  const claimedRewards = account.ep_claimed_rewards && typeof account.ep_claimed_rewards === 'object'
+    ? account.ep_claimed_rewards
+    : {};
   const rewards = [];
-  for (let level = 1; level <= 50; level++) {
-    rewards.push({ unlock_id: level,       is_ep: 0 }); // Free tier
-    rewards.push({ unlock_id: level + 100, is_ep: 1 }); // Elite Pass tier
+  // 1.69.1 reward IDs are configuration IDs, not the medal count shown in the UI:
+  //   free track: 1..50   -> 5..250 medals
+  //   elite track: 101..150 -> 5..250 medals
+  // Sending 195/200/... as unlock_id makes the client see unknown reward IDs,
+  // which is why the cards stay locked even when the medal counter is high.
+  for (let tier = 1; tier <= 50; tier += 1) {
+    const threshold = tier * 5;
+    const freeId = tier;
+    const eliteId = tier + 100;
+    rewards.push({
+      unlock_id: freeId,
+      status: claimedRewards[`${freeId}:0`] ? STATUS.CLAIMED : (count >= threshold ? STATUS.REACHED : STATUS.ONGOING),
+      is_ep: 0
+    });
+    rewards.push({
+      unlock_id: eliteId,
+      status: claimedRewards[`${eliteId}:1`] ? STATUS.CLAIMED : (account.elite_pass && count >= threshold ? STATUS.REACHED : STATUS.ONGOING),
+      is_ep: 1
+    });
   }
 
-  const challenges = [
-    { challenge_id: 1, update_time: now, count_type: 3,  is_daily_quest: true, max_daily_count: 1, daily_count: 0, status: 2 },
-    { challenge_id: 2, update_time: now, count_type: 16, is_daily_quest: true, max_daily_count: 1, daily_count: 0, status: 2 },
-    { challenge_id: 3, update_time: now, count_type: 14, week_id: 1, status: 2 },
-    { challenge_id: 4, update_time: now, count_type: 24, week_id: 1, status: 2 },
-    { challenge_id: 5, update_time: now, count_type: 70, status: 2 },
-    { challenge_id: 6, update_time: now, count_type: 20, status: 2 }
-  ];
+  // Mission progress is persistent in account state and is updated by match settlement.
+  // Training and Battle Royale never increment these missions.
+  const challenges = EP_MISSIONS.map((mission) => makeChallenge(state, mission, now));
+
+  const reached = challenges.filter((x) => x.status === STATUS.REACHED || x.status === STATUS.CLAIMED).length;
+  if ((badgeChanged || account.ep_event_id !== EP_EVENT_ID) && ctx && typeof ctx.savePlayer === 'function') ctx.savePlayer();
+  const startTime = uint(account.ep_start_time, 0) || now;
+  const endTime = uint(account.ep_end_time, 0) || (now + 30 * 86400);
+  const dailyReset = Math.floor((now + 86400) / 86400) * 86400;
+  const week = uint(account.ep_week, 1);
 
   return {
-    owned_pass:         true,   // Elite Pass enabled (single pass)
-    owned_fp_challenge: false,  // Elite Pass Plus disabled (hide second pass tab)
-
-    ep_event_id: epEventId,     // 44
-
-    start_time: account.ep_start_time || (now - 30 * 86400),
-    end_time:   account.ep_end_time   || (now + 365 * 86400),
-
-    ep_badge: 1001000000 + epEventId, // 1001000044
-
-    gold_limit_improved:        count,
-    fp_challenge_item:          0,    // 0 = no Plus challenge items
-    purchase_badge_count_today: count,
-    week:                       count,
-
-    daily_reset_time: Math.floor((now + 86400) / 86400) * 86400,
-
-    epid_preorder:          account.epid_preorder          || 0,
-    ep_preorder_start_time: account.ep_preorder_start_time || 0,
-    ep_preorder_end_time:   account.ep_preorder_end_time   || 0,
-
+    owned_pass: !!account.elite_pass,
     rewards,
-    challenges
+    challenges,
+    ep_event_id: epEventId,
+    start_time: startTime,
+    end_time: endTime,
+    ep_badge: CURRENT_BADGE_ID,
+    gold_limit_improved: count,
+    fp_challenge_item: count,
+    owned_fp_challenge: account.owned_fp_challenge != null ? !!account.owned_fp_challenge : true,
+    purchase_badge_count_today: uint(account.purchase_badge_count_today, 0),
+    week,
+    daily_reset_time: dailyReset,
+    epid_preorder: uint(account.epid_preorder, 0),
+    ep_preorder_start_time: uint(account.ep_preorder_start_time, 0),
+    ep_preorder_end_time: uint(account.ep_preorder_end_time, 0),
+    daily_challenge_completed_cnt: reached,
+    elite_challenge_completed_cnt: reached,
+    veteran_challenge_completed_cnt: reached,
+    subscription_start_time: uint(account.subscription_start_time, 0),
+    subscription_end_time: uint(account.subscription_end_time, 0),
+    purchase_ep_count: uint(account.purchase_ep_count, 0),
+    ep_max_reward_claimed_badge: uint(account.ep_max_reward_claimed_badge, 0),
+    daily_rewards_status: Array.isArray(account.daily_rewards_status) ? account.daily_rewards_status : [],
+    weekly_process: Array.isArray(account.weekly_process) ? account.weekly_process : []
   };
 }
 

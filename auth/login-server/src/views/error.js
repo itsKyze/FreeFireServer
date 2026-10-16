@@ -3,7 +3,7 @@
 const { escapeHtml } = require("./_util");
 
 /**
- * Error Page View - EUXISS Style
+ * Error Page View - KYZE Style
  */
 module.exports = function renderErrorPage({ title, message }) {
   const safeTitle = escapeHtml(title || "Authentication Error");
@@ -16,7 +16,7 @@ module.exports = function renderErrorPage({ title, message }) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>PROJECT EUXISS — ${safeTitle}</title>
+  <title>PROJECT KYZE — ${safeTitle}</title>
 
   <link rel="icon" type="image/png" href="/assets/branding/logo.png">
   <link rel="apple-touch-icon" href="/assets/branding/logo.png">
@@ -26,8 +26,8 @@ module.exports = function renderErrorPage({ title, message }) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
-  <!-- EUXISS Master Stylesheet -->
-  <link rel="stylesheet" href="/static/euxiss-ui.css">
+  <!-- KYZE Master Stylesheet -->
+  <link rel="stylesheet" href="/static/kyze-ui.css">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }

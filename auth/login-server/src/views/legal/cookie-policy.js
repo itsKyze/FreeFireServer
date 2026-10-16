@@ -97,7 +97,7 @@ function renderCookiePolicy() {
           </thead>
           <tbody>
             <tr>
-              <td><code>euxiss_session</code> / <code>token</code></td>
+              <td><code>kyze_session</code> / <code>token</code></td>
               <td>HTTP Cookie / LocalStorage</td>
               <td>FreeFireServer (First-party)</td>
               <td>Stores encrypted JWT token to keep player authenticated across dashboards.</td>
@@ -302,7 +302,7 @@ function renderCookiePolicy() {
     activePage: 'cookies',
     title: 'Cookie Policy',
     subtitle: 'Learn how FreeFireServer uses necessary cookies and local storage to secure player sessions and preserve interface preferences.',
-    pageDescription: 'Cookie Policy for FreeFireServer (PROJECT EUXISS) outlining essential cookies, local storage keys, durations, and preference controls.',
+    pageDescription: 'Cookie Policy for FreeFireServer (PROJECT KYZE) outlining essential cookies, local storage keys, durations, and preference controls.',
     readingTime: '5 min read',
     toc,
     contentHtml,

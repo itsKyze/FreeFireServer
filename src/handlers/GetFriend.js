@@ -20,7 +20,12 @@ async function handler(reqObj, ctx) {
   if (!account) return {};
   const now = Math.floor(Date.now() / 1000);
 
-  const ids = await getRepo().getFriendIds(account.uid);
+  // Never expose the owner account as a friend, even if an old/corrupt
+  // friendship row contains (uid, uid). This keeps the client list clean
+  // without changing legitimate two-way friendships.
+  const ids = (await getRepo().getFriendIds(account.uid))
+    .map(Number)
+    .filter((id) => Number.isSafeInteger(id) && id > 0 && id !== Number(account.uid));
   const accts = await getRepo().getByIds(ids);
 
   // Cross-layer presence: the TCP gateway (a DIFFERENT process) writes presence:<uid>

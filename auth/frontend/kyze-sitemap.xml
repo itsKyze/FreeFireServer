@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <!-- Home / Portal -->
+  <url>
+    <loc>https://kyze.zyron.site/</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://kyze.zyron.site/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kyze.zyron.site/"/>
+    <image:image>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-main.png</image:loc>
+      <image:title>KYZE Free Fire — Official Free Fire Private Server</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-secondary.png</image:loc>
+      <image:title>KYZE SERVER — Secondary Banner</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://cdn.zyron.site/assets/branding/kyze_baner2.png</image:loc>
+      <image:title>KYZE SERVER — Promo Banner</image:title>
+    </image:image>
+  </url>
+
+  <!-- Access Keys -->
+  <url>
+    <loc>https://kyze.zyron.site/keys</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Sign In -->
+  <url>
+    <loc>https://kyze.zyron.site/login</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Register -->
+  <url>
+    <loc>https://kyze.zyron.site/register</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Download Client -->
+  <url>
+    <loc>https://kyze.zyron.site/download</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://cdn.zyron.site/assets/branding/banner-main.png</image:loc>
+      <image:title>Download KYZE Free Fire Client APK / XAPK</image:title>
+    </image:image>
+  </url>
+
+</urlset>

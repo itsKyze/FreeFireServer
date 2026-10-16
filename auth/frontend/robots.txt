@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
-Allow: /euxiss
+Allow: /kyze
 Allow: /download
 Allow: /keys
 Allow: /login
@@ -9,6 +9,6 @@ Allow: /dash
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://euxiss.11-eleven.xyz/sitemap.xml
-Sitemap: https://auth.11-eleven.xyz/sitemap.xml
-Sitemap: https://download.11-eleven.xyz/sitemap.xml
+Sitemap: https://kyze.zyron.site/sitemap.xml
+Sitemap: https://auth.zyron.site/sitemap.xml
+Sitemap: https://download.zyron.site/sitemap.xml

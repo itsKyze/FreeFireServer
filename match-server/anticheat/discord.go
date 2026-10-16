@@ -146,7 +146,7 @@ func (dr *DiscordReporter) SendDetectionAlert(ev *Evidence, action ActionType) {
 		Color:       color,
 		Fields:      fields,
 		Footer: &discordFooter{
-			Text: "PROJECT EUXISS • Dedicated Server Anti-Cheat Engine",
+			Text: "PROJECT KYZE • Dedicated Server Anti-Cheat Engine",
 		},
 		Timestamp: ev.Timestamp.Format(time.RFC3339),
 	}

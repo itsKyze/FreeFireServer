@@ -5,6 +5,7 @@
 // and other cross-layer features degrade to no-ops while everything else keeps
 // working. Callers must treat the result as best-effort (null-check + catch).
 const config = require('../../config/default');
+const { Bus } = require('./index');
 const logger = require('../logger');
 
 let created = false;
@@ -16,10 +17,6 @@ function getBus() {
   const url = config.redis && config.redis.url;
   if (!url) return (bus = null);
   try {
-    // Lazy-load ./index (pulls in ioredis) so smoke scripts can patch getBus
-    // before any real Redis connection — host-only `node scripts/*-smoke.js`
-    // runs without npm install when REDIS_URL is unset.
-    const { Bus } = require('./index');
     bus = new Bus({ url, source: process.env.BUS_SOURCE || config.nodeId || 'node', node: config.nodeId });
     logger.info('[bus] shared instance connected');
   } catch (err) {

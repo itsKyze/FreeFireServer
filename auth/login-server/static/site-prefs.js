@@ -73,7 +73,7 @@
     // The consent cookie is scoped to the root domain (see getRootDomain), so it
     // is shared across every subdomain — whereas localStorage/sessionStorage are
     // per-origin and diverge between subdomains. Read the shared cookie FIRST so a
-    // choice made on one subdomain (e.g. "Reject All" on euxiss.*) is honoured on
+    // choice made on one subdomain (e.g. "Reject All" on kyze.*) is honoured on
     // the others (download.*), and self-heal any stale per-origin copy left behind.
     try {
       var cookieVal = getCookie(key);

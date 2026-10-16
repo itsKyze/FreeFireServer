@@ -1,25 +1,18 @@
-/**
- * GetVeteranRewardList  ((empty) -> CSGetVeteranRewardListRes)  [resolved]
- *
- * This endpoint is the client-side trigger for the yellow V badge in the
- * profile/lobby UI. Returns is_veteran=true only when the authenticated
- * account has role=2 (veteran), so the badge correctly reflects the DB state.
- */
-
 'use strict';
-
-const { requireAccount } = require('./_shared');
-
-function handleGetVeteranRewardList(reqObj, ctx) {
-  const account = requireAccount(ctx);
-  const isVeteran = !!(account && (account.role >= 2 || account.veteran === true || (Number(account.role) & 6) !== 0));
-  ctx.logger.info(`[GetVeteranRewardList] uid=${account ? account.uid : 'unknown'} is_veteran=${isVeteran} role=${account ? account.role : 'none'}`);
-  return { is_veteran: isVeteran };
+const V = require('./_veteran');
+function handler(req, ctx) {
+  const v = V.state(ctx); if (!v) return {};
+  V.save(ctx);
+  return {
+    is_veteran: true,
+    rewards: V.rewardList(v),
+    is_claim_return_prize: !!v.is_claim_return_prize,
+    claim_bundle: v.claimed_bundle,
+    random_task: v.random_task,
+    activeness: Number(v.activeness) || 0,
+    repeated_task_count: Number(v.repeated_task_count) || 0,
+    is_return_login: !!v.is_return_login,
+    confirm_bundle: v.confirm_bundle
+  };
 }
-
-module.exports = {
-  endpoint: 'GetVeteranRewardList',
-  reqType: null,
-  resType: 'CSGetVeteranRewardListRes',
-  handler: handleGetVeteranRewardList
-};
+module.exports = { endpoint:'GetVeteranRewardList', reqType:'Empty', resType:'CSGetVeteranRewardListRes', handler };

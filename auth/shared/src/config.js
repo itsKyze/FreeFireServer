@@ -122,7 +122,7 @@ const config = Object.freeze({
 
   // Email service (Resend)
   RESEND_API_KEY: process.env.RESEND_API_KEY || '',
-  EMAIL_FROM: process.env.EMAIL_FROM || 'PROJECT EUXISS <noreply@11-eleven.xyz>',
+  EMAIL_FROM: process.env.EMAIL_FROM || 'PROJECT KYZE <noreply@zyron.site>',
 
   // Discord Webhooks for alerts & security audit notifications
   DISCORD_WEBHOOK_URL: process.env.DISCORD_WEBHOOK_URL || '',

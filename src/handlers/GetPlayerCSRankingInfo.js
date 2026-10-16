@@ -1,55 +1,33 @@
 /**
- * GetPlayerCSRankingInfo / InitPlayerCSRankingInfo
- * (CSPlayerCSRankingInfoReq / Empty -> CSPlayerCSRankingInfoRes)
- *
- * Returns CS Ranked (Clash Squad Ranked) ranking info for the current player.
- * season_id 15 matches what GetLoginData sends in cs_rank_info.
+ * CSPlayerCSRankingInfoRes for the server's BO-RATING ladder.
+ * Ordinary CS rank helpers remain available in utils/csrank.js; BO state is
+ * persisted separately so BR/ordinary CS ranks cannot leak into this screen.
  */
-
 'use strict';
 
 const { requireAccount } = require('./_shared');
+const { playerInfo, normalize } = require('./_boRanking');
 
-const CS_RANKING_SEASON = 15;
-
-function handleCSRankingInfo(reqObj, ctx) {
+async function handler(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
-  const rank = account.cs_rank || 21;
-  const points = account.cs_ranking_points || 3200;
-  ctx.logger.info(`[csrank] GetPlayerCSRankingInfo uid=${account.uid} rank=${rank} points=${points}`);
-  return {
-    account_id: account.uid,
-    season_id: CS_RANKING_SEASON,
-    rank,
-    max_rank: rank,
-    ranking_points: points,
-    show_rank: true,
-    star: 0,
-    hang_ups: 0,
-    is_hang_up_ban: false,
-    star_protect_points: 0,
-    games_played: 0,
-    peak_rank_pos: account.cs_peak_rank_pos || 1,
-    cs_ranking_bot_points: 0
-    // last_season_info intentionally OMITTED — same reason as BR: the 1.70 client
-    // pops a past-season dialog that can crash the game.
-  };
+  const targetUid = Number((reqObj && reqObj.account_id) || account.uid);
+  let source = account;
+  if (targetUid !== Number(account.uid)) {
+    const { getRepo } = require('../db/repo');
+    source = await getRepo().getById(targetUid);
+    if (!source) return {};
+  }
+  const state = normalize(source);
+  if (source === account && ctx.savePlayer) ctx.savePlayer();
+  const result = playerInfo(source);
+  ctx.logger.info(`[BORank] GetPlayerCSRankingInfo uid=${targetUid} rank=${result.rank} star=${result.star} points=${state.ranking_points}`);
+  return result;
 }
 
 module.exports = {
-  endpoints: [
-    {
-      endpoint: 'GetPlayerCSRankingInfo',
-      reqType: 'CSPlayerRankingInfoReq',
-      resType: 'CSPlayerCSRankingInfoRes',
-      handler: handleCSRankingInfo
-    },
-    {
-      endpoint: 'InitPlayerCSRankingInfo',
-      reqType: 'Empty',
-      resType: 'CSPlayerCSRankingInfoRes',
-      handler: handleCSRankingInfo
-    }
-  ]
+  endpoint: 'GetPlayerCSRankingInfo',
+  reqType: 'CSPlayerRankingInfoReq',
+  resType: 'CSPlayerCSRankingInfoRes',
+  handler
 };

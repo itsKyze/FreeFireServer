@@ -141,13 +141,8 @@ func choosePlayerSpawn(pl *joinPlayer, used map[csArena]bool) csArena {
 
 	var arena csArena
 
-	// 1. Training Grounds (AlphaIsland - MapID 7 / GameMode 23)
-	if pl.MapID == 7 || pl.GameMode == 23 {
-		pl.SpawnPos, pl.SpawnFace = trainingArena.spawnFor(localFaction)
-		arena = trainingArena
-		log.Printf("[SPAWN] Mode=TRAINING Map=7 pos=(%.1f,%.1f,%.1f)", pl.SpawnPos.X, pl.SpawnPos.Y, pl.SpawnPos.Z)
-
-	// 2. Lone Wolf 1v1 (GameMode 49)
+	// Training Grounds spawn selection removed; these requests use standard mode routing.
+	if pl.GameMode == 49 { // Lone Wolf 1v1 (GameMode 49)
 	} else if pl.GameMode == 49 {
 		arena = nextLoneWolfArena()
 		pl.SpawnPos, pl.SpawnFace = arena.spawnFor(localFaction)

@@ -36,7 +36,16 @@ module.exports = function applyRequestLogger(app) {
                 const t = req.reqTypeName ? ` (${req.reqTypeName})` : '';
                 msg += ` | req${t}=${safeJson(req.decodedRequest)}`;
                 if (req.decodedResponse !== undefined) {
-                    msg += ` | res=${safeJson(req.decodedResponse)}`;
+                    // GetBackpack can legitimately contain the complete 1.69.1
+                    // catalogue. JSON-stringifying tens of thousands of objects
+                    // just to truncate the log is expensive and adds latency to
+                    // the request's finish path. Log a compact summary instead.
+                    if (req.endpointName === 'GetBackpack') {
+                        const items = Array.isArray(req.decodedResponse.items) ? req.decodedResponse.items : [];
+                        msg += ` | res={items:${items.length}}`;
+                    } else {
+                        msg += ` | res=${safeJson(req.decodedResponse)}`;
+                    }
                 }
             } else if (
                 req.body &&

@@ -3,7 +3,7 @@
 const { escapeHtml } = require("./_util");
 
 /**
- * Sign-in Complete / Redirect Page - EUXISS Style
+ * Sign-in Complete / Redirect Page - KYZE Style
  */
 module.exports = function renderCompletePage(redirectUrl) {
   const safeUrl = escapeHtml(redirectUrl);
@@ -14,7 +14,7 @@ module.exports = function renderCompletePage(redirectUrl) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta http-equiv="refresh" content="0; url=${safeUrl}">
-  <title>PROJECT EUXISS — Sign-in Complete</title>
+  <title>PROJECT KYZE — Sign-in Complete</title>
 
   <link rel="icon" type="image/png" href="/assets/branding/logo.png">
   <link rel="apple-touch-icon" href="/assets/branding/logo.png">
@@ -25,7 +25,7 @@ module.exports = function renderCompletePage(redirectUrl) {
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 
 
-  <link rel="stylesheet" href="/static/euxiss-ui.css">
+  <link rel="stylesheet" href="/static/kyze-ui.css">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -110,7 +110,7 @@ module.exports = function renderCompletePage(redirectUrl) {
         </div>
 
         <h1 class="title">Sign-in Complete</h1>
-        <p class="desc">You have successfully authenticated with EUXISS Server. Returning to your destination...</p>
+        <p class="desc">You have successfully authenticated with KYZE Server. Returning to your destination...</p>
 
         <a href="${safeUrl}" class="lg-btn lg-btn-primary lg-btn-block">
           <span>Click here if not redirected →</span>

@@ -16,42 +16,26 @@ const { requireAccount, accountToBasic, DEFAULT_REGION } = require('./_shared');
 async function handleFuzzySearchAccountByName(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
-  const query = (reqObj && reqObj.nickname ? String(reqObj.nickname) : '').trim();
-  if (!query) return { infos: [] };
+  const nickname = (reqObj.nickname || '').trim();
+  if (!nickname) return { infos: [] };
 
   const repo = getRepo();
-  const accounts = [];
-
-  // 1. Direct UID search if query is numeric
-  if (/^\d+$/.test(query)) {
-    const directAcc = await repo.getById(Number(query));
-    if (directAcc) accounts.push(directAcc);
-  }
-
-  // 2. Nickname substring search
-  const ids = await repo.searchByNickname(query);
-  if (ids && ids.length > 0) {
-    const matched = await repo.getByIds(ids);
-    for (const acc of matched) {
-      if (acc && !accounts.some((a) => a.uid === acc.uid)) {
-        accounts.push(acc);
-      }
-    }
-  }
-
-  const infos = accounts.map((acc) => {
+  const ids = await repo.searchByNickname(nickname);
+  const infos = [];
+  for (const acc of await repo.getByIds(ids)) {
+    if (!acc) continue;
     const basic = accountToBasic(acc);
+    // Same-region so the client's add-friend gate passes (see GetAccountInfoByAccountID).
     basic.region = account.region || DEFAULT_REGION;
-    return basic;
-  });
-
-  ctx.logger.info(`[FuzzySearch] Query="${query}" -> Matched ${infos.length} players`);
+    infos.push(basic);
+  }
+  ctx.logger.info(`[ported] FuzzySearchAccountByName "${nickname}" -> ${infos.length} hits`);
   return { infos };
 }
 
 module.exports = {
   endpoint: 'FuzzySearchAccountByName',
-  reqType: 'CSFuzzySearchAccountByNameReq',
-  resType: 'AccountInfoBasicBundleRes',
+  reqType: null,
+  resType: null,
   handler: handleFuzzySearchAccountByName
 };

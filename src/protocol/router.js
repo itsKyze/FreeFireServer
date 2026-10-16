@@ -4,7 +4,7 @@ const express = require('express');
 
 const logger = require('../logger');
 const { lookup } = require('./protos');
-const { encrypt, decrypt, BODY_ENCODING } = require('./aes');
+const { encrypt, decrypt, decryptChain, BODY_ENCODING } = require('./aes');
 const replayGuard = require('./replayGuard');
 const { getRepo } = require('../db/repo');
 const { getBus } = require('../bus/instance');
@@ -17,6 +17,7 @@ const PUBLIC_ENDPOINTS = new Set([
   'Login',
   'PlatformLogin',
   'PlatformRegister',
+  'GenerateNickname', // 1.94.1: nickname suggestion on the register screen (no account/token yet)
   'TestConnection',
   'GetServerInfo'
 ]);
@@ -138,7 +139,9 @@ function cipherToBody(cipher) {
   return cipher;
 }
 
-// AES-encode `resObj` against `resTypeName` and write the transport response.
+// Protobuf-encode `resObj` against `resTypeName` and write the transport response.
+// NOTE: responses are PLAINTEXT protobuf (only client->server requests are
+// AES-encrypted); the name is historical.
 function sendEncoded(res, resTypeName, resObj) {
   const ResType = lookup(resTypeName) || lookup('Empty');
   const message = ResType.fromObject(resObj || {});
@@ -215,24 +218,61 @@ function createProtocolRouter({ filter } = {}) {
       let plain = Buffer.alloc(0);
 
       if (rawBody.length > 0) {
-        plain = decrypt(bodyToCipher(rawBody));
+        // Multi-profile decrypt: 1.70.1, 1.93.1/1.94.1 and legacy clients use
+        // different static keys. Try every AES profile; the first candidate
+        // that protobuf-decodes with the endpoint's ReqType wins. The trailing
+        // 'raw-fallback' candidate preserves the historical plaintext-client path.
         const ReqType = lookup(reqTypeName);
+        let decoded = false;
+        for (const cand of decryptChain(bodyToCipher(rawBody))) {
+          plain = cand.plain;
+          if (!ReqType) break; // nothing to validate against; keep first decrypt
+          try {
+            const msg = ReqType.decode(plain);
+            reqObj = ReqType.toObject(msg, {
+              longs: Number,
+              enums: Number,
+              bytes: Buffer,
+              defaults: true
+            });
+            decoded = true;
+            if (cand.profile !== 'live' && cand.profile !== 'raw-fallback') {
+              logger.info(`[router] ${cmd}: decrypted with fallback profile '${cand.profile}'`);
+            }
+            break;
+          } catch (e) { /* wrong key -> next profile */ }
+        }
+        if (cmd === 'ChooseBanner' || cmd === 'ChooseHeadPic') {
+          logger.info(`[router] ${cmd} plain (${plain.length}B): ${plain.toString('hex')}`);
+        }
         if (ReqType) {
-          const msg = ReqType.decode(plain);
-          reqObj = ReqType.toObject(msg, {
-            longs: Number,
-            enums: Number,
-            bytes: Buffer,
-            defaults: true
-          });
-        } else {
+          if (!decoded) {
+            logger.warn(`[router] ${cmd}: decode error (all AES profiles exhausted)`);
+            if (cmd === 'ChooseBanner' || cmd === 'ChooseHeadPic' || cmd === 'MajorRegister') {
+              logger.warn(`[router] ${cmd} RAW BYTES (${plain.length}B): ${plain.toString('hex')}`);
+              try {
+                const ProtoReq = lookup('ProtoReq');
+                if (ProtoReq) {
+                  const inner = ProtoReq.toObject(ProtoReq.decode(plain), { longs: Number, enums: Number, bytes: Buffer, defaults: true });
+                  logger.warn(`[router] ${cmd} as ProtoReq: ${JSON.stringify(inner)}`);
+                  if (inner.data && Buffer.isBuffer(inner.data) && inner.data.length > 0) {
+                    logger.warn(`[router] ${cmd} ProtoReq.data (${inner.data.length}B): ${inner.data.toString('hex')}`);
+                  }
+                }
+              } catch (e2) {
+                logger.warn(`[router] ${cmd} ProtoReq decode also failed: ${e2.message}`);
+              }
+            }
+          }
+        } else if (reqTypeName) {
           logger.warn(`[router] ${cmd}: unknown reqType '${reqTypeName}' -> raw request ignored`);
         }
-      } else {
-        logger.warn(`[router] ${cmd}: empty request body -> raw request ignored`);
       }
 
       logger.info(`[router] current request: reqType=${reqTypeName}, resType=${resTypeName}, endpoint=${cmd}`);
+      if (cmd === 'ChooseBanner' || cmd === 'ChooseHeadPic' || cmd === 'MajorRegister' || cmd === 'MajorModifyNickname') {
+        logger.info(`[router] ${cmd} decoded reqObj: ${JSON.stringify(reqObj)}`);
+      }
 
       // Expose the decoded request so the request logger can print it as JSON
       // (instead of the raw AES'd Buffer). reqTypeName helps interpret it.
@@ -287,7 +327,11 @@ function createProtocolRouter({ filter } = {}) {
       // matchmaker builds the prepare_token from that snapshot, so this keeps a match's
       // cosmetics in sync with lobby changes. Best-effort PubSub; never blocks.
       if (dirty && account) {
+        const beforeSave = JSON.stringify(account.selected_items || {});
         await getRepo().save(account);
+        const afterSave = JSON.stringify(account.selected_items || {});
+        logger.info(`[router] ${cmd} uid=${account.uid} selected_items BEFORE save: ${beforeSave}`);
+        logger.info(`[router] ${cmd} uid=${account.uid} selected_items AFTER save: ${afterSave}`);
         try {
           const bus = getBus();
           if (bus) {

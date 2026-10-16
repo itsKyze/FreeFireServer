@@ -31,23 +31,23 @@ type Match struct {
 	done       chan struct{}
 
 	// Shared world state (moved off the session in Step 4a — the whole match sees ONE of each).
-	round      int               // 1-based CS round
-	teamScore  [2]uint8          // rounds won: [0]=local (faction 0), [1]=enemy (faction 1)
-	lossStreak [2]uint8          // consecutive rounds LOST per team (drives the CS loss-bonus ladder)
-	firstBlood uint32            // entity that got THIS round's first cross-team kill (0 = none yet); reset each round in endFight
-	reseedCount int              // how many times the cmd-101 roster has been re-emitted for the replay recording (see reseedJoinBurst)
-	lastReseed  time.Time        // throttle marker for the reseed window
-	wheelKicked bool             // whether the one-shot replay weapon-wheel kick (cmd-108 on-hand toggle) has fired (see kickObserverWheel)
-	settings   matchSettings     // per-match CS config (round count / economy); defaults + custom-room overrides
-	matchStart time.Time         // CS clock origin (phase countdowns read param - secondsSinceMatchStart)
-	tpSeq      uint32            // force-teleport token sequence (round-transition repositions)
-	arena      csArena           // spawn city for the current round (re-picked each round)
-	bot        joinPlayer        // the current-round enemy bot (becomes a roster *player in 4c)
-	botEntity  uint32            // the (fixed) enemy bot entity id
-	hp         map[uint32]uint16 // entity id -> current HP (player + bot); splits to per-player in 4c
-	kills      map[uint32]uint16 // entity id -> match kill count (scoreboard, PRI field 10)
-	deaths     map[uint32]uint16 // entity id -> match death count (PRI field 29)
-	damage     map[uint32]uint32 // entity id -> total damage dealt (PRI field 31)
+	round       int               // 1-based CS round
+	teamScore   [2]uint8          // rounds won: [0]=local (faction 0), [1]=enemy (faction 1)
+	lossStreak  [2]uint8          // consecutive rounds LOST per team (drives the CS loss-bonus ladder)
+	firstBlood  uint32            // entity that got THIS round's first cross-team kill (0 = none yet); reset each round in endFight
+	reseedCount int               // how many times the cmd-101 roster has been re-emitted for the replay recording (see reseedJoinBurst)
+	lastReseed  time.Time         // throttle marker for the reseed window
+	wheelKicked bool              // whether the one-shot replay weapon-wheel kick (cmd-108 on-hand toggle) has fired (see kickObserverWheel)
+	settings    matchSettings     // per-match CS config (round count / economy); defaults + custom-room overrides
+	matchStart  time.Time         // CS clock origin (phase countdowns read param - secondsSinceMatchStart)
+	tpSeq       uint32            // force-teleport token sequence (round-transition repositions)
+	arena       csArena           // spawn city for the current round (re-picked each round)
+	bot         joinPlayer        // the current-round enemy bot (becomes a roster *player in 4c)
+	botEntity   uint32            // the (fixed) enemy bot entity id
+	hp          map[uint32]uint16 // entity id -> current HP (player + bot); splits to per-player in 4c
+	kills       map[uint32]uint16 // entity id -> match kill count (scoreboard, PRI field 10)
+	deaths      map[uint32]uint16 // entity id -> match death count (PRI field 29)
+	damage      map[uint32]uint32 // entity id -> total damage dealt (PRI field 31)
 
 	// Shared world objects: placed gloo walls (FIFO, walls[0] oldest) + ground-loot boxes.
 	walls           []*iceWall
@@ -87,9 +87,11 @@ type Match struct {
 
 	// Battle Royale plane phase: after the plane-jump teleport (Y=320), players skydive for
 	// brLandDur then get force-landed to valid ground positions on the actual map.
-	brLandDeadline time.Time // when to force-land everyone (zero = not in plane phase)
-	brLanded       bool      // true after the forced landing has fired
-	brFightStart   time.Time // when the BR Fight/plane phase began — anchors FlightLine.Time
+	brLandDeadline  time.Time // when to force-land everyone (zero = not in plane phase)
+	brLanded        bool      // true after the forced landing has fired
+	brFightStart    time.Time // when the BR Fight/plane phase began — anchors FlightLine.Time
+	training        bool
+	trainingRespawn map[uint32]time.Time
 }
 
 // csPhase is a state in the match loop. Each maps to a client GRI phase (griPhase) and has a
@@ -126,7 +128,7 @@ const (
 	introSettle      = 1000 * time.Millisecond // extra Intro hold (folded in from the post-transition sleep)
 	holdDur          = 6 * time.Hour           // Fight/MatchEnd/held-Prepare: a fixed far-future deadline so phaseParam stays CONSTANT across the phase (a drifting param makes the client re-fire the round-start each tick)
 
-	matchStatsHold = 20 * time.Second // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
+	matchStatsHold = 20 * time.Second  // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
 	brPlaneDur     = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
 	brWaitDur      = 45 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
@@ -564,9 +566,9 @@ func (m *Match) reissueJoin(s *session) {
 	// cmd 110 is broadcast exactly once by the phase machine when phPrepare ends.
 	s.sendDataLog(packet.CmdSyncRegionActivities, message.SyncRegionActivitiesDefault(),
 		"cmd=176 SYNC_REGION_ACTIVITIES (rejoin) — trigger dynamic-prefab visibility (jump pads/boxes)")
-	m.bindAll()          // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
-	s.broadcastZone()    // draw the current safe zone for the reconnected player
-	m.broadcastZoneIndex() // name the current city in the round-intro UI
+	m.bindAll()              // everyone re-binds so the cmd 900 PRI routes the reconnected RepID
+	s.broadcastZone()        // draw the current safe zone for the reconnected player
+	m.broadcastZoneIndex()   // name the current city in the round-intro UI
 	m.resyncAllContainers(s) // send all active map crates and airdrop boxes
 }
 
@@ -663,10 +665,10 @@ func (m *Match) run() {
 			}
 			m.stepZone(now)
 			m.sweepDisconnects(now) // remove pawns of clients that closed the app + never reconnected
-			m.stepKnock(now)   // bleed any downed players; a bleed-out finalizes a cmd-107 death
-			m.stepRescue(now)  // complete / cancel in-progress teammate revives
-			m.stepFlags(now)   // despawn emote-planted battle flags past their 60s lifetime
-			m.streamMovement() // Step 6: relay each human's latest cmd-1001 state to the others
+			m.stepKnock(now)        // bleed any downed players; a bleed-out finalizes a cmd-107 death
+			m.stepRescue(now)       // complete / cancel in-progress teammate revives
+			m.stepFlags(now)        // despawn emote-planted battle flags past their 60s lifetime
+			m.streamMovement()      // Step 6: relay each human's latest cmd-1001 state to the others
 			for _, p := range m.players {
 				p.stepHeal(now)        // medkit heal-over-time, per player (run()-driven)
 				p.stepEP(now)          // mushroom EP -> HP regen, per player
@@ -984,7 +986,7 @@ func (m *Match) startFight(now time.Time) {
 
 	if m.isBR() {
 		m.arena.City = ""
-		m.reviveAll() // Reset all HP, life states, and knocks from Waiting Island combat
+		m.reviveAll()             // Reset all HP, life states, and knocks from Waiting Island combat
 		m.spawnBRInitialMapLoot() // Spawn loot crates and weapon supply boxes across the whole map
 		m.brFightStart = now      // anchor FlightLine.Time to the plane-phase start
 		m.brLandDeadline = now.Add(brPlaneDur)

@@ -21,6 +21,17 @@ async function handleGetAccountInfoByAccountID(reqObj, ctx) {
     return {};
   }
   const info = buildAccountInfoBasic(target);
+  // Relational clans is canonical. The account JSON can lag after a clan rename
+  // or migration, so never expose a stale/default clan name here.
+  try {
+    const clanId = Number(target.clan_id || 0);
+    if (clanId && getRepo().getClanById) {
+      const clan = await getRepo().getClanById(clanId);
+      if (clan && clan.name) info.clan_name = String(clan.name);
+    }
+  } catch (e) {
+    ctx.logger.warn(`[GetAccountInfoByAccountID] clan lookup uid=${target.uid}: ${e.message}`);
+  }
   // Present the searched player in the REQUESTER's region so the client's add-friend
   // "same region" gate passes. This is a single-server deployment (one shared world),
   // but region is per-account (ChooseRegion / IP), so a cross-region search would

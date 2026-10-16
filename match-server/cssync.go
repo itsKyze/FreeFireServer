@@ -19,9 +19,16 @@ const (
 // faction) plus the current-round bot (HP + opposite faction) while it is alive. A dead bot is
 // dropped so its death (cmd 107) is not undone by a fresh HP update. Broadcast identically to
 // every human — each client reads its OWN entity's block by RepID, so one encode serves all.
-func (m *Match) priPayload() []byte {
+func (m *Match) priPayload() []byte { return m.priPayloadFor(nil) }
+
+// priPayloadFor filters Training participants for each viewer. In normal modes the
+// PRI remains a shared snapshot, preserving the existing match protocol.
+func (m *Match) priPayloadFor(viewer *session) []byte {
 	ents := make([]message.PRIEntity, 0, len(m.players)+1)
 	for _, p := range m.players {
+		if m.training && viewer != nil && !m.trainingVisible(viewer, p) {
+			continue
+		}
 		coins := uint16(p.coins)
 		if cfg.unlimitedMoneyTest {
 			coins = 9999
@@ -44,10 +51,10 @@ func (m *Match) priPayload() []byte {
 			Kills: capByte(m.kills[p.entityID]), Deaths: capByte(m.deaths[p.entityID]),
 			FireState: fireState, Sighting: uint32(sighting), CurEP: byte(p.ep), Damage: m.damage[p.entityID],
 			SpeedScale: m.settings.speedScale, JumpScale: m.settings.jumpScale, // custom-room move/jump multipliers (0 = omit)
-			ObCount: m.obCount(p.entityID), // spectators watching this player -> OB_COUNT badge (field 14)
+			ObCount: m.obCount(p.entityID), TrainingZone: p.trainingZone, // Training zone + spectator count
 		})})
 	}
-	if m.botEntity != 0 && m.entityHP(m.botEntity) > 0 {
+	if !m.training && m.botEntity != 0 && m.entityHP(m.botEntity) > 0 {
 		botScore := message.PackScore(m.teamScore[1], m.teamScore[0]) // the bot is team 2
 		ents = append(ents, message.PRIEntity{RepID: botRepID, Block: message.PRIHPBlock(message.PRIState{
 			CurHP: m.entityHP(m.botEntity), MaxHP: m.settings.maxHP, Score: botScore, Faction: botFaction,
@@ -133,7 +140,7 @@ func (s *session) giveLoadout(resetCoins bool) {
 	s.clientUIDs = map[uint32]lootItem{ // medkits always; the USP is added below unless NoLoadout
 		medkitID: {unique: medkitID, data: medkitData, count: 2, runtime: 2},
 	}
-	isTraining := s.player.MapID == 7 || s.player.GameMode == 23
+	isTraining := false
 	if isTraining {
 		s.coins = 99999
 	}
@@ -156,7 +163,7 @@ func (s *session) giveLoadout(resetCoins bool) {
 		s.itemOnHand = uspUID
 		uspAttach, uspEquips = s.buildWeaponAttachments(uspUID, uspData)
 		inv = append(inv, message.InvItem{Unique: uspUID, Data: uspData, Count: 1, Runtime: uspMag}) // USP weapon
-		inv = append(inv, s.giveAmmoStacks(pistolAmmo)...)                                            // pistol-ammo reserve as one combined stack (see giveAmmoStacks)
+		inv = append(inv, s.giveAmmoStacks(pistolAmmo)...)                                           // pistol-ammo reserve as one combined stack (see giveAmmoStacks)
 	} else {
 		s.itemOnHand = 0 // no gun -> hold fists (melee slot)
 	}

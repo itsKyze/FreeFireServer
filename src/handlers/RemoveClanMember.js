@@ -1,32 +1,33 @@
-/**
- * RemoveClanMember (CSRemoveClanMemberReq -> Empty)
- *
- * reference: handle_RemoveClanMember @ htpp.py:6009 — empty stub. We faithfully
- * drop the removee from the caller's clan member list when present.
- */
-
 'use strict';
 
 const { requireAccount } = require('./_shared');
+const { getRepo } = require('../db/repo');
 
-function handleRemoveClanMember(reqObj, ctx) {
+async function handler(req, ctx) {
   const account = requireAccount(ctx);
   if (!account) return {};
-  const clan = account.clan;
-  const removee = Number(reqObj.removee_id || 0);
-  if (clan && Array.isArray(clan.members) && removee) {
-    const before = clan.members.length;
-    clan.members = clan.members.filter(
-      (m) => Number(m && m.account_id != null ? m.account_id : m) !== removee
-    );
-    if (clan.members.length !== before) ctx.savePlayer();
+
+  const clanId = Number(account.clan_id || account.clan?.id || 0);
+  const removeeId = Number(req?.removee_id || req?.account_id || 0);
+  if (!clanId || !removeeId || removeeId === Number(account.uid)) return {};
+
+  const clan = await getRepo().getClanById(clanId);
+  if (!clan || Number(clan.owner_id) !== Number(account.uid)) {
+    ctx.ret = 2;
+    return {};
   }
+
+  // Captain cannot be kicked. Everybody else can be removed by the captain.
+  if (Number(clan.owner_id) === removeeId) return {};
+
+  await getRepo().removeClanMember(clanId, removeeId);
+  ctx.logger.info(`[RemoveClanMember] clan=${clanId} captain=${account.uid} removed=${removeeId}`);
   return {};
 }
 
 module.exports = {
   endpoint: 'RemoveClanMember',
-  reqType: null,
-  resType: null,
-  handler: handleRemoveClanMember
+  reqType: 'CSRemoveClanMemberReq',
+  resType: 'Empty',
+  handler
 };

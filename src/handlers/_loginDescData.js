@@ -1,8 +1,5 @@
 'use strict';
 
-const config = require('../../config/default');
-const CDN = (config.domains && config.domains.cdn) || 'https://cdn.11-eleven.xyz';
-
 /**
  * Static LoginDescRes payload for the LoginGetDesc handshake endpoint.
  *
@@ -25,66 +22,128 @@ module.exports = {
         {
           "id": 20190712,
           "type": 25,
+          "sort_id": 1,
+          "language": "default",
+          "advertisment_url": "OB17/Installment/Tutorial2BR_pt.png",
+          "ad_start_time": 1553050800,
+          "ad_end_time": 1868929199,
+          "go_pos": 1
+        },
+        {
+          "id": 20190713,
+          "type": 25,
           "sort_id": 2,
           "language": "default",
           "advertisment_url": "OB17/Installment/Tutorial2BR_pt.png",
           "ad_start_time": 1553050800,
-          "ad_end_time": 2147483647
+          "ad_end_time": 1868929199,
+          "go_pos": 2
         },
         {
-          "id": 20210201,
-          "type": 59,
-          "sort_id": 1,
+          "id": 20190714,
+          "type": 25,
+          "sort_id": 3,
           "language": "default",
-          "advertisment_url": "UI/LegendCloth/LegendCloth_Bg",
+          "advertisment_url": "OB17/Installment/Tutorial2BR_pt.png",
           "ad_start_time": 1553050800,
-          "ad_end_time": 2147483647
-        },
-        {
-          "id": 20210202,
-          "type": 64,
-          "sort_id": 1,
-          "language": "default",
-          "advertisment_url": "UI/LegendCloth/LegendCloth_Pick_Item_Bg",
-          "ad_start_time": 1553050800,
-          "ad_end_time": 2147483647
+          "ad_end_time": 1868929199,
+          "go_pos": 3
         }
       ]
     },
     "switchs_res": {
-      "switchs": (() => {
-        const arr = [];
-        for (let i = 0; i <= 200; i++) {
-          if (i === 25) {
-            arr.push({ id: 25, is_open: true, content: "5" });
-          } else if (i === 26) {
-            arr.push({ id: 26, is_open: true, content: "1" }); // SwitchFunc_CHAT_WORLD_CHANNEL
-          } else if (i === 44 || i === 45 || i === 46) {
-            // HIDE switches (Lottery entrance hide, share hide, signature hide) -> set to false
-            arr.push({ id: i, is_open: false });
-          } else if (i === 47) {
-            arr.push({ id: 47, is_open: true, content: "1" }); // SwitchFunc_NEW_TEAM_UI
-          } else if (i === 55) {
-            arr.push({ id: 55, is_open: true, content: "1" }); // SwitchFunc_CHAT_CAN_REPORT
-          } else if (i === 70) {
-            arr.push({ id: 70, is_open: true, content: "1" }); // SwitchFunc_WORLD_CHANNEL_REJOIN
-          } else if (i === 81) {
-            arr.push({ id: 81, is_open: true, content: "1" }); // SwitchFunc_INGAME_CHAT
-          } else {
-            arr.push({ id: i, is_open: true });
-          }
-        }
-        return arr;
-      })()
+      "switchs": [
+        { "id": 1, "is_open": false, "content": "1" },
+        { "id": 2, "is_open": true, "content": "1" },
+        { "id": 3, "is_open": true, "content": "1" },
+        { "id": 4, "is_open": false, "content": "1" },
+        { "id": 5, "is_open": false, "content": "1" },
+        { "id": 6, "is_open": true, "content": "1" },
+        { "id": 7, "is_open": true, "content": "1" },
+        { "id": 8, "is_open": true, "content": "1" },
+        { "id": 10, "is_open": true, "content": "1" },
+        { "id": 11, "is_open": true, "content": "1" },
+        { "id": 12, "is_open": true, "content": "1" },
+        { "id": 13, "is_open": true, "content": "1" },
+        { "id": 14, "is_open": true, "content": "1" },
+        { "id": 15, "is_open": true, "content": "1" },
+        { "id": 16, "is_open": true, "content": "1" },
+        { "id": 18, "is_open": false, "content": "1" },
+        { "id": 20, "is_open": true, "content": "1" },
+        { "id": 21, "is_open": true, "content": "1" },
+        { "id": 22, "is_open": false, "content": "1" },
+        { "id": 23, "is_open": true, "content": "1" },
+        { "id": 25, "is_open": true, "content": "3" },
+        { "id": 26, "is_open": false, "content": "1" },
+        { "id": 27, "is_open": true, "content": "1" },
+        { "id": 28, "is_open": true, "content": "1" },
+        { "id": 29, "is_open": true, "content": "1" },
+        { "id": 30, "is_open": true, "content": "1" },
+        { "id": 31, "is_open": true, "content": "1" },
+        { "id": 32, "is_open": true, "content": "1" },
+        { "id": 33, "is_open": true, "content": "1" },
+        { "id": 34, "is_open": true, "content": "1" },
+        { "id": 35, "is_open": true, "content": "1" },
+        { "id": 36, "is_open": true, "content": "1" },
+        { "id": 37, "is_open": true, "content": "1" },
+        { "id": 38, "is_open": true, "content": "1" },
+        { "id": 39, "is_open": true, "content": "1" },
+        { "id": 40, "is_open": true, "content": "1" },
+        { "id": 41, "is_open": true, "content": "1" },
+        { "id": 42, "is_open": true, "content": "1" },
+        { "id": 43, "is_open": false, "content": "1" },
+        { "id": 44, "is_open": false, "content": "1" },
+        { "id": 45, "is_open": true, "content": "1" },
+        { "id": 46, "is_open": false, "content": "1" },
+        { "id": 47, "is_open": true, "content": "1" },
+        { "id": 48, "is_open": false, "content": "1" },
+        { "id": 49, "is_open": true, "content": "1" },
+        { "id": 50, "is_open": true, "content": "1" },
+        { "id": 51, "is_open": false, "content": "1" },
+        { "id": 52, "is_open": true, "content": "1" },
+        { "id": 53, "is_open": true, "content": "1" },
+        { "id": 54, "is_open": true, "content": "1" },
+        { "id": 55, "is_open": true, "content": "1" },
+        { "id": 56, "is_open": true, "content": "1" },
+        { "id": 59, "is_open": true, "content": "1" },
+        { "id": 60, "is_open": true, "content": "1" },
+        { "id": 61, "is_open": true, "content": "1" },
+        { "id": 62, "is_open": true, "content": "1" },
+        { "id": 63, "is_open": false, "content": "1" },
+        { "id": 64, "is_open": true, "content": "1" },
+        { "id": 65, "is_open": true, "content": "1" },
+        { "id": 66, "is_open": true, "content": "1" },
+        { "id": 67, "is_open": true, "content": "1" },
+        { "id": 68, "is_open": true, "content": "1" },
+        { "id": 69, "is_open": false, "content": "1" },
+        { "id": 70, "is_open": true, "content": "1" },
+        { "id": 71, "is_open": true, "content": "1" },
+        { "id": 72, "is_open": true, "content": "1" },
+        { "id": 73, "is_open": true, "content": "1" },
+        { "id": 74, "is_open": true, "content": "1" },
+        { "id": 75, "is_open": false, "content": "1" },
+        { "id": 76, "is_open": true, "content": "1" },
+        { "id": 77, "is_open": true, "content": "1" },
+        { "id": 78, "is_open": false, "content": "1" },
+        { "id": 79, "is_open": true, "content": "1" },
+        { "id": 80, "is_open": true, "content": "1" },
+        { "id": 81, "is_open": false, "content": "1" },
+        { "id": 82, "is_open": true, "content": "1" },
+        { "id": 83, "is_open": true, "content": "1" },
+        { "id": 84, "is_open": true, "content": "1" },
+        { "id": 85, "is_open": true, "content": "1" },
+        { "id": 86, "is_open": true, "content": "1" },
+        { "id": 87, "is_open": true, "content": "1" },
+        { "id": 88, "is_open": true, "content": "1" }
+      ]
     },
     "activity_res": {
       "activity_descs": [
         {
           "group_id": 2511244,
           "activity_id": 25112443,
-          "act_title": "Defend your position!!",
-          "act_text": "Use Gloo Walls to ride the onigiri wave!",
-          "award_context": "Use 0/15 Gloo Walls",
+          "act_title": "",
+          "act_text": "",
           "sort_id": 26,
           "start_time": 1732806000,
           "end_time": 1733122799,
@@ -97,17 +156,27 @@ module.exports = {
           ],
           "table_type": 2,
           "original_start_time": "2024-11-28 12:00:00",
-          "original_end_time": "2024-12-02 03:59:59"
+          "original_end_time": "2027-12-02 03:59:59"
         }
       ],
       "activity_festivals": [
+        {
+          "event_id": 21,
+          "table_type": 3,
+          "table_sprite": "UIHoodedkillerBLobbyEntrance",
+          "language": "default",
+          "event_title": "Assassin\'s Creed",
+          "event_lobby_icon": "UIHoodedkillerBLobbyEntrance",
+          "start_time": "2026-10-07 00:00:00",
+          "end_time": "2027-12-09 03:59:59"
+        },
         {
           "event_id": 189,
           "table_type": 3,
           "language": "default",
           "event_title": "Blue Lock",
           "start_time": "2024-11-20 04:00:00",
-          "end_time": "2024-12-09 03:59:59"
+          "end_time": "2027-12-09 03:59:59"
         }
       ],
       "entrance_list": [
@@ -116,9 +185,9 @@ module.exports = {
           "show_time": 1605618000,
           "start_time_stamp": 1605618000,
           "end_time_stamp": 1605855599,
-          "cdn_url": `${CDN}/common/test/PreviewBG.jpg`,
+          "cdn_url": "https://dl.cdn.freefiremobile.com/common/test/PreviewBG.jpg",
           "start_time": "2020-11-17 10:00:00",
-          "end_time": "2020-11-20 03:59:59"
+          "end_time": "2027-11-20 03:59:59"
         }
       ],
       "bingo_info": [
@@ -151,9 +220,16 @@ module.exports = {
         {
           "event_id": 2,
           "start_time": "2024-10-23 10:00:00",
-          "end_time": "2024-12-04 19:59:59",
-          "lobby_start_icon": "UI_Lobby_Btn_EnterGame_01",
+          "end_time": "2027-12-04 19:59:59",
+          "lobby_start_icon": "UI_Lobby_Btn_EnterGame02",
           "lobby_start_vfx": "VFX_Booyahday24_Sys_Start"
+        },
+        {
+          "event_id": 21,
+          "start_time": "2026-10-07 00:00:00",
+          "end_time": "2027-12-09 03:59:59",
+          "lobby_start_icon": "UIHoodedkillerBLobbyEntrance",
+          "lobby_start_vfx": ""
         }
       ]
     },
@@ -165,17 +241,17 @@ module.exports = {
             "chest_id": 88,
             "priority": 912,
             "coin_type": 2,
-            "start_time": "2024-11-29 00:00:00",
-            "end_time": "2024-12-08 23:59:59",
+            "start_time": "2026-09-29 00:00:00",
+            "end_time": "2027-12-08 23:59:59",
             "chest_name": "T_38_LXW_GACHA_UNLIMITED_TITLE",
             "exchange_itemid": [
               0
             ],
-            "start_time_stamp": 1732849200,
-            "end_time_stamp": 1733713199,
-            "once_price": 9,
-            "ten_price": 79,
-            "color_id": 2,
+            "start_time_stamp": 1790640000,
+            "end_time_stamp": 1828310399,
+            "once_price": 5500,
+            "ten_price": 99999,
+            "color_id": 1,
             "once_num": 1,
             "ten_num": 10,
             "show_model_male": 102000019,
@@ -193,7 +269,7 @@ module.exports = {
             "price_one_type": [
               0
             ],
-            "independent_entrance_type": 1
+            "independent_entrance_type": 0
           },
           "item_list_with_jackpot": [
             {
@@ -216,10 +292,10 @@ module.exports = {
     },
     "ranking_res": {
       "season_info": {
-        "id": 24,
-        "open_time": 1600000000,
-        "end_time": 1924991999,
-        "season_name": "Season 24",
+        "id": 7,
+        "open_time": 1730451600,
+        "end_time": 1810857599,
+        "season_name": "S7",
         "starting_ranking_points": 1000,
         "map_id": "1",
         "season_award_id": 907104625,
@@ -328,7 +404,7 @@ module.exports = {
           "system_pos": 15,
           "go_pos": 994401,
           "skin_resource_list": [
-            "VD_PREVIEWEXECUTION_PERSONA_KATANA"
+            "VD_PREVIEWEXECUTION_"
           ]
         }
       ]
@@ -380,18 +456,18 @@ module.exports = {
           "seniority_list": 3000,
           "clan_icon_id": "UI_Profile_Icon_Score02",
           "is_animation_open": true,
-          "login_animation_resource": `${CDN}/common/web_event/hash/d14554fbfd5936a85812311ec2893cd5.png`,
+          "login_animation_resource": "https://dl.dir.freefiremobile.com/common/web_event/hash/d14554fbfd5936a85812311ec2893cd5.png",
           "mode_name": "T_42_LYF_FFC_SOLO_NAME",
           "is_notice_open": true,
-          "notice_cdn1": `${CDN}/common/OB42/FFC/BR1_pt.jpg`,
-          "notice_cdn2": `${CDN}/common/OB42/FFC/BR2_pt.jpg`,
-          "notice_cdn3": `${CDN}/common/OB42/FFC/1000x620-Informative-Banner3_pt.jpg`,
+          "notice_cdn1": "https://dl.dir.freefiremobile.com/common/OB42/FFC/BR1_pt.jpg",
+          "notice_cdn2": "https://dl.dir.freefiremobile.com/common/OB42/FFC/BR2_pt.jpg",
+          "notice_cdn3": "https://dl.dir.freefiremobile.com/common/OB42/FFC/1000x620-Informative-Banner3_pt.jpg",
           "team_scale_type": 1,
           "game_mode": 1,
           "disable_weapon_skin": true,
           "leaderboard_local_size": 3000,
           "language": "default",
-          "background_resource": `${CDN}/common/web_event/hash/f0b0cc41f5aae4d13981e08f756e10bb.jpg`
+          "background_resource": "https://dl.dir.freefiremobile.com/common/web_event/hash/f0b0cc41f5aae4d13981e08f756e10bb.jpg"
         }
       ],
       "score_bases": [
@@ -444,7 +520,7 @@ module.exports = {
         {
           "awaken_avatar_id": 101000015,
           "original_avatar_id": 101000006,
-          "unlock_time": "2020-06-30 20:00:00",
+          "unlock_time": "2026-06-30 20:00:00",
           "awards": [
             {
               "award_id": 101000015,
@@ -461,10 +537,10 @@ module.exports = {
     },
     "cs_ranking_res": {
       "season_info": {
-        "id": 15,
-        "open_time": 1600000000,
-        "end_time": 1924991999,
-        "season_name": "Season 15",
+        "id": 6,
+        "open_time": 1727773200,
+        "end_time": 1810857599,
+        "season_name": "S6",
         "map_id": "1",
         "season_award_id": 907104624,
         "season_award_rank": 209,
@@ -540,7 +616,7 @@ module.exports = {
     "weapon_skin_system_time": 1603508400,
     "rate_app_switch_res": {
       "switch_desc": {
-        "region": "US",
+        "region": "RU",
         "ios_open": true,
         "gp_open": true,
         "game_mode1": 1,
@@ -619,6 +695,25 @@ module.exports = {
         }
       ]
     },
+    "mystery_expression_res": {
+      "mystery_shop_expressions": [{
+          "mystery_shop_id": 1,
+          "discount_cdn": "",
+          "shop_enter_icon": "",
+          "web_link": "",
+          "web_link_cdn": "",
+          "start_timestamp": 1790902800,
+          "end_timestamp": 1793581199,
+          "language": "default",
+          "mab_switch": false,
+          "sort_id": 1,
+          "table_sprite": "",
+          "table_name": "",
+          "select_line": "",
+          "theme_change": 0
+         }
+       ]
+    },
     "friend_desc": {
       "relation_type_info_desc": [
         {
@@ -646,8 +741,8 @@ module.exports = {
     "quit_control_desc": {
       "quit_control_settings": [
         {
-          "match_mode": 3,
-          "game_mode": 45
+          "match_mode": 6,
+          "game_mode": 15
         }
       ]
     }

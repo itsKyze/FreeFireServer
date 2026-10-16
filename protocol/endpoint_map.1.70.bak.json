@@ -1,0 +1,3838 @@
+[
+  {
+    "cmd": 0,
+    "cmd_hex": "0x0",
+    "endpoint": "LogEvent",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 1,
+    "cmd_hex": "0x1",
+    "endpoint": "Login",
+    "reqType": "LoginReq",
+    "resType": "MajorLoginRes"
+  },
+  {
+    "cmd": 2,
+    "cmd_hex": "0x2",
+    "endpoint": "DebugLogin",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 3,
+    "cmd_hex": "0x3",
+    "endpoint": "ChooseRegion",
+    "reqType": "CSChooseRegionReq",
+    "resType": "CSChooseRegionRes"
+  },
+  {
+    "cmd": 4,
+    "cmd_hex": "0x4",
+    "endpoint": "GetPlatformProfile",
+    "reqType": "PlatformProfileReq",
+    "resType": "PlatformProfileRes"
+  },
+  {
+    "cmd": 5,
+    "cmd_hex": "0x5",
+    "endpoint": "AccountMatchStats",
+    "reqType": "CSGetAccountMatchStatsReq",
+    "resType": "CSGetAccountMatchStatsRes"
+  },
+  {
+    "cmd": 6,
+    "cmd_hex": "0x6",
+    "endpoint": "GetWallet",
+    "reqType": "CSGetWalletReq",
+    "resType": "CSGetWalletRes"
+  },
+  {
+    "cmd": 7,
+    "cmd_hex": "0x7",
+    "endpoint": "GetBackpack",
+    "reqType": "CSGetBackpackReq",
+    "resType": "CSGetBackpackRes"
+  },
+  {
+    "cmd": 8,
+    "cmd_hex": "0x8",
+    "endpoint": "GetCardsAndIAPInfo",
+    "reqType": null,
+    "resType": "GetCardsAndIAPInfoRes"
+  },
+  {
+    "cmd": 9,
+    "cmd_hex": "0x9",
+    "endpoint": "IAPPurchase",
+    "reqType": "CSIAPPurchaseReq",
+    "resType": "CSIAPPurchaseRes"
+  },
+  {
+    "cmd": 10,
+    "cmd_hex": "0xa",
+    "endpoint": "GetPBWSpecialStoreDesc",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 11,
+    "cmd_hex": "0xb",
+    "endpoint": "GetPayBundleWindowDesc",
+    "reqType": null,
+    "resType": "CSGetPayBundleWindowDescRes"
+  },
+  {
+    "cmd": 12,
+    "cmd_hex": "0xc",
+    "endpoint": "PayBundleWindowPurchase",
+    "reqType": "CSPayBundleWindowPurchaseReq",
+    "resType": "CSPayBundleWindowPurchaseRes"
+  },
+  {
+    "cmd": 13,
+    "cmd_hex": "0xd",
+    "endpoint": "GetRebateReward",
+    "reqType": "CSGetRebateRewardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 14,
+    "cmd_hex": "0xe",
+    "endpoint": "GetRebateSubscriptionBonusStatus",
+    "reqType": "CSGetRebateSubscriptionBonusStatusReq",
+    "resType": "CSGetRebateSubscriptionBonusStatusRes"
+  },
+  {
+    "cmd": 15,
+    "cmd_hex": "0xf",
+    "endpoint": "Billboard",
+    "reqType": "Empty",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 16,
+    "cmd_hex": "0x10",
+    "endpoint": "GetFriend",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 17,
+    "cmd_hex": "0x11",
+    "endpoint": "SetFriendAlias",
+    "reqType": "CSSetFriendAliasReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 18,
+    "cmd_hex": "0x12",
+    "endpoint": "RemoveFriendAlias",
+    "reqType": "CSRemoveFriendAliasReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 19,
+    "cmd_hex": "0x13",
+    "endpoint": "GetFriendRequestList",
+    "reqType": null,
+    "resType": "AccountInfoBasicBundleRes"
+  },
+  {
+    "cmd": 20,
+    "cmd_hex": "0x14",
+    "endpoint": "RemoveFriend",
+    "reqType": "CSRemoveFriendReq",
+    "resType": "CSRemoveFriendRes"
+  },
+  {
+    "cmd": 21,
+    "cmd_hex": "0x15",
+    "endpoint": "DeclineFriendRequest",
+    "reqType": "CSFriendReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 22,
+    "cmd_hex": "0x16",
+    "endpoint": "ConfirmFriendRequest",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 23,
+    "cmd_hex": "0x17",
+    "endpoint": "RequestAddingFriend",
+    "reqType": "CSFriendReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 24,
+    "cmd_hex": "0x18",
+    "endpoint": "GetBlockList",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 25,
+    "cmd_hex": "0x19",
+    "endpoint": "BlockPlayer",
+    "reqType": "CSBlockPlayerReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 26,
+    "cmd_hex": "0x1a",
+    "endpoint": "CancelBlock",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 27,
+    "cmd_hex": "0x1b",
+    "endpoint": "DeclineAllFriendRequests",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 28,
+    "cmd_hex": "0x1c",
+    "endpoint": "FuzzySearchAccountByName",
+    "reqType": "CSFuzzySearchAccountByNameReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 29,
+    "cmd_hex": "0x1d",
+    "endpoint": "GetAccountInfoByAccountID",
+    "reqType": "AccountIDReq",
+    "resType": "AccountInfoBasic"
+  },
+  {
+    "cmd": 30,
+    "cmd_hex": "0x1e",
+    "endpoint": "GetRecommendedPlayersByCondition",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 31,
+    "cmd_hex": "0x1f",
+    "endpoint": "GetFacebookFriend",
+    "reqType": "CSGetFacebookFriendListReq",
+    "resType": "AccountFriendRes"
+  },
+  {
+    "cmd": 32,
+    "cmd_hex": "0x20",
+    "endpoint": "GetPlatformFriends",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 33,
+    "cmd_hex": "0x21",
+    "endpoint": "AddStarFriend",
+    "reqType": "CSAddStarFriendReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 34,
+    "cmd_hex": "0x22",
+    "endpoint": "RemoveStarFriend",
+    "reqType": "CSRemoveStarFriendReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 35,
+    "cmd_hex": "0x23",
+    "endpoint": "GetStore",
+    "reqType": "CSGetStoreReq",
+    "resType": "CSGetStoreRes"
+  },
+  {
+    "cmd": 36,
+    "cmd_hex": "0x24",
+    "endpoint": "Purchase",
+    "reqType": "CSPurchaseReq",
+    "resType": "CSPurchaseRes"
+  },
+  {
+    "cmd": 37,
+    "cmd_hex": "0x25",
+    "endpoint": "OpenTreasureBox",
+    "reqType": "CSOpenTreasureBoxReq",
+    "resType": "CSOpenTreasureBoxRes"
+  },
+  {
+    "cmd": 38,
+    "cmd_hex": "0x26",
+    "endpoint": "GetRecommendedFriend",
+    "reqType": null,
+    "resType": "CSGetRecommendedFriendRes"
+  },
+  {
+    "cmd": 39,
+    "cmd_hex": "0x27",
+    "endpoint": "Leaderboard",
+    "reqType": "CSLeaderboardReq",
+    "resType": "CSLeaderboardRes"
+  },
+  {
+    "cmd": 40,
+    "cmd_hex": "0x28",
+    "endpoint": "GetClanWeekLeaderboardInfo",
+    "reqType": null,
+    "resType": "CSGetClanWeekLeaderboardInfoRes"
+  },
+  {
+    "cmd": 41,
+    "cmd_hex": "0x29",
+    "endpoint": "GetPlayerStats",
+    "reqType": "CSGetPlayerStatsReq",
+    "resType": "CSGetPlayerStatsRes"
+  },
+  {
+    "cmd": 42,
+    "cmd_hex": "0x2a",
+    "endpoint": "GetAttendanceList",
+    "reqType": "CSGetAttendanceListReq",
+    "resType": "CSGetAttendanceListRes"
+  },
+  {
+    "cmd": 43,
+    "cmd_hex": "0x2b",
+    "endpoint": "AttendanceSignin",
+    "reqType": "CSAttendanceSigninReq",
+    "resType": "CSAttendanceSigninRes"
+  },
+  {
+    "cmd": 44,
+    "cmd_hex": "0x2c",
+    "endpoint": "ChooseLoadout",
+    "reqType": "CSChooseLoadoutReq",
+    "resType": "CSGetSelectedItemsRes"
+  },
+  {
+    "cmd": 45,
+    "cmd_hex": "0x2d",
+    "endpoint": "LinkFacebookAccount",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 46,
+    "cmd_hex": "0x2e",
+    "endpoint": "Logout",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 47,
+    "cmd_hex": "0x2f",
+    "endpoint": "GetTopNDailyLeaderboard",
+    "reqType": "Empty",
+    "resType": "AccountLeaderboardRes"
+  },
+  {
+    "cmd": 48,
+    "cmd_hex": "0x30",
+    "endpoint": "GetDailyLeaderboardByAccountID",
+    "reqType": "AccountIDReq",
+    "resType": "AccountLeaderboardRes"
+  },
+  {
+    "cmd": 49,
+    "cmd_hex": "0x31",
+    "endpoint": "LoginGetSplash",
+    "reqType": "CSAnnouncementReq",
+    "resType": "LoginSplashRes"
+  },
+  {
+    "cmd": 50,
+    "cmd_hex": "0x32",
+    "endpoint": "GetPresenceByAccountIds",
+    "reqType": "Empty",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 51,
+    "cmd_hex": "0x33",
+    "endpoint": "GetCBTGiftsAnnouncement",
+    "reqType": "Empty",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 52,
+    "cmd_hex": "0x34",
+    "endpoint": "ReadCBTGiftsAnnouncement",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 53,
+    "cmd_hex": "0x35",
+    "endpoint": "GetAccountFreshInfo",
+    "reqType": null,
+    "resType": "CSGetAccountFreshInfoRes"
+  },
+  {
+    "cmd": 54,
+    "cmd_hex": "0x36",
+    "endpoint": "ClaimFreshSigninRewards",
+    "reqType": "CSClaimFreshSigninRewardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 55,
+    "cmd_hex": "0x37",
+    "endpoint": "ClaimFreshActivityRewards",
+    "reqType": "CSClaimFreshActivityRewardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 56,
+    "cmd_hex": "0x38",
+    "endpoint": "GetNewPlayerRewardsList",
+    "reqType": "Empty",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 57,
+    "cmd_hex": "0x39",
+    "endpoint": "GetActivityDesc",
+    "reqType": "CSGetActivityDescReq",
+    "resType": "CSGetActivityDescRes"
+  },
+  {
+    "cmd": 58,
+    "cmd_hex": "0x3a",
+    "endpoint": "GetActivityRewards",
+    "reqType": "CSGetActivityRewardsReq",
+    "resType": "CSGetActivityRewardsRes"
+  },
+  {
+    "cmd": 59,
+    "cmd_hex": "0x3b",
+    "endpoint": "GetBingoRewardsInfo",
+    "reqType": null,
+    "resType": "CSGetBingoRewardsInfoRes"
+  },
+  {
+    "cmd": 60,
+    "cmd_hex": "0x3c",
+    "endpoint": "FlipBingo",
+    "reqType": "CSFlipBingoReq",
+    "resType": "CSFlipBingoRes"
+  },
+  {
+    "cmd": 61,
+    "cmd_hex": "0x3d",
+    "endpoint": "GetBingoRewards",
+    "reqType": "CSGetBingoRewardsReq",
+    "resType": "CSGetBingoRewardsRes"
+  },
+  {
+    "cmd": 62,
+    "cmd_hex": "0x3e",
+    "endpoint": "FinishBingoActivity",
+    "reqType": "CSFinishBingoActivityReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 63,
+    "cmd_hex": "0x3f",
+    "endpoint": "ActivityTrigger",
+    "reqType": "CSActivityTriggerReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 64,
+    "cmd_hex": "0x40",
+    "endpoint": "GetActivenessAndRewardInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 65,
+    "cmd_hex": "0x41",
+    "endpoint": "GetActivenessDesc",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 66,
+    "cmd_hex": "0x42",
+    "endpoint": "GetActivenessReward",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 67,
+    "cmd_hex": "0x43",
+    "endpoint": "QueryOrUploadSettingsInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 68,
+    "cmd_hex": "0x44",
+    "endpoint": "QueryOrDownloadSettingsInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 69,
+    "cmd_hex": "0x45",
+    "endpoint": "CSVConfig",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 70,
+    "cmd_hex": "0x46",
+    "endpoint": "GetMatchDailyBonus",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 71,
+    "cmd_hex": "0x47",
+    "endpoint": "CreateClan",
+    "reqType": "CSCreateClanReq",
+    "resType": "CSClanIDRes"
+  },
+  {
+    "cmd": 72,
+    "cmd_hex": "0x48",
+    "endpoint": "RequestJoinClan",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 73,
+    "cmd_hex": "0x49",
+    "endpoint": "GetClanApplicantListByClanID",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 74,
+    "cmd_hex": "0x4a",
+    "endpoint": "ApproveJoinClanApplication",
+    "reqType": "CSProcessJoinClanReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 75,
+    "cmd_hex": "0x4b",
+    "endpoint": "DeclineJoinClanApplication",
+    "reqType": "CSProcessJoinClanReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 76,
+    "cmd_hex": "0x4c",
+    "endpoint": "InviteToClan",
+    "reqType": "CSInviteToClanReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 77,
+    "cmd_hex": "0x4d",
+    "endpoint": "ApproveJoinClanInvitation",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 78,
+    "cmd_hex": "0x4e",
+    "endpoint": "ChangeMemberTypeByCaptain",
+    "reqType": "CSChangeMemberTypeReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 79,
+    "cmd_hex": "0x4f",
+    "endpoint": "ReassignCaptain",
+    "reqType": "CSReassignCaptainReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 80,
+    "cmd_hex": "0x50",
+    "endpoint": "RemoveClanMember",
+    "reqType": "CSRemoveClanMemberReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 81,
+    "cmd_hex": "0x51",
+    "endpoint": "QuitClan",
+    "reqType": "CSQuitClanReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 82,
+    "cmd_hex": "0x52",
+    "endpoint": "GetClanInfoByClanID",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 83,
+    "cmd_hex": "0x53",
+    "endpoint": "GetClanInfoByClanName",
+    "reqType": "CSClanNameReq",
+    "resType": "ClanInfo"
+  },
+  {
+    "cmd": 84,
+    "cmd_hex": "0x54",
+    "endpoint": "FuzzySearchClanByName",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 85,
+    "cmd_hex": "0x55",
+    "endpoint": "GetClanMembers",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 86,
+    "cmd_hex": "0x56",
+    "endpoint": "ModifyClanInfo",
+    "reqType": "CSModifyClanInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 87,
+    "cmd_hex": "0x57",
+    "endpoint": "ModifyClanName",
+    "reqType": "CSModifyClanNameReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 88,
+    "cmd_hex": "0x58",
+    "endpoint": "GetRandomClanList",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 89,
+    "cmd_hex": "0x59",
+    "endpoint": "GetClanWarBasicInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 90,
+    "cmd_hex": "0x5a",
+    "endpoint": "GetClanWarTeamMemberStatus",
+    "reqType": null,
+    "resType": "CSGetClanWarTeamMemberStatusRes"
+  },
+  {
+    "cmd": 91,
+    "cmd_hex": "0x5b",
+    "endpoint": "GetClanWarTeamInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 92,
+    "cmd_hex": "0x5c",
+    "endpoint": "GetClanWarRecruitInfo",
+    "reqType": "CSGetClanWarRecruitInfoReq",
+    "resType": "CSGetClanWarRecruitInfoRes"
+  },
+  {
+    "cmd": 93,
+    "cmd_hex": "0x5d",
+    "endpoint": "ModifyClanWarRecruitInfo",
+    "reqType": "CSModifyClanWarRecruitInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 94,
+    "cmd_hex": "0x5e",
+    "endpoint": "CreateClanWarTeam",
+    "reqType": null,
+    "resType": "CSCreateClanWarTeamRes"
+  },
+  {
+    "cmd": 95,
+    "cmd_hex": "0x5f",
+    "endpoint": "JoinClanWarTeam",
+    "reqType": null,
+    "resType": "CSJoinClanWarTeamRes"
+  },
+  {
+    "cmd": 96,
+    "cmd_hex": "0x60",
+    "endpoint": "QuitClanWarTeam",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 97,
+    "cmd_hex": "0x61",
+    "endpoint": "InviteToClanWarTeam",
+    "reqType": "CSInviteToClanWarTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 98,
+    "cmd_hex": "0x62",
+    "endpoint": "AppointClanWarTeamCaptain",
+    "reqType": "CSAppointClanWarTeamCaptainReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 99,
+    "cmd_hex": "0x63",
+    "endpoint": "RemoveClanWarTeamMember",
+    "reqType": "CSRemoveClanWarTeamMemberReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 100,
+    "cmd_hex": "0x64",
+    "endpoint": "PrepareForClanWar",
+    "reqType": "CSPrepareForClanWarReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 101,
+    "cmd_hex": "0x65",
+    "endpoint": "ApproveJoinClanWarTeamInvitation",
+    "reqType": null,
+    "resType": "CSApproveJoinClanWarTeamInvitationRes"
+  },
+  {
+    "cmd": 102,
+    "cmd_hex": "0x66",
+    "endpoint": "CheckAllClanWarMembersPrepareStatus",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 103,
+    "cmd_hex": "0x67",
+    "endpoint": "CheckAccountIsMemberOfClanWarTeam",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 104,
+    "cmd_hex": "0x68",
+    "endpoint": "ClaimClanWarTeamAward",
+    "reqType": "CSClaimClanWarTeamAwardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 105,
+    "cmd_hex": "0x69",
+    "endpoint": "ClaimClanWarPersonalAward",
+    "reqType": null,
+    "resType": "CSClaimClanWarPersonalAwardRes"
+  },
+  {
+    "cmd": 106,
+    "cmd_hex": "0x6a",
+    "endpoint": "OpenBundle",
+    "reqType": "CSOpenBundleReq",
+    "resType": "CSOpenBundleRes"
+  },
+  {
+    "cmd": 107,
+    "cmd_hex": "0x6b",
+    "endpoint": "OpenOptionalBundle",
+    "reqType": "CSOpenOptionalBundleReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 108,
+    "cmd_hex": "0x6c",
+    "endpoint": "GetLadderMatchLeaderBoardRank",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 109,
+    "cmd_hex": "0x6d",
+    "endpoint": "GetProfiles",
+    "reqType": null,
+    "resType": "CSGetProfileListRes"
+  },
+  {
+    "cmd": 110,
+    "cmd_hex": "0x6e",
+    "endpoint": "GetSkills",
+    "reqType": null,
+    "resType": "CSGetSkillListRes"
+  },
+  {
+    "cmd": 111,
+    "cmd_hex": "0x6f",
+    "endpoint": "LoginGetProfile",
+    "reqType": "Empty",
+    "resType": "LoginProfileRes"
+  },
+  {
+    "cmd": 112,
+    "cmd_hex": "0x70",
+    "endpoint": "SetPregameShowChoices",
+    "reqType": "CSSetPregameShowChoicesReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 113,
+    "cmd_hex": "0x71",
+    "endpoint": "GetLimitedEventEPSetting",
+    "reqType": "CSGetLimitedEventEPSettingReq",
+    "resType": "CSGetLimitedEventEPSettingRes"
+  },
+  {
+    "cmd": 114,
+    "cmd_hex": "0x72",
+    "endpoint": "GetLimitedEventEPInfo",
+    "reqType": "CSGetLimitedEventEPInfoReq",
+    "resType": "CSGetLimitedEventEPInfoRes"
+  },
+  {
+    "cmd": 115,
+    "cmd_hex": "0x73",
+    "endpoint": "PurchaseLimitedEventEP",
+    "reqType": "CSPurchaseLimitedEventEPReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 116,
+    "cmd_hex": "0x74",
+    "endpoint": "ClaimLimitedEventEPReward",
+    "reqType": "CSClaimLimitedEventEPRewardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 117,
+    "cmd_hex": "0x75",
+    "endpoint": "ExchangeLimitedEventEPProgress",
+    "reqType": "CSExchangeLimitedEventEPProgressReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 118,
+    "cmd_hex": "0x76",
+    "endpoint": "GetLimitedEventInventorySetting",
+    "reqType": "CSGetLimitedEventInventorySettingReq",
+    "resType": "CSGetLimitedEventInventorySettingRes"
+  },
+  {
+    "cmd": 119,
+    "cmd_hex": "0x77",
+    "endpoint": "GetLimitedEventInventoryInfo",
+    "reqType": "CSGetLimitedEventInventoryInfoReq",
+    "resType": "CSGetLimitedEventInventoryInfoRes"
+  },
+  {
+    "cmd": 120,
+    "cmd_hex": "0x78",
+    "endpoint": "ClaimLimitedEventSettleRewards",
+    "reqType": "CSClaimLimitedEventSettleRewardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 121,
+    "cmd_hex": "0x79",
+    "endpoint": "SelectProfile",
+    "reqType": "CSSelectProfileReq",
+    "resType": "CSSelectProfileRes"
+  },
+  {
+    "cmd": 122,
+    "cmd_hex": "0x7a",
+    "endpoint": "UnlockProfile",
+    "reqType": "CSUnlockProfileReq",
+    "resType": "CSUnlockProfileRes"
+  },
+  {
+    "cmd": 123,
+    "cmd_hex": "0x7b",
+    "endpoint": "UpgradeProfile",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 124,
+    "cmd_hex": "0x7c",
+    "endpoint": "EquipSkill",
+    "reqType": "CSEquipSkillReq",
+    "resType": "CSEquipSkillRes"
+  },
+  {
+    "cmd": 125,
+    "cmd_hex": "0x7d",
+    "endpoint": "ChangeClothes",
+    "reqType": "CSChangeClothesReq",
+    "resType": "CSChangeClothesRes"
+  },
+  {
+    "cmd": 126,
+    "cmd_hex": "0x7e",
+    "endpoint": "MajorModifyNickname",
+    "reqType": "CSModifyNicknameReq",
+    "resType": "CSModifyNicknameRes"
+  },
+  {
+    "cmd": 127,
+    "cmd_hex": "0x7f",
+    "endpoint": "DismissClan",
+    "reqType": "CSClanIDReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 128,
+    "cmd_hex": "0x80",
+    "endpoint": "ExtendClanScale",
+    "reqType": null,
+    "resType": "CSExtendClanScaleRes"
+  },
+  {
+    "cmd": 129,
+    "cmd_hex": "0x81",
+    "endpoint": "GetPlayerRankingInfo",
+    "reqType": "CSPlayerRankingInfoReq",
+    "resType": "CSPlayerRankingInfoRes"
+  },
+  {
+    "cmd": 130,
+    "cmd_hex": "0x82",
+    "endpoint": "GetMailList",
+    "reqType": "CSGetMailListReq",
+    "resType": "CSGetMailListRes"
+  },
+  {
+    "cmd": 131,
+    "cmd_hex": "0x83",
+    "endpoint": "ReadMail",
+    "reqType": "CSReadMailReq",
+    "resType": "CSReadMailRes"
+  },
+  {
+    "cmd": 132,
+    "cmd_hex": "0x84",
+    "endpoint": "GetMatchStatsHistory",
+    "reqType": null,
+    "resType": "CSGetMatchStatsListRes"
+  },
+  {
+    "cmd": 133,
+    "cmd_hex": "0x85",
+    "endpoint": "ChooseBanner",
+    "reqType": "CSChooseBannerReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 134,
+    "cmd_hex": "0x86",
+    "endpoint": "ChooseHeadPic",
+    "reqType": "CSChooseHeadPicReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 135,
+    "cmd_hex": "0x87",
+    "endpoint": "ChoosePin",
+    "reqType": "CSChoosePinReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 136,
+    "cmd_hex": "0x88",
+    "endpoint": "ChooseSlots",
+    "reqType": "CSChooseSlotsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 137,
+    "cmd_hex": "0x89",
+    "endpoint": "GetRoomList",
+    "reqType": "RoomListReq",
+    "resType": "RoomListRes"
+  },
+  {
+    "cmd": 138,
+    "cmd_hex": "0x8a",
+    "endpoint": "GetAds",
+    "reqType": "Empty",
+    "resType": "CSGetAdvertRes"
+  },
+  {
+    "cmd": 139,
+    "cmd_hex": "0x8b",
+    "endpoint": "GetAdvert",
+    "reqType": "CSGetAdvertReq",
+    "resType": "CSGetAdvertRes"
+  },
+  {
+    "cmd": 140,
+    "cmd_hex": "0x8c",
+    "endpoint": "GetBundle",
+    "reqType": null,
+    "resType": "CSGetBundleRes"
+  },
+  {
+    "cmd": 141,
+    "cmd_hex": "0x8d",
+    "endpoint": "GetTreasureBox",
+    "reqType": null,
+    "resType": "CSGetTreasureBoxRes"
+  },
+  {
+    "cmd": 142,
+    "cmd_hex": "0x8e",
+    "endpoint": "GetEPInfo",
+    "reqType": "Empty",
+    "resType": "CSGetEPInfoRes"
+  },
+  {
+    "cmd": 143,
+    "cmd_hex": "0x8f",
+    "endpoint": "EPPurchase",
+    "reqType": "CSEPPurchaseReq",
+    "resType": "CSEPPurchaseRes"
+  },
+  {
+    "cmd": 144,
+    "cmd_hex": "0x90",
+    "endpoint": "EPClaimReward",
+    "reqType": "CSEPClaimRewardReq",
+    "resType": "CSEPClaimRewardRes"
+  },
+  {
+    "cmd": 145,
+    "cmd_hex": "0x91",
+    "endpoint": "EPClaimBadge",
+    "reqType": "CSEPClaimBadgeReq",
+    "resType": "CSEPClaimBadgeRes"
+  },
+  {
+    "cmd": 146,
+    "cmd_hex": "0x92",
+    "endpoint": "EPPurchaseBadge",
+    "reqType": "CSEPPurchaseBadgeReq",
+    "resType": "CSEPPurchaseBadgeRes"
+  },
+  {
+    "cmd": 147,
+    "cmd_hex": "0x93",
+    "endpoint": "EPPreorder",
+    "reqType": null,
+    "resType": "CSEPPreorderRes"
+  },
+  {
+    "cmd": 148,
+    "cmd_hex": "0x94",
+    "endpoint": "GetEPDebrisIngame",
+    "reqType": null,
+    "resType": "CSGetEPDebrisIngameRes"
+  },
+  {
+    "cmd": 149,
+    "cmd_hex": "0x95",
+    "endpoint": "GetDailyQuestRewards",
+    "reqType": "CSGetDailyQuestRewardsReq",
+    "resType": "CSGetDailyQuestRewardsRes"
+  },
+  {
+    "cmd": 150,
+    "cmd_hex": "0x96",
+    "endpoint": "GetEPTreasureBoxReward",
+    "reqType": null,
+    "resType": "CSGetEPTreasureBoxRewardRes"
+  },
+  {
+    "cmd": 151,
+    "cmd_hex": "0x97",
+    "endpoint": "GetEPSubscriptionBonusStatus",
+    "reqType": null,
+    "resType": "CSGetEPSubscriptionBonusStatusRes"
+  },
+  {
+    "cmd": 152,
+    "cmd_hex": "0x98",
+    "endpoint": "GetCurOrRecentRankingConfig",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 153,
+    "cmd_hex": "0x99",
+    "endpoint": "GetGachaDesc",
+    "reqType": null,
+    "resType": "CSGetGachaDescRes"
+  },
+  {
+    "cmd": 154,
+    "cmd_hex": "0x9a",
+    "endpoint": "GetGachaInfo",
+    "reqType": null,
+    "resType": "CSGetGachaInfoRes"
+  },
+  {
+    "cmd": 155,
+    "cmd_hex": "0x9b",
+    "endpoint": "GetGachaSpecialExchangeDesc",
+    "reqType": "CSGetGachaSpecialExchangeDescReq",
+    "resType": "CSGetGachaSpecialExchangeDescRes"
+  },
+  {
+    "cmd": 156,
+    "cmd_hex": "0x9c",
+    "endpoint": "GetGachaProbability",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 157,
+    "cmd_hex": "0x9d",
+    "endpoint": "ExchangeGachaExtraReward",
+    "reqType": "Empty",
+    "resType": "CSExchangeGachaExtraRewardRes"
+  },
+  {
+    "cmd": 158,
+    "cmd_hex": "0x9e",
+    "endpoint": "PurchaseGacha",
+    "reqType": "CSLotteryReq",
+    "resType": "CSLotteryRes"
+  },
+  {
+    "cmd": 159,
+    "cmd_hex": "0x9f",
+    "endpoint": "UnlockSkillSlot",
+    "reqType": "CSUnlockSkillSlotReq",
+    "resType": "CSUnlockSkillSlotRes"
+  },
+  {
+    "cmd": 160,
+    "cmd_hex": "0xa0",
+    "endpoint": "GetAvatarSkillSlots",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 161,
+    "cmd_hex": "0xa1",
+    "endpoint": "GetScrollMarquee",
+    "reqType": "CSScrollMarqueeReq",
+    "resType": "CSScrollMarqueeRes"
+  },
+  {
+    "cmd": 162,
+    "cmd_hex": "0xa2",
+    "endpoint": "GetUnlockProfileInfo",
+    "reqType": null,
+    "resType": "CSGetUnlockProfileInfoRes"
+  },
+  {
+    "cmd": 163,
+    "cmd_hex": "0xa3",
+    "endpoint": "GetGiftStore",
+    "reqType": null,
+    "resType": "CSGetGiftStoreRes"
+  },
+  {
+    "cmd": 164,
+    "cmd_hex": "0xa4",
+    "endpoint": "GetGiftStoreDetails",
+    "reqType": null,
+    "resType": "CSGetGiftStoreDetailsRes"
+  },
+  {
+    "cmd": 165,
+    "cmd_hex": "0xa5",
+    "endpoint": "SendGift",
+    "reqType": "CSSendGiftReq",
+    "resType": "CSSendGiftRes"
+  },
+  {
+    "cmd": 166,
+    "cmd_hex": "0xa6",
+    "endpoint": "GetPlayerPersonalShow",
+    "reqType": "AccountIDReq",
+    "resType": "AccountPersonalShowInfo"
+  },
+  {
+    "cmd": 167,
+    "cmd_hex": "0xa7",
+    "endpoint": "GetPlayerBriefInfo",
+    "reqType": "AccountIDReq",
+    "resType": "AccountBriefInfo"
+  },
+  {
+    "cmd": 168,
+    "cmd_hex": "0xa8",
+    "endpoint": "GetHeroicInfo",
+    "reqType": null,
+    "resType": "CSGetHeroicInfoRes"
+  },
+  {
+    "cmd": 169,
+    "cmd_hex": "0xa9",
+    "endpoint": "GetBattleTag",
+    "reqType": null,
+    "resType": "CSGetBattleTagRes"
+  },
+  {
+    "cmd": 170,
+    "cmd_hex": "0xaa",
+    "endpoint": "GetFriendIDs",
+    "reqType": "CSGetFriendIDsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 171,
+    "cmd_hex": "0xab",
+    "endpoint": "GetPlatformFriendIDs",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 172,
+    "cmd_hex": "0xac",
+    "endpoint": "GetBroadcastList",
+    "reqType": null,
+    "resType": "CSGetBroadcastListRes"
+  },
+  {
+    "cmd": 173,
+    "cmd_hex": "0xad",
+    "endpoint": "MajorDelAccount",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 174,
+    "cmd_hex": "0xae",
+    "endpoint": "SetShowRank",
+    "reqType": "CSSetShowRankReq",
+    "resType": "CSSetShowRankRes"
+  },
+  {
+    "cmd": 175,
+    "cmd_hex": "0xaf",
+    "endpoint": "GetExchangeStore",
+    "reqType": "CSGetExchangeStoreReq",
+    "resType": "CSGetExchangeStoreRes"
+  },
+  {
+    "cmd": 176,
+    "cmd_hex": "0xb0",
+    "endpoint": "GetWeeklyChallengeProcessRewards",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 177,
+    "cmd_hex": "0xb1",
+    "endpoint": "ExchangeStorePurchase",
+    "reqType": "CSExchangeStorePurchaseReq",
+    "resType": "CSExchangeStorePurchaseRes"
+  },
+  {
+    "cmd": 178,
+    "cmd_hex": "0xb2",
+    "endpoint": "GetVeteranRewardList",
+    "reqType": null,
+    "resType": "CSGetVeteranRewardListRes"
+  },
+  {
+    "cmd": 179,
+    "cmd_hex": "0xb3",
+    "endpoint": "VeteranClaimReward",
+    "reqType": "CSVeteranClaimRewardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 180,
+    "cmd_hex": "0xb4",
+    "endpoint": "VeteranTaskTrigger",
+    "reqType": "CSVeteranTaskTriggerReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 181,
+    "cmd_hex": "0xb5",
+    "endpoint": "GetVeteranTaskDesc",
+    "reqType": null,
+    "resType": "CSGetVeteranTaskDescRes"
+  },
+  {
+    "cmd": 182,
+    "cmd_hex": "0xb6",
+    "endpoint": "GetVeteranTaskInfo",
+    "reqType": null,
+    "resType": "CSGetVeteranTaskInfoRes"
+  },
+  {
+    "cmd": 183,
+    "cmd_hex": "0xb7",
+    "endpoint": "GetVeteranTaskRewards",
+    "reqType": "CSGetVeteranTaskRewardsReq",
+    "resType": "CSGetVeteranTaskRewardsRes"
+  },
+  {
+    "cmd": 184,
+    "cmd_hex": "0xb8",
+    "endpoint": "GetVeteranTaskBigPrize",
+    "reqType": "CSGetVeteranTaskBigPrizeReq",
+    "resType": "CSGetVeteranTaskBigPrizeRes"
+  },
+  {
+    "cmd": 185,
+    "cmd_hex": "0xb9",
+    "endpoint": "ClaimVeteranReturnAward",
+    "reqType": null,
+    "resType": "CSClaimVeteranReturnAwardRes"
+  },
+  {
+    "cmd": 186,
+    "cmd_hex": "0xba",
+    "endpoint": "ClaimVeteranBundleAward",
+    "reqType": "CSClaimVeteranBundleAwardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 187,
+    "cmd_hex": "0xbb",
+    "endpoint": "GetVeteranConfigDesc",
+    "reqType": null,
+    "resType": "CSGetVeteranConfigDescRes"
+  },
+  {
+    "cmd": 188,
+    "cmd_hex": "0xbc",
+    "endpoint": "ConfirmVeteranBundleItem",
+    "reqType": "CSConfirmVeteranBundleItemReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 189,
+    "cmd_hex": "0xbd",
+    "endpoint": "GetTreasureBoxPR",
+    "reqType": "CSGetTreasureBoxPRReq",
+    "resType": "CSGetTreasureBoxPRRes"
+  },
+  {
+    "cmd": 190,
+    "cmd_hex": "0xbe",
+    "endpoint": "GetAllSwitchs",
+    "reqType": null,
+    "resType": "CSGetAllSwitchsRes"
+  },
+  {
+    "cmd": 191,
+    "cmd_hex": "0xbf",
+    "endpoint": "GetHideAvatar",
+    "reqType": null,
+    "resType": "CSGetHideAvatarRes"
+  },
+  {
+    "cmd": 192,
+    "cmd_hex": "0xc0",
+    "endpoint": "GetAvatarAwakenTaskInfo",
+    "reqType": null,
+    "resType": "CSGetAvatarAwakenTaskInfoRes"
+  },
+  {
+    "cmd": 193,
+    "cmd_hex": "0xc1",
+    "endpoint": "RefreshAvatarAwakenTaskInfo",
+    "reqType": "CSRefreshAvatarAwakenTaskInfoReq",
+    "resType": "CSRefreshAvatarAwakenTaskInfoRes"
+  },
+  {
+    "cmd": 194,
+    "cmd_hex": "0xc2",
+    "endpoint": "GetAvatarAwakenComicInfo",
+    "reqType": null,
+    "resType": "CSGetAvatarAwakenComicInfoRes"
+  },
+  {
+    "cmd": 195,
+    "cmd_hex": "0xc3",
+    "endpoint": "UnlockAvatarAwakenComic",
+    "reqType": "CSUnlockAvatarAwakenComicReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 196,
+    "cmd_hex": "0xc4",
+    "endpoint": "ClaimAwakenTaskRewards",
+    "reqType": "CSClaimAwakenTaskRewardsReq",
+    "resType": "CSClaimAwakenTaskRewardsRes"
+  },
+  {
+    "cmd": 197,
+    "cmd_hex": "0xc5",
+    "endpoint": "GetAwakenAvatarByAwakenComic",
+    "reqType": "CSGetAwakenAvatarByAwakenComicReq",
+    "resType": "CSGetAwakenAvatarByAwakenComicRes"
+  },
+  {
+    "cmd": 198,
+    "cmd_hex": "0xc6",
+    "endpoint": "BatchGetSelectedProfiles",
+    "reqType": "CSBatchGetProfileReq",
+    "resType": "CSBatchGetProfileRes"
+  },
+  {
+    "cmd": 199,
+    "cmd_hex": "0xc7",
+    "endpoint": "ClanSignIn",
+    "reqType": null,
+    "resType": "CSClanSignInRes"
+  },
+  {
+    "cmd": 200,
+    "cmd_hex": "0xc8",
+    "endpoint": "TransformGeneralDebris",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 201,
+    "cmd_hex": "0xc9",
+    "endpoint": "GetClanSignInRewardsByLevel",
+    "reqType": "CSGetClanSignInRewardsByLevelReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 202,
+    "cmd_hex": "0xca",
+    "endpoint": "ClaimSignInReward",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 203,
+    "cmd_hex": "0xcb",
+    "endpoint": "GetClanRaceInfo",
+    "reqType": null,
+    "resType": "CSGetClanRaceInfoRes"
+  },
+  {
+    "cmd": 204,
+    "cmd_hex": "0xcc",
+    "endpoint": "ClaimClanRaceAward",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 205,
+    "cmd_hex": "0xcd",
+    "endpoint": "ExchangeAwardWithRP",
+    "reqType": "CSExchangeAwardWithRPReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 206,
+    "cmd_hex": "0xce",
+    "endpoint": "FriendInvite",
+    "reqType": "CSFriendInviteReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 207,
+    "cmd_hex": "0xcf",
+    "endpoint": "GetReturnPlayerDesc",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 208,
+    "cmd_hex": "0xd0",
+    "endpoint": "LoginGetBroadcast",
+    "reqType": "CSScrollMarqueeReq",
+    "resType": "LoginBroadcastRes"
+  },
+  {
+    "cmd": 209,
+    "cmd_hex": "0xd1",
+    "endpoint": "ChooseEmote",
+    "reqType": "CSChooseEmoteReq",
+    "resType": "CSGetSelectedItemsRes"
+  },
+  {
+    "cmd": 210,
+    "cmd_hex": "0xd2",
+    "endpoint": "LoginGetDesc",
+    "reqType": "CSLoginDescReq",
+    "resType": "LoginDescRes"
+  },
+  {
+    "cmd": 211,
+    "cmd_hex": "0xd3",
+    "endpoint": "GetAttendance",
+    "reqType": "CSGetAttendanceReq",
+    "resType": "GetAttendanceRes"
+  },
+  {
+    "cmd": 212,
+    "cmd_hex": "0xd4",
+    "endpoint": "ChooseShow",
+    "reqType": "CSChooseShowReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 213,
+    "cmd_hex": "0xd5",
+    "endpoint": "ChooseGameBagShow",
+    "reqType": "CSChooseGameBagShowReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 214,
+    "cmd_hex": "0xd6",
+    "endpoint": "GetPlayerRankingSeasonStats",
+    "reqType": "CSPlayerRankingSeasonStatsReq",
+    "resType": "CSPlayerRankingSeasonStatsRes"
+  },
+  {
+    "cmd": 215,
+    "cmd_hex": "0xd7",
+    "endpoint": "GetDailyRankingReward",
+    "reqType": null,
+    "resType": "CSGetDailyRankingRewardRes"
+  },
+  {
+    "cmd": 216,
+    "cmd_hex": "0xd8",
+    "endpoint": "GetGiftRankDesc",
+    "reqType": null,
+    "resType": "CSGetGiftRankDescRes"
+  },
+  {
+    "cmd": 217,
+    "cmd_hex": "0xd9",
+    "endpoint": "GetGiftRankRewardInfo",
+    "reqType": "CSGetGiftRankRewardInfoReq",
+    "resType": "CSGetGiftRankRewardInfoRes"
+  },
+  {
+    "cmd": 218,
+    "cmd_hex": "0xda",
+    "endpoint": "GetGiftRankReward",
+    "reqType": "CSGetGiftRankRewardReq",
+    "resType": "CSGetGiftRankRewardRes"
+  },
+  {
+    "cmd": 219,
+    "cmd_hex": "0xdb",
+    "endpoint": "ChooseRankingCards",
+    "reqType": "CSChooseRankingCardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 220,
+    "cmd_hex": "0xdc",
+    "endpoint": "ResetNeedLastSeasonInfo",
+    "reqType": "CSResetNeedLastSeasonInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 221,
+    "cmd_hex": "0xdd",
+    "endpoint": "GetPetList",
+    "reqType": null,
+    "resType": "CSGetPetListRes"
+  },
+  {
+    "cmd": 222,
+    "cmd_hex": "0xde",
+    "endpoint": "SelectPet",
+    "reqType": "CSSelectPetReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 223,
+    "cmd_hex": "0xdf",
+    "endpoint": "FeedPet",
+    "reqType": "CSFeedPetReq",
+    "resType": "CSFeedPetRes"
+  },
+  {
+    "cmd": 224,
+    "cmd_hex": "0xe0",
+    "endpoint": "RenamePet",
+    "reqType": "CSRenamePetReq",
+    "resType": "CSRenameRes"
+  },
+  {
+    "cmd": 225,
+    "cmd_hex": "0xe1",
+    "endpoint": "GetPetSkins",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 226,
+    "cmd_hex": "0xe2",
+    "endpoint": "GetPetActions",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 227,
+    "cmd_hex": "0xe3",
+    "endpoint": "SelectPetSkin",
+    "reqType": "CSSelectPetSkinReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 228,
+    "cmd_hex": "0xe4",
+    "endpoint": "DoGachaSpecialExchange",
+    "reqType": "CSDoGachaSpecialExchangeReq",
+    "resType": "CSDoGachaSpecialExchangeRes"
+  },
+  {
+    "cmd": 229,
+    "cmd_hex": "0xe5",
+    "endpoint": "EPVideoAdPortal",
+    "reqType": "CSEPVideoAdPortalReq",
+    "resType": "CSEPVideoAdPortalRes"
+  },
+  {
+    "cmd": 230,
+    "cmd_hex": "0xe6",
+    "endpoint": "GetAgoraToken",
+    "reqType": "Empty",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 231,
+    "cmd_hex": "0xe7",
+    "endpoint": "BuyChatItems",
+    "reqType": "CSBuyChatItemsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 232,
+    "cmd_hex": "0xe8",
+    "endpoint": "ChoosePVEPrimaryWeapon",
+    "reqType": "CSChoosePVEPrimaryWeaponReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 233,
+    "cmd_hex": "0xe9",
+    "endpoint": "GetDiscountStore",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 234,
+    "cmd_hex": "0xea",
+    "endpoint": "DiscountStorePurchase",
+    "reqType": "CSDiscountStorePurchaseReq",
+    "resType": "CSDiscountStorePurchaseRes"
+  },
+  {
+    "cmd": 235,
+    "cmd_hex": "0xeb",
+    "endpoint": "FestivalAttendanceSignin",
+    "reqType": null,
+    "resType": "CSFestivalAttendanceSigninRes"
+  },
+  {
+    "cmd": 236,
+    "cmd_hex": "0xec",
+    "endpoint": "GetFestivalAttendanceInfo",
+    "reqType": null,
+    "resType": "CSGetFestivalAttendanceInfoRes"
+  },
+  {
+    "cmd": 237,
+    "cmd_hex": "0xed",
+    "endpoint": "GetFestivalItemInfo",
+    "reqType": null,
+    "resType": "CSGetFestivalItemInfoRes"
+  },
+  {
+    "cmd": 238,
+    "cmd_hex": "0xee",
+    "endpoint": "FestivalGetRewards",
+    "reqType": "CSFestivalGetRewardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 239,
+    "cmd_hex": "0xef",
+    "endpoint": "GetWinnerTakesAllInfo",
+    "reqType": null,
+    "resType": "CSGetWinnerTakesAllInfoRes"
+  },
+  {
+    "cmd": 240,
+    "cmd_hex": "0xf0",
+    "endpoint": "GetGoogleRewardsDesc",
+    "reqType": null,
+    "resType": "CSGetGoogleRewardsDescRes"
+  },
+  {
+    "cmd": 241,
+    "cmd_hex": "0xf1",
+    "endpoint": "NetworkLogEvent",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 242,
+    "cmd_hex": "0xf2",
+    "endpoint": "Settings",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 243,
+    "cmd_hex": "0xf3",
+    "endpoint": "Upload",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 244,
+    "cmd_hex": "0xf4",
+    "endpoint": "GetClanLuckyBagsInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 245,
+    "cmd_hex": "0xf5",
+    "endpoint": "DrawClanLuckyBag",
+    "reqType": "CSDrawClanLuckyBagReq",
+    "resType": "CSDrawClanLuckyBagRes"
+  },
+  {
+    "cmd": 246,
+    "cmd_hex": "0xf6",
+    "endpoint": "BatchDrawClanLuckyBag",
+    "reqType": "CSBatchDrawClanLuckyBagReq",
+    "resType": "CSBatchDrawClanLuckyBagRes"
+  },
+  {
+    "cmd": 247,
+    "cmd_hex": "0xf7",
+    "endpoint": "GetGameBonusEventDesc",
+    "reqType": null,
+    "resType": "CSGetGameBonusEventDescRes"
+  },
+  {
+    "cmd": 248,
+    "cmd_hex": "0xf8",
+    "endpoint": "GetFullscreenCg",
+    "reqType": null,
+    "resType": "CSGetFullscreenCgRes"
+  },
+  {
+    "cmd": 249,
+    "cmd_hex": "0xf9",
+    "endpoint": "GetClanNews",
+    "reqType": "CSGetClanNewsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 250,
+    "cmd_hex": "0xfa",
+    "endpoint": "GetManualCollectInfo",
+    "reqType": null,
+    "resType": "CSGetManualCollectInfoRes"
+  },
+  {
+    "cmd": 251,
+    "cmd_hex": "0xfb",
+    "endpoint": "GetManualAllWeaponRewardStates",
+    "reqType": null,
+    "resType": "CSGetManualAllWeaponRewardStatesRes"
+  },
+  {
+    "cmd": 252,
+    "cmd_hex": "0xfc",
+    "endpoint": "GetManualAllMapRewardStates",
+    "reqType": null,
+    "resType": "CSGetManualAllMapRewardStatesRes"
+  },
+  {
+    "cmd": 253,
+    "cmd_hex": "0xfd",
+    "endpoint": "GetManualWeaponReward",
+    "reqType": "CSGetManualWeaponRewardReq",
+    "resType": "CSGetManualWeaponRewardRes"
+  },
+  {
+    "cmd": 254,
+    "cmd_hex": "0xfe",
+    "endpoint": "GetManualMapReward",
+    "reqType": "CSGetManualMapRewardReq",
+    "resType": "CSGetManualMapRewardRes"
+  },
+  {
+    "cmd": 255,
+    "cmd_hex": "0xff",
+    "endpoint": "CreateTeam",
+    "reqType": "CSCreateTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 256,
+    "cmd_hex": "0x100",
+    "endpoint": "RequestJoinTeam",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 257,
+    "cmd_hex": "0x101",
+    "endpoint": "ModifyTeamInfo",
+    "reqType": "CSModifyTeamInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 258,
+    "cmd_hex": "0x102",
+    "endpoint": "AddTeamContactInfo",
+    "reqType": "CSAddTeamContactInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 259,
+    "cmd_hex": "0x103",
+    "endpoint": "GetTeamInfoByTeamID",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 260,
+    "cmd_hex": "0x104",
+    "endpoint": "GetTeamMembers",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 261,
+    "cmd_hex": "0x105",
+    "endpoint": "QuitTeam",
+    "reqType": "CSQuitTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 262,
+    "cmd_hex": "0x106",
+    "endpoint": "DismissTeam",
+    "reqType": "CSDismissTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 263,
+    "cmd_hex": "0x107",
+    "endpoint": "GetTeamApplicantListByTeamID",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 264,
+    "cmd_hex": "0x108",
+    "endpoint": "ApproveJoinTeamApplication",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 265,
+    "cmd_hex": "0x109",
+    "endpoint": "DeclineJoinTeamApplication",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 266,
+    "cmd_hex": "0x10a",
+    "endpoint": "InviteToTeam",
+    "reqType": "CSInviteToTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 267,
+    "cmd_hex": "0x10b",
+    "endpoint": "ApproveJoinTeamInvitation",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 268,
+    "cmd_hex": "0x10c",
+    "endpoint": "DeclineJoinTeamInvitation",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 269,
+    "cmd_hex": "0x10d",
+    "endpoint": "GetTeamInvitationList",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 270,
+    "cmd_hex": "0x10e",
+    "endpoint": "GetTeamInvitationListByTeamID",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 271,
+    "cmd_hex": "0x10f",
+    "endpoint": "FuzzySearchTeamByName",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 272,
+    "cmd_hex": "0x110",
+    "endpoint": "RemoveTeamMember",
+    "reqType": "CSRemoveTeamMemberReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 273,
+    "cmd_hex": "0x111",
+    "endpoint": "GetTopupEventInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 274,
+    "cmd_hex": "0x112",
+    "endpoint": "MysteryBonusSpin",
+    "reqType": null,
+    "resType": "CSMysteryBonusSpinRes"
+  },
+  {
+    "cmd": 275,
+    "cmd_hex": "0x113",
+    "endpoint": "GetMysteryBonusProbability",
+    "reqType": null,
+    "resType": "CSGetMysteryBonusProbabilityRes"
+  },
+  {
+    "cmd": 276,
+    "cmd_hex": "0x114",
+    "endpoint": "GetInGameBonusPR",
+    "reqType": "CSGetInGameBonusPRReq",
+    "resType": "CSGetInGameBonusPRRes"
+  },
+  {
+    "cmd": 277,
+    "cmd_hex": "0x115",
+    "endpoint": "InitTeamChampionshipInfo",
+    "reqType": "CSInitTeamChampionshipInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 278,
+    "cmd_hex": "0x116",
+    "endpoint": "GetTeamChampionshipInfo",
+    "reqType": "CSGetTeamChampionshipInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 279,
+    "cmd_hex": "0x117",
+    "endpoint": "GetChampionshipConfig",
+    "reqType": "CSGetChampionshipConfigReq",
+    "resType": "CSGetChampionshipConfigRes"
+  },
+  {
+    "cmd": 280,
+    "cmd_hex": "0x118",
+    "endpoint": "GetTeamChampionshipSeasonStats",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 281,
+    "cmd_hex": "0x119",
+    "endpoint": "InstallmentPurchase",
+    "reqType": "CSInstallmentPurchaseReq",
+    "resType": "CSInstallmentPurchaseRes"
+  },
+  {
+    "cmd": 282,
+    "cmd_hex": "0x11a",
+    "endpoint": "GetInstallmentStore",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 283,
+    "cmd_hex": "0x11b",
+    "endpoint": "GetInstallmentItems",
+    "reqType": null,
+    "resType": "CSGetInstallmentItemsRes"
+  },
+  {
+    "cmd": 284,
+    "cmd_hex": "0x11c",
+    "endpoint": "GetAccountLifeSeasonStats",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 285,
+    "cmd_hex": "0x11d",
+    "endpoint": "GetTeamMatchStatsHistory",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 286,
+    "cmd_hex": "0x11e",
+    "endpoint": "MajorLogin",
+    "reqType": "LoginReq",
+    "resType": "MajorLoginRes"
+  },
+  {
+    "cmd": 287,
+    "cmd_hex": "0x11f",
+    "endpoint": "MajorRegister",
+    "reqType": "PlatformRegisterReq",
+    "resType": "PlatformRegisterRes"
+  },
+  {
+    "cmd": 288,
+    "cmd_hex": "0x120",
+    "endpoint": "GetLoginData",
+    "reqType": "LoginReq",
+    "resType": "LoginRes"
+  },
+  {
+    "cmd": 289,
+    "cmd_hex": "0x121",
+    "endpoint": "MajorGuestBind",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 290,
+    "cmd_hex": "0x122",
+    "endpoint": "MajorSecondaryAccountBind",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 291,
+    "cmd_hex": "0x123",
+    "endpoint": "SetAntiAddictionAgeState",
+    "reqType": "CSSetAntiAddictionAgeStateReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 292,
+    "cmd_hex": "0x124",
+    "endpoint": "MajorGetGlobalLeaderboard",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 293,
+    "cmd_hex": "0x125",
+    "endpoint": "PlayerClaimRetentionReward",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 294,
+    "cmd_hex": "0x126",
+    "endpoint": "GetSubscribeStore",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 295,
+    "cmd_hex": "0x127",
+    "endpoint": "GetAccountSubscriptions",
+    "reqType": null,
+    "resType": "CSGetAccountSubscriptionsRes"
+  },
+  {
+    "cmd": 296,
+    "cmd_hex": "0x128",
+    "endpoint": "ClaimSubscription",
+    "reqType": "CSClaimSubscriptionReq",
+    "resType": "CSClaimSubscriptionRes"
+  },
+  {
+    "cmd": 297,
+    "cmd_hex": "0x129",
+    "endpoint": "GetLinkEquipSet",
+    "reqType": null,
+    "resType": "CSGetLinkEquipSetRes"
+  },
+  {
+    "cmd": 298,
+    "cmd_hex": "0x12a",
+    "endpoint": "OfferPurchase",
+    "reqType": "CSOfferPurchaseReq",
+    "resType": "CSOfferPurchaseRes"
+  },
+  {
+    "cmd": 299,
+    "cmd_hex": "0x12b",
+    "endpoint": "GetNewPlayerLevelUpTaskInfo",
+    "reqType": null,
+    "resType": "CSGetNewPlayerLevelUpTaskInfoRes"
+  },
+  {
+    "cmd": 300,
+    "cmd_hex": "0x12c",
+    "endpoint": "GetBlockedIDs",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 301,
+    "cmd_hex": "0x12d",
+    "endpoint": "SetHideMyLobbyInPrefers",
+    "reqType": "CSSetHideMyLobbyInPrefersReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 302,
+    "cmd_hex": "0x12e",
+    "endpoint": "SelectPetSkill",
+    "reqType": "CSSelectPetSkillReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 303,
+    "cmd_hex": "0x12f",
+    "endpoint": "ActivateAccount",
+    "reqType": "CSActivateAccountReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 304,
+    "cmd_hex": "0x130",
+    "endpoint": "InitPlayerCSRankingInfo",
+    "reqType": "CSPlayerCSRankingInfoReq",
+    "resType": "CSPlayerCSRankingInfoRes"
+  },
+  {
+    "cmd": 305,
+    "cmd_hex": "0x131",
+    "endpoint": "GetPlayerCSRankingInfo",
+    "reqType": "CSPlayerCSRankingInfoReq",
+    "resType": "CSPlayerCSRankingInfoRes"
+  },
+  {
+    "cmd": 306,
+    "cmd_hex": "0x132",
+    "endpoint": "GetPlayerCSRankingSeasonStats",
+    "reqType": "CSPlayerCSRankingSeasonStatsReq",
+    "resType": "CSPlayerCSRankingSeasonStatsRes"
+  },
+  {
+    "cmd": 307,
+    "cmd_hex": "0x133",
+    "endpoint": "GetCurOrRecentCSRankingConfig",
+    "reqType": null,
+    "resType": "CSGetCurrentOrRecentCSRankingSeasonConfigRes"
+  },
+  {
+    "cmd": 308,
+    "cmd_hex": "0x134",
+    "endpoint": "GetPlayerTCStats",
+    "reqType": "CSGetPlayerTCStatsReq",
+    "resType": "CSGetPlayerTCStatsRes"
+  },
+  {
+    "cmd": 309,
+    "cmd_hex": "0x135",
+    "endpoint": "GetPlayerCSRankingInfoByAccountID",
+    "reqType": "CSGetPlayerCSRankingInfoByAccountIDReq",
+    "resType": "CSPlayerCSRankingInfoRes"
+  },
+  {
+    "cmd": 310,
+    "cmd_hex": "0x136",
+    "endpoint": "GetCSRankMasterLevel",
+    "reqType": null,
+    "resType": "CSGetCSRankMasterLevelRes"
+  },
+  {
+    "cmd": 311,
+    "cmd_hex": "0x137",
+    "endpoint": "GetRankMasterLevel",
+    "reqType": null,
+    "resType": "CSGetRankMasterLevelRes"
+  },
+  {
+    "cmd": 312,
+    "cmd_hex": "0x138",
+    "endpoint": "InitPlayerPeriodicRankingInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 313,
+    "cmd_hex": "0x139",
+    "endpoint": "GetPlayerPeriodicRankingInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 314,
+    "cmd_hex": "0x13a",
+    "endpoint": "GetCurOrRecentPeriodicRankingConfig",
+    "reqType": null,
+    "resType": "CSGetCurOrRecentPeriodicRankingConfigRes"
+  },
+  {
+    "cmd": 315,
+    "cmd_hex": "0x13b",
+    "endpoint": "GetPlayerPeriodicRankingInfoByAccountID",
+    "reqType": "CSGetPlayerPeriodicRankingInfoByAccountIDReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 316,
+    "cmd_hex": "0x13c",
+    "endpoint": "NewbieChoice",
+    "reqType": "CSNewbieChoiceReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 317,
+    "cmd_hex": "0x13d",
+    "endpoint": "GetWeaponSkinOpenTime",
+    "reqType": null,
+    "resType": "CSGetWeaponSkinOpenTimeRes"
+  },
+  {
+    "cmd": 318,
+    "cmd_hex": "0x13e",
+    "endpoint": "GetWeaponSkinUpgrade",
+    "reqType": "CSGetWeaponSkinUpgradeReq",
+    "resType": "CSGetWeaponSkinUpgradeRes"
+  },
+  {
+    "cmd": 319,
+    "cmd_hex": "0x13f",
+    "endpoint": "UpgradeWeaponSkin",
+    "reqType": "CSUpgradeWeaponSkinReq",
+    "resType": "CSUpgradeWeaponSkinRes"
+  },
+  {
+    "cmd": 320,
+    "cmd_hex": "0x140",
+    "endpoint": "GetActGachaInfo",
+    "reqType": "CSGetActGachaInfoReq",
+    "resType": "CSGetActGachaInfoRes"
+  },
+  {
+    "cmd": 321,
+    "cmd_hex": "0x141",
+    "endpoint": "GetEPArchivesInfo",
+    "reqType": null,
+    "resType": "CSGetEPArchivesInfoRes"
+  },
+  {
+    "cmd": 322,
+    "cmd_hex": "0x142",
+    "endpoint": "GetMysteryShopLuckyDraw",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 323,
+    "cmd_hex": "0x143",
+    "endpoint": "GetMysteryShopInfo",
+    "reqType": "CSGetMysteryShopInfoReq",
+    "resType": "CSGetMysteryShopInfoRes"
+  },
+  {
+    "cmd": 324,
+    "cmd_hex": "0x144",
+    "endpoint": "GetMysteryShopInfoList",
+    "reqType": null,
+    "resType": "CSGetMysteryShopInfoListRes"
+  },
+  {
+    "cmd": 325,
+    "cmd_hex": "0x145",
+    "endpoint": "GetMysteryShopProbability",
+    "reqType": "CSGetMysteryShopProbabilityReq",
+    "resType": "CSGetMysteryShopProbabilityRes"
+  },
+  {
+    "cmd": 326,
+    "cmd_hex": "0x146",
+    "endpoint": "GetMysteryPoolInfo",
+    "reqType": "CSGetMysteryPoolInfoReq",
+    "resType": "CSGetMysteryPoolInfoRes"
+  },
+  {
+    "cmd": 327,
+    "cmd_hex": "0x147",
+    "endpoint": "MysteryPurchase",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 328,
+    "cmd_hex": "0x148",
+    "endpoint": "PurchaseMysteryAnotherPool",
+    "reqType": "CSPurchaseMysteryAnotherPoolReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 329,
+    "cmd_hex": "0x149",
+    "endpoint": "GetLimitedEventStore",
+    "reqType": "CSGetLimitedEventStoreReq",
+    "resType": "CSGetLimitedEventStoreRes"
+  },
+  {
+    "cmd": 330,
+    "cmd_hex": "0x14a",
+    "endpoint": "GetLimitedEventOpenInfo",
+    "reqType": null,
+    "resType": "CSGetLimitedEventOpenInfoRes"
+  },
+  {
+    "cmd": 331,
+    "cmd_hex": "0x14b",
+    "endpoint": "GetLimitedEventEntrances",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 332,
+    "cmd_hex": "0x14c",
+    "endpoint": "GetPlayerRampageInfo",
+    "reqType": null,
+    "resType": "CSGetPlayerRampageInfoRes"
+  },
+  {
+    "cmd": 333,
+    "cmd_hex": "0x14d",
+    "endpoint": "GetRampageConfig",
+    "reqType": null,
+    "resType": "CSGetRampageConfigRes"
+  },
+  {
+    "cmd": 334,
+    "cmd_hex": "0x14e",
+    "endpoint": "ChooseFaction",
+    "reqType": "CSChooseFactionReq",
+    "resType": "CSChooseFactionRes"
+  },
+  {
+    "cmd": 335,
+    "cmd_hex": "0x14f",
+    "endpoint": "LimitedEventStorePurchase",
+    "reqType": "CSLimitedEventStorePurchaseReq",
+    "resType": "CSLimitedEventStorePurchaseRes"
+  },
+  {
+    "cmd": 336,
+    "cmd_hex": "0x150",
+    "endpoint": "EliminateGoodsFromLimitPool",
+    "reqType": "CSEliminateGoodsFromLimitPoolReq",
+    "resType": "CSEliminateGoodsFromLimitPoolRes"
+  },
+  {
+    "cmd": 337,
+    "cmd_hex": "0x151",
+    "endpoint": "GetMonopolyConfig",
+    "reqType": null,
+    "resType": "CSGetMonopolyConfigRes"
+  },
+  {
+    "cmd": 338,
+    "cmd_hex": "0x152",
+    "endpoint": "GetPlayerMonopolyInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 339,
+    "cmd_hex": "0x153",
+    "endpoint": "MonopolyRoll",
+    "reqType": "CSMonopolyRollReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 340,
+    "cmd_hex": "0x154",
+    "endpoint": "MonopolyEventChoose",
+    "reqType": "CSMonopolyEventChooseReq",
+    "resType": "CSMonopolyEventChooseRes"
+  },
+  {
+    "cmd": 341,
+    "cmd_hex": "0x155",
+    "endpoint": "GetMVPInfo",
+    "reqType": null,
+    "resType": "CSGetMVPInfoRes"
+  },
+  {
+    "cmd": 342,
+    "cmd_hex": "0x156",
+    "endpoint": "ClaimMVPProcessRewards",
+    "reqType": "CSClaimMVPProcessRewardsReq",
+    "resType": "CSClaimMVPProcessRewardsRes"
+  },
+  {
+    "cmd": 343,
+    "cmd_hex": "0x157",
+    "endpoint": "GetLimitedEventOpenEntries",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 344,
+    "cmd_hex": "0x158",
+    "endpoint": "GetAnniversaryNodesInfo",
+    "reqType": "CSGetAnniversaryNodesInfoReq",
+    "resType": "CSGetAnniversaryNodesInfoRes"
+  },
+  {
+    "cmd": 345,
+    "cmd_hex": "0x159",
+    "endpoint": "GetAnniversarySetting",
+    "reqType": null,
+    "resType": "CSGetAnniversarySettingRes"
+  },
+  {
+    "cmd": 346,
+    "cmd_hex": "0x15a",
+    "endpoint": "ClaimAnniversaryRewards",
+    "reqType": "CSClaimAnniversaryRewardsReq",
+    "resType": "CSClaimAnniversaryRewardsRes"
+  },
+  {
+    "cmd": 347,
+    "cmd_hex": "0x15b",
+    "endpoint": "GetDispatchInfo",
+    "reqType": "CSGetDispatchInfoReq",
+    "resType": "CSGetDispatchInfoRes"
+  },
+  {
+    "cmd": 348,
+    "cmd_hex": "0x15c",
+    "endpoint": "ExecuteDispatchQuest",
+    "reqType": "CSExecuteDispatchQuestReq",
+    "resType": "CSExecuteDispatchQuestRes"
+  },
+  {
+    "cmd": 349,
+    "cmd_hex": "0x15d",
+    "endpoint": "ClaimDispatchQuestRewards",
+    "reqType": "CSClaimDispatchQuestRewardsReq",
+    "resType": "CSClaimDispatchQuestRewardsRes"
+  },
+  {
+    "cmd": 350,
+    "cmd_hex": "0x15e",
+    "endpoint": "GetBountySetting",
+    "reqType": null,
+    "resType": "CSGetBountySettingRes"
+  },
+  {
+    "cmd": 351,
+    "cmd_hex": "0x15f",
+    "endpoint": "GetBountyWarmUpStatus",
+    "reqType": null,
+    "resType": "CSGetBountyWarmUpStatusRes"
+  },
+  {
+    "cmd": 352,
+    "cmd_hex": "0x160",
+    "endpoint": "GetBountyInfo",
+    "reqType": null,
+    "resType": "CSGetBountyInfoRes"
+  },
+  {
+    "cmd": 353,
+    "cmd_hex": "0x161",
+    "endpoint": "GetPlayerPayLevelInfo",
+    "reqType": "CSGetPlayerPayLevelInfoReq",
+    "resType": "CSGetPlayerPayLevelInfoRes"
+  },
+  {
+    "cmd": 354,
+    "cmd_hex": "0x162",
+    "endpoint": "ClaimPayLevelReward",
+    "reqType": "CSClaimPayLevelRewardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 355,
+    "cmd_hex": "0x163",
+    "endpoint": "RoleDebrisPurchase",
+    "reqType": "CSRoleDebrisPurchaseReq",
+    "resType": "CSRoleDebrisPurchaseRes"
+  },
+  {
+    "cmd": 356,
+    "cmd_hex": "0x164",
+    "endpoint": "ApplyForDeputyCaptain",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 357,
+    "cmd_hex": "0x165",
+    "endpoint": "ExchangeClanBadge",
+    "reqType": "CSExchangeClanBadgeReq",
+    "resType": "CSExchangeClanBadgeRes"
+  },
+  {
+    "cmd": 358,
+    "cmd_hex": "0x166",
+    "endpoint": "GetRankingSeasonInfo",
+    "reqType": "CSGetRankingSeasonInfoReq",
+    "resType": "CSGetRankingSeasonInfoRes"
+  },
+  {
+    "cmd": 359,
+    "cmd_hex": "0x167",
+    "endpoint": "GetLeaderBoardThresholdScore",
+    "reqType": null,
+    "resType": "CSGetLeaderBoardThresholdScoreRes"
+  },
+  {
+    "cmd": 360,
+    "cmd_hex": "0x168",
+    "endpoint": "GetMegaPunchSetting",
+    "reqType": null,
+    "resType": "CSGetMegaPunchSettingRes"
+  },
+  {
+    "cmd": 361,
+    "cmd_hex": "0x169",
+    "endpoint": "GetBigEventTokenTipsDesc",
+    "reqType": "CSGetBigEventTokenTipsDescReq",
+    "resType": "CSGetBigEventTokenTipsDescRes"
+  },
+  {
+    "cmd": 362,
+    "cmd_hex": "0x16a",
+    "endpoint": "GetBermudaSettings",
+    "reqType": null,
+    "resType": "CSGetBermudaSettingsRes"
+  },
+  {
+    "cmd": 363,
+    "cmd_hex": "0x16b",
+    "endpoint": "GetBermudaInfo",
+    "reqType": null,
+    "resType": "CSGetBermudaInfoRes"
+  },
+  {
+    "cmd": 364,
+    "cmd_hex": "0x16c",
+    "endpoint": "ClaimBermudaAward",
+    "reqType": "CSClaimBermudaAwardReq",
+    "resType": "CSClaimBermudaAwardRes"
+  },
+  {
+    "cmd": 365,
+    "cmd_hex": "0x16d",
+    "endpoint": "GetMVPSetting",
+    "reqType": null,
+    "resType": "CSGetMVPSettingRes"
+  },
+  {
+    "cmd": 366,
+    "cmd_hex": "0x16e",
+    "endpoint": "ReRandomCompletionLottery",
+    "reqType": "CSReRandomCompletionLotteryReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 367,
+    "cmd_hex": "0x16f",
+    "endpoint": "CompletionLotteryGainItems",
+    "reqType": "CSCompletionLotteryGainItemsReq",
+    "resType": "CSCompletionLotteryGainItemsRes"
+  },
+  {
+    "cmd": 368,
+    "cmd_hex": "0x170",
+    "endpoint": "GetLegendClothesDesc",
+    "reqType": "CSGetLegendClothesDescReq",
+    "resType": "CSGetLegendClothesDescRes"
+  },
+  {
+    "cmd": 369,
+    "cmd_hex": "0x171",
+    "endpoint": "UpdateSocialBasicInfo",
+    "reqType": "CSUpdateSocialBasicInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 370,
+    "cmd_hex": "0x172",
+    "endpoint": "GetGoliathSetting",
+    "reqType": null,
+    "resType": "CSGetGoliathSettingRes"
+  },
+  {
+    "cmd": 371,
+    "cmd_hex": "0x173",
+    "endpoint": "GetAccountGoliathInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 372,
+    "cmd_hex": "0x174",
+    "endpoint": "GetGoliathAFKGroupInfo",
+    "reqType": "CSGetGoliathAFKGroupInfoReq",
+    "resType": "CSGetGoliathAFKGroupInfoRes"
+  },
+  {
+    "cmd": 373,
+    "cmd_hex": "0x175",
+    "endpoint": "CreateGoliathAFKGroup",
+    "reqType": null,
+    "resType": "CSCreateGoliathAFKGroupRes"
+  },
+  {
+    "cmd": 374,
+    "cmd_hex": "0x176",
+    "endpoint": "JoinGoliathAFKGroup",
+    "reqType": "CSJoinGoliathAFKGroupReq",
+    "resType": "CSJoinGoliathAFKGroupRes"
+  },
+  {
+    "cmd": 375,
+    "cmd_hex": "0x177",
+    "endpoint": "ClaimGoliathAFKGroupAwards",
+    "reqType": "CSClaimGoliathAFKGroupAwardsReq",
+    "resType": "CSClaimGoliathAFKGroupAwardsRes"
+  },
+  {
+    "cmd": 376,
+    "cmd_hex": "0x178",
+    "endpoint": "OpenGoliathAFKGroupActivity",
+    "reqType": "CSOpenGoliathAFKGroupActivityReq",
+    "resType": "CSOpenGoliathAFKGroupActivityRes"
+  },
+  {
+    "cmd": 377,
+    "cmd_hex": "0x179",
+    "endpoint": "SetWeaponRack",
+    "reqType": "CSSetWeaponRackReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 378,
+    "cmd_hex": "0x17a",
+    "endpoint": "SetVehicleDisplay",
+    "reqType": "CSSetVehicleDisplayReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 379,
+    "cmd_hex": "0x17b",
+    "endpoint": "SetLobbyDisplay",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 380,
+    "cmd_hex": "0x17c",
+    "endpoint": "SetGlooDisplay",
+    "reqType": "CSSetGlooDisplayReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 381,
+    "cmd_hex": "0x17d",
+    "endpoint": "SendMatchLikeInfo",
+    "reqType": "CSSendMatchLikeInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 382,
+    "cmd_hex": "0x17e",
+    "endpoint": "UpdateAuthInspect",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 383,
+    "cmd_hex": "0x17f",
+    "endpoint": "GetSupercarSetting",
+    "reqType": null,
+    "resType": "CSGetSupercarSettingRes"
+  },
+  {
+    "cmd": 384,
+    "cmd_hex": "0x180",
+    "endpoint": "GetSupercarInfo",
+    "reqType": null,
+    "resType": "CSGetSupercarInfoRes"
+  },
+  {
+    "cmd": 385,
+    "cmd_hex": "0x181",
+    "endpoint": "HelpToAccelerateSupercar",
+    "reqType": "CSHelpToAccelerateSupercarReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 386,
+    "cmd_hex": "0x182",
+    "endpoint": "TokenToAccelerateSupercar",
+    "reqType": "CSTokenToAccelerateSupercarReq",
+    "resType": "CSTokenToAccelerateSupercarRes"
+  },
+  {
+    "cmd": 387,
+    "cmd_hex": "0x183",
+    "endpoint": "ClaimSupercarRewards",
+    "reqType": "CSClaimSupercarRewardsReq",
+    "resType": "CSClaimSupercarRewardsRes"
+  },
+  {
+    "cmd": 388,
+    "cmd_hex": "0x184",
+    "endpoint": "SupercarChangeCar",
+    "reqType": "CSSupercarChangeCarReq",
+    "resType": "CSSupercarChangeCarRes"
+  },
+  {
+    "cmd": 389,
+    "cmd_hex": "0x185",
+    "endpoint": "GetSpecialFriendsState",
+    "reqType": "CSGetSpecialFriendsStateReq",
+    "resType": "CSGetSpecialFriendsStateRes"
+  },
+  {
+    "cmd": 390,
+    "cmd_hex": "0x186",
+    "endpoint": "GetSpecialFriendList",
+    "reqType": "CSGetSpecialFriendListReq",
+    "resType": "GetSpecialFriendListRes"
+  },
+  {
+    "cmd": 391,
+    "cmd_hex": "0x187",
+    "endpoint": "CreateOrDismissSpecialRelation",
+    "reqType": "CSCreateOrDismissSpecialRelationReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 392,
+    "cmd_hex": "0x188",
+    "endpoint": "GetAccountSpecialFriendApps",
+    "reqType": null,
+    "resType": "CSGetAccountSpecialFriendAppsRes"
+  },
+  {
+    "cmd": 393,
+    "cmd_hex": "0x189",
+    "endpoint": "ConfirmSpecialRelationRequest",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 394,
+    "cmd_hex": "0x18a",
+    "endpoint": "GetIntimacyRankAwardInfo",
+    "reqType": null,
+    "resType": "CSGetIntimacyRankAwardInfoRes"
+  },
+  {
+    "cmd": 395,
+    "cmd_hex": "0x18b",
+    "endpoint": "ClaimIntimacyAward",
+    "reqType": "CSClaimIntimacyAwardReq",
+    "resType": "CSClaimIntimacyAwardRes"
+  },
+  {
+    "cmd": 396,
+    "cmd_hex": "0x18c",
+    "endpoint": "GetIntimacyAllDesc",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 397,
+    "cmd_hex": "0x18d",
+    "endpoint": "DeclineSpecialFriendRequest",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 398,
+    "cmd_hex": "0x18e",
+    "endpoint": "CallbackDismissSpecialFriendRequest",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 399,
+    "cmd_hex": "0x18f",
+    "endpoint": "UnlockFittingSlot",
+    "reqType": "CSUnlockFittingSlotReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 400,
+    "cmd_hex": "0x190",
+    "endpoint": "SaveFittingSlot",
+    "reqType": "CSSaveFittingSlotReq",
+    "resType": "CSSaveFittingSlotRes"
+  },
+  {
+    "cmd": 401,
+    "cmd_hex": "0x191",
+    "endpoint": "GetUnlockedFittingSlots",
+    "reqType": null,
+    "resType": "CSGetUnlockedFittingSlotsRes"
+  },
+  {
+    "cmd": 402,
+    "cmd_hex": "0x192",
+    "endpoint": "GetAllChummyDesc",
+    "reqType": null,
+    "resType": "CSGetAllChummyDescRes"
+  },
+  {
+    "cmd": 403,
+    "cmd_hex": "0x193",
+    "endpoint": "GetChummyState",
+    "reqType": null,
+    "resType": "CSGetChummyStateRes"
+  },
+  {
+    "cmd": 404,
+    "cmd_hex": "0x194",
+    "endpoint": "RegisterAsMentor",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 405,
+    "cmd_hex": "0x195",
+    "endpoint": "GetRecommendedMentorList",
+    "reqType": null,
+    "resType": "CSGetRecommendedMentorListRes"
+  },
+  {
+    "cmd": 406,
+    "cmd_hex": "0x196",
+    "endpoint": "GetRecommendedStudentList",
+    "reqType": null,
+    "resType": "CSGetRecommendedStudentListRes"
+  },
+  {
+    "cmd": 407,
+    "cmd_hex": "0x197",
+    "endpoint": "RequestAddingChummy",
+    "reqType": "CSRequestAddingChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 408,
+    "cmd_hex": "0x198",
+    "endpoint": "RequestDismissChummy",
+    "reqType": "CSRequestDismissChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 409,
+    "cmd_hex": "0x199",
+    "endpoint": "ConfirmAddingChummy",
+    "reqType": "CSConfirmAddingChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 410,
+    "cmd_hex": "0x19a",
+    "endpoint": "DeclineAddingChummy",
+    "reqType": "CSDeclineAddingChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 411,
+    "cmd_hex": "0x19b",
+    "endpoint": "ConfirmDismissChummy",
+    "reqType": "CSConfirmDismissChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 412,
+    "cmd_hex": "0x19c",
+    "endpoint": "DeclineDismissChummy",
+    "reqType": "CSDeclineDismissChummyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 413,
+    "cmd_hex": "0x19d",
+    "endpoint": "RevokeDismissChummyRequest",
+    "reqType": "CSRevokeDismissChummyRequestReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 414,
+    "cmd_hex": "0x19e",
+    "endpoint": "GetChummyRequests",
+    "reqType": null,
+    "resType": "CSGetChummyRequestsRes"
+  },
+  {
+    "cmd": 415,
+    "cmd_hex": "0x19f",
+    "endpoint": "GetChummyIntimacyAwardInfo",
+    "reqType": null,
+    "resType": "CSGetChummyIntimacyAwardInfoRes"
+  },
+  {
+    "cmd": 416,
+    "cmd_hex": "0x1a0",
+    "endpoint": "ClaimChummyIntimacyAward",
+    "reqType": "CSClaimChummyIntimacyAwardReq",
+    "resType": "CSClaimChummyIntimacyAwardRes"
+  },
+  {
+    "cmd": 417,
+    "cmd_hex": "0x1a1",
+    "endpoint": "GetBooyahday21Setting",
+    "reqType": null,
+    "resType": "CSGetBooyahday21SettingRes"
+  },
+  {
+    "cmd": 418,
+    "cmd_hex": "0x1a2",
+    "endpoint": "GetBooyahday21Info",
+    "reqType": null,
+    "resType": "CSGetBooyahday21InfoRes"
+  },
+  {
+    "cmd": 419,
+    "cmd_hex": "0x1a3",
+    "endpoint": "ClaimBooyahday21ProcessRewards",
+    "reqType": "CSClaimBooyahday21ProcessRewardsReq",
+    "resType": "CSClaimBooyahday21ProcessRewardsRes"
+  },
+  {
+    "cmd": 420,
+    "cmd_hex": "0x1a4",
+    "endpoint": "GetBooyahgoConfig",
+    "reqType": null,
+    "resType": "CSGetBooyahgoConfigRes"
+  },
+  {
+    "cmd": 421,
+    "cmd_hex": "0x1a5",
+    "endpoint": "GetPlayerBooyahgoInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 422,
+    "cmd_hex": "0x1a6",
+    "endpoint": "BooyahgoRoll",
+    "reqType": "CSBooyahgoRollReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 423,
+    "cmd_hex": "0x1a7",
+    "endpoint": "GetPoolLeaderboard",
+    "reqType": "CSGetPoolLeaderboardReq",
+    "resType": "CSGetPoolLeaderboardRes"
+  },
+  {
+    "cmd": 424,
+    "cmd_hex": "0x1a8",
+    "endpoint": "InitPoolLeaderboard",
+    "reqType": "CSInitPoolLeaderboardReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 425,
+    "cmd_hex": "0x1a9",
+    "endpoint": "PoolLeaderboardClaimReward",
+    "reqType": "CSPoolLeaderboardClaimRewardReq",
+    "resType": "CSPoolLeaderboardClaimRewardRes"
+  },
+  {
+    "cmd": 426,
+    "cmd_hex": "0x1aa",
+    "endpoint": "GetPoolLeaderboardClaimedReward",
+    "reqType": "CSGetPoolLeaderboardClaimedRewardReq",
+    "resType": "CSGetPoolLeaderboardClaimedRewardRes"
+  },
+  {
+    "cmd": 427,
+    "cmd_hex": "0x1ab",
+    "endpoint": "GetPoolLeaderboardSetting",
+    "reqType": "CSGetPoolLeaderboardSettingReq",
+    "resType": "CSGetPoolLeaderboardSettingRes"
+  },
+  {
+    "cmd": 428,
+    "cmd_hex": "0x1ac",
+    "endpoint": "GetFFWS03Setting",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 429,
+    "cmd_hex": "0x1ad",
+    "endpoint": "GetFFWS03GuessingInfo",
+    "reqType": null,
+    "resType": "CSGetFFWS03GuessingInfoRes"
+  },
+  {
+    "cmd": 430,
+    "cmd_hex": "0x1ae",
+    "endpoint": "StartFFWS03Guessing",
+    "reqType": "CSStartFFWS03GuessingReq",
+    "resType": "CSStartFFWS03GuessingRes"
+  },
+  {
+    "cmd": 431,
+    "cmd_hex": "0x1af",
+    "endpoint": "ClaimFFWS03GuessingAward",
+    "reqType": "CSClaimFFWS03GuessingAwardReq",
+    "resType": "CSClaimFFWS03GuessingAwardRes"
+  },
+  {
+    "cmd": 432,
+    "cmd_hex": "0x1b0",
+    "endpoint": "FFWS03GetManagerInfo",
+    "reqType": null,
+    "resType": "CSFFWS03GetManagerInfoRes"
+  },
+  {
+    "cmd": 433,
+    "cmd_hex": "0x1b1",
+    "endpoint": "FFWS03ChooseTeamCards",
+    "reqType": "CSFFWS03ChooseTeamCardsReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 434,
+    "cmd_hex": "0x1b2",
+    "endpoint": "FFWS03ChangeTeamCardsSequence",
+    "reqType": "CSFFWS03ChangeTeamCardsSequenceReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 435,
+    "cmd_hex": "0x1b3",
+    "endpoint": "FFWS03SingleTrain",
+    "reqType": "CSFFWS03SingleTrainReq",
+    "resType": "CSFFWS03SingleTrainRes"
+  },
+  {
+    "cmd": 436,
+    "cmd_hex": "0x1b4",
+    "endpoint": "FFWS03Milestone",
+    "reqType": "CSFFWS03MilestoneReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 437,
+    "cmd_hex": "0x1b5",
+    "endpoint": "FFWS03StartMatch",
+    "reqType": "CSFFWS03StartMatchReq",
+    "resType": "CSFFWS03StartMatchRes"
+  },
+  {
+    "cmd": 438,
+    "cmd_hex": "0x1b6",
+    "endpoint": "DailyCheckInInfo",
+    "reqType": null,
+    "resType": "CSDailyCheckInInfoRes"
+  },
+  {
+    "cmd": 439,
+    "cmd_hex": "0x1b7",
+    "endpoint": "GetFourSymbolsSetting",
+    "reqType": null,
+    "resType": "CSGetFourSymbolsSettingRes"
+  },
+  {
+    "cmd": 440,
+    "cmd_hex": "0x1b8",
+    "endpoint": "GetFourSymbolsSignInInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 441,
+    "cmd_hex": "0x1b9",
+    "endpoint": "FourSymbolsSignIn",
+    "reqType": "CSFourSymbolsSignInReq",
+    "resType": "CSFourSymbolsSignInRes"
+  },
+  {
+    "cmd": 442,
+    "cmd_hex": "0x1ba",
+    "endpoint": "ClaimFourSymbolsAccumulatedAwards",
+    "reqType": null,
+    "resType": "CSClaimFourSymbolsAccumulatedAwardsRes"
+  },
+  {
+    "cmd": 443,
+    "cmd_hex": "0x1bb",
+    "endpoint": "GetFourSymbolsRoadInfo",
+    "reqType": null,
+    "resType": "CSGetFourSymbolsRoadInfoRes"
+  },
+  {
+    "cmd": 444,
+    "cmd_hex": "0x1bc",
+    "endpoint": "FourSymbolsRoadAdvance",
+    "reqType": "CSFourSymbolsRoadAdvanceReq",
+    "resType": "CSFourSymbolsRoadAdvanceRes"
+  },
+  {
+    "cmd": 445,
+    "cmd_hex": "0x1bd",
+    "endpoint": "ClaimFourSymbolsRoadBigAward",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 446,
+    "cmd_hex": "0x1be",
+    "endpoint": "UploadWorkshop",
+    "reqType": "CSUploadWorkshopReq",
+    "resType": "CSUploadWorkshopRes"
+  },
+  {
+    "cmd": 447,
+    "cmd_hex": "0x1bf",
+    "endpoint": "DownloadWorkshop",
+    "reqType": "CSDownloadWorkshopReq",
+    "resType": "CSDownloadWorkshopRes"
+  },
+  {
+    "cmd": 448,
+    "cmd_hex": "0x1c0",
+    "endpoint": "GetWorkshopBasicInfo",
+    "reqType": "CSGetWorkshopBasicInfoReq",
+    "resType": "CSGetWorkshopBasicInfoRes"
+  },
+  {
+    "cmd": 449,
+    "cmd_hex": "0x1c1",
+    "endpoint": "UnlockWorkshopSlot",
+    "reqType": "CSUnlockWorkshopSlotReq",
+    "resType": "CSUnlockWorkshopSlotRes"
+  },
+  {
+    "cmd": 450,
+    "cmd_hex": "0x1c2",
+    "endpoint": "ShareWorkshopSlot",
+    "reqType": "CSShareWorkshopSlotReq",
+    "resType": "CSShareWorkshopSlotRes"
+  },
+  {
+    "cmd": 451,
+    "cmd_hex": "0x1c3",
+    "endpoint": "DeleteWorkshopInfo",
+    "reqType": "CSDeleteWorkshopInfoReq",
+    "resType": "CSDeleteWorkshopInfoRes"
+  },
+  {
+    "cmd": 452,
+    "cmd_hex": "0x1c4",
+    "endpoint": "PreviewWorkshopCode",
+    "reqType": "CSPreviewWorkshopCodeReq",
+    "resType": "CSPreviewWorkshopCodeRes"
+  },
+  {
+    "cmd": 453,
+    "cmd_hex": "0x1c5",
+    "endpoint": "SubscribeWorkshopCode",
+    "reqType": "CSSubscribeWorkshopCodeReq",
+    "resType": "CSSubscribeWorkshopCodeRes"
+  },
+  {
+    "cmd": 454,
+    "cmd_hex": "0x1c6",
+    "endpoint": "SearchWorkshopCode",
+    "reqType": "CSSearchWorkshopCodeReq",
+    "resType": "CSSearchWorkshopCodeRes"
+  },
+  {
+    "cmd": 455,
+    "cmd_hex": "0x1c7",
+    "endpoint": "ReportWorkshopCode",
+    "reqType": "CSReportWorkshopCodeReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 456,
+    "cmd_hex": "0x1c8",
+    "endpoint": "UpdateWorkshopBasicInfo",
+    "reqType": "CSUpdateWorkshopBasicInfoReq",
+    "resType": "CSUpdateWorkshopBasicInfoRes"
+  },
+  {
+    "cmd": 457,
+    "cmd_hex": "0x1c9",
+    "endpoint": "GetWorkshopRecommendationInfo",
+    "reqType": null,
+    "resType": "CSGetWorkshopRecommendationInfoRes"
+  },
+  {
+    "cmd": 458,
+    "cmd_hex": "0x1ca",
+    "endpoint": "GetWorkshopLatestInfo",
+    "reqType": null,
+    "resType": "CSGetWorkshopLatestInfoRes"
+  },
+  {
+    "cmd": 459,
+    "cmd_hex": "0x1cb",
+    "endpoint": "GetWorkshopHistoryInfo",
+    "reqType": null,
+    "resType": "CSGetWorkshopHistoryInfoRes"
+  },
+  {
+    "cmd": 460,
+    "cmd_hex": "0x1cc",
+    "endpoint": "GetWorkshopAccountInfo",
+    "reqType": null,
+    "resType": "CSGetWorkshopAccountInfoRes"
+  },
+  {
+    "cmd": 461,
+    "cmd_hex": "0x1cd",
+    "endpoint": "SendWorkshopLike",
+    "reqType": "CSSendWorkshopLikeReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 462,
+    "cmd_hex": "0x1ce",
+    "endpoint": "GetWorkshopMatchInfo",
+    "reqType": "CSGetWorkshopMatchInfoReq",
+    "resType": "CSGetWorkshopMatchInfoRes"
+  },
+  {
+    "cmd": 463,
+    "cmd_hex": "0x1cf",
+    "endpoint": "GetWorkshopPersonalRecommendationInfo",
+    "reqType": null,
+    "resType": "CSGetWorkshopPersonalRecommendationInfoRes"
+  },
+  {
+    "cmd": 464,
+    "cmd_hex": "0x1d0",
+    "endpoint": "GetAllCupConfig",
+    "reqType": "CSGetAllCupConfigReq",
+    "resType": "CSGetAllCupConfigRes"
+  },
+  {
+    "cmd": 465,
+    "cmd_hex": "0x1d1",
+    "endpoint": "CreateCupTeam",
+    "reqType": "CSCreateCupTeamReq",
+    "resType": "CSCreateCupTeamRes"
+  },
+  {
+    "cmd": 466,
+    "cmd_hex": "0x1d2",
+    "endpoint": "RequestJoinCupTeam",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 467,
+    "cmd_hex": "0x1d3",
+    "endpoint": "ModifyCupTeamInfo",
+    "reqType": "CSModifyCupTeamInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 468,
+    "cmd_hex": "0x1d4",
+    "endpoint": "GetCupTeamInfoByTeamID",
+    "reqType": "CSGetCupTeamInfoByTeamIDReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 469,
+    "cmd_hex": "0x1d5",
+    "endpoint": "GetCupTeamMemberByMemberID",
+    "reqType": "CSGetCupTeamMemberByMemberIDReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 470,
+    "cmd_hex": "0x1d6",
+    "endpoint": "GetCupTeamMembers",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 471,
+    "cmd_hex": "0x1d7",
+    "endpoint": "QuitCupTeam",
+    "reqType": "CSQuitCupTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 472,
+    "cmd_hex": "0x1d8",
+    "endpoint": "DismissCupTeam",
+    "reqType": "CSDismissCupTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 473,
+    "cmd_hex": "0x1d9",
+    "endpoint": "GetCupTeamApplicantList",
+    "reqType": null,
+    "resType": "CSGetCupTeamApplicantListRes"
+  },
+  {
+    "cmd": 474,
+    "cmd_hex": "0x1da",
+    "endpoint": "GetCupTeamInvitationList",
+    "reqType": "CSGetCupTeamInvitationListReq",
+    "resType": "CSGetCupTeamInvitationListRes"
+  },
+  {
+    "cmd": 475,
+    "cmd_hex": "0x1db",
+    "endpoint": "GetSentCupTeamInvitationList",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 476,
+    "cmd_hex": "0x1dc",
+    "endpoint": "ApproveJoinCupTeamApplication",
+    "reqType": "CSApproveJoinCupTeamApplicationReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 477,
+    "cmd_hex": "0x1dd",
+    "endpoint": "DeclineJoinCupTeamApplication",
+    "reqType": "CSDeclineJoinCupTeamApplicationReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 478,
+    "cmd_hex": "0x1de",
+    "endpoint": "InviteToCupTeam",
+    "reqType": "CSInviteToCupTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 479,
+    "cmd_hex": "0x1df",
+    "endpoint": "ApproveJoinCupTeamInvitation",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 480,
+    "cmd_hex": "0x1e0",
+    "endpoint": "DeclineJoinCupTeamInvitation",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 481,
+    "cmd_hex": "0x1e1",
+    "endpoint": "RemoveCupTeamMember",
+    "reqType": "CSRemoveCupTeamMemberReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 482,
+    "cmd_hex": "0x1e2",
+    "endpoint": "VerifyAndLockCupTeam",
+    "reqType": "CSVerifyAndLockCupTeamReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 483,
+    "cmd_hex": "0x1e3",
+    "endpoint": "InitAccountCupInfo",
+    "reqType": null,
+    "resType": "CSInitAccountCupInfoRes"
+  },
+  {
+    "cmd": 484,
+    "cmd_hex": "0x1e4",
+    "endpoint": "GetAccountCupInfo",
+    "reqType": "CSGetAccountCupInfoReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 485,
+    "cmd_hex": "0x1e5",
+    "endpoint": "ToggleCupTicket",
+    "reqType": "CSToggleCupTicketReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 486,
+    "cmd_hex": "0x1e6",
+    "endpoint": "ClaimCupReward",
+    "reqType": "CSClaimCupRewardReq",
+    "resType": "CSClaimCupRewardRes"
+  },
+  {
+    "cmd": 487,
+    "cmd_hex": "0x1e7",
+    "endpoint": "GetAccountCupInfoBundleByAccountIDsOrderly",
+    "reqType": "CSGetAccountCupInfoBundleByAccountIDsOrderlyReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 488,
+    "cmd_hex": "0x1e8",
+    "endpoint": "GetLuckyWheelDesc",
+    "reqType": null,
+    "resType": "CSGetLuckyWheelDescRes"
+  },
+  {
+    "cmd": 489,
+    "cmd_hex": "0x1e9",
+    "endpoint": "GetLuckyWheelInfo",
+    "reqType": "CSGetLuckyWheelInfoReq",
+    "resType": "CSGetLuckyWheelInfoRes"
+  },
+  {
+    "cmd": 490,
+    "cmd_hex": "0x1ea",
+    "endpoint": "SpinLuckyWheel",
+    "reqType": "CSSpinLuckyWheelReq",
+    "resType": "CSSpinLuckyWheelRes"
+  },
+  {
+    "cmd": 491,
+    "cmd_hex": "0x1eb",
+    "endpoint": "BuyLuckyWheelShopItem",
+    "reqType": "CSBuyLuckyWheelShopItemReq",
+    "resType": "CSBuyLuckyWheelShopItemRes"
+  },
+  {
+    "cmd": 492,
+    "cmd_hex": "0x1ec",
+    "endpoint": "RefreshLuckyWheelShop",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 493,
+    "cmd_hex": "0x1ed",
+    "endpoint": "GetSutoritoSetting",
+    "reqType": null,
+    "resType": "CSGetSutoritoSettingRes"
+  },
+  {
+    "cmd": 494,
+    "cmd_hex": "0x1ee",
+    "endpoint": "GetAccountSutoritoInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 495,
+    "cmd_hex": "0x1ef",
+    "endpoint": "SutoritoAttack",
+    "reqType": "CSSutoritoAttackReq",
+    "resType": "CSSutoritoAttackRes"
+  },
+  {
+    "cmd": 496,
+    "cmd_hex": "0x1f0",
+    "endpoint": "SutoritoChoose",
+    "reqType": "CSSutoritoChooseReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 497,
+    "cmd_hex": "0x1f1",
+    "endpoint": "GetMusicFestSetting",
+    "reqType": null,
+    "resType": "CSGetMusicFestSettingRes"
+  },
+  {
+    "cmd": 498,
+    "cmd_hex": "0x1f2",
+    "endpoint": "GetMusicFestInfo",
+    "reqType": null,
+    "resType": "CSGetMusicFestInfoRes"
+  },
+  {
+    "cmd": 499,
+    "cmd_hex": "0x1f3",
+    "endpoint": "MusicFestUsePuzzleToken",
+    "reqType": "CSMusicFestUsePuzzleTokenReq",
+    "resType": "CSMusicFestUsePuzzleTokenRes"
+  },
+  {
+    "cmd": 500,
+    "cmd_hex": "0x1f4",
+    "endpoint": "MusicFestSendPuzzleToken",
+    "reqType": "CSMusicFestSendPuzzleTokenReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 501,
+    "cmd_hex": "0x1f5",
+    "endpoint": "MusicFestReceivePuzzleToken",
+    "reqType": "CSMusicFestReceivePuzzleTokenReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 502,
+    "cmd_hex": "0x1f6",
+    "endpoint": "ClaimMusicFestPuzzleProgressRewards",
+    "reqType": "CSClaimMusicFestPuzzleProgressRewardsReq",
+    "resType": "CSClaimMusicFestPuzzleProgressRewardsRes"
+  },
+  {
+    "cmd": 503,
+    "cmd_hex": "0x1f7",
+    "endpoint": "ClaimMusicFestPuzzleBlockRewards",
+    "reqType": "CSClaimMusicFestPuzzleBlockRewardsReq",
+    "resType": "CSClaimMusicFestPuzzleBlockRewardsRes"
+  },
+  {
+    "cmd": 504,
+    "cmd_hex": "0x1f8",
+    "endpoint": "ClaimMusicFestCardReward",
+    "reqType": "CSClaimMusicFestCardRewardReq",
+    "resType": "CSClaimMusicFestCardRewardRes"
+  },
+  {
+    "cmd": 505,
+    "cmd_hex": "0x1f9",
+    "endpoint": "GetMocoMonthSetting",
+    "reqType": null,
+    "resType": "CSGetMocoMonthSettingRes"
+  },
+  {
+    "cmd": 506,
+    "cmd_hex": "0x1fa",
+    "endpoint": "GetMocoMonthGameInfo",
+    "reqType": null,
+    "resType": "CSGetMocoMonthGameInfoRes"
+  },
+  {
+    "cmd": 507,
+    "cmd_hex": "0x1fb",
+    "endpoint": "SubmitMocoHackGameData",
+    "reqType": "CSSubmitMocoHackGameDataReq",
+    "resType": "CSSubmitMocoHackGameDataRes"
+  },
+  {
+    "cmd": 508,
+    "cmd_hex": "0x1fc",
+    "endpoint": "GetMocoCurProcess",
+    "reqType": null,
+    "resType": "CSGetMocoCurProcessRes"
+  },
+  {
+    "cmd": 509,
+    "cmd_hex": "0x1fd",
+    "endpoint": "GetVipCardDescs",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 510,
+    "cmd_hex": "0x1fe",
+    "endpoint": "GetVipCardInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 511,
+    "cmd_hex": "0x1ff",
+    "endpoint": "ClaimVipCardAward",
+    "reqType": "CSClaimVipCardAwardReq",
+    "resType": "CSClaimVipCardAwardRes"
+  },
+  {
+    "cmd": 512,
+    "cmd_hex": "0x200",
+    "endpoint": "GetVipCardStoreInfo",
+    "reqType": null,
+    "resType": "CSGetVipCardStoreInfoRes"
+  },
+  {
+    "cmd": 513,
+    "cmd_hex": "0x201",
+    "endpoint": "ClaimExpiredVipCardAward",
+    "reqType": "CSClaimExpiredVipCardAwardReq",
+    "resType": "CSClaimExpiredVipCardAwardRes"
+  },
+  {
+    "cmd": 514,
+    "cmd_hex": "0x202",
+    "endpoint": "VipCardStorePurchase",
+    "reqType": "CSVipCardStorePurchaseReq",
+    "resType": "CSVipCardStorePurchaseRes"
+  },
+  {
+    "cmd": 515,
+    "cmd_hex": "0x203",
+    "endpoint": "GetCustomEventOpenInfo",
+    "reqType": null,
+    "resType": "CSGetCustomEventOpenInfoRes"
+  },
+  {
+    "cmd": 516,
+    "cmd_hex": "0x204",
+    "endpoint": "GetCustomEventProcessSetting",
+    "reqType": "CSGetCustomEventProcessSettingReq",
+    "resType": "CSGetCustomEventProcessSettingRes"
+  },
+  {
+    "cmd": 517,
+    "cmd_hex": "0x205",
+    "endpoint": "GetCustomEventProcessInfo",
+    "reqType": "CSGetCustomEventProcessInfoReq",
+    "resType": "CSGetCustomEventProcessInfoRes"
+  },
+  {
+    "cmd": 518,
+    "cmd_hex": "0x206",
+    "endpoint": "GetCustomEventCurrentProcess",
+    "reqType": "CSGetCustomEventCurrentProcessReq",
+    "resType": "CSGetCustomEventCurrentProcessRes"
+  },
+  {
+    "cmd": 519,
+    "cmd_hex": "0x207",
+    "endpoint": "ClaimCustomEventProcessRewards",
+    "reqType": "CSClaimCustomEventProcessRewardsReq",
+    "resType": "CSClaimCustomEventProcessRewardsRes"
+  },
+  {
+    "cmd": 520,
+    "cmd_hex": "0x208",
+    "endpoint": "GetJumpsuitSetting",
+    "reqType": null,
+    "resType": "CSGetJumpsuitSettingRes"
+  },
+  {
+    "cmd": 521,
+    "cmd_hex": "0x209",
+    "endpoint": "GetJumpsuitInfo",
+    "reqType": null,
+    "resType": "CSGetJumpsuitInfoRes"
+  },
+  {
+    "cmd": 522,
+    "cmd_hex": "0x20a",
+    "endpoint": "CollectJumpsuitStorage",
+    "reqType": null,
+    "resType": "CSCollectJumpsuitStorageRes"
+  },
+  {
+    "cmd": 523,
+    "cmd_hex": "0x20b",
+    "endpoint": "ClaimJumpsuitStageAwards",
+    "reqType": "CSClaimJumpsuitStageAwardsReq",
+    "resType": "CSClaimJumpsuitStageAwardsRes"
+  },
+  {
+    "cmd": 524,
+    "cmd_hex": "0x20c",
+    "endpoint": "ClaimJumpsuitExtraBox",
+    "reqType": null,
+    "resType": "CSClaimJumpsuitExtraBoxRes"
+  },
+  {
+    "cmd": 525,
+    "cmd_hex": "0x20d",
+    "endpoint": "HelpJumpsuitFriend",
+    "reqType": "CSHelpJumpsuitFriendReq",
+    "resType": "CSHelpJumpsuitFriendRes"
+  },
+  {
+    "cmd": 526,
+    "cmd_hex": "0x20e",
+    "endpoint": "GetJumpsuitFriendHelpToken",
+    "reqType": "CSGetJumpsuitFriendHelpTokenReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 527,
+    "cmd_hex": "0x20f",
+    "endpoint": "PutJumpsuitToken",
+    "reqType": null,
+    "resType": "CSPutJumpsuitTokenRes"
+  },
+  {
+    "cmd": 528,
+    "cmd_hex": "0x210",
+    "endpoint": "SetAccountPrefers",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 529,
+    "cmd_hex": "0x211",
+    "endpoint": "GetLimitedChestInfo",
+    "reqType": null,
+    "resType": "CSGetLimitedChestInfoRes"
+  },
+  {
+    "cmd": 530,
+    "cmd_hex": "0x212",
+    "endpoint": "PurchaseLimitedChest",
+    "reqType": "CSPurchaseLimitedChestReq",
+    "resType": "CSPurchaseLimitedChestRes"
+  },
+  {
+    "cmd": 531,
+    "cmd_hex": "0x213",
+    "endpoint": "SelectLimitedChestPrize",
+    "reqType": "CSSelectLimitedChestPrizeReq",
+    "resType": "CSSelectLimitedChestPrizeRes"
+  },
+  {
+    "cmd": 532,
+    "cmd_hex": "0x214",
+    "endpoint": "GetLimitedChestProbability",
+    "reqType": "CSGetLimitedChestProbabilityReq",
+    "resType": "CSGetLimitedChestProbabilityRes"
+  },
+  {
+    "cmd": 533,
+    "cmd_hex": "0x215",
+    "endpoint": "GetNewVaultItemDesc",
+    "reqType": null,
+    "resType": "CSGetNewVaultItemDescRes"
+  },
+  {
+    "cmd": 534,
+    "cmd_hex": "0x216",
+    "endpoint": "HoodedkillerBAssassinate",
+    "reqType": "CSHoodedkillerBAssassinateReq",
+    "resType": "CSHoodedkillerBAssassinateRes"
+  },
+  {
+    "cmd": 535,
+    "cmd_hex": "0x217",
+    "endpoint": "GetHoodedkillerBSetting",
+    "reqType": null,
+    "resType": "CSGetHoodedkillerBSettingRes"
+  },
+  {
+    "cmd": 536,
+    "cmd_hex": "0x218",
+    "endpoint": "GetHoodedkillerBInfo",
+    "reqType": null,
+    "resType": "CSGetHoodedkillerBInfoRes"
+  },
+  {
+    "cmd": 537,
+    "cmd_hex": "0x219",
+    "endpoint": "GetHurricaneBSetting",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 538,
+    "cmd_hex": "0x21a",
+    "endpoint": "GetHurricaneBAccountInfo",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 539,
+    "cmd_hex": "0x21b",
+    "endpoint": "GetHurricaneBCheckPointSetting",
+    "reqType": "CSGetHurricaneBCheckPointSettingReq",
+    "resType": "CSGetHurricaneBCheckPointSettingRes"
+  },
+  {
+    "cmd": 540,
+    "cmd_hex": "0x21c",
+    "endpoint": "SkipOffHurricaneBSelectedLevel",
+    "reqType": "CSSkipOffHurricaneBSelectedLevelReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 541,
+    "cmd_hex": "0x21d",
+    "endpoint": "StartHurricaneBSelectedLevel",
+    "reqType": "CSStartHurricaneBSelectedLevelReq",
+    "resType": "Empty"
+  },
+  {
+    "cmd": 542,
+    "cmd_hex": "0x21e",
+    "endpoint": "ProcessHurricaneBLevelSettlement",
+    "reqType": "CSProcessHurricaneBLevelSettlementReq",
+    "resType": "CSProcessHurricaneBLevelSettlementRes"
+  },
+  {
+    "cmd": 543,
+    "cmd_hex": "0x21f",
+    "endpoint": "GetHurricaneBTeamSetting",
+    "reqType": null,
+    "resType": "CSGetHurricaneBTeamSettingRes"
+  },
+  {
+    "cmd": 544,
+    "cmd_hex": "0x220",
+    "endpoint": "JoinHurricaneBTeam",
+    "reqType": null,
+    "resType": "Empty"
+  },
+  {
+    "cmd": 545,
+    "cmd_hex": "0x221",
+    "endpoint": "GetHurricaneBTeamInfo",
+    "reqType": null,
+    "resType": "CSGetHurricaneBTeamInfoRes"
+  },
+  {
+    "cmd": 546,
+    "cmd_hex": "0x222",
+    "endpoint": "GetHurricaneBTeamReward",
+    "reqType": null,
+    "resType": "CSGetHurricaneBTeamRewardRes"
+  },
+  {
+    "cmd": 547,
+    "cmd_hex": "0x223",
+    "endpoint": "GetFriendsHurricaneBTeamInfo",
+    "reqType": "CSGetFriendsHurricaneBTeamInfoReq",
+    "resType": "CSGetFriendsHurricaneBTeamInfoRes"
+  }
+]

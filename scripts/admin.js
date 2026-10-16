@@ -16,17 +16,24 @@ const { AdminCore } = require('../src/admin/core');
 
 const HELP = [
   'commands:',
-  '  whois <id>              show a player (nickname, role, banned, online node)',
-  '  nick  <id> <name...>    set nickname',
-  '  role  <id> <n>          set role (integer)',
-  '  kick  <id> [reason...]  TCP + match kick (drops lobby socket + ejects match)',
-  '  ban   <id> [reason...]  set ban flags (game + auth) and kick',
-  '  unban <id>              clear ban flags',
-  '  online                  list online players (uid -> node)',
-  '  stats                   online count, matchmaking queue, match fleet, redis/pg',
-  '  find  <name...>         search players by nickname',
-  '  help                    this text',
-  '  quit                    exit (REPL only)',
+  '  whois <id>                 show a player (nickname, role, banned, online node)',
+  '  nick  <id> <name...>       set nickname',
+  '  role  <id> <n>             set role (integer)',
+  '  kick  <id> [reason...]     TCP + match kick (drops lobby socket + ejects match)',
+  '  ban   <id> [code|reason]   ban account with reason code (0=unknown, 1=hack, 2=refund, 3=rules, 4=skinmod)',
+  '  unban <id>                 clear ban flags',
+  '  online                     list online players (uid -> node)',
+  '  stats                      online count, matchmaking queue, match fleet, redis/pg',
+  '  find  <name...>            search players by nickname',
+  '  help                       this text',
+  '  quit                       exit (REPL only)',
+  '',
+  'ban reason codes (proto.EAccount.BanReason):',
+  '  0 = Desconhecido (UNKNOWN)',
+  '  1 = Trapaça/Hack (IN_GAME_AUTO)',
+  '  2 = Reembolso Indevido (REFUND)',
+  '  3 = Violação das Regras/Admin (OTHERS)',
+  '  4 = Modificação de Skins (SKINMOD)'
 ].join('\n');
 
 // Pull a leading "--actor NAME" out of argv (works for REPL launch + one-shot).
@@ -40,13 +47,16 @@ function fmt(obj) { return JSON.stringify(obj, null, 2); }
 
 function fmtWhois(w) {
   if (!w.found) return `not found${w.error ? ' (' + w.error + ')' : ''}${w.uid ? ' uid=' + w.uid : ''}`;
+  const banInfo = w.banned
+    ? `yes [Código ${w.ban_reason_code ?? 3}: ${w.ban_reason || 'sem detalhe'}]`
+    : 'no';
   return [
     `uid       ${w.uid}`,
     `nickname  ${w.nickname}`,
     `open_id   ${w.open_id || '-'}`,
     `role      ${w.role}`,
     `level     ${w.level}`,
-    `banned    ${w.banned}${w.auth && w.auth.ban_reason ? ' (' + w.auth.ban_reason + ')' : ''}`,
+    `banned    ${banInfo}`,
     `online    ${w.online ? 'yes @ ' + w.node : 'no'}`,
   ].join('\n');
 }

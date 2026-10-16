@@ -14,7 +14,12 @@ const { getRepo } = require('../db/repo');
 async function handleGetFriendIDs(reqObj, ctx) {
   const account = requireAccount(ctx);
   if (!account) return { account_ids: [] };
-  return { account_ids: await getRepo().getFriendIds(account.uid) };
+  const ids = await getRepo().getFriendIds(account.uid);
+  return {
+    account_ids: ids
+      .map(Number)
+      .filter((id) => Number.isSafeInteger(id) && id > 0 && id !== Number(account.uid))
+  };
 }
 
 module.exports = {

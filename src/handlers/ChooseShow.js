@@ -11,7 +11,7 @@
 
 'use strict';
 
-const { requireAccount } = require('./_shared');
+const { requireAccount, buildSelectedItems } = require('./_shared');
 
 function handler(reqObj, ctx) {
   const account = requireAccount(ctx);
@@ -23,18 +23,7 @@ function handler(reqObj, ctx) {
   account.selected_items.shows = shows;
   ctx.savePlayer();
 
-  const si = account.selected_items;
-  return {
-    items: {
-      avatar_id: si.avatar_id || 0,
-      skin_color: si.skin_color || 0,
-      banner_id: si.banner_id || 0,
-      head_pic: si.head_pic || 0,
-      clothes: Array.isArray(si.clothes) ? si.clothes : [],
-      slots: Array.isArray(si.slots) ? si.slots : [],
-      shows
-    }
-  };
+  return { items: buildSelectedItems(account) };
 }
 
 module.exports = {
