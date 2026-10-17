@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 
 <head>
   <meta charset="utf-8">
@@ -276,11 +276,11 @@
 <body>
   <div id="login" class="wrap login card">
     <h1>FF22 Admin</h1>
-    <div class="muted">Административная панель сервера</div>
+    <div class="muted">Server Administration Panel</div>
     <form id="loginForm" style="margin-top:18px">
-      <div class="field"><label>Логин</label><input id="username" required autocomplete="username"></div>
-      <div class="field"><label>Пароль</label><input id="password" type="password" required
-          autocomplete="current-password"></div><button class="btn" style="width:100%">Войти</button>
+      <div class="field"><label>Username</label><input id="username" required autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="password" type="password" required
+          autocomplete="current-password"></div><button class="btn" style="width:100%">Sign In</button>
     </form>
     <div id="loginMsg" class="notice hidden"></div>
   </div>
@@ -288,35 +288,35 @@
     <div class="top">
       <div>
         <h1>FF22 Admin</h1>
-        <div class="muted">Игроки · матчи · комнаты · почта · экономика</div>
-      </div><button id="logout" class="btn secondary">Выйти</button>
+        <div class="muted">Players · Matches · Rooms · Mail · Economy</div>
+      </div><button id="logout" class="btn secondary">Logout</button>
     </div>
     <div class="nav">
-      <button class="btn secondary active" data-tab="dash">Главная</button><button class="btn secondary"
-        data-tab="players">Игроки</button>
-      <button class="btn secondary" data-tab="rooms">Комнаты</button><button class="btn secondary"
-        data-tab="mail">Почта</button>
+      <button class="btn secondary active" data-tab="dash">Dashboard</button><button class="btn secondary"
+        data-tab="players">Players</button>
+      <button class="btn secondary" data-tab="rooms">Rooms</button><button class="btn secondary"
+        data-tab="mail">Mail</button>
     </div>
 
     <section id="dash" class="tab active">
       <div class="grid">
-        <div class="stat"><span class="muted">Онлайн</span><b id="sOnline">—</b></div>
-        <div class="stat"><span class="muted">Очередь</span><b id="sQueue">—</b></div>
+        <div class="stat"><span class="muted">Online</span><b id="sOnline">—</b></div>
+        <div class="stat"><span class="muted">Queue</span><b id="sQueue">—</b></div>
         <div class="stat"><span class="muted">Match Server</span><b id="sMatch">—</b></div>
         <div class="stat"><span class="muted">Backend</span><b id="sBackend">—</b></div>
       </div>
       <div class="card" style="margin-top:12px">
-        <h2>Онлайн игроки</h2>
-        <div class="actions"><button class="btn secondary" onclick="loadDash()">Обновить</button></div>
+        <h2>Online Players</h2>
+        <div class="actions"><button class="btn secondary" onclick="loadDash()">Refresh</button></div>
         <div id="onlineList" style="margin-top:10px"></div>
       </div>
     </section>
 
     <section id="players" class="tab">
       <div class="card">
-        <h2>Игроки</h2>
-        <div class="searchrow"><input id="playerSearch" placeholder="UID или nickname"><button class="btn"
-            onclick="searchPlayers()">Найти</button></div>
+        <h2>Players</h2>
+        <div class="searchrow"><input id="playerSearch" placeholder="UID or Nickname"><button class="btn"
+            onclick="searchPlayers()">Search</button></div>
         <div id="playerResults" class="results"></div>
       </div>
       <div id="playerEditor" class="card hidden" style="margin-top:12px"></div>
@@ -325,7 +325,7 @@
     <section id="rooms" class="tab">
       <div class="card">
         <div class="top">
-          <h2>Комнаты / матчи</h2><button class="btn secondary" onclick="loadRooms()">Обновить</button>
+          <h2>Rooms / Matches</h2><button class="btn secondary" onclick="loadRooms()">Refresh</button>
         </div>
         <div id="roomsList"></div>
       </div>
@@ -333,34 +333,34 @@
 
     <section id="mail" class="tab">
       <div class="card">
-        <h2>Отправить Mail</h2>
+        <h2>Send In-Game Mail</h2>
         <div class="grid2">
           <div>
-            <div class="field"><label>UID игрока</label><input id="mailUid"></div>
-            <div class="field"><label>Заголовок</label><input id="mailTitle" value="Подарок"></div>
-            <div class="field"><label>Текст</label><textarea id="mailContent">Вам начислена награда.</textarea></div>
+            <div class="field"><label>Player UID</label><input id="mailUid"></div>
+            <div class="field"><label>Subject</label><input id="mailTitle" value="System Reward"></div>
+            <div class="field"><label>Message Content</label><textarea id="mailContent">You have received a server reward.</textarea></div>
           </div>
           <div>
-            <div class="field"><label>Алмазы</label><input id="mailGems" type="number" value="0"></div>
-            <div class="field"><label>Монеты</label><input id="mailCoins" type="number" value="0"></div>
+            <div class="field"><label>Diamonds</label><input id="mailGems" type="number" value="0"></div>
+            <div class="field"><label>Coins</label><input id="mailCoins" type="number" value="0"></div>
             <div class="field"><label>EXP</label><input id="mailExp" type="number" value="0"></div>
             <div class="field"><label>Items JSON</label><textarea id="mailItems"
                 placeholder='[{"id":123,"cnt":1}]'></textarea></div>
           </div>
-        </div><button class="btn" onclick="sendMail()">Отправить</button>
+        </div><button class="btn" onclick="sendMail()">Send Mail</button>
         <div id="mailMsg"></div>
       </div>
     </section>
   </div>
   <script>
     const $ = id => document.getElementById(id);
-    async function api(url, opt = {}) { const r = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) }, ...opt }); let j = {}; try { j = await r.json() } catch { } if (!r.ok) throw Error(j.error || 'Ошибка'); return j }
+    async function api(url, opt = {}) { const r = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) }, ...opt }); let j = {}; try { j = await r.json() } catch { } if (!r.ok) throw Error(j.error || 'Request failed'); return j }
     async function boot() { try { await api('/api/me'); $('login').classList.add('hidden'); $('app').classList.remove('hidden'); loadDash() } catch { } }
     $('loginForm').onsubmit = async e => { e.preventDefault(); try { await api('/api/login', { method: 'POST', body: JSON.stringify({ username: $('username').value, password: $('password').value }) }); boot() } catch (x) { $('loginMsg').textContent = x.message; $('loginMsg').classList.remove('hidden') } }
     $('logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); location.reload() }
     document.querySelectorAll('.nav button').forEach(b => b.onclick = () => { document.querySelectorAll('.nav button').forEach(x => x.classList.remove('active')); b.classList.add('active'); document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); $(b.dataset.tab).classList.add('active'); if (b.dataset.tab === 'rooms') loadRooms(); if (b.dataset.tab === 'dash') loadDash() })
-    async function loadDash() { try { const j = await api('/api/dashboard'); const s = j.stats; $('sOnline').textContent = s.online; $('sQueue').textContent = s.queue; $('sMatch').textContent = s.matchServers.length; $('sBackend').textContent = (s.redis ? 'Redis ' : '') + (s.postgres ? 'Postgres' : ''); const o = await api('/api/online'); $('onlineList').innerHTML = o.online.map(x => `<span class="pill" style="margin:3px">${x.uid} · ${esc(x.node)}</span>`).join('') || '<span class="muted">Нет онлайн игроков</span>' } catch (x) { $('onlineList').textContent = x.message } }
-    async function searchPlayers() { const q = $('playerSearch').value.trim(); if (!q) return; $('playerResults').textContent = 'Поиск...'; try { const j = await api('/api/accounts?q=' + encodeURIComponent(q)); $('playerResults').innerHTML = j.accounts.map(a => `<div class="result"><div><b>${esc(a.nickname)}</b><br><span class="muted">UID ${a.uid} · LVL ${a.level} · 💎 ${a.gems}</span></div><button class="btn small" onclick="openPlayer(${a.uid})">Открыть</button></div>`).join('') || '<span class="muted">Не найдено</span>' } catch (x) { $('playerResults').textContent = x.message } }
+    async function loadDash() { try { const j = await api('/api/dashboard'); const s = j.stats; $('sOnline').textContent = s.online; $('sQueue').textContent = s.queue; $('sMatch').textContent = s.matchServers.length; $('sBackend').textContent = (s.redis ? 'Redis ' : '') + (s.postgres ? 'Postgres' : ''); const o = await api('/api/online'); $('onlineList').innerHTML = o.online.map(x => `<span class="pill" style="margin:3px">${x.uid} · ${esc(x.node)}</span>`).join('') || '<span class="muted">No players online</span>' } catch (x) { $('onlineList').textContent = x.message } }
+    async function searchPlayers() { const q = $('playerSearch').value.trim(); if (!q) return; $('playerResults').textContent = 'Searching...'; try { const j = await api('/api/accounts?q=' + encodeURIComponent(q)); $('playerResults').innerHTML = j.accounts.map(a => `<div class="result"><div><b>${esc(a.nickname)}</b><br><span class="muted">UID ${a.uid} · LVL ${a.level} · 💎 ${a.gems}</span></div><button class="btn small" onclick="openPlayer(${a.uid})">View</button></div>`).join('') || '<span class="muted">No results found</span>' } catch (x) { $('playerResults').textContent = x.message } }
     async function openPlayer(uid) {
       try {
         const j = await api('/api/accounts/' + uid), a = j.account; $('playerEditor').classList.remove('hidden'); $('playerEditor').innerHTML = `
@@ -368,26 +368,26 @@
 <div class="grid"><div class="field"><label>Nickname</label><input id="pNick" value="${attr(a.nickname)}"></div><div class="field"><label>Level</label><input id="pLevel" type="number" value="${a.level}"></div>
 <div class="field"><label>EXP</label><input id="pExp" type="number" value="${a.exp}"></div><div class="field"><label>Role</label><input id="pRole" type="number" value="${a.role}"></div>
 <div class="field"><label>Diamonds</label><input id="pGems" type="number" value="${a.gems}"></div><div class="field"><label>Coins</label><input id="pCoins" type="number" value="${a.coins}"></div>
-<div class="field"><label>Rank</label><input id="pRank" type="number" value="${a.rank}"></div><div class="field"><label>CS rank</label><input id="pCsRank" type="number" value="${a.cs_ranking?.rank || a.cs_rank || 0}"></div>
-<div class="field"><label>CS points</label><input id="pCsPts" type="number" value="${a.cs_ranking?.ranking_points || a.cs_ranking_points || 0}"></div>
-<div class="field"><label>БО rank</label><input id="pBoRank" type="number" value="${a.bo_ranking?.rank || 0}"></div><div class="field"><label>БО points</label><input id="pBoPts" type="number" value="${a.bo_ranking?.ranking_points || 0}"></div>
-<div class="field"><label>БО stars</label><input id="pBoStars" type="number" value="${a.bo_ranking?.stars || 0}"></div></div>
-<div class="actions"><button class="btn" onclick="savePlayer(${a.uid})">Сохранить</button><button class="btn secondary" onclick="sendToMail(${a.uid})">Почта</button><button class="btn secondary" onclick="inventory(${a.uid})">Инвентарь</button><button class="btn danger" onclick="kick(${a.uid})">Kick</button>${a.banned ? `<button class="btn" onclick="ban(${a.uid},false)">Unban</button>` : `<button class="btn danger" onclick="ban(${a.uid},true)">Ban</button>`}</div>
-<div class="section"><h3>EP missions</h3><div class="json">${esc(JSON.stringify(a.ep_challenges, null, 2))}</div></div>
+<div class="field"><label>Rank</label><input id="pRank" type="number" value="${a.rank}"></div><div class="field"><label>CS Rank</label><input id="pCsRank" type="number" value="${a.cs_ranking?.rank || a.cs_rank || 0}"></div>
+<div class="field"><label>CS Points</label><input id="pCsPts" type="number" value="${a.cs_ranking?.ranking_points || a.cs_ranking_points || 0}"></div>
+<div class="field"><label>BR Rank</label><input id="pBoRank" type="number" value="${a.bo_ranking?.rank || 0}"></div><div class="field"><label>BR Points</label><input id="pBoPts" type="number" value="${a.bo_ranking?.ranking_points || 0}"></div>
+<div class="field"><label>BR Stars</label><input id="pBoStars" type="number" value="${a.bo_ranking?.stars || 0}"></div></div>
+<div class="actions"><button class="btn" onclick="savePlayer(${a.uid})">Save</button><button class="btn secondary" onclick="sendToMail(${a.uid})">Mail</button><button class="btn secondary" onclick="inventory(${a.uid})">Inventory</button><button class="btn danger" onclick="kick(${a.uid})">Kick</button>${a.banned ? `<button class="btn" onclick="ban(${a.uid},false)">Unban</button>` : `<button class="btn danger" onclick="ban(${a.uid},true)">Ban</button>`}</div>
+<div class="section"><h3>EP Missions</h3><div class="json">${esc(JSON.stringify(a.ep_challenges, null, 2))}</div></div>
 <div class="section"><h3>Mail</h3><div class="json">${esc(JSON.stringify(a.mails, null, 2))}</div></div>
 <div class="section"><h3>Inventory</h3><div class="json">${esc(JSON.stringify(a.inventory, null, 2))}</div></div>`
       } catch (x) { alert(x.message) }
     }
-    async function savePlayer(uid) { const bo = { rank: +$('pBoRank').value, ranking_points: +$('pBoPts').value, stars: +$('pBoStars').value }; const body = { uid, nickname: $('pNick').value, level: +$('pLevel').value, exp: +$('pExp').value, role: +$('pRole').value, gems: +$('pGems').value, coins: +$('pCoins').value, rank: +$('pRank').value, cs_rank: +$('pCsRank').value, cs_ranking_points: +$('pCsPts').value, bo_ranking: bo }; try { await api('/api/player/update', { method: 'POST', body: JSON.stringify(body) }); openPlayer(uid); alert('Сохранено') } catch (x) { alert(x.message) } }
-    async function kick(uid) { if (!confirm('Выкинуть игрока?')) return; try { await api('/api/player/kick', { method: 'POST', body: JSON.stringify({ uid }) }); alert('Kick отправлен') } catch (x) { alert(x.message) } }
-    async function ban(uid, b) { if (!confirm(b ? 'Заблокировать игрока?' : 'Снять бан?')) return; try { await api('/api/player/ban', { method: 'POST', body: JSON.stringify({ uid, banned: b, reason: 'Admin panel' }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
+    async function savePlayer(uid) { const bo = { rank: +$('pBoRank').value, ranking_points: +$('pBoPts').value, stars: +$('pBoStars').value }; const body = { uid, nickname: $('pNick').value, level: +$('pLevel').value, exp: +$('pExp').value, role: +$('pRole').value, gems: +$('pGems').value, coins: +$('pCoins').value, rank: +$('pRank').value, cs_rank: +$('pCsRank').value, cs_ranking_points: +$('pCsPts').value, bo_ranking: bo }; try { await api('/api/player/update', { method: 'POST', body: JSON.stringify(body) }); openPlayer(uid); alert('Saved successfully') } catch (x) { alert(x.message) } }
+    async function kick(uid) { if (!confirm('Are you sure you want to kick this player?')) return; try { await api('/api/player/kick', { method: 'POST', body: JSON.stringify({ uid }) }); alert('Kick signal sent') } catch (x) { alert(x.message) } }
+    async function ban(uid, b) { if (!confirm(b ? 'Are you sure you want to ban this player?' : 'Unban this player?')) return; try { await api('/api/player/ban', { method: 'POST', body: JSON.stringify({ uid, banned: b, reason: 'Admin panel' }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
     function sendToMail(uid) { document.querySelector('[data-tab="mail"]').click(); $('mailUid').value = uid }
-    async function inventory(uid) { const id = prompt('Item ID'); if (!id) return; const cnt = prompt('Количество (0 = удалить)', '1'); if (cnt === null) return; try { await api('/api/player/inventory', { method: 'POST', body: JSON.stringify({ uid, item_id: +id, count: +cnt }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
-    async function sendMail() { let items = []; try { items = $('mailItems').value.trim() ? JSON.parse($('mailItems').value) : [] } catch (e) { alert('Неверный JSON Items'); return } const body = { uid: +$('mailUid').value, title: $('mailTitle').value, content: $('mailContent').value, attachment: { rewards: { gems: +$('mailGems').value || 0, coins: +$('mailCoins').value || 0, exps: +$('mailExp').value || 0, items } } }; try { const j = await api('/api/mail/send', { method: 'POST', body: JSON.stringify(body) }); $('mailMsg').innerHTML = '<div class="notice ok">Письмо отправлено. Mail ID ' + j.mail.mail_id + '</div>' } catch (x) { $('mailMsg').innerHTML = '<div class="notice bad">' + esc(x.message) + '</div>' } }
-    async function loadRooms() { try { const j = await api('/api/rooms'); $('roomsList').innerHTML = j.rooms.map(x => { const r = x.detail; const members = (r.groups || []).flatMap(g => g.members || []).filter(m => m.account_id); return `<div class="card" style="margin:8px 0"><div class="top"><div><b>#${x.info.id} ${esc(x.info.name || '')}</b><br><span class="muted">mode ${x.info.game_mode} · map ${x.info.map_id} · ${x.info.cur_member_num}/${x.info.max_member_num} · state ${x.info.state}</span></div><div class="actions"><button class="btn small" onclick="startRoom(${x.info.id})">Start</button><button class="btn danger small" onclick="dismissRoom(${x.info.id})">Закрыть</button></div></div><div>${members.map(m => `<span class="pill" style="margin:3px">${m.account_id} ${esc(m.nickname)} <button class="btn danger small" onclick="roomKick(${x.info.id},${m.account_id})">×</button></span>`).join('') || '<span class="muted">Пусто</span>'}</div></div>` }).join('') || '<span class="muted">Комнат нет</span>' } catch (x) { $('roomsList').textContent = x.message } }
-    async function roomKick(room, uid) { if (!confirm('Убрать игрока из комнаты?')) return; try { await api('/api/rooms/kick', { method: 'POST', body: JSON.stringify({ room_id: room, uid }) }); loadRooms() } catch (x) { alert(x.message) } }
-    async function startRoom(room) { if (!confirm('Запустить матч комнаты?')) return; try { await api('/api/rooms/start', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
-    async function dismissRoom(room) { if (!confirm('Закрыть комнату?')) return; try { await api('/api/rooms/dismiss', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
+    async function inventory(uid) { const id = prompt('Item ID'); if (!id) return; const cnt = prompt('Quantity (0 = remove)', '1'); if (cnt === null) return; try { await api('/api/player/inventory', { method: 'POST', body: JSON.stringify({ uid, item_id: +id, count: +cnt }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
+    async function sendMail() { let items = []; try { items = $('mailItems').value.trim() ? JSON.parse($('mailItems').value) : [] } catch (e) { alert('Invalid Items JSON'); return } const body = { uid: +$('mailUid').value, title: $('mailTitle').value, content: $('mailContent').value, attachment: { rewards: { gems: +$('mailGems').value || 0, coins: +$('mailCoins').value || 0, exps: +$('mailExp').value || 0, items } } }; try { const j = await api('/api/mail/send', { method: 'POST', body: JSON.stringify(body) }); $('mailMsg').innerHTML = '<div class="notice ok">Mail sent. Mail ID ' + j.mail.mail_id + '</div>' } catch (x) { $('mailMsg').innerHTML = '<div class="notice bad">' + esc(x.message) + '</div>' } }
+    async function loadRooms() { try { const j = await api('/api/rooms'); $('roomsList').innerHTML = j.rooms.map(x => { const r = x.detail; const members = (r.groups || []).flatMap(g => g.members || []).filter(m => m.account_id); return `<div class="card" style="margin:8px 0"><div class="top"><div><b>#${x.info.id} ${esc(x.info.name || '')}</b><br><span class="muted">Mode ${x.info.game_mode} · Map ${x.info.map_id} · ${x.info.cur_member_num}/${x.info.max_member_num} · State ${x.info.state}</span></div><div class="actions"><button class="btn small" onclick="startRoom(${x.info.id})">Start</button><button class="btn danger small" onclick="dismissRoom(${x.info.id})">Dismiss</button></div></div><div>${members.map(m => `<span class="pill" style="margin:3px">${m.account_id} ${esc(m.nickname)} <button class="btn danger small" onclick="roomKick(${x.info.id},${m.account_id})">×</button></span>`).join('') || '<span class="muted">Empty</span>'}</div></div>` }).join('') || '<span class="muted">No rooms active</span>' } catch (x) { $('roomsList').textContent = x.message } }
+    async function roomKick(room, uid) { if (!confirm('Remove player from room?')) return; try { await api('/api/rooms/kick', { method: 'POST', body: JSON.stringify({ room_id: room, uid }) }); loadRooms() } catch (x) { alert(x.message) } }
+    async function startRoom(room) { if (!confirm('Start match for this room?')) return; try { await api('/api/rooms/start', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
+    async function dismissRoom(room) { if (!confirm('Dismiss this room?')) return; try { await api('/api/rooms/dismiss', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
     function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
     function attr(v) { return esc(v) }
     boot();

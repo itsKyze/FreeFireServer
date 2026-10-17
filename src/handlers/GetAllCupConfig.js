@@ -36,8 +36,8 @@ function handler(reqObj, ctx) {
         cup_type: 1,
         cup_id: 1,
         game_mode: 15,
-        cup_name: 'Кубок RU',
-        mode_name: 'Битва отрядов',
+        cup_name: 'Tournament Cup',
+        mode_name: 'Clash Squad',
         disable_weapon_skin: false,
         is_new: true,
         tier_inherit: false,
@@ -50,7 +50,7 @@ function handler(reqObj, ctx) {
         { cup_type: 1, tier: 4, tier_lower_bound: 600, is_pure_tier: false }
       ],
       cdn_setting: { cup_type: 1, cup_id: 1, is_animation_open: false, language },
-      name_overwrite: [{ cup_type: 1, cup_id: 1, name_type: 0, language, content: 'Кубок RU' }],
+      name_overwrite: [{ cup_type: 1, cup_id: 1, name_type: 0, language, content: 'Tournament Cup' }],
       chests: [],
       is_in_blocklist: false
     }],

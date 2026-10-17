@@ -49,7 +49,7 @@ function seasonInfo() {
     id: SEASON_ID,
     open_time: SEASON_START,
     end_time: SEASON_END,
-    season_name: 'КОРОЛЕВСКАЯ БИТВА РЕЙТИНГ 2027',
+    season_name: 'BATTLE ROYALE RANKED 2027',
     starting_ranking_points: 1000,
     map_id: String(BR_MAP_ID),
     season_award_id: 0,

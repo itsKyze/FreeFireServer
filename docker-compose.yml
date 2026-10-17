@@ -1,4 +1,4 @@
-# Full stack: Traefik edge + the Node tier as four independent services + the Go
+﻿# Full stack: Traefik edge + the Node tier as four independent services + the Go
 # match instance + Postgres/Redis backing. Domains, secrets and DATABASE_URL come
 # from a .env next to this file (see .env.example). On the VPS, CI pushes images to
 # GHCR and this pulls them; locally, `docker compose up --build` builds from source.
@@ -54,12 +54,15 @@ x-node: &node
     REPLAY_WINDOW_MS: ${REPLAY_WINDOW_MS:-30000}
     REPLAY_MAX_ENTRIES: ${REPLAY_MAX_ENTRIES:-100000}
     REPLAY_EXCLUDE: ${REPLAY_EXCLUDE:-LogEvent,NetworkLogEvent}
+  volumes:
+    - ./src:/app/src:ro
+    - ./config:/app/config:ro
   depends_on: [redis]
 
 # Shared config for the two auth services (Discord-OAuth "fbconnect"). Each
 # overrides command + labels. Served over plain HTTP on the `web` entrypoint
 # because the auth domains are Cloudflare-PROXIED (CF terminates TLS and talks
-# HTTP to the origin) — the same as every other HTTP domain now. LOGIN_PORT comes
+# HTTP to the origin) â€” the same as every other HTTP domain now. LOGIN_PORT comes
 # from AUTH_LOGIN_PORT so it doesn't collide with the game's LOGIN_PORT.
 x-auth: &auth
   image: ghcr.io/itskyze/ff-auth:latest
@@ -139,9 +142,6 @@ services:
       - traefik.http.routers.live.rule=Host(`${LIVE_DOMAIN}`)
       - traefik.http.routers.live.entrypoints=web
       - traefik.http.services.live.loadbalancer.server.port=${LIVE_PORT:-3000}
-      - traefik.http.routers.live-secure.rule=Host(`live.zyron.site`)
-      - traefik.http.routers.live-secure.entrypoints=websecure
-      - traefik.http.routers.live-secure.tls.certresolver=myresolver
 
   login:
     <<: *node
@@ -153,9 +153,6 @@ services:
       - traefik.http.routers.login.rule=Host(`login.zyron.site`)
       - traefik.http.routers.login.entrypoints=web
       - traefik.http.services.login.loadbalancer.server.port=${LOGIN_PORT:-3001}
-      - traefik.http.routers.login-secure.rule=Host(`login.zyron.site`)
-      - traefik.http.routers.login-secure.entrypoints=websecure
-      - traefik.http.routers.login-secure.tls.certresolver=myresolver
 
   main:
     <<: *node
@@ -167,9 +164,6 @@ services:
       - traefik.http.routers.main.rule=Host(`main.zyron.site`)
       - traefik.http.routers.main.entrypoints=web
       - traefik.http.services.main.loadbalancer.server.port=${MAIN_PORT:-3002}
-      - traefik.http.routers.main-secure.rule=Host(`main.zyron.site`)
-      - traefik.http.routers.main-secure.entrypoints=websecure
-      - traefik.http.routers.main-secure.tls.certresolver=myresolver
 
   # Admin mail panel on zyron.site.
   admin:
@@ -182,11 +176,8 @@ services:
       - traefik.http.routers.admin.rule=Host(`admin.zyron.site`)
       - traefik.http.routers.admin.entrypoints=web
       - traefik.http.services.admin.loadbalancer.server.port=${ADMIN_PORT:-3004}
-      - traefik.http.routers.admin-secure.rule=Host(`admin.zyron.site`)
-      - traefik.http.routers.admin-secure.entrypoints=websecure
-      - traefik.http.routers.admin-secure.tls.certresolver=myresolver
 
-  # TCP gateway: raw AES socket (app-layer crypto, NOT TLS) → Traefik TCP passthrough
+  # TCP gateway: raw AES socket (app-layer crypto, NOT TLS) â†’ Traefik TCP passthrough
   # on its own entrypoint. HostSNI(`*`) matches non-TLS TCP.
   gateway:
     <<: *node
@@ -199,7 +190,7 @@ services:
       - traefik.tcp.routers.gateway.entrypoints=gateway
       - traefik.tcp.services.gateway.loadbalancer.server.port=${TCP_PORT:-10300}
 
-  # Settlement worker — consumes stream:match.result (published by the match server at
+  # Settlement worker â€” consumes stream:match.result (published by the match server at
   # match end) and persists rewards/stats to Postgres via the idempotent match_results
   # ledger. Not client-facing (no Traefik/ports). Scale with replicas: the shared
   # consumer group splits the work. Requires DATABASE_URL.
@@ -225,9 +216,9 @@ services:
       - "${CHAT_PORT:-10200}:${CHAT_PORT:-10200}"
     depends_on: [redis]
 
-  # Matchmaker service — processor of the shared Redis queue (every gateway feeds it).
+  # Matchmaker service â€” processor of the shared Redis queue (every gateway feeds it).
   # Forms matches, allocates a fleet instance, and pushes each SussNtf via gw.push.
-  # HA: replicas elect a leader via a Redis lease (mm:leader) — exactly one is ACTIVE and
+  # HA: replicas elect a leader via a Redis lease (mm:leader) â€” exactly one is ACTIVE and
   # the rest stand by, taking over automatically on failure. Set MATCHMAKER_REPLICAS>=2
   # for no-SPOF failover; the default 1 keeps single-instance behaviour.
   matchmaker:
@@ -237,15 +228,15 @@ services:
       replicas: ${MATCHMAKER_REPLICAS:-1}
     depends_on: [redis, postgres]
 
-  # Match instance — addressed DIRECTLY by the client (allocated by the matchmaker),
-  # never behind Traefik. Scale into a fleet by adding match-2, match-3 … on other ports.
+  # Match instance â€” addressed DIRECTLY by the client (allocated by the matchmaker),
+  # never behind Traefik. Scale into a fleet by adding match-2, match-3 â€¦ on other ports.
   match:
     image: ghcr.io/itskyze/ff-match:latest
     build:
       context: .
       dockerfile: docker/match.Dockerfile
     restart: unless-stopped
-    # -addr is the listen flag; drive it from GAME_SERVER_PORT — the SAME port the
+    # -addr is the listen flag; drive it from GAME_SERVER_PORT â€” the SAME port the
     # client is told to dial (GetLoginData / matchmaker), so the two can't drift.
     # For a multi-process match fleet later, add match-2/3 each with its own
     # `command: ["-addr", ":<port>"]` + matching published port.
@@ -262,7 +253,7 @@ services:
       - "${GAME_SERVER_PORT:-10100}:${GAME_SERVER_PORT:-10100}/udp"
     depends_on: [redis]
 
-  # Fleet member example — uncomment + copy per extra instance to scale match capacity.
+  # Fleet member example â€” uncomment + copy per extra instance to scale match capacity.
   # Each needs a UNIQUE published UDP port and a matching MATCH_ADVERTISE (same public
   # host, that port). The matchmaker spreads matches across every REGISTERED instance;
   # a whole match always stays on ONE instance.
@@ -286,14 +277,12 @@ services:
     restart: unless-stopped
     volumes:
       - ./cdn:/usr/share/nginx/html:ro
+      - ./docker/cdn.nginx.conf:/etc/nginx/conf.d/default.conf:ro
     labels:
       - traefik.enable=true
       - traefik.http.routers.cdn.rule=Host(`cdn.zyron.site`)
       - traefik.http.routers.cdn.entrypoints=web
       - traefik.http.services.cdn.loadbalancer.server.port=80
-      - traefik.http.routers.cdn-secure.rule=Host(`cdn.zyron.site`)
-      - traefik.http.routers.cdn-secure.entrypoints=websecure
-      - traefik.http.routers.cdn-secure.tls.certresolver=myresolver
 
   mongo:
     image: mongo:4.4
@@ -311,9 +300,6 @@ services:
       - "traefik.http.routers.authconnect.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`) || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
       - traefik.http.routers.authconnect.entrypoints=web
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
-      - "traefik.http.routers.authconnect-secure.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`) || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
-      - traefik.http.routers.authconnect-secure.entrypoints=websecure
-      - traefik.http.routers.authconnect-secure.tls.certresolver=myresolver                     
 
   auth-login:
     <<: *auth
@@ -324,10 +310,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN}`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
       - traefik.http.routers.authlogin.entrypoints=web
-      - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
-      - traefik.http.routers.authlogin-secure.rule=Host(`m.zyron.site`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
-      - traefik.http.routers.authlogin-secure.entrypoints=websecure
-      - traefik.http.routers.authlogin-secure.tls.certresolver=myresolver                      
+      - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}                      
                            
 
 volumes:

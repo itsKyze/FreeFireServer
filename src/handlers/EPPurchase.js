@@ -11,14 +11,14 @@
 const { requireAccount } = require('./_shared');
 const { ensureCurrentBadge, addCurrentBadges, CURRENT_BADGE_ID, CURRENT_EP_EVENT_ID } = require('../ep/badges');
 
-// Стоимость покупки Elite Pass
+// Elite Pass purchase cost
 const EP_COST = 800;
 const EP_START_BONUS_MEDALS = 50;
 
 function handleEPPurchase(reqObj, ctx) {
   const account = requireAccount(ctx);
   
-  // 1. Проверка: есть ли аккаунт
+  // 1. Validate account presence
   if (!account) {
     ctx.logger.warn('[ported] EPPurchase failed: no account found');
     return {};
@@ -32,24 +32,23 @@ function handleEPPurchase(reqObj, ctx) {
     return {};
   }
 
-  // 2. Проверка баланса (защита от отрицательного баланса)
+  // 2. Validate diamond balance
   const currentGems = Number(account.gems || 0);
   
   if (currentGems < EP_COST) {
     ctx.logger.warn(`[ported] EPPurchase failed: insufficient gems. uid=${account.uid}, needed=${EP_COST}, have=${currentGems}`);
-    // В реальных играх здесь обычно возвращают ошибку в protobuf, но по твоему шаблону возвращаем пустой объект или можно добавить флаг ошибки
     return { error: 'INSUFFICIENT_GEMS' }; 
   }
 
-  // 3. Списываем валюту
+  // 3. Deduct currency
   account.gems -= EP_COST;
   
-  // Обновляем кошелек, если он дублируется в структуре (опционально, зависит от того, как клиент синхронизирует данные)
+  // Update wallet mirror
   if (account.wallet) {
     account.wallet.gems = account.gems;
   }
 
-  // 4. Активируем Elite Pass and grant its initial 50 medals immediately.
+  // 4. Activate Elite Pass and grant its initial 50 medals immediately.
   account.elite_pass = true;
   const badgeState = ensureCurrentBadge(account);
   const medalTotal = addCurrentBadges(account, EP_START_BONUS_MEDALS);

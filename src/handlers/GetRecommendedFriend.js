@@ -1,7 +1,6 @@
 /**
  * GetRecommendedFriend
- * Возвращает список рекомендованных игроков (похожий ранг, тот же регион и т.д.)
- * Аналог логики из GetFriend, но с фильтрацией и лимитом.
+ * Returns a list of recommended players based on rank and region.
  */
 
 'use strict';
@@ -16,27 +15,20 @@ async function handler(reqObj, ctx) {
 
   const now = Math.floor(Date.now() / 1000);
   
-  // --- НАСТРОЙКИ РЕКОМЕНДАЦИЙ ---
-  const RECOMMENDATION_LIMIT = 20; // Сколько друзей показать
-  const RANK_TOLERANCE = 5;         // Допустимое отклонение ранга (например, если у тебя 21, ищем от 16 до 26)
+  // --- Recommendation settings ---
+  const RECOMMENDATION_LIMIT = 20;
+  const RANK_TOLERANCE = 5;
   
   try {
-    // 1. Получаем данные текущего игрока, чтобы знать его параметры
-    // В реальном коде они уже есть в account, но если нет - можно подтянуть
     const myRank = account.rank || 1;
-    const myRegion = account.region || 'RU';
-    
-    // 2. Получаем кандидатов из БД с фильтрацией
-    // ВАЖНО: В репозитории (repo) должен быть метод getRecommendedFriends, 
-    // который делает SELECT с WHERE rank BETWEEN ... LIMIT ...
-    // Если такого метода нет, см. вариант "Fallback" ниже.
+    const myRegion = account.region || 'DEFAULT';
     
     const candidates = await getRepo().getRecommendedFriends({
       currentUid: account.uid,
       minRank: Math.max(1, myRank - RANK_TOLERANCE),
       maxRank: myRank + RANK_TOLERANCE,
       region: myRegion,
-      limit: RECOMMENDATION_LIMIT * 2 // Берем чуть больше, чтобы отсеять себя и уже добавленных друзей
+      limit: RECOMMENDATION_LIMIT * 2
     });
 
     if (!candidates || candidates.length === 0) {
@@ -44,8 +36,7 @@ async function handler(reqObj, ctx) {
       return { rand_friend_list: [], common_friend_list: [] };
     }
 
-    // 3. Фильтруем: убираем самого себя и тех, кто уже в друзьях
-    // Для этого нужно получить список ID друзей (как в GetFriend)
+    // Filter out self and existing friends
     const selfId = Number(account.uid);
     const friendIds = new Set((await getRepo().getFriendIds(selfId)).map(Number));
 
@@ -56,10 +47,10 @@ async function handler(reqObj, ctx) {
       return true;
     });
 
-    // Обрезаем до лимита
+    // Slice to limit
     recommended = recommended.slice(0, RECOMMENDATION_LIMIT);
 
-    // 4. Формируем ответ (конвертируем в формат присутствия, как в GetFriend)
+    // 4. Format response (convert to presence format, as in GetFriend)
     const result = recommended.map((acc) => {
       return accountToPresence(acc, now);
     });
@@ -79,6 +70,6 @@ async function handler(reqObj, ctx) {
 module.exports = {
   endpoint: 'GetRecommendedFriend',
   reqType: null,
-  resType: null, // Тип ответа будет выведен из endpoint_map.json или резолвиться автоматически
+  resType: null, // Response type will be inferred from endpoint_map.json or resolved automatically
   handler
 };

@@ -13,13 +13,13 @@
 const { EProtocol, EMatchmaking } = require('../protocol');
 
 const OPEN_MODES = [
-  // 1. БИТВА ОТРЯДОВ — РЕЙТИНГ — ОТРЯД
+  // 1. CLASH SQUAD RANKED
   {
     map_id: 1,
-    name: 'БИТВА ОТРЯДОВ РЕЙТИНГ',
+    name: 'CLASH SQUAD RANKED',
     start_time: '00:00',
     end_time: '23:59',
-    tips: 'ПОБЕДЫ ЖДУТ ТЕБЯ!',
+    tips: 'VICTORY AWAITS!',
     game_mode: 15,
     match_mode: 6,
     is_new: true,
@@ -43,10 +43,10 @@ const OPEN_MODES = [
   },
   {
     map_id: 1,
-    name: 'БИТВА ОТРЯДОВ — БЕРМУДЫ',
+    name: 'CLASH SQUAD - BERMUDA',
     start_time: '00:00',
     end_time: '23:59',
-    tips: 'ПРОСТОЙ БО',
+    tips: 'CASUAL CS',
     game_mode: 15,
     match_mode: 1,
     is_new: true,
@@ -70,10 +70,10 @@ const OPEN_MODES = [
   },
   {
     map_id: 11,
-    name: 'УЛЬТИМАТУМ',
+    name: 'LONE WOLF',
     start_time: '00:00',
     end_time: '23:59',
-    tips: 'СРАЖЕНИЯ ЖДУТ',
+    tips: 'BATTLE AWAITS',
     game_mode: 43,
     match_mode: 1,
     is_new: false,
@@ -98,10 +98,10 @@ const OPEN_MODES = [
 
   {
     map_id: 1,
-    name: 'КЛАССИЧЕСКИЙ',
+    name: 'BATTLE ROYALE',
     start_time: '00:00',
     end_time: '23:59',
-    tips: 'НЕДОСТУПНО!',
+    tips: 'CLASSIC BR',
     game_mode: 1,
     match_mode: 1,
     is_new: false,
@@ -125,7 +125,7 @@ const OPEN_MODES = [
   },
   {
     map_id: 10,
-    name: 'КОМАНДНЫЙ БОЙ',
+    name: 'TEAM DEATHMATCH',
     start_time: '00:00',
     end_time: '23:59',
     tips: 'BETA',
@@ -153,10 +153,10 @@ const OPEN_MODES = [
 
   {
     map_id: 7,
-    name: 'ТРЕНИРОВКА',
+    name: 'TRAINING GROUNDS',
     start_time: '00:00',
     end_time: '23:59',
-    tips: 'Свободная тренировка.',
+    tips: 'Free training mode.',
     game_mode: 23,
     match_mode: 5,
     is_new: false,
@@ -181,11 +181,11 @@ const OPEN_MODES = [
 ];
 
 const MODE_NAMES = [
-  { mode_id: 1, language: 'ru', translation: 'КЛАССИЧЕСКИЙ' },
-  { mode_id: 15, language: 'ru', translation: 'БИТВА ОТРЯДОВ' },
-  { mode_id: 23, language: 'ru', translation: 'ТРЕНИРОВКА' },
-  { mode_id: 24, language: 'ru', translation: 'СНС' },
-  { mode_id: 43, language: 'ru', translation: 'УЛЬТИМАТУМ' }
+  { mode_id: 1, language: 'en', translation: 'BATTLE ROYALE' },
+  { mode_id: 15, language: 'en', translation: 'CLASH SQUAD' },
+  { mode_id: 23, language: 'en', translation: 'TRAINING GROUNDS' },
+  { mode_id: 24, language: 'en', translation: 'TEAM DEATHMATCH' },
+  { mode_id: 43, language: 'en', translation: 'LONE WOLF' }
 ];
 
 const MODE_LEVEL_LIMITS = [

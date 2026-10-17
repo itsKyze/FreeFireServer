@@ -148,7 +148,7 @@ async function redisRooms() {
 app.get('/health',(_q,res)=>res.json({status:'ok',server:'admin'}));
 app.post('/api/login',(req,res)=>{
   if(String(req.body?.username||'')!==USERNAME||String(req.body?.password||'')!==PASSWORD)
-    return res.status(401).json({error:'Неверный логин или пароль'});
+    return res.status(401).json({error:'Invalid username or password'});
   res.setHeader('Set-Cookie',`ff_admin_session=${encodeURIComponent(makeSession())}; Path=/; Max-Age=${SESSION_TTL_SEC}; HttpOnly; SameSite=Strict`);
   res.json({ok:true});
 });
@@ -160,14 +160,14 @@ app.get('/api/online',auth,async(_q,res)=>res.json({online:await core.online()})
 app.get('/api/accounts',auth,async(req,res)=>res.json({accounts:(await findAccounts(req.query.q)).map(a=>summary(a))}));
 app.get('/api/accounts/:uid',auth,async(req,res)=>{
   const uid=int(req.params.uid); const a=await getRepo().getById(uid);
-  if(!a)return res.status(404).json({error:'Аккаунт не найден'});
+  if(!a)return res.status(404).json({error:'Account not found'});
   const online=!!(getBus()&&await getBus().getNode(uid).catch(()=>null));
   res.json({account:publicAccount(a,online)});
 });
 
 app.post('/api/player/update',auth,async(req,res)=>{
   const uid=int(req.body?.uid); const repo=getRepo(); const a=await repo.getById(uid);
-  if(!a)return res.status(404).json({error:'Аккаунт не найден'});
+  if(!a)return res.status(404).json({error:'Account not found'});
   const allowed=['nickname','level','exp','coins','gems','role','activeness','accelerators'];
   const before={};
   for(const k of allowed) if(req.body[k]!==undefined) before[k]=a[k];
@@ -197,7 +197,7 @@ app.post('/api/player/update',auth,async(req,res)=>{
 
 app.post('/api/player/inventory',auth,async(req,res)=>{
   const uid=int(req.body?.uid), id=clamp(req.body?.item_id,1,0xffffffff), cnt=clamp(req.body?.count,0,0xffffffff);
-  const a=await getRepo().getById(uid); if(!a)return res.status(404).json({error:'Аккаунт не найден'});
+  const a=await getRepo().getById(uid); if(!a)return res.status(404).json({error:'Account not found'});
   if(!a.backpack||typeof a.backpack!=='object')a.backpack={items:[]}; if(!Array.isArray(a.backpack.items))a.backpack.items=[];
   const idx=a.backpack.items.findIndex(x=>Number(x?.id)===id);
   if(cnt===0){if(idx>=0)a.backpack.items.splice(idx,1);}
@@ -216,8 +216,8 @@ app.post('/api/player/kick',auth,async(req,res)=>res.json(await core.kick(req.bo
 
 app.post('/api/mail/send',auth,async(req,res)=>{
   const uid=int(req.body?.uid), repo=getRepo(), a=await repo.getById(uid);
-  if(!a)return res.status(404).json({error:'Аккаунт не найден'});
-  const mail=buildMail(req.body||{},a); if(!mail.title&&!mail.content)return res.status(400).json({error:'Укажите заголовок или текст'});
+  if(!a)return res.status(404).json({error:'Account not found'});
+  const mail=buildMail(req.body||{},a); if(!mail.title&&!mail.content)return res.status(400).json({error:'Provide subject or content'});
   if(!Array.isArray(a.mails))a.mails=[]; a.mails.unshift(mail); a.mails=a.mails.slice(0,100);
   await repo.save(a); await publishUpdated(uid,['mails']); await pushMail(uid);
   await core.audit('mail_send',uid,{mail_id:mail.mail_id,gems:mail.attachment.rewards.gems,coins:mail.attachment.rewards.coins});
@@ -233,13 +233,13 @@ app.get('/api/rooms',auth,async(_q,res)=>{
   out.sort((a,b)=>Number(a.info.id)-Number(b.info.id)); res.json({rooms:out});
 });
 app.get('/api/rooms/:id',auth,async(req,res)=>{
-  const r=await rooms.get(int(req.params.id)); if(!r)return res.status(404).json({error:'Комната не найдена'});
+  const r=await rooms.get(int(req.params.id)); if(!r)return res.status(404).json({error:'Room not found'});
   res.json({room:rooms.toRoomInfo(r),raw:r});
 });
 app.post('/api/rooms/kick',auth,async(req,res)=>{
   const roomId=int(req.body?.room_id), uid=int(req.body?.uid);
   try{
-    const r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Комната не найдена'});
+    const r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Room not found'});
     const result=await rooms.kick(r.owner,roomId,uid);
     const ntf=rooms.kickNtf(result.room,result.target);
     rooms.pushToAccount(uid, ECustomRoom.KICK_NTF, 'tcp.RoomKickNtf', ntf);
@@ -250,7 +250,7 @@ app.post('/api/rooms/kick',auth,async(req,res)=>{
 });
 app.post('/api/rooms/start',auth,async(req,res)=>{
   try{
-    const roomId=int(req.body?.room_id), r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Комната не найдена'});
+    const roomId=int(req.body?.room_id), r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Room not found'});
     const result=await rooms.startMatch(r.owner,roomId);
     await core.audit('room_start',r.owner,{room_id:roomId});
     res.json({ok:true,room:rooms.toRoomInfo(result.room)});
@@ -258,7 +258,7 @@ app.post('/api/rooms/start',auth,async(req,res)=>{
 });
 app.post('/api/rooms/dismiss',auth,async(req,res)=>{
   try{
-    const roomId=int(req.body?.room_id), r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Комната не найдена'});
+    const roomId=int(req.body?.room_id), r=await rooms.get(roomId); if(!r)return res.status(404).json({error:'Room not found'});
     const result=await rooms.leave(r.owner);
     if(result?.dismissed){
       rooms.broadcast({members:result.members},r.owner,ECustomRoom.DISMISS_NTF,'tcp.RoomDismissNtf',rooms.dismissNtf(result.room,r.owner,1));

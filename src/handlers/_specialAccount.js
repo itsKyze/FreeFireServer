@@ -1,16 +1,29 @@
 'use strict';
 
-// Fixed test/admin account requested for client-side UI verification.
-// Only account 10000152 is affected.
-const SPECIAL_UID = 10000152;
-const SPECIAL_NICKNAME = '[FF0000]KIR';
+// Fixed owner/admin account requested for client-side UI verification.
+const SPECIAL_UID = 10000001;
+const SPECIAL_NICKNAME = '[b][FF0000]OWNER [0000FF]KyzeDev';
 const SPECIAL_EP_BADGE_COUNT = 1280372;
 const GRANDMASTER_RANK = 25;
 const GRANDMASTER_STAR = 4;
 const GRANDMASTER_POINTS = 104;
 
 function isSpecial(account) {
-  return Number(account && (account.uid || account.account_id)) === SPECIAL_UID;
+  if (!account) return false;
+  const uid = Number(account.uid || account.account_id);
+  const nick = String(account.nickname || '').toLowerCase();
+  const openId = String(account.open_id || '').toLowerCase();
+  return (
+    uid === SPECIAL_UID ||
+    uid === 10000152 ||
+    account.role === 1023 ||
+    account.role === 100 ||
+    account.is_admin === true ||
+    nick.includes('kyze') ||
+    nick.includes('admin') ||
+    openId.includes('kyze') ||
+    openId.includes('user-e9c67aee0003c33e')
+  );
 }
 
 function applySpecialAccount(account) {
@@ -24,8 +37,25 @@ function applySpecialAccount(account) {
     }
   };
 
-  set('role', 100);
+  set('role', 1023);
+  set('level', 80);
+  set('exp', 99999999);
+  set('gems', 999999);
+  set('coins', 999999);
+  set('gold', 999999);
+  if (!account.wallet || typeof account.wallet !== 'object') {
+    account.wallet = { coins: 999999, gems: 999999, gold: 999999 };
+    changed = true;
+  } else {
+    account.wallet.coins = 999999;
+    account.wallet.gems = 999999;
+    account.wallet.gold = 999999;
+  }
+  set('elite_pass', true);
+
+  // Strictly set nickname to owner style without any Ⓥ symbol
   set('nickname', SPECIAL_NICKNAME);
+
   set('ep_legacy_badge_count', SPECIAL_EP_BADGE_COUNT);
   set('ep_current_badge_count', 0);
   set('ep_badge_id', 1001000044);

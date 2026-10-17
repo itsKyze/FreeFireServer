@@ -13,8 +13,8 @@ function entryMode(meta = {}, clan = {}) {
   const raw = meta.entry_type ?? meta.clan_entry_type ?? clan.entry_type ?? 0;
   if (typeof raw === 'string') {
     const s = raw.trim().toLowerCase();
-    if (['auto', 'automatic', 'авто', '0'].includes(s)) return 0;
-    if (['approval', 'confirm', 'confirmation', 'подтверждение', '1'].includes(s)) return 1;
+    if (['auto', 'automatic', '0'].includes(s)) return 0;
+    if (['approval', 'confirm', 'confirmation', '1'].includes(s)) return 1;
   }
   return num(raw, 0) === 0 ? 0 : 1;
 }

@@ -1,6 +1,6 @@
 'use strict';
 
-// Импортируем репозиторий, если нужна логика БД
+// Import repository if DB logic is needed
 const { getRepo } = require('../db/repo');
 
 async function handler(reqObj, ctx) {
@@ -9,8 +9,8 @@ async function handler(reqObj, ctx) {
     const repo = getRepo();
     
     try {
-        // ЗАГЛУШКА: пока нет реальной логики, возвращаем пустой список
-        // В будущем замени на: const rewards = await repo.getAllMapRewards();
+        // Stub: empty list until real logic is implemented
+        // Replace with: const rewards = await repo.getAllMapRewards();
         const rewards = []; 
 
         return {
@@ -24,7 +24,7 @@ async function handler(reqObj, ctx) {
 
 module.exports = {
     endpoint: 'GetManualAllMapRewardStates',
-    reqType: 'CSGetManualAllMapRewardStatesReq', // <-- ВОТ ЭТО ИСПРАВЛЯЕТ ОШИБКУ 'null'
+    reqType: 'CSGetManualAllMapRewardStatesReq', // Fixes 'null' request type error
     resType: 'CSGetManualAllMapRewardStatesRes',
     handler
 };

@@ -1,4 +1,4 @@
--- BO РЕЙТИНГ: 21-rank ladder, separate from ordinary БИТВА ОТРЯДОВ.
+-- CS RANKING: 21-rank ladder, separate from ordinary CLASH SQUAD.
 -- BO rating is represented by the existing CS ranking protobuf fields and is
 -- persisted in accounts.state.cs_ranking.
 -- Ladder: rank 5..25, five visible stars per rank, +1 star per BO-RATING win.

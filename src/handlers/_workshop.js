@@ -55,7 +55,7 @@ function byteLengths(slot) {
 function defaultBasic(account, src = {}) {
   const a = account || {};
   return {
-    workshop_name: s(src.workshop_name, 'Без названия'),
+    workshop_name: s(src.workshop_name, 'Untitled'),
     author_id: n(src.author_id, n(a.uid)),
     perf_cost: n(src.perf_cost, n(src.performance_cost)),
     update_time: n(src.update_time, now()),

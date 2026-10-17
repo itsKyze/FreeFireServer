@@ -12,7 +12,7 @@ function handler(reqObj, ctx) {
   return {
     scroll_res: {
       scrollMarquees: [
-        { content: 'Добро пожаловать во Free Fire 2022 | Telegram: @web3_prod', language: 'ru-RU', region: 'RU' }
+        { content: 'Welcome to Free Fire Private Server', language: 'en-US', region: 'DEFAULT' }
       ]
     },
     broadcast_res: {
@@ -20,7 +20,7 @@ function handler(reqObj, ctx) {
         {
           nickname: 'System',
           navigation_type: 0,
-          source: 'Добро пожаловать во Free Fire 2022 | Telegram: @web3_prod',
+          source: 'Welcome to Free Fire Private Server',
           item_id: 0,
           time_stamp: Date.now(),
           source_id: 1

@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * BO (CS Ranking) — separate from ordinary БИТВА ОТРЯДОВ.
+ * BO (CS Ranking) — separate from ordinary CLASH SQUAD.
  *
  * Client contract from proto.proto:
  *   CSPlayerCSRankingInfoRes
@@ -9,7 +9,7 @@
  *   CSRankingSeasonInfoDesc
  *   CSRankDesc / CSRankAwardsDesc
  *
- * This project exposes BO РЕЙТИНГ as:
+ * This project exposes CS RANKING as:
  *   game_mode = 15
  *   match_mode = 6
  *
@@ -169,7 +169,7 @@ function seasonInfo() {
     id: SEASON_ID,
     open_time: SEASON_START,
     end_time: SEASON_END,
-    season_name: 'BO РЕЙТИНГ 2027',
+    season_name: 'CS RANKED 2027',
     starting_ranking_point: 0,
     map_id: '1',
     season_award_id: 0,
@@ -188,8 +188,8 @@ function rankDescriptions() {
     const lower = (rank - MIN_RANK) * STARS_PER_RANK;
     out.push({
       rank,
-      rank_desc: `BO РЕЙТИНГ ${rank}`,
-      rank_name: `Ранг ${rank}`,
+      rank_desc: `CS RANKED ${rank}`,
+      rank_name: `Rank ${rank}`,
       rank_up_star: STARS_PER_RANK,
       lower_bound: lower,
       upper_bound: lower + STARS_PER_RANK - 1,

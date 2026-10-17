@@ -522,16 +522,12 @@ class PostgresRepo {
     await this.pool.query('DELETE FROM friendships WHERE (a=$1 AND b=$2) OR (a=$2 AND b=$1)', [a, b]);
   }
   
-    /**
-   * Получает список рекомендованных друзей на основе ранга и региона.
-   * Так как rank/region лежат в state (JSONB), используем операторы ->> для приведения к числу/строке.
-   */
-    /**
-   * ПРОСТОЙ РЕЖИМ: Возвращает любых игроков из базы, кроме текущего.
-   * Никаких фильтров по рангу или региону. Только проверка на "не я сам".
+  /**
+   * Get recommended friends based on rank and region.
+   * Simple mode: returns any players from the database except the current user.
    */
   async getRecommendedFriends({ currentUid, limit = 20 }) {
-    // Используем параметризированный запрос для безопасности
+    // Use parameterized query for safety
     const query = `
       SELECT * FROM accounts 
       WHERE account_id != $1 
@@ -852,8 +848,8 @@ class PostgresRepo {
   }
 
   
-    /**
-   * Добавляет письмо всем игрокам в базе данных.
+  /**
+   * Adds mail to all players in the database.
    */
   async giveMailToAll(mailData) {
     const query = `
@@ -864,10 +860,10 @@ class PostgresRepo {
           (COALESCE(state->'mails', '[]') || $1::jsonb)::jsonb,
           true
         )
-      WHERE 1=1; -- Обновляем всех
+      WHERE 1=1; -- Update all players
     `;
     
-    // Преобразуем объект письма в JSON строку для SQL
+    // Convert mail object to JSON string for SQL
     const mailJson = JSON.stringify([mailData]);
 
     await this.pool.query(query, [mailJson]);

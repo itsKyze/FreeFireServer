@@ -140,7 +140,7 @@ async function handleGetPlayerPersonalShow(reqObj, ctx) {
   // selected. Older accounts may have no selected profile entry even though
   // selected_items contains the character/clothes that are actually shown in
   // the lobby. Always return a valid AvatarProfile in that case instead of an
-  // empty profile (the 1.69.1 client keeps the right panel on "Загрузка").
+  // empty profile (the 1.69.1 client keeps the right panel on "Loading").
   const siAvatar = Number(selectedItems.avatar_id || 0);
   const fallbackAvatar = siAvatar || 102000004;
   res.profile_info = {

@@ -374,7 +374,7 @@ func (m *Match) runTraining() {
 
 func (m *Match) stepTrainingRespawns(now time.Time) {
 	// Training deaths are explicit: the client enters pending-revive/spectator
-	// state and sends REQUESTREVIVE (386/387) when the player presses "ОЖИВИТЬ".
+	// state and sends REQUESTREVIVE (386/387) when the player presses "REVIVE".
 	// Never auto-respawn from the server.
 	for entity := range m.trainingRespawn {
 		delete(m.trainingRespawn, entity)
@@ -731,7 +731,7 @@ func (s *session) handleTrainingAddInventory(p *packet.Packet) {
 		entity, itemID, qty, flag, len(inv), len(attach), s.remote)
 }
 
-// handleTrainingRequestRevive handles the Training HUD's "ОЖИВИТЬ" action.
+// handleTrainingRequestRevive handles the Training HUD's "REVIVE" action.
 // The 1.69.1 protocol exposes both REQUESTREVIVE (386) and
 // REQUESTREVIVEWITHLOCATION (387). For the private server both are treated as
 // an explicit self-revive: the player is moved to a random polygon spawn point,

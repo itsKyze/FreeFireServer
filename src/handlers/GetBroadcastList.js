@@ -12,7 +12,7 @@ function handler(reqObj, ctx) {
     (a && a.state && Array.isArray(a.state.broadcast_messages) ? a.state.broadcast_messages : []);
   const now = Date.now();
   const messages = stored.length ? stored : [
-    { nickname:'System', navigation_type:0, source:'Добро пожаловать во Free Fire Private', item_id:0, time_stamp:now, source_id:1, left_expire_time:86400 }
+    { nickname:'System', navigation_type:0, source:'Welcome to Free Fire Private Server', item_id:0, time_stamp:now, source_id:1, left_expire_time:86400 }
   ];
   return {
     broadcast_messages: messages.slice(-20).map((m,i)=>({

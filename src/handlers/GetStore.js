@@ -16,7 +16,7 @@ const SHOP_ITEMS = Array.isArray(SHOP.items) ? SHOP.items : [];
 // 100100xxxx are Elite Pass/badge records, not normal shop products.
 // They were being sent as StoreDesc entries (store_id 47 -> item 1001000047),
 // which makes the 1.69.1 client resolve an unsupported item type and show
-// "Не удалось определить тип вещи". Keep them in shop.json for catalogue
+// "Failed to determine item type". Keep them in shop.json for catalogue
 // bookkeeping, but never advertise them through GetStore.
 function isInternalPassItem(item) {
   const id = Number(item && item.item_id);
