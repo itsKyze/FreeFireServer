@@ -284,3 +284,56 @@ func TestSkillTenConsecutiveCycles(t *testing.T) {
 		}
 	}
 }
+
+// Regression: the lobby equips level-1 skill 2201 (group 22) in slot 0. It must resolve to the
+// group's definition instead of falling back to Alok and rejecting 2201 as UNKNOWN_SKILL.
+func TestSkillLevelVariantResolvesToGroup(t *testing.T) {
+	s := newTestSkillSession(0, []uint32{2201, 0, 0, 0, 907000010})
+	if s.equippedActiveSkillID != 2201 {
+		t.Fatalf("expected equipped skill 2201 from slot 0, got %d", s.equippedActiveSkillID)
+	}
+	res := s.ActivateActiveSkill(2201, 1, nil)
+	if !res.Accepted {
+		t.Fatalf("expected 2201 accepted, got %s", res.Reason)
+	}
+	if s.skillState.CooldownMs == 0 || s.skillState.DurationMs == 0 {
+		t.Fatalf("expected cooldown/duration from group def, got %d/%d", s.skillState.DurationMs, s.skillState.CooldownMs)
+	}
+}
+
+// An equipped active skill whose group is not in skillDB still cycles READY->ACTIVE->COOLDOWN.
+func TestSkillUnknownEquippedGroupUsesDefault(t *testing.T) {
+	s := newTestSkillSession(0, []uint32{9901})
+	res := s.ActivateActiveSkill(9901, 1, nil)
+	if !res.Accepted {
+		t.Fatalf("expected equipped unknown-group skill accepted, got %s", res.Reason)
+	}
+	// A different unknown skill that is not equipped is still rejected.
+	s2 := newTestSkillSession(0, []uint32{9901})
+	if r := s2.ActivateActiveSkill(9801, 1, nil); r.Accepted || r.Reason != RejectUnknownSkill {
+		t.Fatalf("expected non-equipped unknown skill rejected, got %+v", r)
+	}
+}
+
+// Full cycle: ACTIVE -> COOLDOWN after duration -> READY after cooldown, then usable again.
+func TestSkillFullCooldownCycle(t *testing.T) {
+	s := newTestSkillSession(0, []uint32{2201})
+	if !s.ActivateActiveSkill(2201, 1, nil).Accepted {
+		t.Fatal("activation failed")
+	}
+	start := s.skillState.ActivatedAt
+	s.stepSkill(start.Add(time.Duration(s.skillState.DurationMs) * time.Millisecond))
+	if s.skillState.State != SkillStateCooldown {
+		t.Fatalf("expected COOLDOWN, got %s", s.skillState.State)
+	}
+	if r := s.ActivateActiveSkill(2201, 2, nil); r.Accepted {
+		t.Fatal("expected rejection during cooldown")
+	}
+	s.stepSkill(s.skillState.CooldownEndsAt)
+	if s.skillState.State != SkillStateReady {
+		t.Fatalf("expected READY, got %s", s.skillState.State)
+	}
+	if !s.ActivateActiveSkill(2201, 3, nil).Accepted {
+		t.Fatal("expected reuse after cooldown")
+	}
+}

@@ -1,6 +1,6 @@
 -- 008_clan_consistency.sql
 -- Final relational/JSON clan synchronization. Safe to run repeatedly.
-BEGIN;
+-- (transaction provided by src/db/migrate.js; an inner BEGIN caused "transaction already/not in progress" warnings and defeated the runner rollback)
 
 -- Every existing clan owner must also be a member with captain role.
 INSERT INTO clan_members (clan_id, account_id, role, joined_at)
@@ -98,4 +98,4 @@ WHERE COALESCE(a.clan_id,0)=0
     OR COALESCE(a.state->>'clan_id','') <> ''
   );
 
-COMMIT;
+-- (transaction provided by src/db/migrate.js; an inner COMMIT caused "transaction already/not in progress" warnings and defeated the runner rollback)

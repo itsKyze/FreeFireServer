@@ -1,11 +1,23 @@
 const logger = require('../logger');
 
-// Safe JSON for log lines: render Buffers compactly, tolerate BigInt, and cap
-// the length so a huge message can't flood the log.
+// Credential-bearing fields (login_token, session token, access_token, secrets) must
+// never reach the logs in full: anyone with log access could replay them. Keep a short
+// prefix + length so lines can still be correlated. Only strings are touched, so numeric
+// fields such as token_expires_at / match_token_num are logged unchanged.
+const SENSITIVE_KEY = /(token|secret|password|passwd|session_key|access_key|api_key)/i;
+
+function redact(key, v) {
+  if (typeof v !== 'string' || !SENSITIVE_KEY.test(key) || v.length <= 8) return v;
+  return `${v.slice(0, 6)}…[redacted ${v.length}]`;
+}
+
+// Safe JSON for log lines: render Buffers compactly, tolerate BigInt, redact
+// credentials, and cap the length so a huge message can't flood the log.
 function safeJson(value, max = 4000) {
   let out;
   try {
     out = JSON.stringify(value, (key, v) => {
+      v = redact(key, v);
       if (Buffer.isBuffer(v)) return `<Buffer ${v.length}B>`;
       if (v && v.type === 'Buffer' && Array.isArray(v.data)) return `<Buffer ${v.data.length}B>`;
       if (typeof v === 'bigint') return v.toString();
@@ -18,7 +30,10 @@ function safeJson(value, max = 4000) {
   return out;
 }
 
-module.exports = function applyRequestLogger(app) {
+module.exports = applyRequestLogger;
+module.exports.safeJson = safeJson;
+
+function applyRequestLogger(app) {
     app.use((req, res, next) => {
         const start = performance.now();
 

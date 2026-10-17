@@ -208,6 +208,44 @@ func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32) []by
 	return buf
 }
 
+// defaultActiveSkill is used for an active skill the lobby equipped in the active slot
+// (slot 0) whose group is not in skillDB yet. The client only sends cmd 244 for an active
+// skill, so accepting it with neutral timings keeps the button/cooldown cycle working
+// instead of rejecting every press as UNKNOWN_SKILL. It grants no heal or speed effect.
+var defaultActiveSkill = skillDef{name: "Equipped active skill", active: true, durationMs: 10000, cooldownMs: 15000}
+
+// lookupSkill resolves a client skill ID to its definition. Free Fire encodes skills as
+// group*100 + level (e.g. 2201 = group 22 level 1, 2206 = group 22 level 6) and the lobby
+// sends the equipped level, while skillDB is keyed by one level per group. An exact match
+// wins; otherwise any defined level of the same group is used.
+func lookupSkill(id uint32) (skillDef, bool) {
+	if id == 0 {
+		return skillDef{}, false
+	}
+	if def, ok := skillDB[id]; ok {
+		return def, true
+	}
+	group := id / 100
+	if group == 0 {
+		return skillDef{}, false
+	}
+	if def, ok := skillDB[group*100+6]; ok {
+		return def, true
+	}
+	for lvl := uint32(1); lvl <= 99; lvl++ {
+		if def, ok := skillDB[group*100+lvl]; ok {
+			return def, true
+		}
+	}
+	return skillDef{}, false
+}
+
+// sameSkillGroup reports whether two valid skill IDs (< 100000) are levels of the same
+// character skill.
+func sameSkillGroup(a, b uint32) bool {
+	return a != 0 && b != 0 && a < 100000 && b < 100000 && a/100 == b/100
+}
+
 // broadcastAll relays a packet to every player in the match (including sender).
 func (m *Match) broadcastAll(cmd uint16, payload []byte) {
 	if m == nil {
@@ -227,24 +265,31 @@ func (m *Match) broadcastAll(cmd uint16, payload []byte) {
 
 // initSkillState configures the initial authoritative skill state when a session joins or loads.
 func (s *session) initSkillState() {
-	// Scan equipped slots (< 100000) for the active skill
+	// Slot 0 of the lobby loadout is the active-skill slot (equiped_skills slot_id 0).
 	var activeID uint32
-	for _, slotVal := range s.player.Slots {
-		if slotVal > 0 && slotVal < 100000 {
-			if def, ok := skillDB[slotVal]; ok && def.active {
-				activeID = slotVal
-				break
+	if len(s.player.Slots) > 0 {
+		if v := s.player.Slots[0]; v > 0 && v < 100000 {
+			if def, ok := lookupSkill(v); !ok || def.active {
+				activeID = v
 			}
 		}
 	}
 
-	// If none found in slots, check if Avatar corresponds to a character with an active skill
-	if activeID == 0 && s.player.Avatar > 0 {
-		// Map known avatar IDs to default active skill IDs if equipped
-		avatarSkill := s.player.Avatar*100 + 6
-		if def, ok := skillDB[avatarSkill]; ok && def.active {
-			activeID = avatarSkill
+	// Otherwise scan the remaining skill slots (< 100000) for a known active skill.
+	if activeID == 0 {
+		for _, slotVal := range s.player.Slots {
+			if slotVal > 0 && slotVal < 100000 {
+				if def, ok := lookupSkill(slotVal); ok && def.active {
+					activeID = slotVal
+					break
+				}
+			}
 		}
+	}
+
+	// Keep an explicitly configured skill (tests / admin) if the loadout had none.
+	if activeID == 0 && s.equippedActiveSkillID != 0 {
+		activeID = s.equippedActiveSkillID
 	}
 
 	// Fallback to Alok (2006) only if the player has no active skill equipped at all
@@ -292,7 +337,10 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 	}
 
 	// 4. Validate Skill Definition
-	def, known := skillDB[targetSkillID]
+	def, known := lookupSkill(targetSkillID)
+	if !known && sameSkillGroup(targetSkillID, s.equippedActiveSkillID) {
+		def, known = defaultActiveSkill, true
+	}
 	if !known {
 		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d reason=%s",
 			s.player.AccountID, s.entityID, targetSkillID, RejectUnknownSkill)

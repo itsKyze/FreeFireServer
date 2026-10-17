@@ -23,8 +23,8 @@ async function handler(reqObj, ctx) {
     `[CAPTAIN_STATE_FINAL] ` +
     `uid=${captainUid} ` +
     `group_id=${info ? info.group_id : 0} ` +
-    `host_id=${info ? info.host_id : 0} ` +
-    `is_host=${info ? (Number(info.host_id) === captainUid) : false} ` +
+    `host_id=${(groups.getGroupForAccount(captainUid) || {}).host_id || 0} ` +
+    `is_host=${Number((groups.getGroupForAccount(captainUid) || {}).host_id) === captainUid} ` +
     `member_role=${firstMember.role != null ? firstMember.role : 0} ` +
     `ready=${Boolean(firstMember.ready)} ` +
     `auto_group=${info ? Boolean(info.auto_group) : false} ` +
@@ -39,9 +39,18 @@ async function handler(reqObj, ctx) {
     `message_notify_sent=true`
   );
 
-  const group = groups.getGroupForAccount(captainUid);
-  if (group && ctx.gateway) {
-    groups.broadcastGroupInfo(group, ctx.gateway);
+  // The captain crown, START button and mode-select unlock are applied from the
+  // GROUPINFO (14) push, but the client only builds the team panel when the CREATE (1)
+  // reply arrives. Pushing synchronously here put GROUPINFO on the wire BEFORE the reply
+  // (handler output is written after we return), so the client dropped it and rendered
+  // the creator as a member (READY, no crown). Defer the push until after the reply and
+  // re-read the group then, in case it changed or was disbanded in the meantime.
+  if (ctx.gateway) {
+    const gateway = ctx.gateway;
+    setTimeout(() => {
+      const group = groups.getGroupForAccount(captainUid);
+      if (group) groups.broadcastGroupInfo(group, gateway);
+    }, 150);
   }
 
   return info;

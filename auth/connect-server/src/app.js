@@ -82,16 +82,25 @@ function createApp({ guests, accounts }) {
     req.log = childForRequest(logger, req, { service: SERVICE, reqId });
     res.setHeader('X-Request-Id', reqId);
     
-    // Mask sensitive fields in body logger (passwords, secrets)
+    // Mask credentials in the request log. access_token / token arrive in the query
+    // string (/oauth/token/inspect, /bind/app/platform/info/get, /api/msdk/...), and
+    // logging them in full lets anyone with log access replay the session.
+    const SENSITIVE_KEY = /(token|secret|password|passwd|session_key|access_key|api_key)/i;
+    const mask = (obj) => {
+      const out = { ...obj };
+      for (const k of Object.keys(out)) {
+        const v = out[k];
+        if (SENSITIVE_KEY.test(k) && typeof v === 'string' && v.length > 0) {
+          out[k] = v.length > 8 ? `${v.slice(0, 6)}…[redacted ${v.length}]` : '[REDACTED]';
+        }
+      }
+      return out;
+    };
     let bodySummary = '';
-    if (req.body && Object.keys(req.body).length) {
-      const sanitizedBody = { ...req.body };
-      if (sanitizedBody.password) sanitizedBody.password = '[REDACTED]';
-      if (sanitizedBody.client_secret) sanitizedBody.client_secret = '[REDACTED]';
-      if (sanitizedBody.app_secret) sanitizedBody.app_secret = '[REDACTED]';
-      bodySummary = JSON.stringify(sanitizedBody).slice(0, 300);
+    if (req.body && typeof req.body === 'object' && Object.keys(req.body).length) {
+      bodySummary = JSON.stringify(mask(req.body)).slice(0, 300);
     }
-    logger.info({ method: req.method, path: req.path, ip: req.ip, query: req.query, body: bodySummary }, 'incoming request');
+    logger.info({ method: req.method, path: req.path, ip: req.ip, query: mask(req.query || {}), body: bodySummary }, 'incoming request');
     next();
   });
 

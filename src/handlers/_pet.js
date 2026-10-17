@@ -3,7 +3,7 @@
 // Pet handler compatibility layer.  Keep account access in _shared and
 // canonical pet state in PetSystem so every pet endpoint uses the same state.
 const { requireAccount } = require('./_shared');
-const system = require('./PetSystem');
+const system = require('./_petSystem');
 
 module.exports = {
   requireAccount,

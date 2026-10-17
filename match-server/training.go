@@ -368,6 +368,9 @@ func (m *Match) runTraining() {
 				lastClock = now
 			}
 			m.streamMovement()
+			for _, p := range m.players {
+				p.stepSkill(now) // active-skill HoT + StopEffecting + cooldown RefreshCD (skill.go)
+			}
 		}
 	}
 }
