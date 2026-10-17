@@ -94,23 +94,23 @@ function DEFAULT_PLAYER() {
     cs_rank: 5,
     cs_star: 0,
     cs_ranking_points: 0,
-    coins: 100000,
-    gems: 100000,
+    coins: 999999,
+    gems: 999999,
     role: 1,
 
     skateboard_id: 0,
-    elite_pass: false,
-    ep_badge_count: 0,
+    elite_pass: true,
+    ep_badge_count: 1000,
     ep_badge_id: 1001000044,
     ep_event_id: 44,
-    ep_current_badge_count: 0,
-    ep_legacy_badge_count: 0,
+    ep_current_badge_count: 1000,
+    ep_legacy_badge_count: 1280372,
     ep_migrated_to_ep44: true,
     game_server_id: '',
 
     // Keep wallet in sync with the headline coins/gems above so the lobby
     // currency (GetLoginData) matches the wallet/backpack (GetWallet/GetBackpack).
-    wallet: { coins: 100000, gems: 100000 },
+    wallet: { coins: 999999, gems: 999999 },
     pets: [
       { id: 1300000001, name: 'Kitty', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: true },
       { id: 1300000011, name: 'Mechanical Pup', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },

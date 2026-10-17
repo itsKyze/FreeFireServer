@@ -1,4 +1,4 @@
-﻿# Full stack: Traefik edge + the Node tier as four independent services + the Go
+# Full stack: Traefik edge + the Node tier as four independent services + the Go
 # match instance + Postgres/Redis backing. Domains, secrets and DATABASE_URL come
 # from a .env next to this file (see .env.example). On the VPS, CI pushes images to
 # GHCR and this pulls them; locally, `docker compose up --build` builds from source.
@@ -14,6 +14,7 @@ x-node: &node
   environment:
     NODE_ENV: production
     GAME_VERSION: ${GAME_VERSION:-1.90.0}
+    BACKPACK_FULL_CATALOG: ${BACKPACK_FULL_CATALOG:-1}
     REDIS_URL: redis://redis:6379
     DATABASE_URL: ${DATABASE_URL:-}
     MATCH_JWT_SECRET: ${MATCH_JWT_SECRET:?set MATCH_JWT_SECRET in .env}

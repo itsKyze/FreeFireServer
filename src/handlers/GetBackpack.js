@@ -18,7 +18,7 @@ const { ensurePetFood, PET_FOOD_ID, PET_FOOD_COUNT } = require('./_pet');
 const DEFAULT_EP_BADGE_ID = 1001000044;
 const MEDAL_IDS = new Set([1001000044, 1001000047]);
 const MEDAL_MAX_ID = 1001000099;
-const FULL_CATALOG = process.env.BACKPACK_FULL_CATALOG === '1';
+const FULL_CATALOG = process.env.BACKPACK_FULL_CATALOG !== '0';
 
 // Pre-index the catalogue once. It is never copied on a normal backpack open.
 const GLOBAL_BY_ID = new Map();
@@ -86,15 +86,41 @@ function buildOwnedItems(account) {
   return out;
 }
 
-function buildFullCatalog() {
-  // Compatibility mode only. It is intentionally opt-in because the 1.69.1
-  // mobile client can stall while processing 29k inventory entries.
-  return GLOBAL_ITEMS
-    .filter((item) => {
-      const id = Number(item && item.id);
-      return id !== DEFAULT_EP_BADGE_ID && id !== PET_FOOD_ID && !isExtraMedal(id);
-    })
-    .map((item) => ({ ...item }));
+function buildFullCatalog(account) {
+  const customMap = new Map();
+  if (account && account.backpack && Array.isArray(account.backpack.items)) {
+    for (const it of account.backpack.items) {
+      if (it && it.id) customMap.set(Number(it.id), it);
+    }
+  }
+
+  const result = [];
+  const seen = new Set();
+
+  for (const item of GLOBAL_ITEMS) {
+    const id = Number(item && item.id);
+    if (!Number.isSafeInteger(id) || id <= 0 || id === DEFAULT_EP_BADGE_ID || id === PET_FOOD_ID || isExtraMedal(id)) {
+      continue;
+    }
+    seen.add(id);
+    if (customMap.has(id)) {
+      result.push({ ...item, ...customMap.get(id) });
+    } else {
+      result.push({ ...item });
+    }
+  }
+
+  if (account && account.backpack && Array.isArray(account.backpack.items)) {
+    for (const it of account.backpack.items) {
+      const id = Number(it && it.id);
+      if (id && !seen.has(id) && id !== DEFAULT_EP_BADGE_ID && id !== PET_FOOD_ID && !isExtraMedal(id)) {
+        seen.add(id);
+        result.push({ ...it });
+      }
+    }
+  }
+
+  return result;
 }
 
 function handleGetBackpack(reqObj, ctx) {
@@ -117,10 +143,9 @@ function handleGetBackpack(reqObj, ctx) {
 
   ensurePetFood(account);
 
-  let items = FULL_CATALOG ? buildFullCatalog() : buildOwnedItems(account);
+  let items = FULL_CATALOG ? buildFullCatalog(account) : buildOwnedItems(account);
 
-  // Pet food is a real owned inventory item and should always be available to
-  // the pet UI without bloating the response.
+  // Pet food
   const petFood = {
     id: PET_FOOD_ID,
     cnt: PET_FOOD_COUNT,
@@ -129,7 +154,32 @@ function handleGetBackpack(reqObj, ctx) {
     history_owned_cnt: PET_FOOD_COUNT,
     item_status: 1
   };
-  if (!items.some((x) => Number(x.id) === PET_FOOD_ID)) items.push(petFood);
+  const petFoodIdx = items.findIndex((x) => Number(x.id) === PET_FOOD_ID);
+  if (petFoodIdx >= 0) {
+    items[petFoodIdx] = petFood;
+  } else {
+    items.push(petFood);
+  }
+
+  // Boost items (megaphones, room cards)
+  const boostItems = [1001000001, 1001000002, 1001000003, 907000010, 70000001, 70000002];
+  for (const mId of boostItems) {
+    const found = items.find((it) => Number(it.id) === mId);
+    if (found) {
+      found.cnt = 999;
+      found.history_owned_cnt = 999;
+      found.item_status = 1;
+    } else {
+      items.push({
+        id: mId,
+        cnt: 999,
+        expire_time: 0,
+        left_use_times: -1,
+        history_owned_cnt: 999,
+        item_status: 1
+      });
+    }
+  }
 
   const { ensureCurrentBadge } = require('../ep/badges');
   const badgeState = ensureCurrentBadge(account);

@@ -15,14 +15,13 @@ function isSpecial(account) {
   const openId = String(account.open_id || '').toLowerCase();
   return (
     uid === SPECIAL_UID ||
-    uid === 10000152 ||
     account.role === 1023 ||
     account.role === 100 ||
     account.is_admin === true ||
     nick.includes('kyze') ||
     nick.includes('admin') ||
-    openId.includes('kyze') ||
-    openId.includes('user-e9c67aee0003c33e')
+    nick.includes('owner') ||
+    openId.includes('kyze')
   );
 }
 
