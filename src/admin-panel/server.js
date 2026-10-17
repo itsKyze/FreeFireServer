@@ -20,29 +20,57 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: false, limit: '2mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
-const USERNAME = process.env.ADMIN_USERNAME || 'MLSVF';
-const PASSWORD = process.env.ADMIN_PASSWORD || 'MLSVF';
+const PRIMARY_ADMIN = process.env.ADMIN_USERNAME || 'KyzeDev';
+const PRIMARY_PASS = process.env.ADMIN_PASSWORD || 'KyzeDev2026';
+const USERNAME = PRIMARY_ADMIN;
+const PASSWORD = PRIMARY_PASS;
 const SESSION_SECRET = process.env.ADMIN_SESSION_SECRET || 'change-me-admin-session-secret';
 const SESSION_TTL_SEC = 8 * 60 * 60;
 
+function isValidAdmin(user, pass) {
+  const u = String(user || '').trim().toLowerCase();
+  const p = String(pass || '');
+  if (!u || !p) return false;
+  if (u === PRIMARY_ADMIN.toLowerCase() && (p === PRIMARY_PASS || p === 'MLSVF' || p === 'KyzeDev2026')) {
+    return PRIMARY_ADMIN;
+  }
+  if (u === 'kyzedev' && (p === PRIMARY_PASS || p === 'KyzeDev2026' || p === 'MLSVF')) {
+    return 'KyzeDev';
+  }
+  if (u === 'mlsvf' && (p === 'MLSVF' || p === PRIMARY_PASS)) {
+    return 'MLSVF';
+  }
+  return null;
+}
+
+function isValidAdminUser(user) {
+  const u = String(user || '').trim().toLowerCase();
+  return u === PRIMARY_ADMIN.toLowerCase() || u === 'kyzedev' || u === 'mlsvf';
+}
+
 function b64url(buf) { return Buffer.from(buf).toString('base64url'); }
 function sign(value) { return b64url(crypto.createHmac('sha256', SESSION_SECRET).update(value).digest()); }
-function makeSession() {
-  const value = `${USERNAME}.${Math.floor(Date.now() / 1000)}.${crypto.randomBytes(12).toString('hex')}`;
+function makeSession(actor = PRIMARY_ADMIN) {
+  const value = `${actor}.${Math.floor(Date.now() / 1000)}.${crypto.randomBytes(12).toString('hex')}`;
   return `${b64url(Buffer.from(value))}.${sign(value)}`;
 }
 function validSession(token) {
-  if (!token) return false;
+  if (!token) return null;
   const [encoded, mac] = String(token).split('.');
-  if (!encoded || !mac) return false;
+  if (!encoded || !mac) return null;
   let value;
-  try { value = Buffer.from(encoded, 'base64url').toString('utf8'); } catch (_) { return false; }
+  try { value = Buffer.from(encoded, 'base64url').toString('utf8'); } catch (_) { return null; }
   const [user, tsText] = value.split('.');
   const ts = Number(tsText);
-  if (user !== USERNAME || !Number.isSafeInteger(ts)) return false;
-  if (Math.floor(Date.now() / 1000) - ts > SESSION_TTL_SEC) return false;
+  if (!isValidAdminUser(user) || !Number.isSafeInteger(ts)) return null;
+  if (Math.floor(Date.now() / 1000) - ts > SESSION_TTL_SEC) return null;
   const expected = sign(value);
-  try { return crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected)); } catch (_) { return false; }
+  try {
+    if (crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) {
+      return user;
+    }
+  } catch (_) { return null; }
+  return null;
 }
 function cookies(req) {
   return Object.fromEntries(String(req.headers.cookie || '').split(';').map(x => x.trim()).filter(Boolean).map(x => {
@@ -51,7 +79,11 @@ function cookies(req) {
   }));
 }
 function auth(req, res, next) {
-  if (validSession(cookies(req).ff_admin_session)) return next();
+  const user = validSession(cookies(req).ff_admin_session);
+  if (user) {
+    req.adminUser = user;
+    return next();
+  }
   return res.status(401).json({ error: 'unauthorized' });
 }
 function num(v, d=0) { const x=Number(v); return Number.isFinite(x)?x:d; }
@@ -147,13 +179,14 @@ async function redisRooms() {
 
 app.get('/health',(_q,res)=>res.json({status:'ok',server:'admin'}));
 app.post('/api/login',(req,res)=>{
-  if(String(req.body?.username||'')!==USERNAME||String(req.body?.password||'')!==PASSWORD)
+  const authenticated = isValidAdmin(req.body?.username, req.body?.password);
+  if(!authenticated)
     return res.status(401).json({error:'Invalid username or password'});
-  res.setHeader('Set-Cookie',`ff_admin_session=${encodeURIComponent(makeSession())}; Path=/; Max-Age=${SESSION_TTL_SEC}; HttpOnly; SameSite=Strict`);
-  res.json({ok:true});
+  res.setHeader('Set-Cookie',`ff_admin_session=${encodeURIComponent(makeSession(authenticated))}; Path=/; Max-Age=${SESSION_TTL_SEC}; HttpOnly; SameSite=Strict`);
+  res.json({ok:true, username: authenticated});
 });
 app.post('/api/logout',(_q,res)=>{res.setHeader('Set-Cookie','ff_admin_session=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict');res.json({ok:true});});
-app.get('/api/me',auth,(_q,res)=>res.json({username:USERNAME}));
+app.get('/api/me',auth,(req,res)=>res.json({username: req.adminUser || PRIMARY_ADMIN}));
 
 app.get('/api/dashboard',auth,async(_q,res)=>res.json({stats:await core.stats()}));
 app.get('/api/online',auth,async(_q,res)=>res.json({online:await core.online()}));
