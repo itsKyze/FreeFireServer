@@ -49,7 +49,13 @@ module.exports = function registerDialogRoutes(app, { pairings }) {
     blockMs: 5 * 60_000,
   });
 
-  const paths = ['/dialog/oauth', '/v:version/dialog/oauth'];
+  const paths = [
+    '/dialog/oauth',
+    '/v:version/dialog/oauth',
+    '/login',
+    '/v:version/login',
+    '/login/dialog/oauth',
+  ];
 
   const handler = asyncHandler(async (req, res) => {
     const clientId = req.query.client_id;

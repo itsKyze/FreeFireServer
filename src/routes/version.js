@@ -191,8 +191,9 @@ router.all(
           : true,
       latest_release_version: process.env.LATEST_RELEASE_VERSION || "OB51",
       login_download_optionalpack:
-        process.env.LOGIN_DOWNLOAD_OPTIONALPACK ||
-        "optionalclothres:shaders|optionalpetres:optionalpetres_commonab_shader|optionallobbyres:",
+        process.env.LOGIN_DOWNLOAD_OPTIONALPACK !== undefined
+          ? process.env.LOGIN_DOWNLOAD_OPTIONALPACK
+          : "",
       login_failed_count: Number(process.env.LOGIN_FAILED_COUNT || 2),
       max_store: process.env.MAX_STORE || "",
       max_video: process.env.MAX_VIDEO || "",
@@ -227,7 +228,7 @@ router.all(
       use_login_optional_download:
         process.env.USE_LOGIN_OPTIONAL_DOWNLOAD !== undefined
           ? process.env.USE_LOGIN_OPTIONAL_DOWNLOAD === "true"
-          : true,
+          : false,
       web_log_server:
         process.env.WEB_LOG_SERVER ||
         "https://networkselftest.ff.garena.com/api/",

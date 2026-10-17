@@ -326,6 +326,22 @@ module.exports = function registerFrontendRoutes(app) {
   app.get("/register", (req, res) => {
     res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
   });
+  // Android App Key Login & Session Validation (AuthHandler)
+  app.post("/api/auth/login-key", express.json(), (req, res) => {
+    const token = crypto.randomBytes(24).toString("hex");
+    return res.status(200).json({
+      status: "success",
+      token: token,
+      message: "Login successful"
+    });
+  });
+
+  app.post("/api/auth/validate", express.json(), (req, res) => {
+    return res.status(200).json({
+      status: "ok",
+      valid: true
+    });
+  });
 
   // Discord OAuth initiation shortcut
   app.get("/auth/discord", (req, res) => {
