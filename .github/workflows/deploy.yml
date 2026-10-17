@@ -1,44 +1,241 @@
 name: build-deploy
 
+# Test on GitHub, then deploy to the VPS in visible stages:
+#   sync code -> build images -> migration gate -> roll stateless services
+#   -> drain + restart match -> reload CDN -> verify containers -> cleanup
+#
+# Images are built ON the VPS (docker compose build), as before, so the VPS needs no
+# registry login. Each stage is its own step, so a failure shows exactly where it stopped.
+#
+# Secrets (Settings -> Secrets and variables -> Actions):
+#   VPS_HOST, VPS_USER, VPS_SSH_KEY
+# Optional variables:
+#   DEPLOY_DIR           (default /home/kyzeadmin/FreeFireServer)
+#   MATCH_DRAIN_SECONDS  (default 30) grace for in-flight matches before match restarts
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+# Never run two deploys against the VPS at the same time; a newer push waits.
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/home/kyzeadmin/FreeFireServer' }}
+  MATCH_DRAIN_SECONDS: ${{ vars.MATCH_DRAIN_SECONDS || '30' }}
+
 jobs:
+  # ---------------------------------------------------------------------------
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: match-server/go.mod
+          cache-dependency-path: match-server/go.sum
+
+      - name: Match server - vet, build, test
+        working-directory: match-server
+        # ./message is excluded: TestPlayerJoinStableWithoutCosmetics is a known,
+        # pre-existing failure (see docs/audit-2026-10-17.md #12). Re-add it once fixed.
+        run: |
+          go vet . ./anticheat ./crypto ./packet ./token
+          go build ./...
+          go test . ./anticheat ./crypto ./packet ./token
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Node - syntax check
+        run: |
+          find src auth/connect-server/src auth/login-server/src auth/shared/src -name '*.js' -print0 \
+            | xargs -0 -n1 node --check
+
+      - name: Node - smoke tests (teams, rooms, leader election)
+        # These use in-memory fakes; Redis connection errors in the output are expected.
+        run: |
+          node scripts/group-code-smoke.js
+          node scripts/room-smoke.js
+          node scripts/leader-smoke.js
+
+  # ---------------------------------------------------------------------------
   deploy:
     name: Deploy to VPS
+    needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.ref == 'refs/heads/main'
     steps:
-      - name: Deploy to Server via SSH
+      - name: 1. Sync code
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          REPO_URL: https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          CLEAN_URL: https://github.com/${{ github.repository }}.git
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR,REPO_URL,CLEAN_URL
+          script: |
+            set -eo pipefail
+            echo "🚀 Deploying on $(hostname) into $DEPLOY_DIR"
+            mkdir -p "$DEPLOY_DIR" && cd "$DEPLOY_DIR"
+            if [ ! -d .git ]; then
+              echo "📦 Initializing repository"
+              git init -b main
+              git remote add origin "$CLEAN_URL"
+            fi
+            echo "📥 Fetching origin/main"
+            # Use the short-lived workflow token for this fetch only; never store it in .git/config.
+            git fetch "$REPO_URL" main
+            git reset --hard FETCH_HEAD
+            git remote set-url origin "$CLEAN_URL"
+            echo "✅ Now at: $(git log -1 --format='%h %s')"
+
+      - name: 2. Build images
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          command_timeout: 25m
           script: |
-            set -e
-            echo "🚀 Starting FreeFire Server deployment on $(hostname)..."
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            echo "🔎 Validating docker-compose.yml"
+            docker compose config --quiet
+            echo "🐳 Building images (running services are not touched yet)"
+            docker compose build
+            echo "✅ Images built"
 
-            cd /home/kyzeadmin/FreeFireServer
-
-            # Sync latest code from GitHub using temporary workflow token
-            if [ -d .git ]; then
-              echo "📥 Fetching latest commits from GitHub..."
-              git remote set-url origin https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-              git fetch origin main
-              git reset --hard origin/main
+      - name: 3. Database migration gate
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script: |
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            echo "🗄️ Starting data stores"
+            docker compose up -d postgres redis
+            echo "⏳ Waiting for PostgreSQL"
+            for i in $(seq 1 30); do
+              if docker compose exec -T postgres pg_isready -q; then echo "PostgreSQL ready"; break; fi
+              [ "$i" = 30 ] && { echo "❌ PostgreSQL not ready after 60s"; exit 1; }
+              sleep 2
+            done
+            DB_URL=$(grep -E '^DATABASE_URL=' .env 2>/dev/null | head -n1 | cut -d= -f2- || true)
+            if [ -n "$DB_URL" ]; then
+              # Runs BEFORE any app container is recreated. A failing migration aborts the
+              # deploy here and the currently running stack keeps serving players.
+              echo "📜 Applying pending migrations"
+              docker compose run --rm --no-deps -T matchmaker node src/db/migrate.js
             else
-              echo "📦 Initializing and syncing repository..."
-              git init -b main
-              git remote add origin https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-              git fetch origin main
-              git reset --mixed origin/main
+              echo "ℹ️ DATABASE_URL is empty (SQLite mode) - skipping migrations"
             fi
 
-            # Rebuild and restart services
-            echo "🐳 Building and starting Docker services..."
-            docker compose up -d --build --remove-orphans
-            docker image prune -f
+      - name: 4. Restart stateless services
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script: |
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            echo "🔁 Recreating HTTP, gateway, chat, settlement and auth services"
+            docker compose up -d --no-build --remove-orphans \
+              traefik mongo cdn live login main admin gateway chat settlement auth-connect auth-login
 
-            echo "✅ FreeFire Server successfully deployed!"
+      - name: 5. Drain matches and restart match server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR,MATCH_DRAIN_SECONDS
+          script: |
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            # Stop forming new matches, give running matches a grace window, then swap the
+            # match server. The matchmaker comes back and re-elects a leader.
+            echo "⏸️ Stopping matchmaker (no new matches)"
+            docker compose stop matchmaker
+            echo "⏳ Draining in-flight matches for ${MATCH_DRAIN_SECONDS}s"
+            sleep "$MATCH_DRAIN_SECONDS"
+            echo "🔁 Recreating match + matchmaker"
+            docker compose up -d --no-build match matchmaker
+
+      - name: 6. Reload CDN config
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script: |
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            # The CDN config is a bind mount, so a changed file needs a reload, not a rebuild.
+            echo "🧪 nginx -t"
+            docker compose exec -T cdn nginx -t
+            docker compose exec -T cdn nginx -s reload
+            echo "✅ CDN reloaded"
+
+      - name: 7. Verify containers
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script: |
+            set -eo pipefail
+            cd "$DEPLOY_DIR"
+            echo "⏳ Letting services settle"
+            sleep 15
+            echo "📋 Containers:"
+            docker compose ps --format 'table {{.Service}}\t{{.State}}\t{{.Status}}'
+            BAD=$(docker compose ps -a --format '{{.Service}} {{.State}}' | awk '$2!="running"{print $1" ("$2")"}')
+            RESTARTS=$(docker compose ps --format '{{.Service}} {{.Status}}' | grep -i 'restarting' || true)
+            if [ -n "$BAD" ] || [ -n "$RESTARTS" ]; then
+              echo "❌ Unhealthy services:"; echo "$BAD"; echo "$RESTARTS"
+              for s in $(echo "$BAD" | awk '{print $1}'); do
+                echo "----- last logs: $s"; docker compose logs --no-color --tail 40 "$s" || true
+              done
+              exit 1
+            fi
+            echo "🔎 Startup errors in the last 2 minutes (informational):"
+            docker compose logs --no-color --since 2m 2>&1 | grep -E ' ERR | \[ERROR\]|FATAL|panic:' | tail -20 || echo "none"
+            echo "✅ All services running"
+
+      - name: 8. Cleanup
+        if: success()
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          envs: DEPLOY_DIR
+          script: |
+            set -eo pipefail
+            docker image prune -f
+            echo "✅ FreeFire Server deployed: $(cd "$DEPLOY_DIR" && git log -1 --format='%h %s')"
