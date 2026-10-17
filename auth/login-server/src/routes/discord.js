@@ -95,17 +95,9 @@ module.exports = function registerDiscordRoute(app, { guests, accounts, pairings
       // Update state machine: DISCORD_COMPLETED -> BLOG_PENDING (NO key minted here!)
       const verifyTx = recordDiscordSuccess(discordUser.id, discordUser, stateResult.tx_id);
       const verifyCookie = buildVerifyCookie(verifyTx.id, config.isProduction);
-      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'discord verified, redirected to blog unlock portal');
+      req.log && req.log.info({ dc_id: discordUser.id, tx_id: verifyTx.id.slice(0, 8) }, 'discord verified, redirected to /keys');
 
       res.setHeader('Set-Cookie', verifyCookie);
-
-      // Redirect to the configured monetized blog/unlock portal or return to /keys in BLOG_PENDING state
-      if (config.KEYS_ALPHAREDE_LINK) {
-        return res.redirect(config.KEYS_ALPHAREDE_LINK);
-      }
-      if (config.KEYS_BLOG_URL) {
-        return res.redirect(config.KEYS_BLOG_URL);
-      }
       return res.redirect('/keys');
     }
 

@@ -141,10 +141,13 @@ function recordDiscordSuccess(dcId, dcUser = {}, existingTxId = null) {
   tx.verifyChallenge = verifyChallenge;
   tx.challengeExpiresAt = now + CHALLENGE_TTL_MS;
   
-  // Transition: DISCORD_COMPLETED -> BLOG_PENDING
-  tx.status = TransactionState.BLOG_PENDING;
+  // Transition directly to VERIFIED (no blog or link shortener required)
+  tx.status = TransactionState.VERIFIED;
+  tx.blogCompletedAt = now;
+  tx.requirementsCompletedAt = now;
+  tx.verifiedAt = now;
 
-  logger.info({ dc_id: dcId, tx_id: tx.id.slice(0, 10) }, 'discord verified, transaction moved to BLOG_PENDING');
+  logger.info({ dc_id: dcId, tx_id: tx.id.slice(0, 10) }, 'discord verified, transaction moved to VERIFIED');
   return tx;
 }
 
