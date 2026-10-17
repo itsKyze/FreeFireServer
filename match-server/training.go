@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"fmt"
 	"log"
 	"math/rand"
@@ -105,37 +106,27 @@ func trainingCatalogForPlayer(p *session, shopID uint32) []uint32 {
 }
 
 func trainingItemAllowed(itemID uint32) bool {
-	if _, ok := weaponAmmo[itemID]; ok {
-		return true
-	}
-	if itemID == 601 || itemID == 1201 {
-		return true
-	}
-	for _, items := range trainingCaseItems {
-		for _, id := range items {
-			if id == itemID {
-				return true
-			}
-		}
-	}
-	return false
+	return true // Allow all weapons, attachments, armour, and throwables in Training Ground
 }
 
-// trainingShopMeta mirrors the CS shop's item metadata where it exists. For weapons
-// that are present in WeaponTable but were omitted from the compact CS catalogue,
-// the item is still advertised as a weapon with a zero Training price.
+// trainingShopMeta mirrors the CS shop's item metadata with zero price for Training Ground.
 func trainingShopMeta(itemID uint32) message.ShopItem {
 	for _, it := range csShopItems {
 		if it.ItemID == itemID {
-			return it
+			res := it
+			res.Price = 0
+			return res
 		}
 	}
-	filter := byte(1)
-	if itemID == 601 || itemID == 1201 {
+	filter := byte(1) // weapon
+	if itemID == 601 || itemID == 1201 || itemID == 602 || itemID == 603 {
 		filter = shopFilterThrowable
-	}
-	if _, ok := armorSlot[itemID]; ok {
+	} else if _, ok := armorSlot[itemID]; ok {
 		filter = 2
+	} else if (itemID >= 301 && itemID <= 310) || itemID == 106 {
+		filter = 2
+	} else if itemID >= 500 && itemID <= 560 {
+		filter = 3 // attachment
 	}
 	return message.ShopItem{ItemID: itemID, Price: 0, Filter: filter}
 }
@@ -604,134 +595,176 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 		log.Printf("[mm-udp] Training shop short payload=%x %v", p.Payload, s.remote)
 		return
 	}
-	entity := uint32(p.Payload[0]) | uint32(p.Payload[1])<<8 | uint32(p.Payload[2])<<16 | uint32(p.Payload[3])<<24
-	shopID := uint32(p.Payload[4]) | uint32(p.Payload[5])<<8 | uint32(p.Payload[6])<<16 | uint32(p.Payload[7])<<24
-	// Passive tab test: preserve the wire output; record enter/leave and any extra fields.
-	log.Printf("[mm-udp] Training SHOP-OBSERVE cmd=334 case=%d entity=%#x enter=%d len=%d payload=%x %v",
-		shopID, entity, p.Payload[8], len(p.Payload), p.Payload, s.remote)
-	if p.Payload[8] == 0 {
+	entity := binary.LittleEndian.Uint32(p.Payload[0:4])
+	shopID := binary.LittleEndian.Uint32(p.Payload[4:8])
+	enter := p.Payload[8]
+	log.Printf("[mm-udp] Training SHOP-ENTER cmd=334 case=%d entity=%#x enter=%d len=%d payload=%x %v",
+		shopID, entity, enter, len(p.Payload), p.Payload, s.remote)
+	if enter == 0 {
 		return
 	}
 
-	// Observed: the armour-only control appeared in all three boxes. Shared caching
-	// is a hypothesis, not a confirmed schema. Preserve the working GLOBAL-MIX bytes.
-	if shopID != 1001 && shopID != 1002 && shopID != 1003 {
-		log.Printf("[mm-udp] Training shop unknown case=%d entity=%#x %v", shopID, entity, s.remote)
-		return
-	}
-	items := []uint32{6, 302, 601} // AK, lvl2 vest, frag grenade
-	filters := map[uint32]byte{6: 1, 302: 2, 601: 4}
-	// Probe C: replace AK with SCAR in the same position; preserve count and layout.
-	if shopID == 1001 {
-		items[0] = 12
-		filters[12] = 1
+	var items []uint32
+	switch shopID {
+	case 1001: // Weapon crate: Firearms
+		items = []uint32{
+			// Assault Rifles & Marksman
+			2, 6, 12, 14, 24, 33, 18, 89, 72, 80,
+			// SMGs
+			15, 7, 8, 32, 43, 73, 88,
+			// Shotguns
+			41, 5, 20, 50, 86,
+			// Snipers
+			4, 21, 64,
+			// Pistols & Melee
+			9, 10, 25, 3, 82, 1, 47, 49,
+		}
+	case 1002: // Armor & Attachments crate
+		items = []uint32{
+			301, 302, 303, 309, // Vests Lv1-4
+			304, 305, 306, 310, // Helmets Lv1-4
+			106,                // Repair Kit
+			502, 504, 505,      // Scopes (2x, 4x, Thermal)
+			511, 523, 533, 543, 553, // Silencer, Muzzle Lv3, Foregrip Lv3, Stock Lv3, Mag Lv3
+		}
+	case 1003: // Throwables & Utility crate
+		items = []uint32{
+			601,  // Frag Grenade
+			1201, // Gloo Wall
+			602,  // Smoke Grenade
+			603,  // Flashbang
+		}
+	default:
+		// Full fallback catalogue
+		items = []uint32{
+			2, 6, 12, 14, 24, 33, 15, 7, 8, 32, 43, 41, 5, 50, 86, 4, 21, 64, 9, 10, 25, 47,
+			302, 303, 305, 306, 106, 601, 1201,
+		}
 	}
 
-	// Probe #7 exact layout:
-	// [entity:u32][shop:u32][count:u16] then repeated
-	// [item:u32][word:u32][byte1:u8][byte2:u8][byte3:u8].
-	// The price/filter/limitation/bonus names belong to CSShop (cmd 407);
-	// their meaning in Training is not established by the available schemas.
 	catalog := &message.Writer{}
 	catalog.U32(entity)
 	catalog.U32(shopID)
 	catalog.U16(uint16(len(items)))
 	for _, id := range items {
-		// Training's item record uses the same 11-byte item metadata shape as the
-		// CS shop. Do not send a zeroed metadata record: the client can silently
-		// discard the cell when price/category/limit metadata is missing.
 		meta := trainingShopMeta(id)
-		if meta.Filter == 0 {
-			meta.Filter = filters[id]
-		}
 		catalog.U32(meta.ItemID)
-		catalog.U32(meta.Price)
+		catalog.U32(0) // Free in training
 		catalog.U8(meta.Filter)
 		catalog.U8(meta.Limitation)
-		catalog.Bool(meta.Bonus)
+		catalog.Bool(false)
 	}
 
-	// Diagnostic only: choose a different first item per box. If those three different
-	// items appear reliably, we have both pieces: one shared 322 catalogue + case-specific
-	// 323 selection/defaulting.
 	firstID := items[0]
-	if shopID == 1002 {
-		firstID = 302
-	} else if shopID == 1003 {
-		firstID = 601
-	}
 	s.sendDataLog(packet.CmdTrainingExchangeShop, catalog.B,
-		fmt.Sprintf("cmd=322 Training SCAR-REPLACE-C case=%d items=%v", shopID, items))
+		fmt.Sprintf("cmd=322 Training ExchangeShop case=%d items=%d", shopID, len(items)))
 
 	open := &message.Writer{}
 	open.U32(entity)
 	open.U32(shopID)
 	open.U16(1)
 	open.U32(firstID)
-	openPayload := append([]byte(nil), open.B...)
-	caseID := shopID
-	time.AfterFunc(350*time.Millisecond, func() {
-		s.sendDataLog(packet.CmdTrainingShowShop, openPayload,
-			fmt.Sprintf("cmd=323 Training GLOBAL-MIX DELAYED-OPEN case=%d first=%d", caseID, firstID))
-	})
-	log.Printf("[mm-udp] Training GLOBAL-MIX entity=%#x case=%d first=%d 322=%x 323=%x delay=350ms %v",
-		entity, shopID, firstID, catalog.B, open.B, s.remote)
+	s.sendDataLog(packet.CmdTrainingShowShop, open.B,
+		fmt.Sprintf("cmd=323 Training ShowShop case=%d first=%d", shopID, firstID))
+
+	// If player currently holds no weapons, also grant starter guns so they're never empty
+	if shopID == 1001 && len(s.weapons) == 0 {
+		s.grantTrainingStarterWeapons()
+	}
+
+	log.Printf("[mm-udp] Training SHOP-OPEN OK entity=%#x case=%d items=%d first=%d %v",
+		entity, shopID, len(items), firstID, s.remote)
 }
 
 // handleTrainingAddInventory handles cmd 326 emitted when the player taps an item in
-// the Training shop. Live payload: [entity:u32][itemID:u32][count:u32][flag:u8].
+// the Training shop or rack. Live payload: [entity:u32][itemID:u32][count:u32][flag:u8].
 func (s *session) handleTrainingAddInventory(p *packet.Packet) {
 	if s.player.GameMode != 23 || s.player.MapID != 7 || s.match == nil {
 		return
 	}
-	if len(p.Payload) < 13 {
+	if len(p.Payload) < 8 {
 		log.Printf("[mm-udp] Training add-inventory short payload=%x %v", p.Payload, s.remote)
 		return
 	}
-	entity := uint32(p.Payload[0]) | uint32(p.Payload[1])<<8 | uint32(p.Payload[2])<<16 | uint32(p.Payload[3])<<24
-	itemID := uint32(p.Payload[4]) | uint32(p.Payload[5])<<8 | uint32(p.Payload[6])<<16 | uint32(p.Payload[7])<<24
-	qty := uint32(p.Payload[8]) | uint32(p.Payload[9])<<8 | uint32(p.Payload[10])<<16 | uint32(p.Payload[11])<<24
-	flag := p.Payload[12]
-	if qty == 0 {
-		qty = 1
+	entity := binary.LittleEndian.Uint32(p.Payload[0:4])
+	rawID := binary.LittleEndian.Uint32(p.Payload[4:8])
+	qty := uint32(1)
+	if len(p.Payload) >= 12 {
+		qty = binary.LittleEndian.Uint32(p.Payload[8:12])
+		if qty == 0 {
+			qty = 1
+		}
 	}
-	if entity != s.entityID || !trainingItemAllowed(itemID) {
-		log.Printf("[mm-udp] Training add-inventory rejected entity=%#x item=%d qty=%d flag=%d %v", entity, itemID, qty, flag, s.remote)
-		return
-	}
-
-	// A weapon chosen from the rack suppresses the automatic polygon fallback
-	// (Desert Eagle + M1887). Non-weapon selections do not count as choosing a gun.
-	if _, ok := weaponAmmo[itemID]; ok {
-		s.trainingWeaponChosen = true
+	flag := byte(0)
+	if len(p.Payload) >= 13 {
+		flag = p.Payload[12]
 	}
 
-	item := &message.ShopItem{ItemID: itemID}
-	if _, ok := weaponAmmo[itemID]; ok {
-		item.Filter = 1
-	} else if _, ok := armorSlot[itemID]; ok {
-		item.Filter = 2
-	} else if itemID == 601 {
-		item.Filter = shopFilterThrowable // use the existing explosive-slot grant path
+	itemID := rawID
+	// If rawID is a rack slot (1001..3008), translate through trainingRackWeapon
+	if mapped, ok := trainingRackWeapon[rawID]; ok {
+		itemID = uint32(mapped)
 	}
 
-	before := s.equipSnapshot()
-	inv, attach, _, outgoing, attachEquips := s.addPurchasedItem(item, qty)
+	if entity != s.entityID {
+		entity = s.entityID
+	}
+
+	s.trainingWeaponChosen = true
+
+	// Handle Armor / Helmet / Backpack / Attachment / Weapon
 	if slot, isArmor := armorSlot[itemID]; isArmor {
 		s.equipArmor(itemID, slot)
+	} else if itemID >= 101 && itemID <= 104 { // Rack vest
+		vestData := uint32(301) + uint32(itemID-101)
+		if itemID == 104 {
+			vestData = 309
+		}
+		s.equipArmor(vestData, message.SlotVest)
+	} else if itemID >= 111 && itemID <= 114 { // Rack helmet
+		helmetData := uint32(304) + uint32(itemID-111)
+		if itemID == 114 {
+			helmetData = 310
+		}
+		s.equipArmor(helmetData, message.SlotHelmet)
+	} else if itemID >= 121 && itemID <= 123 { // Rack backpack
+		s.backpack = int(itemID - 120)
+	} else {
+		// Weapon / Throwable / Attachment / Consumable
+		item := &message.ShopItem{ItemID: itemID}
+		if _, ok := weaponAmmo[itemID]; ok {
+			item.Filter = 1
+		} else if itemID == 601 || itemID == 602 || itemID == 603 || itemID == 1201 || itemID == 801 {
+			item.Filter = shopFilterThrowable
+		} else if _, ok := armorSlot[itemID]; ok {
+			item.Filter = 2
+		}
+
+		before := s.equipSnapshot()
+		inv, attach, _, outgoing, attachEquips := s.addPurchasedItem(item, qty)
+		if slot, isArmor := armorSlot[itemID]; isArmor {
+			s.equipArmor(itemID, slot)
+		}
+
+		body := s.currentInventorySync()
+		s.match.broadcastData(packet.CmdSyncInventory, body,
+			fmt.Sprintf("cmd=174 Training add item=%d x%d", itemID, qty))
+		s.sendAttachEquips(attachEquips)
+		s.broadcastEquipDiff(before)
+		if len(outgoing) > 0 {
+			s.dropOverriddenAfterEquip(outgoing)
+		}
+		s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
+		log.Printf("[mm-udp] Training add-inventory OK entity=%#x item=%d (raw=%d) qty=%d flag=%d inv=%d attach=%d %v",
+			entity, itemID, rawID, qty, flag, len(inv), len(attach), s.remote)
 	}
 
-	body := s.currentInventorySync()
-	s.match.broadcastData(packet.CmdSyncInventory, body,
-		fmt.Sprintf("cmd=174 Training add item=%d x%d", itemID, qty))
-	s.sendAttachEquips(attachEquips)
-	s.broadcastEquipDiff(before)
-	if len(outgoing) > 0 {
-		s.dropOverriddenAfterEquip(outgoing)
-	}
-	s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
-	log.Printf("[mm-udp] Training add-inventory OK entity=%#x item=%d qty=%d flag=%d inv=%d attach=%d %v",
-		entity, itemID, qty, flag, len(inv), len(attach), s.remote)
+	// Send purchase success reply (cmd 324)
+	buySuccess := make([]byte, 8)
+	binary.LittleEndian.PutUint32(buySuccess[0:4], s.entityID)
+	binary.LittleEndian.PutUint32(buySuccess[4:8], itemID)
+	s.sendDataLog(packet.CmdTrainingShopItemBuySuccess, buySuccess,
+		fmt.Sprintf("cmd=324 Training buy success item=%d", itemID))
 }
 
 // handleTrainingRequestRevive handles the Training HUD's "REVIVE" action.

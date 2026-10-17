@@ -392,3 +392,42 @@ func TestWukongDownedRefresh(t *testing.T) {
 	}
 }
 
+// Test 16: TRAINING GROUND COOLDOWN CAP (max 10s for practice)
+func TestSkillTrainingCooldownCap(t *testing.T) {
+	s := newTestSkillSession(606, []uint32{606}) // Wukong normally 200s CD
+	s.match.training = true
+
+	res := s.ActivateActiveSkill(606, 1, nil)
+	if !res.Accepted {
+		t.Fatalf("expected activation accepted in training")
+	}
+	if s.skillState.CooldownMs != 10000 {
+		t.Fatalf("expected training cooldown capped at 10000ms, got %dms", s.skillState.CooldownMs)
+	}
+}
+
+// Test 17: EARLY TOGGLE-OFF CANCELLATION FOR SUSTAINED SKILLS (Wukong, Orion, etc.)
+func TestSkillEarlyToggleCancel(t *testing.T) {
+	s := newTestSkillSession(606, []uint32{606})
+	res := s.ActivateActiveSkill(606, 1, nil)
+	if !res.Accepted {
+		t.Fatalf("expected initial activation accepted")
+	}
+	if s.skillState.State != SkillStateActive {
+		t.Fatalf("expected ACTIVE state")
+	}
+
+	// Move time 500ms forward
+	s.skillState.ActivatedAt = time.Now().Add(-500 * time.Millisecond)
+
+	// Second tap toggles off early
+	res2 := s.ActivateActiveSkill(606, 2, nil)
+	if !res2.Accepted || res2.State != SkillStateCooldown {
+		t.Fatalf("expected early toggle off to COOLDOWN, got %+v", res2)
+	}
+	if s.skillState.State != SkillStateCooldown {
+		t.Fatalf("expected session state COOLDOWN, got %s", s.skillState.State)
+	}
+}
+
+

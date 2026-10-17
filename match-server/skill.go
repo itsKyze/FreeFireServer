@@ -110,9 +110,9 @@ var skillDB = map[uint32]skillDef{
 	3406: {name: "Chrono Variant", active: true, durationMs: 6000, cooldownMs: 110000},
 	3456: {name: "Chrono Max", active: true, durationMs: 6000, cooldownMs: 110000},
 
-	// Skyler — Riptide Rhythm (sonic wave, heals 25 HP, 40 s CD)
-	3206: {name: "Skyler (Riptide Rhythm)", active: true, durationMs: 4000, cooldownMs: 40000, healFlat: 25},
-	2206: {name: "Skyler Variant", active: true, durationMs: 4000, cooldownMs: 40000, healFlat: 25},
+	// Skyler — Riptide Rhythm (sonic wave, heals 25 HP, 40 s CD; instant blast)
+	3206: {name: "Skyler (Riptide Rhythm)", active: true, durationMs: 1000, cooldownMs: 40000, healFlat: 25},
+	2206: {name: "Skyler Variant", active: true, durationMs: 1000, cooldownMs: 40000, healFlat: 25},
 
 	// Steffie — Painted Refuge (graffiti area, 15 s, 60 s CD, heals 15 HP)
 	2306: {name: "Steffie (Painted Refuge)", active: true, durationMs: 15000, cooldownMs: 60000, healFlat: 15},
@@ -130,9 +130,9 @@ var skillDB = map[uint32]skillDef{
 	4106:  {name: "Kenta (Swordsman's Wrath)", active: true, durationMs: 5000, cooldownMs: 70000},
 	15006: {name: "Kenta Variant", active: true, durationMs: 5000, cooldownMs: 70000},
 
-	// Tatsuya — Rebel Rush (rapid sprint dash, 1 s, 45 s CD)
-	4306:  {name: "Tatsuya (Rebel Rush)", active: true, durationMs: 1000, cooldownMs: 45000, speedBoost: true},
-	18006: {name: "Tatsuya Variant", active: true, durationMs: 1000, cooldownMs: 45000, speedBoost: true},
+	// Tatsuya — Rebel Rush (rapid sprint dash, 0.5 s, 45 s CD)
+	4306:  {name: "Tatsuya (Rebel Rush)", active: true, durationMs: 500, cooldownMs: 45000, speedBoost: true},
+	18006: {name: "Tatsuya Variant", active: true, durationMs: 500, cooldownMs: 45000, speedBoost: true},
 
 	// Santino — Shape Splitter (spawn mannequin, 12 s, 80 s CD)
 	4506:  {name: "Santino (Shape Splitter)", active: true, durationMs: 12000, cooldownMs: 80000},
@@ -146,9 +146,9 @@ var skillDB = map[uint32]skillDef{
 	4806:  {name: "Iris (Wall Brawl)", active: true, durationMs: 15000, cooldownMs: 60000},
 	17006: {name: "Iris Variant", active: true, durationMs: 15000, cooldownMs: 60000},
 
-	// A124 — Thrill of Battle (disable enemy skills, 20 s, 50 s CD, heal 50 HP)
-	1906: {name: "A124 (Thrill of Battle)", active: true, durationMs: 20000, cooldownMs: 50000, healFlat: 50},
-	1406: {name: "A124 Variant", active: true, durationMs: 20000, cooldownMs: 50000, healFlat: 50},
+	// A124 — Thrill of Battle (disable enemy skills, 1 s burst, 50 s CD, heal 50 HP)
+	1906: {name: "A124 (Thrill of Battle)", active: true, durationMs: 1000, cooldownMs: 50000, healFlat: 50},
+	1406: {name: "A124 Variant", active: true, durationMs: 1000, cooldownMs: 50000, healFlat: 50},
 
 	// Wukong — Camouflage (bush disguise, 15 s, 200 s CD, downing enemy resets CD)
 	606: {name: "Wukong (Camouflage)", active: true, durationMs: 15000, cooldownMs: 200000},
@@ -164,8 +164,9 @@ var skillDB = map[uint32]skillDef{
 	// Ignis — Flame Mirage (screen fire wall, 8 s, 60 s CD)
 	5006: {name: "Ignis (Flame Mirage)", active: true, durationMs: 8000, cooldownMs: 60000},
 
-	// Homer — Senses Shock (drone release, 5 s, 90 s CD)
-	5106: {name: "Homer (Senses Shock)", active: true, durationMs: 5000, cooldownMs: 90000},
+	// Homer — Senses Shock (drone release, 1 s burst, 90 s CD)
+	5106: {name: "Homer (Senses Shock)", active: true, durationMs: 1000, cooldownMs: 90000},
+	5206: {name: "Homer Variant", active: true, durationMs: 1000, cooldownMs: 90000},
 
 	// ── PASSIVE SKILLS (active = false) ─────────────────────────────────────────
 
@@ -430,8 +431,27 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 		return SkillActivationResult{Accepted: false, Reason: RejectDuplicate, State: s.skillState.State, SkillID: targetSkillID}
 	}
 
-	// 7. Validate State & Cooldown
+	// In Training Ground, cap active skill cooldown at 10s so players can practice
+	// and test skills without waiting 45s..200s between casts.
+	cooldownMs := def.cooldownMs
+	if m.training && cooldownMs > 10000 {
+		cooldownMs = 10000
+	}
+
+	// 7. Validate State & Early Toggle / Cooldown
 	if s.skillState.State == SkillStateActive {
+		// Early toggle / cancel for sustained active skills:
+		// Wukong (group 6), Orion (group 46, 210), Santino (group 45, 190), Steffie (group 23, 80).
+		// If re-pressed after 400ms, cancel the active state early and transition to Cooldown.
+		group := targetSkillID / 100
+		isToggleSkill := group == 6 || group == 46 || group == 210 || group == 45 || group == 190 || group == 23 || group == 80
+		if isToggleSkill && now.Sub(s.skillState.ActivatedAt) >= 400*time.Millisecond {
+			log.Printf("[SKILL_TOGGLE_OFF] acc=%d ent=%#x skill=%d (%s) early cancelled by re-cast",
+				s.player.AccountID, s.entityID, targetSkillID, def.name)
+			s.handleStopActiveSkill(nil)
+			return SkillActivationResult{Accepted: true, Reason: RejectNone, State: SkillStateCooldown, SkillID: targetSkillID}
+		}
+
 		if now.Before(s.skillState.EffectEndsAt) {
 			log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d reason=%s (active until %v)",
 				s.player.AccountID, s.entityID, targetSkillID, RejectAlreadyActive, s.skillState.EffectEndsAt)
@@ -450,7 +470,7 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 
 	// 8. Execute Activation (READY -> ACTIVE)
 	effectEnds := now.Add(time.Duration(def.durationMs) * time.Millisecond)
-	cooldownEnds := effectEnds.Add(time.Duration(def.cooldownMs) * time.Millisecond)
+	cooldownEnds := effectEnds.Add(time.Duration(cooldownMs) * time.Millisecond)
 
 	s.skillState.SkillID = targetSkillID
 	s.skillState.State = SkillStateActive
@@ -458,7 +478,7 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 	s.skillState.EffectEndsAt = effectEnds
 	s.skillState.CooldownEndsAt = cooldownEnds
 	s.skillState.DurationMs = def.durationMs
-	s.skillState.CooldownMs = def.cooldownMs
+	s.skillState.CooldownMs = cooldownMs
 	s.skillState.HealFlat = def.healFlat
 	s.skillState.HealPerSec = def.healPerSec
 	s.skillState.SpeedBoost = def.speedBoost
@@ -468,7 +488,7 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 	s.skillState.OriginalPayload = append([]byte(nil), rawPayload...)
 
 	log.Printf("[SKILL_ACTIVATED] acc=%d ent=%#x skill=%d (%s) state=ACTIVE duration=%dms cooldown=%dms v=%d",
-		s.player.AccountID, s.entityID, targetSkillID, def.name, def.durationMs, def.cooldownMs, s.skillState.Version)
+		s.player.AccountID, s.entityID, targetSkillID, def.name, def.durationMs, cooldownMs, s.skillState.Version)
 
 	// 9. Apply Instant Gameplay Effects (HealFlat)
 	if def.healFlat > 0 {
@@ -633,7 +653,11 @@ func (s *session) resetSkill() {
 // handleStopActiveSkill handles cmd 245 (RUDP_STOP_ACTIVE_SKILL).
 // Server validates if effect can be stopped early.
 func (s *session) handleStopActiveSkill(p *packet.Packet) {
-	log.Printf("[SKILL_STOP_REQUEST] acc=%d ent=%#x len=%d", s.player.AccountID, s.entityID, len(p.Payload))
+	pLen := 0
+	if p != nil {
+		pLen = len(p.Payload)
+	}
+	log.Printf("[SKILL_STOP_REQUEST] acc=%d ent=%#x len=%d", s.player.AccountID, s.entityID, pLen)
 
 	// If currently active, server checks and transitions to Cooldown
 	if s.skillState.State == SkillStateActive {

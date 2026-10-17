@@ -92,14 +92,14 @@ func (s *session) route(p *packet.Packet) {
 		s.handleParachuteState(p)
 	case packet.CmdInteraction: // 390 — interaction
 		s.handleInteraction(p)
-	case packet.CmdTrainingReqAddInventory: // 326 — Training: walk-up request to add a rack item directly to inventory (the real grant path, no menu)
-		s.handleTrainingReqAddInventory(p)
+	case packet.CmdTrainingReqAddInventory: // 326 — Training: add rack/shop item directly to inventory
+		s.handleTrainingAddInventory(p)
 	case packet.CmdTrainingIntoPortal: // 330 — Training portal; perform server-side zone transition.
 		s.handleTrainingPortal(p)
 	case 321: // Training HUD return-to-range button.
 		s.handleTrainingQuitZone(p)
-	case packet.CmdTrainingEnterInvShop: // 334 — Training: opened the inventory-shop menu (telemetry; NOT a pickup)
-		s.handleTrainingEnterInvShop(p)
+	case packet.CmdTrainingEnterInvShop: // 334 — Training: open crate inventory shop
+		s.handleTrainingEnterShop(p)
 	// Benign client→server telemetry / notification packets that require no server
 	// response. Silently consume them so the UNHANDLED log only surfaces genuinely
 	// unknown commands (which could indicate a protocol regression).
@@ -109,7 +109,10 @@ func (s *session) route(p *packet.Packet) {
 	// 382  RUDP_PLAYER_INROOM          — client confirms it boarded the BR plane (C→S only, no reply needed)
 	// 425  RUDP_SEND_MTPINFO            — MTP (matchmaking telemetry?) info packet (C→S)
 	// 445  RUDP_SEND_MTPINFOEXT         — MTP extended info (C→S)
-	case 280, 306, 382, 425, 445, 146:
+	case 280, 306, 382, 425, 445, 146, 144:
+		// no-op: known C→S notifications; no response required
+		// 146 = RUDP_CONFIRM_SERVERFORCE_SYNC_PLAYER_STATE (client confirms teleport/force-sync receipt)
+		// 144 = RUDP_FORCE_SYNC_PLAYER_STATE
 		// no-op: known C→S notifications; no response required
 		// 146 = RUDP_CONFIRM_SERVERFORCE_SYNC_PLAYER_STATE (client confirms teleport/force-sync receipt)
 	default:
@@ -529,14 +532,7 @@ var trainingRackWeapon = map[uint32]byte{
 func (s *session) handleTrainingReqAddInventory(p *packet.Packet) {
 	log.Printf("[INVENTORY] cmd=326 TrainingReqAddInventory player=%d len=%d payload=%x",
 		s.player.AccountID, len(p.Payload), p.Payload)
-	if s.match == nil || !(s.player.MapID == 7 || s.player.GameMode == 23) {
-		return // only valid in Training mode
-	}
-	rackID := uint32(0)
-	if len(p.Payload) >= 8 {
-		rackID = binary.LittleEndian.Uint32(p.Payload[4:8])
-	}
-	s.grantTrainingRackItem(rackID)
+	s.handleTrainingAddInventory(p)
 }
 
 // grantTrainingRackItem grants the item mapped to a Training weapon-rack ID directly to the
@@ -587,16 +583,10 @@ func (s *session) handleTrainingIntoPortal(p *packet.Packet) {
 		zoneID, s.player.AccountID, p.Payload)
 }
 
-// handleTrainingEnterInvShop handles cmd 334 (RUDP_TRAINING_ENTERINVERTORYSHOP): the player
-// OPENED THE INVENTORY-SHOP MENU. This is menu-open telemetry, NOT an item pickup (the old
-// "UseRack" name was wrong, and granting weapons here is what coupled item delivery to the
-// shop menu). The real walk-up grant is cmd 326 above, so this only logs.
-//
-// If a live capture ever shows the walk-up rack firing 334 instead of 326, grant here by
-// calling s.grantTrainingRackItem(binary.LittleEndian.Uint32(p.Payload[4:8])).
+// handleTrainingEnterInvShop handles cmd 334 (RUDP_TRAINING_ENTERINVERTORYSHOP): opens the
+// interactive training shop menu, sends the category items via cmd 322 and opens it via cmd 323.
 func (s *session) handleTrainingEnterInvShop(p *packet.Packet) {
-	log.Printf("[INVENTORY] cmd=334 TrainingEnterInvShop (menu-open, no grant) player=%d len=%d payload=%x",
-		s.player.AccountID, len(p.Payload), p.Payload)
+	s.handleTrainingEnterShop(p)
 }
 
 // giveTrainingWeapon grants a single weapon (by DataID) to the player in Training mode,
