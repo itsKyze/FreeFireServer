@@ -128,15 +128,21 @@ function isWorldChannel(req) {
   const type = asNumber(req.channel_type);
   const id = asNumber(req.channel_id);
 
-  // Normal 1.69.1 world channel.
+  // Normal world channel
   if (type === CHANNEL_TYPE.WORLD) return true;
 
-  // Some 1.69.1 client builds serialize the global/world tab as GROUP(0) with
-  // channel_id=0. Treat that tuple as the same canonical world channel; real
-  // group chat always carries a non-zero group/channel id.
+  // Fast Team Recruitment (GROUP_FAST = 6) routes to World Chat
+  if (type === CHANNEL_TYPE.GROUP_FAST) return true;
+
+  // Some client builds serialize global/world tab as GROUP(0) with channel_id=0
   if (type === CHANNEL_TYPE.GROUP && id === 0) return true;
 
-  // Some 1.69.1 client builds use ROOM type with a small world shard id.
+  // Match assigned world channel ID or bootstrap 0
+  if ((id === WORLD_CHANNEL_ID || id === 0) && (type === CHANNEL_TYPE.WORLD || type === CHANNEL_TYPE.GROUP || type === CHANNEL_TYPE.GROUP_FAST)) {
+    return true;
+  }
+
+  // Some client builds use ROOM type with a small world shard id.
   return type === CHANNEL_TYPE.ROOM && id >= 68 && id <= 70;
 }
 
@@ -266,7 +272,8 @@ function profileFor(account) {
 
 function buildTextPayload(sender, req, channelIdOverride) {
   const world = isWorldChannel(req);
-  const type = world ? CHANNEL_TYPE.WORLD : asNumber(req.channel_type);
+  const rawType = asNumber(req.channel_type);
+  const type = world ? (rawType === CHANNEL_TYPE.GROUP_FAST ? CHANNEL_TYPE.GROUP_FAST : CHANNEL_TYPE.WORLD) : rawType;
   const channelId = world
     ? WORLD_CHANNEL_ID
     : (channelIdOverride != null ? asNumber(channelIdOverride) : asNumber(req.channel_id));
@@ -281,7 +288,7 @@ function buildTextPayload(sender, req, channelIdOverride) {
     msg_type: asNumber(req.msg_type),
     extra_info: String(req.extra_info || '').slice(0, 1024),
     profile: profileFor(sender.account),
-    channel_lang: String(req.channel_lang || ''),
+    channel_lang: String(req.channel_lang || 'ar'),
   });
 }
 
@@ -848,7 +855,7 @@ function createChatServer() {
               await joinChannel(state, {
                 channel_type: CHANNEL_TYPE.WORLD,
                 channel_id: 0,
-                channel_lang: 'ru',
+                channel_lang: 'ar',
               });
             } catch (e) {
               logger.warn(`[chat] uid=${account.uid}: automatic WORLD join failed: ${e.message}`);

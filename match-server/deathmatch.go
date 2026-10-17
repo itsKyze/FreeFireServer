@@ -186,6 +186,12 @@ func (m *Match) knockPlayer(victim, attacker uint32, bodyPart uint8) {
 		pos:        m.deathPos(victim),
 	}
 	m.hp[victim] = knockdownHP
+	if vs := m.sessionByEntity(victim); vs != nil {
+		vs.onDownedOrKilled("knocked")
+	}
+	if as := m.sessionByEntity(attacker); as != nil {
+		as.onEnemyDowned()
+	}
 	m.broadcastData(packet.CmdKnockDown,
 		message.KnockDown(victim, attacker, uint32(weapon), uint32(skin), bodyPart, bodyPart == 1),
 		fmt.Sprintf("cmd=139 KNOCK victim=%#x knocker=%#x weapon=%d team=%d alive-left=%d", victim, attacker, weapon, m.teamOf(victim), m.teamAlive(m.teamOf(victim))))
@@ -197,6 +203,9 @@ func (m *Match) finalizeKnock(entity uint32, ks *knockState) {
 	m.creditDeath(entity, ks.killer)
 	m.life[entity] = lifeDead
 	m.hp[entity] = 0
+	if vs := m.sessionByEntity(entity); vs != nil {
+		vs.onDownedOrKilled("finalized_knock")
+	}
 	delete(m.knock, entity)
 	delete(m.rescues, entity) // cancel any in-progress revive of the now-dead player
 	// a human keeps its pawn (pending revive) for the round-transition revive-all; observe = own
@@ -243,6 +252,12 @@ func (m *Match) killEntity(victim, killer uint32, bodyPart uint8) {
 	weapon, skin := m.resolveKillWeapon(killer)
 	m.life[victim] = lifeDead
 	m.hp[victim] = 0
+	if vs := m.sessionByEntity(victim); vs != nil {
+		vs.onDownedOrKilled("killed")
+	}
+	if as := m.sessionByEntity(killer); as != nil {
+		as.onEnemyDowned()
+	}
 	pendingRevive := m.sessionByEntity(victim) != nil
 	var observe uint32
 	if pendingRevive {

@@ -54,7 +54,7 @@ func TestSkillActivationReadyToActive(t *testing.T) {
 		t.Fatalf("expected skillID 2006, got %d", s.skillState.SkillID)
 	}
 
-	if s.skillState.DurationMs != 10000 || s.skillState.CooldownMs != 15000 {
+	if s.skillState.DurationMs != 10000 || s.skillState.CooldownMs != 45000 {
 		t.Fatalf("unexpected duration/cooldown: %d / %d", s.skillState.DurationMs, s.skillState.CooldownMs)
 	}
 }
@@ -112,8 +112,8 @@ func TestSkillCooldownExpiryToReady(t *testing.T) {
 		t.Fatalf("expected state COOLDOWN, got %s", s.skillState.State)
 	}
 
-	// Advance time past cooldown (10s + 15s = 25s + 100ms)
-	t2 := s.skillState.ActivatedAt.Add(25200 * time.Millisecond)
+	// Advance time past cooldown (10s + 45s = 55s + 200ms)
+	t2 := s.skillState.ActivatedAt.Add(55200 * time.Millisecond)
 	s.stepSkill(t2)
 
 	if s.skillState.State != SkillStateReady {
@@ -275,8 +275,8 @@ func TestSkillTenConsecutiveCycles(t *testing.T) {
 			t.Fatalf("cycle %d: expected COOLDOWN after effect ends, got %s", cycle, s.skillState.State)
 		}
 
-		// 4. Step through 15s cooldown
-		simulatedNow = s.skillState.ActivatedAt.Add(25200 * time.Millisecond)
+		// 4. Step through 45s cooldown
+		simulatedNow = s.skillState.ActivatedAt.Add(55200 * time.Millisecond)
 		s.stepSkill(simulatedNow)
 
 		if s.skillState.State != SkillStateReady {
@@ -337,3 +337,58 @@ func TestSkillFullCooldownCycle(t *testing.T) {
 		t.Fatal("expected reuse after cooldown")
 	}
 }
+
+// Test 13: EARLY STOP -> TRANSITIONS TO COOLDOWN WITH CORRECT TIMING
+func TestSkillEarlyStop(t *testing.T) {
+	s := newTestSkillSession(606, []uint32{606}) // Wukong (15s dur, 200s CD)
+	if !s.ActivateActiveSkill(606, 1, nil).Accepted {
+		t.Fatal("activation failed")
+	}
+	if s.skillState.State != SkillStateActive {
+		t.Fatalf("expected state ACTIVE, got %s", s.skillState.State)
+	}
+
+	// Player shoots or stops bush early via cmd 245
+	s.handleStopActiveSkill(&packet.Packet{Cmd: packet.CmdStopActiveSkill})
+
+	if s.skillState.State != SkillStateCooldown {
+		t.Fatalf("expected state COOLDOWN after early stop, got %s", s.skillState.State)
+	}
+	if s.skillState.CooldownEndsAt.IsZero() {
+		t.Fatal("expected CooldownEndsAt to be set after early stop")
+	}
+}
+
+// Test 14: DOWNED / KILLED CANCELS ACTIVE SKILL
+func TestSkillDownedCancellation(t *testing.T) {
+	s := newTestSkillSession(2006, []uint32{2006})
+	if !s.ActivateActiveSkill(2006, 1, nil).Accepted {
+		t.Fatal("activation failed")
+	}
+
+	// Player is knocked
+	s.onDownedOrKilled("knocked")
+
+	if s.skillState.State != SkillStateCooldown {
+		t.Fatalf("expected state COOLDOWN after knock, got %s", s.skillState.State)
+	}
+}
+
+// Test 15: WUKONG DOWNING AN ENEMY RESETS COOLDOWN TO READY
+func TestWukongDownedRefresh(t *testing.T) {
+	s := newTestSkillSession(606, []uint32{606})
+	s.ActivateActiveSkill(606, 1, nil)
+	s.handleStopActiveSkill(&packet.Packet{Cmd: packet.CmdStopActiveSkill})
+
+	if s.skillState.State != SkillStateCooldown {
+		t.Fatalf("expected state COOLDOWN, got %s", s.skillState.State)
+	}
+
+	// Wukong downs an enemy -> cooldown resets
+	s.onEnemyDowned()
+
+	if s.skillState.State != SkillStateReady {
+		t.Fatalf("expected state READY after Wukong downed enemy, got %s", s.skillState.State)
+	}
+}
+

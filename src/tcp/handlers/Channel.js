@@ -75,7 +75,10 @@ function channelKey(channelId, channelType) {
 function normalizeChannel(channelId, channelType) {
   const id = Number(channelId || 0);
   const type = Number(channelType != null ? channelType : 5);
-  return id === 0 && type === 0 ? { channel_id: 0, channel_type: 5 } : {
+  if (id === 0 && (type === 0 || type === 5 || type === 6)) {
+    return { channel_id: 0, channel_type: type === 6 ? 6 : 5 };
+  }
+  return {
     channel_id: id,
     channel_type: type
   };
@@ -237,15 +240,15 @@ async function handleTextMsg(reqObj, ctx) {
   const targets = new Set(getMembers(key));
   targets.add(uid); // always include sender
 
-  // For World Chat (type=5) and Clan Chat (type=1): fan out to ALL online gateway sessions
-  if (channel_type === 5 || channel_type === 1 || key === WORLD_CHANNEL_KEY) {
+  // For World Chat (type=5), Fast Team Recruitment (type=6) and Clan Chat (type=1): fan out to ALL online gateway sessions
+  if (channel_type === 5 || channel_type === 6 || channel_type === 1 || key === WORLD_CHANNEL_KEY) {
     if (ctx.gateway && ctx.gateway.sessions && ctx.gateway.sessions.size > 0) {
       for (const memberUid of ctx.gateway.sessions.keys()) {
         const nUid = Number(memberUid);
         if (nUid > 0) {
           targets.add(nUid);
           // Register them so future world messages reach them
-          if (channel_type === 5 || key === WORLD_CHANNEL_KEY) {
+          if (channel_type === 5 || channel_type === 6 || key === WORLD_CHANNEL_KEY) {
             joinChannel(WORLD_CHANNEL_KEY, nUid);
             if (!channelSecrets.has(WORLD_CHANNEL_KEY) || !channelSecrets.get(WORLD_CHANNEL_KEY).has(nUid)) {
               setSecret(WORLD_CHANNEL_KEY, nUid, newSecret());
@@ -273,6 +276,24 @@ async function handleTextMsg(reqObj, ctx) {
       ctx.logger.warn(`[channel] delivery to uid=${memberUid} failed: ${e.message}`);
     }
   }
+
+  // Cross-service bridge: publish to Redis bus (chat.push) so chat-server clients receive it
+  try {
+    const { getBus } = require('../../bus/instance');
+    const bus = getBus();
+    if (bus) {
+      const T = lookup('tcp.TextMsgReq');
+      if (T) {
+        const payload = Buffer.from(T.encode(T.fromObject(ntfObj)).finish());
+        bus.publishPS('chat.push', 'GatewayPush', {
+          target_account_id: (channel_type === 5 || channel_type === 6 || key === WORLD_CHANNEL_KEY) ? 0 : uid,
+          protocol: EProtocol.CHANNEL,
+          cmd: EChannel.TEXT_MSG_NTF,
+          payload
+        }).catch(() => {});
+      }
+    }
+  } catch (_) {}
 
   ctx.logger.info(
     `[channel] uid=${uid} -> channel key=${key} msg="${content}" delivered=${delivered}/${targets.size}`

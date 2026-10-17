@@ -39,7 +39,7 @@ const sessions = new Map();
 // never touches the socket path.
 const PRESENCE_TTL_SEC = 45;
 const PRESENCE_REFRESH_MS = 20000;
-const DISCONNECT_GRACE_MS = 30000; // 30s grace period for transient network drops
+const DISCONNECT_GRACE_MS = 1800000; // 30m grace period (preserves lobby teams during matches)
 
 function markOnline(uid) {
   const bus = getBus();
@@ -278,6 +278,25 @@ async function handleFrame(socket, f, entry, peer) {
         }
       } catch (_) {}
     }, 200);
+
+    // Restore and synchronize group/team state if player is in a team
+    try {
+      const groups = require('./groups');
+      const group = groups.getGroupForAccount(account.uid);
+      if (group) {
+        // Reset ready state so returning to lobby clears searching freeze
+        for (const m of group.members) {
+          if (Number(m.account.uid || m.account.account_id) === Number(account.uid)) {
+            m.ready = false;
+          }
+        }
+        setTimeout(() => {
+          groups.broadcastGroupInfo(group, module.exports);
+        }, 250);
+      }
+    } catch (e) {
+      logger.warn(`[gateway] group resync on auth uid=${account.uid} failed: ${e.message}`);
+    }
 
     if (isReconnect) {
       logger.info(`[tcp] reconnected uid=${account.uid} (downtime ${downtimeSec}s) (${peer})`);
@@ -668,7 +687,28 @@ function startBusSubscriptions() {
       logger.warn(`[tcp] player.updated refresh uid=${uid}: ${e.message}`);
     }
   });
-  logger.info('[tcp] bus subscriptions up (gw.push, session.revoke, player.updated)');
+
+  bus.subscribePS('chat.push', (env) => {
+    try {
+      const m = Bus.payload(env, 'GatewayPush');
+      if (m && m.payload) {
+        const target = Number(m.target_account_id || m.target_uid || 0);
+        const content = Buffer.isBuffer(m.payload) ? m.payload : Buffer.from(m.payload || []);
+        if (target > 0) {
+          if (sessions.has(target)) {
+            notifyRaw(target, m.protocol || 18, m.subcmd || m.cmd || 2, content);
+          }
+        } else {
+          // World broadcast to all sessions on this gateway
+          for (const uid of sessions.keys()) {
+            notifyRaw(uid, m.protocol || 18, m.subcmd || m.cmd || 2, content);
+          }
+        }
+      }
+    } catch (_) {}
+  });
+
+  logger.info('[tcp] bus subscriptions up (gw.push, session.revoke, player.updated, chat.push)');
 }
 
 function createGateway() {
