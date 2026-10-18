@@ -22,16 +22,19 @@ const OPEN_MODES = [
     tips: 'RANKED BR',
     game_mode: 1,
     match_mode: 2,
-    is_new: true,
+    is_new: false,
     config_start_time: '2020-01-01 00:00:00',
     config_end_time: '2030-12-31 23:59:59',
     player_count_limit: "1;2;4",
     level_visual_style: 0,
     difficulty: '1',
     weekday: '1;2;3;4;5;6;7',
-    sort_id: 1,
+    // tag 1 put a second ranked mode into the client's top ranked strip, where it
+    // rendered as a blank "BERMUDA" card. As a normal card (tag 0) right after
+    // CS-Ranked it shows with its image like the other modes.
+    sort_id: 2,
     visual_map: 'https://images.hdqwalls.com/download/garena-free-fire-2020-4k-rx-2048x2048.jpg',
-    tag: 1,
+    tag: 0,
     version: '',
     is_random: false,
     match_mode_image: '',
@@ -57,7 +60,8 @@ const OPEN_MODES = [
     level_visual_style: 0,
     difficulty: '1',
     weekday: '1;2;3;4;5;6;7',
-    sort_id: 2,
+    // sort_id 1: the big ranked hero card at the top of the lobby.
+    sort_id: 1,
     visual_map: 'https://images.hdqwalls.com/download/free-fire-max-fire-kickoff-4k-ko-2048x2048.jpg',
     tag: 1,
     version: '',

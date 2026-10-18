@@ -758,8 +758,8 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 	// 1. Send Cmd 323 (RUDP_TRAINING_SHOWSHOPLIST, packet type 6766, FGMIKGFGNJH)
 	// Wire format: [entity: u32][shopID: u32][count: u16] then count x HOHGGABAMLM (13 bytes):
 	//   [itemID: u32][price: 0 u32][category: u32][is_new: bool]
-	// is_new MUST be false so weapons are cleanly organized into their proper shelf categories
-	// (AR, SR, Pistol, Melee, Shotgun, SMG) instead of dumping everything into the "NEW" shelf tab.
+	// The bool is a visibility flag, not "is new": with false the client hides every
+	// item. Category 0 is the client's NEW shelf, so real shelves start at 1.
 	open := &message.Writer{}
 	open.U32(entity)
 	open.U32(shopID)
@@ -767,8 +767,8 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 	for _, it := range items {
 		open.U32(it.ID)
 		open.U32(0) // Free in training
-		open.U32(it.Category)
-		open.Bool(false) // is_new: false (allows category shelves to organize items)
+		open.U32(it.Category + 1)
+		open.Bool(true)
 	}
 	s.sendDataLog(packet.CmdTrainingShowShop, open.B,
 		fmt.Sprintf("cmd=323 Training ShowShop case=%d items=%d", shopID, len(items)))
@@ -783,7 +783,7 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 	for _, it := range items {
 		catalog.U32(it.ID)
 		catalog.U32(0) // Price
-		catalog.U32(it.Category)
+		catalog.U32(it.Category + 1)
 		catalog.U32(0) // Extra
 		catalog.U16(0)
 		catalog.U16(0)
