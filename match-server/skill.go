@@ -2,7 +2,9 @@ package main
 
 import (
 	"encoding/binary"
+	"fmt"
 	"log"
+	"math"
 	"time"
 
 	"libmadoka/match-server/packet"
@@ -203,12 +205,22 @@ var skillDB = map[uint32]skillDef{
 }
 
 // buildSkillStatePayload encodes the CmdSyncActiveSkillState (cmd 246) payload.
-// Canonical wire format: [entityID u32 LE][skillID u32 LE][status u32 LE]
-func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32) []byte {
-	buf := make([]byte, 12)
-	binary.LittleEndian.PutUint32(buf[0:], entityID)
-	binary.LittleEndian.PutUint32(buf[4:], skillID)
-	binary.LittleEndian.PutUint32(buf[8:], status)
+// Client packet class: GPBEINJKAFN (TypeDefIndex: 6588, 30 bytes wire format).
+// Wire layout:
+//   [entityID:  u32 LE] (bytes 0..3)
+//   [skillID:   u32 LE] (bytes 4..7)
+//   [status:    u32 LE] (bytes 8..11) IAJPAFDOPII enum: 0=StartCasting, 1=StartEffecting, 2=StopEffecting, 3=BanActiveSkill, 4=RefreshCoolDown
+//   [paramFloat:f32 LE] (bytes 12..15) DOGNLFPPGPP: duration (status 1) or cooldown seconds (status 2)
+//   [uintParam: u32 LE] (bytes 16..19) HNFNGENPNMP: 0
+//   [intParam:  i32 LE] (bytes 20..23) FDCHFDKBAEN: 0
+//   [paramFloat2:f32 LE] (bytes 24..27) JBFELFDJKIP: 0
+//   [listCount: i16 LE] (bytes 28..29) DCFEPKHAHBE: 0 (empty list)
+func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32, paramFloat float32) []byte {
+	buf := make([]byte, 30)
+	binary.LittleEndian.PutUint32(buf[0:4], entityID)
+	binary.LittleEndian.PutUint32(buf[4:8], skillID)
+	binary.LittleEndian.PutUint32(buf[8:12], status)
+	binary.LittleEndian.PutUint32(buf[12:16], math.Float32bits(paramFloat))
 	return buf
 }
 
@@ -376,6 +388,12 @@ func (s *session) initSkillState() {
 		Version: 1,
 	}
 
+	if s.match != nil && activeID != 0 {
+		initPayload := buildSkillStatePayload(s.entityID, activeID, SkillSyncRefreshCD, 0)
+		s.sendDataLog(packet.CmdSyncActiveSkillState, initPayload,
+			fmt.Sprintf("cmd=246 init active skill=%d ready", activeID))
+	}
+
 	log.Printf("[SKILL_INIT] acc=%d ent=%#x equippedActiveSkill=%d state=READY",
 		s.player.AccountID, s.entityID, s.equippedActiveSkillID)
 }
@@ -519,7 +537,7 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 	}
 
 	// B. Broadcast StartEffecting (CmdSyncActiveSkillState 246 status 1)
-	stateActive := buildSkillStatePayload(s.entityID, targetSkillID, SkillSyncStartEffecting)
+	stateActive := buildSkillStatePayload(s.entityID, targetSkillID, SkillSyncStartEffecting, float32(def.durationMs)/1000.0)
 	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
 
 	// C. Relay CmdSyncActSkill (253)
@@ -586,7 +604,7 @@ func (s *session) stepSkill(now time.Time) {
 			s.skillState.Version++
 
 			// Broadcast StopEffecting (cmd 246 status 2) so client UI switches from ACTIVE to COOLDOWN
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			// Broadcast CmdStopActiveSkill (cmd 245)
@@ -606,7 +624,7 @@ func (s *session) stepSkill(now time.Time) {
 			s.skillState.Version++
 
 			// Broadcast RefreshCD (cmd 246 status 4) so client UI resets radial cooldown back to READY
-			stateRefresh := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncRefreshCD)
+			stateRefresh := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncRefreshCD, 0)
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
 
 			log.Printf("[SKILL_COOLDOWN_FINISHED] acc=%d ent=%#x skill=%d state=READY",
@@ -637,7 +655,7 @@ func (s *session) ResetSkillState(reason string) {
 
 	// If it was in active or cooldown, force client UI to reset via RefreshCD
 	if wasBusy && s.match != nil {
-		stateRefresh := buildSkillStatePayload(s.entityID, skillID, SkillSyncRefreshCD)
+		stateRefresh := buildSkillStatePayload(s.entityID, skillID, SkillSyncRefreshCD, 0)
 		s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
 	}
 
@@ -667,7 +685,7 @@ func (s *session) handleStopActiveSkill(p *packet.Packet) {
 		s.skillState.Version++
 
 		if s.match != nil {
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
 			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			stopPayload := buildStopSkillPayload(s.entityID, s.skillState.SkillID)
@@ -690,7 +708,7 @@ func (s *session) onDownedOrKilled(reason string) {
 		s.skillState.Version++
 
 		if s.match != nil {
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
 			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			stopPayload := buildStopSkillPayload(s.entityID, s.skillState.SkillID)
@@ -710,7 +728,7 @@ func (s *session) onEnemyDowned() {
 			s.skillState.Version++
 
 			if s.match != nil {
-				stateRefresh := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncRefreshCD)
+				stateRefresh := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncRefreshCD, 0)
 				s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
 			}
 			log.Printf("[SKILL_WUKONG_REFRESH] acc=%d ent=%#x downed enemy -> Wukong CD reset to READY",

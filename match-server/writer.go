@@ -251,6 +251,9 @@ func (w *Writer) dumpPending() string {
 // send queues a logical packet; run() assigns its seq/order (if reliable), frames, and sends it,
 // logging `label` with the assigned seq/order when non-empty.
 func (w *Writer) send(p *packet.Packet, label string) {
+	if w == nil || w.ch == nil {
+		return
+	}
 	if p.Cmd == packet.CmdObserverJoin { // cmd 230
 		log.Printf("[REPLAY-BLOCK] cmd=%d client=%v reason=\"live gameplay client\"", p.Cmd, w.addr)
 		return
@@ -260,6 +263,9 @@ func (w *Writer) send(p *packet.Packet, label string) {
 
 // sendRaw queues a pre-encoded packet (e.g. an ack) to emit verbatim.
 func (w *Writer) sendRaw(raw []byte) {
+	if w == nil || w.ch == nil {
+		return
+	}
 	w.ch <- outItem{raw: raw}
 }
 

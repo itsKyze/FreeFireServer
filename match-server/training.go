@@ -587,6 +587,11 @@ func (s *session) handleTrainingPortal(p *packet.Packet) {
 		entity, portalID, oldZone, zone, dest.X, dest.Y, dest.Z, s.remote)
 }
 
+type trainingShopEntry struct {
+	ID       uint32
+	Category uint32
+}
+
 func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 	if s.player.GameMode != 23 || s.player.MapID != 7 {
 		return
@@ -604,79 +609,191 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 		return
 	}
 
-	var items []uint32
+	var items []trainingShopEntry
 	switch shopID {
-	case 1001: // Weapon crate: Firearms
-		items = []uint32{
-			// Assault Rifles & Marksman
-			2, 6, 12, 14, 24, 33, 18, 89, 72, 80,
-			// SMGs
-			15, 7, 8, 32, 43, 73, 88,
-			// Shotguns
-			41, 5, 20, 50, 86,
-			// Snipers
-			4, 21, 64,
-			// Pistols & Melee
-			9, 10, 25, 3, 82, 1, 47, 49,
+	case 1001: // Weapon crate: Firearms categorized by WeaponTable column 15 (type)
+		items = []trainingShopEntry{
+			// Rifles & LMGs & Marksman (Category 0)
+			{ID: 2, Category: 0},  // M4A1
+			{ID: 6, Category: 0},  // AK
+			{ID: 11, Category: 0}, // M14
+			{ID: 12, Category: 0}, // SCAR
+			{ID: 14, Category: 0}, // GROZA
+			{ID: 18, Category: 0}, // SKS
+			{ID: 19, Category: 0}, // M249
+			{ID: 24, Category: 0}, // FAMAS
+			{ID: 26, Category: 0}, // SVD
+			{ID: 28, Category: 0}, // XM8
+			{ID: 30, Category: 0}, // M60
+			{ID: 37, Category: 0}, // AN94
+			{ID: 39, Category: 0}, // Plasma Gun
+			{ID: 44, Category: 0}, // AUG
+			{ID: 45, Category: 0}, // ParaFAL
+			{ID: 46, Category: 0}, // Woodpecker
+			{ID: 80, Category: 0}, // Kingfisher
+			{ID: 89, Category: 0}, // AC80
+
+			// Snipers (Category 1)
+			{ID: 4, Category: 1},  // AWM
+			{ID: 21, Category: 1}, // Kar98k
+			{ID: 64, Category: 1}, // M82B
+
+			// Pistols (Category 2)
+			{ID: 3, Category: 2},  // USP
+			{ID: 9, Category: 2},  // Desert Eagle
+			{ID: 10, Category: 2}, // G18
+			{ID: 20, Category: 2}, // M1873
+			{ID: 25, Category: 2}, // M500
+			{ID: 38, Category: 2}, // Treatment Gun
+			{ID: 47, Category: 2}, // Hand Cannon
+			{ID: 49, Category: 2}, // FF Knife
+			{ID: 82, Category: 2}, // Mini Uzi
+
+			// Melee (Category 3)
+			{ID: 1, Category: 3},  // Fist
+			{ID: 16, Category: 3}, // Pan
+			{ID: 17, Category: 3}, // Machete
+			{ID: 27, Category: 3}, // Baseball Bat
+			{ID: 40, Category: 3}, // Katana
+			{ID: 58, Category: 3}, // Scythe
+
+			// Shotguns (Category 4)
+			{ID: 5, Category: 4},  // M1014
+			{ID: 31, Category: 4}, // SPAS12
+			{ID: 41, Category: 4}, // M1887
+			{ID: 86, Category: 4}, // MAG-7
+
+			// SMGs (Category 6)
+			{ID: 7, Category: 6},  // UMP
+			{ID: 8, Category: 6},  // MP5
+			{ID: 13, Category: 6}, // VSS
+			{ID: 15, Category: 6}, // MP40
+			{ID: 32, Category: 6}, // P90
+			{ID: 34, Category: 6}, // CG15
+			{ID: 43, Category: 6}, // Thompson
+			{ID: 73, Category: 6}, // Vector
+
+			// Bow & Launchers (Category 8)
+			{ID: 22, Category: 8}, // Crossbow
+			{ID: 23, Category: 8}, // M79
 		}
 	case 1002: // Armor & Attachments crate
-		items = []uint32{
-			301, 302, 303, 309, // Vests Lv1-4
-			304, 305, 306, 310, // Helmets Lv1-4
-			106,                // Repair Kit
-			502, 504, 505,      // Scopes (2x, 4x, Thermal)
-			511, 523, 533, 543, 553, // Silencer, Muzzle Lv3, Foregrip Lv3, Stock Lv3, Mag Lv3
+		items = []trainingShopEntry{
+			// Armour & Helmets
+			{ID: 301, Category: 0}, // Vest Lv1
+			{ID: 302, Category: 0}, // Vest Lv2
+			{ID: 303, Category: 0}, // Vest Lv3
+			{ID: 309, Category: 0}, // Vest Lv4
+			{ID: 304, Category: 0}, // Helmet Lv1
+			{ID: 305, Category: 0}, // Helmet Lv2
+			{ID: 306, Category: 0}, // Helmet Lv3
+			{ID: 310, Category: 0}, // Helmet Lv4
+			{ID: 106, Category: 0}, // Repair Kit
+
+			// Attachments: Muzzles & Silencers
+			{ID: 501, Category: 0}, // Muzzle Lv1
+			{ID: 502, Category: 0}, // Muzzle Lv2
+			{ID: 503, Category: 0}, // Muzzle Lv3
+			{ID: 504, Category: 0}, // Silencer
+
+			// Magazines
+			{ID: 511, Category: 0}, // Magazine Lv1
+			{ID: 512, Category: 0}, // Magazine Lv2
+			{ID: 513, Category: 0}, // Magazine Lv3
+			{ID: 516, Category: 0}, // Double Magazine
+
+			// Foregrips
+			{ID: 521, Category: 0}, // Foregrip Lv1
+			{ID: 522, Category: 0}, // Foregrip Lv2
+			{ID: 523, Category: 0}, // Foregrip Lv3
+			{ID: 524, Category: 0}, // Bipod
+
+			// Sights & Scopes
+			{ID: 532, Category: 0}, // Red Dot Sight
+			{ID: 533, Category: 0}, // Holographic Sight
+			{ID: 534, Category: 0}, // 2x Scope
+			{ID: 535, Category: 0}, // 4x Scope
+			{ID: 536, Category: 0}, // 8x Scope
+			{ID: 537, Category: 0}, // Thermal Scope
+
+			// Stocks
+			{ID: 541, Category: 0}, // Stock Lv1
+			{ID: 542, Category: 0}, // Stock Lv2
+			{ID: 543, Category: 0}, // Stock Lv3
+
+			// Backpacks
+			{ID: 121, Category: 0}, // Backpack Lv1
+			{ID: 122, Category: 0}, // Backpack Lv2
+			{ID: 123, Category: 0}, // Backpack Lv3
 		}
 	case 1003: // Throwables & Utility crate
-		items = []uint32{
-			601,  // Frag Grenade
-			1201, // Gloo Wall
-			602,  // Smoke Grenade
-			603,  // Flashbang
+		items = []trainingShopEntry{
+			{ID: 601, Category: 0},  // Frag Grenade
+			{ID: 1201, Category: 0}, // Gloo Wall
+			{ID: 602, Category: 0},  // Smoke Grenade
+			{ID: 603, Category: 0},  // Flashbang
+			{ID: 201, Category: 0},  // Medkit
+			{ID: 203, Category: 0},  // Inhaler
+			{ID: 204, Category: 0},  // Super Medkit
 		}
 	default:
 		// Full fallback catalogue
-		items = []uint32{
-			2, 6, 12, 14, 24, 33, 15, 7, 8, 32, 43, 41, 5, 50, 86, 4, 21, 64, 9, 10, 25, 47,
-			302, 303, 305, 306, 106, 601, 1201,
+		items = []trainingShopEntry{
+			{ID: 2, Category: 0}, {ID: 6, Category: 0}, {ID: 12, Category: 0}, {ID: 14, Category: 0},
+			{ID: 4, Category: 1}, {ID: 21, Category: 1},
+			{ID: 9, Category: 2}, {ID: 10, Category: 2},
+			{ID: 16, Category: 3}, {ID: 27, Category: 3},
+			{ID: 5, Category: 4}, {ID: 41, Category: 4},
+			{ID: 7, Category: 6}, {ID: 8, Category: 6}, {ID: 15, Category: 6},
+			{ID: 302, Category: 0}, {ID: 303, Category: 0}, {ID: 305, Category: 0}, {ID: 306, Category: 0},
+			{ID: 106, Category: 0}, {ID: 601, Category: 0}, {ID: 1201, Category: 0},
 		}
 	}
 
+	// 1. Send Cmd 323 (RUDP_TRAINING_SHOWSHOPLIST, packet type 6766, FGMIKGFGNJH)
+	// Wire format: [entity: u32][shopID: u32][count: u16] then count x HOHGGABAMLM (13 bytes):
+	//   [itemID: u32][price: 0 u32][category: u32][available: 1 bool]
+	open := &message.Writer{}
+	open.U32(entity)
+	open.U32(shopID)
+	open.U16(uint16(len(items)))
+	for _, it := range items {
+		open.U32(it.ID)
+		open.U32(0) // Free in training
+		open.U32(it.Category)
+		open.Bool(true) // Available
+	}
+	s.sendDataLog(packet.CmdTrainingShowShop, open.B,
+		fmt.Sprintf("cmd=323 Training ShowShop case=%d items=%d", shopID, len(items)))
+
+	// 2. Send Cmd 322 (RUDP_TRAINING_EXCHANGESHOPLIST, packet type 6765, JJCMOANNCOP)
+	// Wire format: [entity: u32][shopID: u32][count: u16] then count x DPLLONDLNOL (20 bytes):
+	//   [itemID: u32][price: 0 u32][category: u32][extra: 0 u32][u16_1: 0 u16][u16_2: 0 u16]
 	catalog := &message.Writer{}
 	catalog.U32(entity)
 	catalog.U32(shopID)
 	catalog.U16(uint16(len(items)))
-	for _, id := range items {
-		meta := trainingShopMeta(id)
-		catalog.U32(meta.ItemID)
-		catalog.U32(0) // Free in training
-		catalog.U8(meta.Filter)
-		catalog.U8(meta.Limitation)
-		catalog.Bool(false)
+	for _, it := range items {
+		catalog.U32(it.ID)
+		catalog.U32(0) // Price
+		catalog.U32(it.Category)
+		catalog.U32(0) // Extra
+		catalog.U16(0)
+		catalog.U16(0)
 	}
-
-	firstID := items[0]
 	s.sendDataLog(packet.CmdTrainingExchangeShop, catalog.B,
 		fmt.Sprintf("cmd=322 Training ExchangeShop case=%d items=%d", shopID, len(items)))
-
-	open := &message.Writer{}
-	open.U32(entity)
-	open.U32(shopID)
-	open.U16(1)
-	open.U32(firstID)
-	s.sendDataLog(packet.CmdTrainingShowShop, open.B,
-		fmt.Sprintf("cmd=323 Training ShowShop case=%d first=%d", shopID, firstID))
 
 	// If player currently holds no weapons, also grant starter guns so they're never empty
 	if shopID == 1001 && len(s.weapons) == 0 {
 		s.grantTrainingStarterWeapons()
 	}
 
-	log.Printf("[mm-udp] Training SHOP-OPEN OK entity=%#x case=%d items=%d first=%d %v",
-		entity, shopID, len(items), firstID, s.remote)
+	log.Printf("[mm-udp] Training SHOP-OPEN OK entity=%#x case=%d items=%d %v",
+		entity, shopID, len(items), s.remote)
 }
 
-// handleTrainingAddInventory handles cmd 326 emitted when the player taps an item in
+// handleTrainingAddInventory handles cmd 326 emitted when the player taps "OBTAIN" in
 // the Training shop or rack. Live payload: [entity:u32][itemID:u32][count:u32][flag:u8].
 func (s *session) handleTrainingAddInventory(p *packet.Packet) {
 	if s.player.GameMode != 23 || s.player.MapID != 7 || s.match == nil {
@@ -711,6 +828,7 @@ func (s *session) handleTrainingAddInventory(p *packet.Packet) {
 	}
 
 	s.trainingWeaponChosen = true
+	before := s.equipSnapshot()
 
 	// Handle Armor / Helmet / Backpack / Attachment / Weapon
 	if slot, isArmor := armorSlot[itemID]; isArmor {
@@ -736,30 +854,39 @@ func (s *session) handleTrainingAddInventory(p *packet.Packet) {
 			item.Filter = 1
 		} else if itemID == 601 || itemID == 602 || itemID == 603 || itemID == 1201 || itemID == 801 {
 			item.Filter = shopFilterThrowable
+			if itemID == 1201 && qty < 10 {
+				qty = 10 // grant 10 gloo walls in training
+			} else if qty < 5 {
+				qty = 5 // grant 5 grenades
+			}
 		} else if _, ok := armorSlot[itemID]; ok {
 			item.Filter = 2
 		}
 
-		before := s.equipSnapshot()
-		inv, attach, _, outgoing, attachEquips := s.addPurchasedItem(item, qty)
+		_, attach, _, outgoing, attachEquips := s.addPurchasedItem(item, qty)
 		if slot, isArmor := armorSlot[itemID]; isArmor {
 			s.equipArmor(itemID, slot)
 		}
-
-		body := s.currentInventorySync()
-		s.match.broadcastData(packet.CmdSyncInventory, body,
-			fmt.Sprintf("cmd=174 Training add item=%d x%d", itemID, qty))
-		s.sendAttachEquips(attachEquips)
-		s.broadcastEquipDiff(before)
+		if len(attachEquips) > 0 {
+			s.sendAttachEquips(attachEquips)
+		}
 		if len(outgoing) > 0 {
 			s.dropOverriddenAfterEquip(outgoing)
 		}
-		s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
-		log.Printf("[mm-udp] Training add-inventory OK entity=%#x item=%d (raw=%d) qty=%d flag=%d inv=%d attach=%d %v",
-			entity, itemID, rawID, qty, flag, len(inv), len(attach), s.remote)
+		_ = attach
 	}
 
-	// Send purchase success reply (cmd 324)
+	// Always sync inventory & equipment state so character visuals and UI reflect the acquisition
+	body := s.currentInventorySync()
+	s.match.broadcastData(packet.CmdSyncInventory, body,
+		fmt.Sprintf("cmd=174 Training add item=%d x%d", itemID, qty))
+	s.broadcastEquipDiff(before)
+	s.sendVar(packet.CmdPRISync, s.match.priPayload(), 1)
+
+	log.Printf("[mm-udp] Training add-inventory OK entity=%#x item=%d (raw=%d) qty=%d flag=%d %v",
+		entity, itemID, rawID, qty, flag, s.remote)
+
+	// Send purchase success reply (cmd 324, 8 bytes: [entity u32][itemID u32])
 	buySuccess := make([]byte, 8)
 	binary.LittleEndian.PutUint32(buySuccess[0:4], s.entityID)
 	binary.LittleEndian.PutUint32(buySuccess[4:8], itemID)
