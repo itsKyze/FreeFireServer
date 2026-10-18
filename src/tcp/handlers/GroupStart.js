@@ -61,7 +61,7 @@ async function handler(reqObj, ctx) {
   if (group && Array.isArray(group.members)) {
     for (const m of group.members) {
       m.ready = true;
-      matchmaker.enqueue(m.account, ctx.gateway, mode);
+      matchmaker.enqueue(m.account, ctx.gateway, mode, group.group_id);
     }
     // Broadcast START_NTF to ALL teammates (including captain) so every client
     // switches to the "searching for match" spinner screen.

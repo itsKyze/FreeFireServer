@@ -60,14 +60,21 @@ function staticAddr() {
 
 // --- gateway-facing API: write the SHARED queue (no local tick) -------------
 
-function enqueue(account, _gateway, mode) {
+// groupId: the lobby team (Duo/Squad) the player was queued with. Members of one
+// group are always placed in the same match and on the same team (see formMatch).
+function enqueue(account, _gateway, mode, groupId = 0) {
   const accountId = account.uid || account.account_id;
   const bus = getBus();
   if (!bus || !accountId) return;
-  bus.hset(QUEUE_KEY, accountId, JSON.stringify({ node: config.nodeId, mode, joinedAt: Date.now() }))
+  const group = Number(groupId) || 0;
+  bus.hset(QUEUE_KEY, accountId, JSON.stringify({ node: config.nodeId, mode, group, joinedAt: Date.now() }))
     .catch((e) => logger.warn(`[mm] enqueue uid=${accountId}: ${e.message}`));
-  logger.info(`[mm] enqueue uid=${accountId} mode=${modeKey(mode)}`);
+  logger.info(`[mm] enqueue uid=${accountId} mode=${modeKey(mode)} group=${group}`);
 }
+
+// A team's members are written to the queue one HSET at a time; wait this long
+// after the newest entry so a tick never forms a match with half a team.
+const GROUP_SETTLE_MS = 500;
 
 function cancel(accountId) {
   const bus = getBus();
@@ -203,16 +210,57 @@ async function tick() {
     }
     for (const entries of groups.values()) {
       entries.sort((a, b) => a.joinedAt - b.joinedAt); // oldest first (fairness)
+      if (entries.some((e) => e.group && now - e.joinedAt < GROUP_SETTLE_MS)) continue;
       const enough = entries.length >= MIN_PLAYERS;
       const timedOut = entries.some((e) => now - e.joinedAt >= TIMEOUT_MS);
-      if (enough || timedOut) await formMatch(entries.slice(0, MATCH_SIZE));
+      if (enough || timedOut) await formMatch(takeWholeGroups(entries, MATCH_SIZE));
     }
   } finally {
     ticking = false;
   }
 }
 
+// takeWholeGroups picks up to `cap` entries (oldest first) without splitting a team
+// across two matches: a group is taken whole or left for the next match.
+function takeWholeGroups(entries, cap) {
+  const byGroup = new Map();
+  for (const e of entries) {
+    if (!e.group) continue;
+    if (!byGroup.has(e.group)) byGroup.set(e.group, []);
+    byGroup.get(e.group).push(e);
+  }
+  const out = [];
+  const taken = new Set();
+  for (const e of entries) {
+    if (e.group) {
+      if (taken.has(e.group)) continue;
+      const members = byGroup.get(e.group);
+      if (out.length + members.length > cap) continue;
+      taken.add(e.group);
+      out.push(...members);
+    } else if (out.length < cap) {
+      out.push(e);
+    }
+  }
+  return out;
+}
+
+// teamsFor maps each queued account to its match team. The match server only has
+// two factions, so the first two lobby groups get team 1 and team 2. Everyone else
+// gets 0, and the match server balance-fills them.
+function teamsFor(entries) {
+  const groupTeam = new Map();
+  const teams = new Map();
+  for (const e of entries) {
+    if (!e.group) { teams.set(e.accountId, 0); continue; }
+    if (!groupTeam.has(e.group)) groupTeam.set(e.group, groupTeam.size < 2 ? groupTeam.size + 1 : 0);
+    teams.set(e.accountId, groupTeam.get(e.group));
+  }
+  return teams;
+}
+
 async function formMatch(entries) {
+  if (!entries.length) return;
   const bus = getBus();
   const matchId = await bus.incr(SEQ_KEY);
   const mode = entries[0].mode;
@@ -220,16 +268,22 @@ async function formMatch(entries) {
   const secret = '00112233445566778899aabbccddeeff'; // hex; client does HexStringToByte()
   const ids = entries.map((e) => e.accountId);
   await bus.hdel(QUEUE_KEY, ...ids); // claim: remove from the shared queue so no other tick re-forms
+  // The settlement worker reads this to apply mode-specific rewards (ranked BR
+  // ranking_points, BO rating). Without it every match settled as "mode unknown".
+  await bus.setKey(`match:${matchId}:mode`, JSON.stringify({
+    game_mode: mode.game_mode, match_mode: mode.match_mode, map_id: mode.map_id
+  }), 24 * 3600).catch((e) => logger.warn(`[mm] mode key match=${matchId}: ${e.message}`));
   logger.info(`[mm] MATCH #${matchId} mode=${modeKey(mode)} players=[${ids.join(',')}] -> ${serverAddr}`);
 
   const Suss = lookup('MatchmakingSussNtf');
+  const teams = teamsFor(entries);
   for (const e of entries) {
     // Skip a player who disconnected while queued (presence gone) — they were already
     // removed from the queue above; nothing to push.
     if (!(await bus.getNode(e.accountId))) { logger.info(`[mm] skip offline uid=${e.accountId}`); continue; }
     const account = await getRepo().getById(e.accountId);
     if (!account) { logger.warn(`[mm] uid=${e.accountId} not found — skip`); continue; }
-    const prepareToken = buildPrepareToken(account, matchId, 0, mode);
+    const prepareToken = buildPrepareToken(account, matchId, teams.get(e.accountId) || 0, mode);
     const content = Suss ? Buffer.from(Suss.encode(Suss.fromObject({
       match_id: matchId,
       server_addr: serverAddr,

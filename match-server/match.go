@@ -87,9 +87,10 @@ type Match struct {
 
 	// Battle Royale plane phase: after the plane-jump teleport (Y=320), players skydive for
 	// brLandDur then get force-landed to valid ground positions on the actual map.
-	brLandDeadline  time.Time // when to force-land everyone (zero = not in plane phase)
-	brLanded        bool      // true after the forced landing has fired
-	brFightStart    time.Time // when the BR Fight/plane phase began — anchors FlightLine.Time
+	brLandDeadline  time.Time            // when to force-land everyone (zero = not in plane phase)
+	brLanded        bool                 // true after the forced landing has fired
+	brFightStart    time.Time            // when the BR Fight/plane phase began — anchors FlightLine.Time
+	brDiedAt        map[uint32]time.Time // BR elimination time per entity (placement for ranked points)
 	training        bool
 	trainingRespawn map[uint32]time.Time
 }

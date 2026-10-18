@@ -123,6 +123,35 @@ const OPEN_MODES = [
     live_effects_id: 0,
     max_only: false
   },
+  // Ranked Bermuda: match_mode 2 is what _brRanking.isBRRanked() and the
+  // settlement (ranking_points update) key off.
+  {
+    map_id: 1,
+    name: 'BATTLE ROYALE RANKED',
+    start_time: '00:00',
+    end_time: '23:59',
+    tips: 'RANKED BR',
+    game_mode: 1,
+    match_mode: 2,
+    is_new: true,
+    config_start_time: '2020-01-01 00:00:00',
+    config_end_time: '2030-12-31 23:59:59',
+    player_count_limit: "1;2;4",
+    level_visual_style: 0,
+    difficulty: '1',
+    weekday: '1;2;3;4;5;6;7',
+    sort_id: 4,
+    visual_map: 'https://images.hdqwalls.com/download/garena-free-fire-2020-4k-rx-2048x2048.jpg',
+    tag: 1,
+    version: '',
+    is_random: false,
+    match_mode_image: '',
+    is_force_random: false,
+    tips_parameter: '',
+    is_live_open: true,
+    live_effects_id: 0,
+    max_only: false
+  },
   {
     map_id: 10,
     name: 'TEAM DEATHMATCH',

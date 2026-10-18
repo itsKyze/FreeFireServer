@@ -222,6 +222,14 @@ func (m *Match) finalizeKnock(entity uint32, ks *knockState) {
 // per-round coin credit) for the killer if it was an enemy. killer 0 = environment (zone) -> no kill.
 func (m *Match) creditDeath(victim, killer uint32) {
 	m.deaths[victim]++
+	if m.isBR() {
+		if m.brDiedAt == nil {
+			m.brDiedAt = make(map[uint32]time.Time)
+		}
+		if _, ok := m.brDiedAt[victim]; !ok {
+			m.brDiedAt[victim] = time.Now() // first death = elimination; drives the ranked placement
+		}
+	}
 	if killer != 0 && m.teamOf(killer) != m.teamOf(victim) {
 		m.kills[killer]++
 		if m.firstBlood == 0 {

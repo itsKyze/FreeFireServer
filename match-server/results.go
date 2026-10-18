@@ -41,13 +41,14 @@ func (m *Match) publishResult() {
 			xp = kills*settleXPPerKill + settleWinXP
 		}
 		players = append(players, &pb.PlayerResult{
-			AccountId: int64(p.player.AccountID),
-			Coins:     coins,
-			Kills:     kills,
-			Deaths:    int32(m.deaths[p.entityID]),
-			Win:       win,
-			Xp:        xp,
-			Damage:    int32(m.damage[p.entityID]),
+			AccountId:  int64(p.player.AccountID),
+			Coins:      coins,
+			Kills:      kills,
+			Deaths:     int32(m.deaths[p.entityID]),
+			Win:        win,
+			Xp:         xp,
+			Damage:     int32(m.damage[p.entityID]),
+			RankPoints: m.brRankPoints(p, win),
 		})
 	}
 	eventBus.Publish("match.result", &pb.MatchResult{MatchId: matchID, Players: players})
@@ -58,6 +59,51 @@ func (m *Match) publishResult() {
 		EndType:    4, // normal CS match end (mirrors the cmd 103 endType)
 	})
 	log.Printf("[mm-udp] bus: published match.result match=%s players=%d winner=%d", matchID, len(players), m.winnerTeam)
+}
+
+// brRankPoints returns the BR ranked points for one player (0 outside BR). The
+// match server does not know match_mode, so every BR match reports points; the
+// settlement only applies them to ranked Bermuda (game_mode=1, match_mode=2).
+// The player's tier is not known here either, so the Bronze formula is used
+// (no point loss), which also matches the settlement's "> 0" gate.
+func (m *Match) brRankPoints(p *session, win bool) int32 {
+	if !m.isBR() {
+		return 0
+	}
+	placement := m.brPlacement(p, win)
+	survival := int(time.Since(m.matchStart).Seconds())
+	if t, ok := m.brDiedAt[p.entityID]; ok {
+		survival = int(t.Sub(m.matchStart).Seconds())
+	}
+	return int32(CalculateBRRankedDelta(RankBronze, placement, len(m.players),
+		int(m.kills[p.entityID]), int(m.damage[p.entityID]), survival))
+}
+
+// brPlacement ranks a player by elimination time: the winning team is 1st, players
+// still alive come next, and the earliest eliminated player places last.
+func (m *Match) brPlacement(p *session, win bool) int {
+	if win {
+		return 1
+	}
+	died, dead := m.brDiedAt[p.entityID]
+	place := 1
+	for _, o := range m.players {
+		if o == p {
+			continue
+		}
+		if m.winnerTeam != 0 && o.team == m.winnerTeam {
+			place++ // winners always place ahead
+			continue
+		}
+		od, odead := m.brDiedAt[o.entityID]
+		if !dead && !odead {
+			continue // both survived: share the better place
+		}
+		if !odead || (dead && od.After(died)) {
+			place++
+		}
+	}
+	return place
 }
 
 // matchIDString is the shared match id used as the settlement idempotency key: the

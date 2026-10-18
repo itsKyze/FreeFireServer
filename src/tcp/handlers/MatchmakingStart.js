@@ -52,7 +52,7 @@ function handler(reqObj, ctx) {
     if (Array.isArray(group.members)) {
       for (const m of group.members) {
         m.ready = true;
-        matchmaker.enqueue(m.account, ctx.gateway, groupMode);
+        matchmaker.enqueue(m.account, ctx.gateway, groupMode, group.group_id);
       }
     }
     ctx.logger.info(
