@@ -29,7 +29,7 @@ env:
 jobs:
   # ---------------------------------------------------------------------------
   build_and_verify:
-    name: 🔨 Build & Verify
+    name:    Build & Verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -74,7 +74,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   deploy:
-    name: 🚀 Deploy to VPS Production
+    name:  Deploy to VPS Production
     needs: build_and_verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
