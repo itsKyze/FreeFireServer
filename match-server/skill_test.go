@@ -161,10 +161,10 @@ func TestSkillRejectUnknownID(t *testing.T) {
 	}
 }
 
-// Test 7: PASSIVE SKILL AS ACTIVE -> REJECT
+// Test 7: PASSIVE SKILL THAT IS NOT THE EQUIPPED ACTIVE SKILL -> REJECT
 func TestSkillRejectPassiveAsActive(t *testing.T) {
-	s := newTestSkillSession(406, []uint32{406}) // Kelly (Passive)
-	res := s.ActivateActiveSkill(406, 1, nil)
+	s := newTestSkillSession(2006, []uint32{2006}) // Alok equipped in the active slot
+	res := s.ActivateActiveSkill(406, 1, nil)      // Kelly (passive) requested
 	if res.Accepted {
 		t.Fatalf("expected passive skill used as active to be rejected")
 	}
@@ -441,5 +441,15 @@ func TestSkillClockIsMatchServerTime(t *testing.T) {
 	m := &Match{matchStart: time.Now().Add(-20 * time.Second)}
 	if got := m.skillClock(); got < 19.5 || got > 20.5 {
 		t.Fatalf("skillClock 20s into the match = %v, want ~20", got)
+	}
+}
+
+// The client sends cmd 244 only for its active-slot skill. A group skillDB lists as
+// passive (Otho 3801 in the live log) must still cycle when it is the equipped one.
+func TestSkillEquippedPassiveGroupIsTrusted(t *testing.T) {
+	s := newTestSkillSession(3801, []uint32{3801})
+	res := s.ActivateActiveSkill(3801, 1, nil)
+	if !res.Accepted {
+		t.Fatalf("equipped active-slot skill 3801 rejected: %s", res.Reason)
 	}
 }

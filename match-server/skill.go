@@ -365,10 +365,10 @@ func (s *session) initSkillState() {
 	// Slot 0 of the lobby loadout is the active-skill slot (equiped_skills slot_id 0).
 	var activeID uint32
 	if len(s.player.Slots) > 0 {
+		// Slot 0 is the active slot whatever skillDB says: some groups marked passive
+		// there are active in this client build (Otho 3801 sends cmd 244).
 		if v := s.player.Slots[0]; v > 0 && v < 100000 {
-			if def, ok := lookupSkill(v); !ok || def.active {
-				activeID = v
-			}
+			activeID = v
 		}
 	}
 
@@ -450,7 +450,14 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 		return SkillActivationResult{Accepted: false, Reason: RejectUnknownSkill, State: s.skillState.State, SkillID: targetSkillID}
 	}
 
-	// 5. Validate Skill is an Active Skill (reject passive skills)
+	// 5. The client only sends cmd 244 for its active-slot skill, so a group skillDB
+	// lists as passive but that matches the equipped active skill is trusted with
+	// neutral timings instead of rejected (the button would never cycle otherwise).
+	if !def.active && (sameSkillGroup(targetSkillID, s.equippedActiveSkillID) || s.equippedActiveSkillID == 0) {
+		name := def.name
+		def = defaultActiveSkill
+		def.name = name
+	}
 	if !def.active {
 		log.Printf("[SKILL_REJECTED] acc=%d ent=%#x skill=%d (%s) reason=%s",
 			s.player.AccountID, s.entityID, targetSkillID, def.name, RejectNotActiveSkill)

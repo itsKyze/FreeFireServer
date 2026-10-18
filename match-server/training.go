@@ -565,8 +565,12 @@ func (s *session) handleTrainingPortal(p *packet.Packet) {
 		dest = message.Vec3{X: 200, Y: -360, Z: 0}
 		zone = trainingZoneGrenade
 	default:
-		log.Printf("[mm-udp] Training portal entity=%#x unknown portal=%d state=%d %v", entity, portalID, p.Payload[8], s.remote)
-		return
+		// Ids without a mapped destination yet (1011 seen live) used to be dropped, so
+		// the player stood in the portal and nothing happened. Send them to the Social
+		// Zone so every portal moves the player; log the id to map it properly later.
+		log.Printf("[mm-udp] Training portal entity=%#x unmapped portal=%d state=%d -> Social Zone %v", entity, portalID, p.Payload[8], s.remote)
+		dest = message.Vec3{X: 0, Y: 10, Z: 0}
+		zone = 1
 	}
 
 	oldZone := s.trainingZone
