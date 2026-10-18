@@ -258,6 +258,7 @@ func (m *Match) addPlayer(s *session) {
 	s.entityID, s.repID, s.faction, s.team, s.player.TeamIdx, s.slot = m.allocSlot(s.player.PreferTeam)
 	s.player.EntityID = s.entityID
 	m.players = append(m.players, s)
+	s.initSkillState()
 	log.Printf("[mm-udp] roster+ slot=%d entity=%#08x rep=%d faction=%d team=%d (roster=%d) %v",
 		s.slot, s.entityID, s.repID, s.faction, s.team, len(m.players), s.remote)
 }
@@ -1221,6 +1222,7 @@ func (m *Match) advancePhase(now time.Time) {
 			} else {
 				p.reissueLoadout() // survived -> KEEP the loadout, just refill magazines
 			}
+			p.ResetSkillState("round_start") // Reset active skill cooldown on new round
 		}
 		m.revived = nil
 		m.enter(now, phPostBlack, postBlackHold)

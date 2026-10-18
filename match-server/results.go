@@ -67,7 +67,7 @@ func (m *Match) publishResult() {
 // The player's tier is not known here either, so the Bronze formula is used
 // (no point loss), which also matches the settlement's "> 0" gate.
 func (m *Match) brRankPoints(p *session, win bool) int32 {
-	if !m.isBR() {
+	if !m.isBR() || (m.s != nil && m.s.player.MatchMode != 2) {
 		return 0
 	}
 	placement := m.brPlacement(p, win)

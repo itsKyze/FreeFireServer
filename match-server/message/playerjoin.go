@@ -27,6 +27,7 @@ type PlayerInfo struct {
 	MatchID uint64
 	MapID   uint32
 	GameMode uint32
+	MatchMode uint32
 
 	// Selected cosmetics, sourced from the JWT `show` claim / account
 	// selected_items. Wire these into the fields below as their meanings are

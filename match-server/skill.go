@@ -635,8 +635,6 @@ func (s *session) stepSkill(now time.Time) {
 
 // ResetSkillState resets the player's active skill state (e.g. round restart, respawn, disconnect).
 func (s *session) ResetSkillState(reason string) {
-	wasBusy := (s.skillState.State == SkillStateActive || s.skillState.State == SkillStateCooldown)
-
 	skillID := s.skillState.SkillID
 	if skillID == 0 {
 		skillID = s.equippedActiveSkillID
@@ -653,8 +651,8 @@ func (s *session) ResetSkillState(reason string) {
 		OriginalPayload: nil,
 	}
 
-	// If it was in active or cooldown, force client UI to reset via RefreshCD
-	if wasBusy && s.match != nil {
+	// Force client UI to reset via RefreshCD
+	if s.match != nil && s.entityID != 0 {
 		stateRefresh := buildSkillStatePayload(s.entityID, skillID, SkillSyncRefreshCD, 0)
 		s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateRefresh)
 	}

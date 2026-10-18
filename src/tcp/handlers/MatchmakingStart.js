@@ -55,17 +55,43 @@ function handler(reqObj, ctx) {
         matchmaker.enqueue(m.account, ctx.gateway, groupMode, group.group_id);
       }
     }
-    ctx.logger.info(
-      `[tcp] MatchmakingStart (group) captain=${captainUid} members=${group.members ? group.members.length : 1} game_mode=${groupMode.game_mode} map=${groupMode.map_id} match_mode=${groupMode.match_mode} -> START_NTF`
-    );
 
-    return {
+    const groupInfo = groups.toGroupInfo(group);
+    const startNtf = {
+      group_info: groupInfo,
+      avg_wait_time_sec: 15
+    };
+    // Broadcast GroupStartNtf (proto 5, cmd 10) to team so client controllers switch to searching
+    groups.broadcastToGroup(group, ctx.gateway, EGroup.START_NTF, 'tcp.GroupStartNtf', startNtf);
+    groups.broadcastGroupInfo(group, ctx.gateway);
+
+    const mmStartPayload = {
       map_ids: (Array.isArray(group.map_ids) && group.map_ids.length) ? group.map_ids : [groupMode.map_id],
       game_mode: groupMode.game_mode,
       difficulty: groupMode.difficulty,
       match_mode: groupMode.match_mode,
       avg_wait_time_sec: 15
     };
+
+    // Notify all teammates on MATCHMAKING protocol as well
+    if (Array.isArray(group.members) && ctx.gateway) {
+      for (const m of group.members) {
+        const mUid = Number(m.account.uid || m.account.account_id);
+        if (mUid !== captainUid) {
+          try {
+            ctx.gateway.notify(mUid, EProtocol.MATCHMAKING, EMatchmaking.START_NTF, 'MatchmakingStartNtf', mmStartPayload);
+          } catch (e) {
+            ctx.logger.warn(`[tcp] notify MatchmakingStartNtf to uid=${mUid} failed: ${e.message}`);
+          }
+        }
+      }
+    }
+
+    ctx.logger.info(
+      `[tcp] MatchmakingStart (group) captain=${captainUid} members=${group.members ? group.members.length : 1} game_mode=${groupMode.game_mode} map=${groupMode.map_id} match_mode=${groupMode.match_mode} -> START_NTF broadcast`
+    );
+
+    return mmStartPayload;
   } else {
     // Solo — enqueue only the requesting player.
     matchmaker.enqueue(ctx.account, ctx.gateway, mode);
@@ -84,12 +110,22 @@ function handler(reqObj, ctx) {
   }
 }
 
-module.exports = {
-  protocol: EProtocol.MATCHMAKING,     // 3
-  subcmd: EMatchmaking.START,          // 1
-  reqType: 'MatchmakingStartReq',
-  resType: 'MatchmakingStartNtf',
-  resCmd: EMatchmaking.START_NTF,      // reply routed as cmd 11
-  handler
-};
+module.exports = [
+  {
+    protocol: EProtocol.MATCHMAKING,     // 3
+    subcmd: EMatchmaking.START,          // 1
+    reqType: 'MatchmakingStartReq',
+    resType: 'MatchmakingStartNtf',
+    resCmd: EMatchmaking.START_NTF,      // reply routed as cmd 11
+    handler
+  },
+  {
+    protocol: EProtocol.MATCHMAKING,     // 3
+    subcmd: EMatchmaking.GROUPSTART,     // 3
+    reqType: 'MatchmakingGroupStartReq',
+    resType: 'MatchmakingStartNtf',
+    resCmd: EMatchmaking.START_NTF,      // reply routed as cmd 11
+    handler
+  }
+];
 

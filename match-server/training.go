@@ -679,62 +679,67 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 		}
 	case 1002: // Armor & Attachments crate
 		items = []trainingShopEntry{
-			// Armour & Helmets
-			{ID: 301, Category: 0}, // Vest Lv1
-			{ID: 302, Category: 0}, // Vest Lv2
-			{ID: 303, Category: 0}, // Vest Lv3
-			{ID: 309, Category: 0}, // Vest Lv4
-			{ID: 304, Category: 0}, // Helmet Lv1
-			{ID: 305, Category: 0}, // Helmet Lv2
-			{ID: 306, Category: 0}, // Helmet Lv3
-			{ID: 310, Category: 0}, // Helmet Lv4
-			{ID: 106, Category: 0}, // Repair Kit
+			// Armour & Helmets (Category 10)
+			{ID: 301, Category: 10}, // Vest Lv1
+			{ID: 302, Category: 10}, // Vest Lv2
+			{ID: 303, Category: 10}, // Vest Lv3
+			{ID: 309, Category: 10}, // Vest Lv4
+			{ID: 304, Category: 10}, // Helmet Lv1
+			{ID: 305, Category: 10}, // Helmet Lv2
+			{ID: 306, Category: 10}, // Helmet Lv3
+			{ID: 310, Category: 10}, // Helmet Lv4
+			{ID: 106, Category: 10}, // Repair Kit
 
-			// Attachments: Muzzles & Silencers
-			{ID: 501, Category: 0}, // Muzzle Lv1
-			{ID: 502, Category: 0}, // Muzzle Lv2
-			{ID: 503, Category: 0}, // Muzzle Lv3
-			{ID: 504, Category: 0}, // Silencer
+			// Attachments: Muzzles & Silencers (Category 11)
+			{ID: 501, Category: 11}, // Muzzle Lv1
+			{ID: 502, Category: 11}, // Muzzle Lv2
+			{ID: 503, Category: 11}, // Muzzle Lv3
+			{ID: 504, Category: 11}, // Silencer
 
-			// Magazines
-			{ID: 511, Category: 0}, // Magazine Lv1
-			{ID: 512, Category: 0}, // Magazine Lv2
-			{ID: 513, Category: 0}, // Magazine Lv3
-			{ID: 516, Category: 0}, // Double Magazine
+			// Magazines (Category 13)
+			{ID: 511, Category: 13}, // Magazine Lv1
+			{ID: 512, Category: 13}, // Magazine Lv2
+			{ID: 513, Category: 13}, // Magazine Lv3
+			{ID: 516, Category: 13}, // Double Magazine
 
-			// Foregrips
-			{ID: 521, Category: 0}, // Foregrip Lv1
-			{ID: 522, Category: 0}, // Foregrip Lv2
-			{ID: 523, Category: 0}, // Foregrip Lv3
-			{ID: 524, Category: 0}, // Bipod
+			// Foregrips (Category 14)
+			{ID: 521, Category: 14}, // Foregrip Lv1
+			{ID: 522, Category: 14}, // Foregrip Lv2
+			{ID: 523, Category: 14}, // Foregrip Lv3
+			{ID: 524, Category: 14}, // Bipod
 
-			// Sights & Scopes
-			{ID: 532, Category: 0}, // Red Dot Sight
-			{ID: 533, Category: 0}, // Holographic Sight
-			{ID: 534, Category: 0}, // 2x Scope
-			{ID: 535, Category: 0}, // 4x Scope
-			{ID: 536, Category: 0}, // 8x Scope
-			{ID: 537, Category: 0}, // Thermal Scope
+			// Sights & Scopes (Category 15)
+			{ID: 532, Category: 15}, // Red Dot Sight
+			{ID: 533, Category: 15}, // Holographic Sight
+			{ID: 534, Category: 15}, // 2x Scope
+			{ID: 535, Category: 15}, // 4x Scope
+			{ID: 536, Category: 15}, // 8x Scope
+			{ID: 537, Category: 15}, // Thermal Scope
 
-			// Stocks
-			{ID: 541, Category: 0}, // Stock Lv1
-			{ID: 542, Category: 0}, // Stock Lv2
-			{ID: 543, Category: 0}, // Stock Lv3
+			// Stocks (Category 16)
+			{ID: 541, Category: 16}, // Stock Lv1
+			{ID: 542, Category: 16}, // Stock Lv2
+			{ID: 543, Category: 16}, // Stock Lv3
 
-			// Backpacks
-			{ID: 121, Category: 0}, // Backpack Lv1
-			{ID: 122, Category: 0}, // Backpack Lv2
-			{ID: 123, Category: 0}, // Backpack Lv3
+			// Backpacks (Category 17)
+			{ID: 121, Category: 17}, // Backpack Lv1
+			{ID: 122, Category: 17}, // Backpack Lv2
+			{ID: 123, Category: 17}, // Backpack Lv3
 		}
 	case 1003: // Throwables & Utility crate
 		items = []trainingShopEntry{
-			{ID: 601, Category: 0},  // Frag Grenade
-			{ID: 1201, Category: 0}, // Gloo Wall
-			{ID: 602, Category: 0},  // Smoke Grenade
-			{ID: 603, Category: 0},  // Flashbang
-			{ID: 201, Category: 0},  // Medkit
-			{ID: 203, Category: 0},  // Inhaler
-			{ID: 204, Category: 0},  // Super Medkit
+			// Grenades (Category 20)
+			{ID: 601, Category: 20},  // Frag Grenade
+			{ID: 602, Category: 20},  // Smoke Grenade
+			{ID: 603, Category: 20},  // Flashbang
+
+			// Gloo Wall (Category 21)
+			{ID: 1201, Category: 21}, // Gloo Wall
+
+			// Medkits & Healing (Category 22)
+			{ID: 201, Category: 22},  // Medkit
+			{ID: 203, Category: 22},  // Inhaler
+			{ID: 204, Category: 22},  // Super Medkit
 		}
 	default:
 		// Full fallback catalogue
@@ -745,14 +750,16 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 			{ID: 16, Category: 3}, {ID: 27, Category: 3},
 			{ID: 5, Category: 4}, {ID: 41, Category: 4},
 			{ID: 7, Category: 6}, {ID: 8, Category: 6}, {ID: 15, Category: 6},
-			{ID: 302, Category: 0}, {ID: 303, Category: 0}, {ID: 305, Category: 0}, {ID: 306, Category: 0},
-			{ID: 106, Category: 0}, {ID: 601, Category: 0}, {ID: 1201, Category: 0},
+			{ID: 302, Category: 10}, {ID: 303, Category: 10}, {ID: 305, Category: 10}, {ID: 306, Category: 10},
+			{ID: 106, Category: 10}, {ID: 601, Category: 20}, {ID: 1201, Category: 21},
 		}
 	}
 
 	// 1. Send Cmd 323 (RUDP_TRAINING_SHOWSHOPLIST, packet type 6766, FGMIKGFGNJH)
 	// Wire format: [entity: u32][shopID: u32][count: u16] then count x HOHGGABAMLM (13 bytes):
-	//   [itemID: u32][price: 0 u32][category: u32][available: 1 bool]
+	//   [itemID: u32][price: 0 u32][category: u32][is_new: bool]
+	// is_new MUST be false so weapons are cleanly organized into their proper shelf categories
+	// (AR, SR, Pistol, Melee, Shotgun, SMG) instead of dumping everything into the "NEW" shelf tab.
 	open := &message.Writer{}
 	open.U32(entity)
 	open.U32(shopID)
@@ -761,7 +768,7 @@ func (s *session) handleTrainingEnterShop(p *packet.Packet) {
 		open.U32(it.ID)
 		open.U32(0) // Free in training
 		open.U32(it.Category)
-		open.Bool(true) // Available
+		open.Bool(false) // is_new: false (allows category shelves to organize items)
 	}
 	s.sendDataLog(packet.CmdTrainingShowShop, open.B,
 		fmt.Sprintf("cmd=323 Training ShowShop case=%d items=%d", shopID, len(items)))

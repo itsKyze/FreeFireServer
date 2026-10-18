@@ -116,6 +116,7 @@ function buildPrepareToken(account, matchId, team = 0, mode = null) {
     mid: matchId,
     map_id: (mode && mode.map_id) || 1,
     game_mode: effectiveGameMode,
+    match_mode: (mode && mode.match_mode != null) ? Number(mode.match_mode) : 1,
     // team: the custom-room team the host arranged (group_id 1 or 2). 0 = "server chooses" — the
     // matchmaker/queue path passes nothing, so the match server keeps its balance-fill. A room passes
     // the member's group_id so the match faction (entity-id hibyte + FACTION_ID) is deterministic.

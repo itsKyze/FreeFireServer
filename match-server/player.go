@@ -109,6 +109,9 @@ func resolvePlayer(tok string) joinPlayer {
 	if claims.GameMode != 0 {
 		p.GameMode = claims.GameMode
 	}
+	if claims.MatchMode != 0 {
+		p.MatchMode = claims.MatchMode
+	}
 	if s := claims.Show; s != nil {
 		p.Avatar, p.Color, p.Head, p.Banner = s.Avatar, s.Color, s.Head, s.Banner
 		p.Clothes, p.Slots = s.Clothes, s.Slots

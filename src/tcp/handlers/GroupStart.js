@@ -66,6 +66,27 @@ async function handler(reqObj, ctx) {
     // Broadcast START_NTF to ALL teammates (including captain) so every client
     // switches to the "searching for match" spinner screen.
     groups.broadcastToGroup(group, ctx.gateway, EGroup.START_NTF, 'tcp.GroupStartNtf', startNtf);
+    groups.broadcastGroupInfo(group, ctx.gateway);
+
+    const mmStartPayload = {
+      map_ids: (Array.isArray(group.map_ids) && group.map_ids.length) ? group.map_ids : [mode.map_id],
+      game_mode: mode.game_mode,
+      difficulty: mode.difficulty,
+      match_mode: mode.match_mode,
+      avg_wait_time_sec: 15
+    };
+    if (ctx.gateway) {
+      for (const m of group.members) {
+        const mUid = Number(m.account.uid || m.account.account_id);
+        if (mUid !== captainUid) {
+          try {
+            ctx.gateway.notify(mUid, EProtocol.MATCHMAKING, EMatchmaking.START_NTF, 'MatchmakingStartNtf', mmStartPayload);
+          } catch (e) {
+            ctx.logger.warn(`[group] notify MatchmakingStartNtf to uid=${mUid} failed: ${e.message}`);
+          }
+        }
+      }
+    }
   } else {
     // Solo start — enqueue only the requesting player
     matchmaker.enqueue(ctx.account, ctx.gateway, mode);
