@@ -210,9 +210,10 @@ var skillDB = map[uint32]skillDef{
 //   [entityID:  u32 LE] (bytes 0..3)
 //   [skillID:   u32 LE] (bytes 4..7)
 //   [status:    u32 LE] (bytes 8..11) IAJPAFDOPII enum: 0=StartCasting, 1=StartEffecting, 2=StopEffecting, 3=BanActiveSkill, 4=RefreshCoolDown
-//   [paramFloat:f32 LE] (bytes 12..15) DOGNLFPPGPP: duration (status 1) or cooldown seconds (status 2)
+//   [paramFloat:f32 LE] (bytes 12..15) DOGNLFPPGPP: the client CurrentServerTime at which this
+//                                       status began (see skillClock) — NOT a duration
 //   [uintParam: u32 LE] (bytes 16..19) HNFNGENPNMP: 0
-//   [intParam:  i32 LE] (bytes 20..23) FDCHFDKBAEN: 0
+//   [intParam:  i32 LE] (bytes 20..23) FDCHFDKBAEN: phase index into ActiveSkillData.GetKeepingTime (0)
 //   [paramFloat2:f32 LE] (bytes 24..27) JBFELFDJKIP: 0
 //   [listCount: i16 LE] (bytes 28..29) DCFEPKHAHBE: 0 (empty list)
 func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32, paramFloat float32) []byte {
@@ -222,6 +223,19 @@ func buildSkillStatePayload(entityID uint32, skillID uint32, status uint32, para
 	binary.LittleEndian.PutUint32(buf[8:12], status)
 	binary.LittleEndian.PutUint32(buf[12:16], math.Float32bits(paramFloat))
 	return buf
+}
+
+// skillClock returns the client's GameFacade.CurrentServerTime for "now": seconds since the
+// match clock anchor, on the same scale as serverTick/streamClock. The client's active-skill
+// component (PFLCPEHBBLN) stores cmd 246's float as the status start time and derives the
+// remaining effect as KeepingTime - (CurrentServerTime - start). Sending a duration here
+// (e.g. 10) made every skill look like it started at match second 10, so it ended at once
+// and the button stayed stuck.
+func (m *Match) skillClock() float32 {
+	if m == nil || m.matchStart.IsZero() {
+		return 0
+	}
+	return float32(float64(m.serverTick()) * clientFixedDelta)
 }
 
 // buildStopSkillPayload encodes the CmdStopActiveSkill (cmd 245) payload.
@@ -537,7 +551,7 @@ func (s *session) ActivateActiveSkill(requestedSkillID uint32, seq uint16, rawPa
 	}
 
 	// B. Broadcast StartEffecting (CmdSyncActiveSkillState 246 status 1)
-	stateActive := buildSkillStatePayload(s.entityID, targetSkillID, SkillSyncStartEffecting, float32(def.durationMs)/1000.0)
+	stateActive := buildSkillStatePayload(s.entityID, targetSkillID, SkillSyncStartEffecting, m.skillClock())
 	m.broadcastAll(packet.CmdSyncActiveSkillState, stateActive)
 
 	// C. Relay CmdSyncActSkill (253)
@@ -604,7 +618,7 @@ func (s *session) stepSkill(now time.Time) {
 			s.skillState.Version++
 
 			// Broadcast StopEffecting (cmd 246 status 2) so client UI switches from ACTIVE to COOLDOWN
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, s.match.skillClock())
 			m.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			// Broadcast CmdStopActiveSkill (cmd 245)
@@ -683,7 +697,7 @@ func (s *session) handleStopActiveSkill(p *packet.Packet) {
 		s.skillState.Version++
 
 		if s.match != nil {
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, s.match.skillClock())
 			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			stopPayload := buildStopSkillPayload(s.entityID, s.skillState.SkillID)
@@ -706,7 +720,7 @@ func (s *session) onDownedOrKilled(reason string) {
 		s.skillState.Version++
 
 		if s.match != nil {
-			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, float32(s.skillState.CooldownMs)/1000.0)
+			stateStop := buildSkillStatePayload(s.entityID, s.skillState.SkillID, SkillSyncStopEffecting, s.match.skillClock())
 			s.match.broadcastAll(packet.CmdSyncActiveSkillState, stateStop)
 
 			stopPayload := buildStopSkillPayload(s.entityID, s.skillState.SkillID)

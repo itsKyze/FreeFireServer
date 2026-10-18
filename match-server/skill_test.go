@@ -431,3 +431,15 @@ func TestSkillEarlyToggleCancel(t *testing.T) {
 }
 
 
+
+// cmd 246's float is the status start time on the client's CurrentServerTime clock, not a
+// duration: a skill sent 20s into the match must carry ~20, whatever its duration is.
+func TestSkillClockIsMatchServerTime(t *testing.T) {
+	if got := (&Match{}).skillClock(); got != 0 {
+		t.Fatalf("skillClock before match start = %v, want 0", got)
+	}
+	m := &Match{matchStart: time.Now().Add(-20 * time.Second)}
+	if got := m.skillClock(); got < 19.5 || got > 20.5 {
+		t.Fatalf("skillClock 20s into the match = %v, want ~20", got)
+	}
+}
