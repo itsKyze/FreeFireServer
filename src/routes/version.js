@@ -132,9 +132,9 @@ router.all(
       (config.maintenance && config.maintenance.billboardMsg) ||
       (isMaintenance ? maintenanceAnnouncement : "");
 
-    // Allow client or env version
+    // Remote version: enforce process.env.GAME_VERSION so client receives 1.70.4 update
     const remoteVersion =
-      req.query.version || req.query.v || process.env.GAME_VERSION || defaultVersion;
+      process.env.GAME_VERSION || defaultVersion || req.query.version || req.query.v || "1.70.4";
 
 
     const data = {
@@ -166,7 +166,7 @@ router.all(
         "0.0.0.0",
       ],
       core_url: process.env.CORE_URL || process.env.TCP_PUBLIC_HOST || "connectnow.zyron.site",
-      country_code: process.env.COUNTRY_CODE || "",
+      country_code: process.env.COUNTRY_CODE || process.env.SERVER_REGION || "ME",
       force_refresh_restype:
         process.env.FORCE_REFRESH_RESTYPE || "optionalavatarres",
       gamevar: process.env.GAMEVAR || DEFAULT_GAMEVAR,
@@ -199,7 +199,7 @@ router.all(
       max_video: process.env.MAX_VIDEO || "",
       max_web: process.env.MAX_WEB || "",
       min_hint_size: Number(process.env.MIN_HINT_SIZE || 1),
-      multi_region: process.env.MULTI_REGION || "",
+      multi_region: process.env.MULTI_REGION || process.env.SERVER_REGION || "ME",
       need_check_ip_list: [],
       need_track_hotupdate:
         process.env.NEED_TRACK_HOTUPDATE !== undefined
