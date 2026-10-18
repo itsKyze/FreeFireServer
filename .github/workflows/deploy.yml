@@ -1,4 +1,4 @@
-name: build-deploy
+name: Build & Deploy
 
 # Test on GitHub, then deploy to the VPS in visible stages:
 #   sync code -> build images -> migration gate -> roll stateless services
@@ -28,21 +28,21 @@ env:
 
 jobs:
   # ---------------------------------------------------------------------------
-  test:
-    name: Test
+  build_and_verify:
+    name: 🔨 Build & Verify
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout
+      - name: 📥 Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Go
+      - name: 🐹 Set up Go
         uses: actions/setup-go@v5
         with:
           go-version-file: match-server/go.mod
           cache-dependency-path: match-server/go.sum
 
-      - name: Match server - vet, build, test
+      - name: 🔨 Build & Test Match Server (Go)
         working-directory: match-server
         # ./message is excluded: TestPlayerJoinStableWithoutCosmetics is a known,
         # pre-existing failure (see docs/audit-2026-10-17.md #12). Re-add it once fixed.
@@ -51,21 +51,21 @@ jobs:
           go build ./...
           go test . ./anticheat ./crypto ./packet ./token
 
-      - name: Set up Node
+      - name: 🟢 Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
 
-      - name: Install Node dependencies
+      - name: 📦 Install Node dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Node - syntax check
+      - name: 🔍 Node - Syntax check
         run: |
           find src auth/connect-server/src auth/login-server/src auth/shared/src -name '*.js' -print0 \
             | xargs -0 -n1 node --check
 
-      - name: Node - smoke tests (teams, rooms, leader election)
+      - name: 🧪 Node - Smoke tests (teams, rooms, leader election)
         # These use in-memory fakes; Redis connection errors in the output are expected.
         run: |
           node scripts/group-code-smoke.js
@@ -74,13 +74,13 @@ jobs:
 
   # ---------------------------------------------------------------------------
   deploy:
-    name: Deploy to VPS
-    needs: test
+    name: 🚀 Deploy to VPS Production
+    needs: build_and_verify
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: github.ref == 'refs/heads/main'
     steps:
-      - name: 1. Sync code
+      - name: 📥 1. Sync code to VPS
         uses: appleboy/ssh-action@v1.2.0
         env:
           REPO_URL: https://${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
@@ -106,7 +106,7 @@ jobs:
             git remote set-url origin "$CLEAN_URL"
             echo "✅ Now at: $(git log -1 --format='%h %s')"
 
-      - name: 2. Build images
+      - name: 🐳 2. Build Docker images
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -123,7 +123,7 @@ jobs:
             docker compose build
             echo "✅ Images built"
 
-      - name: 3. Database migration gate
+      - name: 🗄️ 3. Run database migrations
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -151,7 +151,7 @@ jobs:
               echo "ℹ️ DATABASE_URL is empty (SQLite mode) - skipping migrations"
             fi
 
-      - name: 4. Restart stateless services
+      - name: 🔁 4. Restart stateless services
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -165,7 +165,7 @@ jobs:
             docker compose up -d --no-build --remove-orphans \
               traefik mongo cdn live login main admin gateway chat settlement auth-connect auth-login
 
-      - name: 5. Drain matches and restart match server
+      - name: 🎮 5. Drain matches and restart match server
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -184,7 +184,7 @@ jobs:
             echo "🔁 Recreating match + matchmaker"
             docker compose up -d --no-build match matchmaker
 
-      - name: 6. Reload CDN config
+      - name: 🌐 6. Reload CDN config
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -200,7 +200,7 @@ jobs:
             docker compose exec -T cdn nginx -s reload
             echo "✅ CDN reloaded"
 
-      - name: 7. Verify containers
+      - name: ✅ 7. Verify containers & health check
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -227,7 +227,7 @@ jobs:
             docker compose logs --no-color --since 2m 2>&1 | grep -E ' ERR | \[ERROR\]|FATAL|panic:' | tail -20 || echo "none"
             echo "✅ All services running"
 
-      - name: 8. Cleanup
+      - name: 🧹 8. Cleanup unused Docker images
         if: success()
         uses: appleboy/ssh-action@v1.2.0
         with:
