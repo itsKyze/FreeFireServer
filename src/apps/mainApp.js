@@ -1,6 +1,7 @@
 const { createBaseApp, finalizeApp } = require('./base');
 const createProtocolRouter = require('../protocol/router');
 const { AUTH_COMMANDS } = require('../protocol/authCommands');
+const { getLobbyBgConfig } = require('../handlers/LobbyBgSwitch');
 
 // main server (port 3002): the AES/protobuf router for every NON-auth endpoint,
 // plus the legacy JSON /api routes. The protocol router is mounted at '/' FIRST
