@@ -79,8 +79,11 @@ const DEFAULT_GAMEVAR =
   "EnableReplaceGGPSO_2022,EnableReplaceGGPSO_2022,bool,true,,\n" +
   "SecondaryRegionOn,一对多绑定分区开关（分号间隔）,string,RU;TW;ME;BR;VN;ID,,\n";
 
+// optionalmap1res:385, optionalmap4res:139, optionalwerewolves:153 and
+// optionalfullscreencgres:314 were removed: Garena returns 403 for their bundles, so the
+// packs stuck on the red "!" icon. Only re-add a version after its fileinfo + bundles load.
 const DEFAULT_REMOTE_OPTION_VERSION =
-  "optionallocres:47|optionalavatarres:723|optionalclothres:282|optionalfootballres:27|optionalfullscreencgres:314|optionalhuntinggroundres:246|optionalinfection:125|optionalingameres:469|optionallobbyres:577|optionallonewolfres:86|optionallonewolfstrikeoutres:59|optionalludores:42|optionalmap1res:385|optionalmap2res:156|optionalmap4res:139|optionalmaphippores:115|optionalmapres:357|optionalnewblast:163|optionalpetres:871|optionalrushb:108|optionalrushingpetsres:84|optionalsnowduelres:35|optionalsocialres:223|optionaltrainingres:297|optionalugcres:781|optionalvoiceres:338|optionalwerewolves:153|optionalwerunres:92|optionalmapponyres:204|optionalugcoldparadiseres:34|optionalmultiregionres:29";
+  "optionallocres:47|optionalavatarres:723|optionalclothres:282|optionalfootballres:27|optionalhuntinggroundres:246|optionalinfection:125|optionalingameres:469|optionallobbyres:577|optionallonewolfres:86|optionallonewolfstrikeoutres:59|optionalludores:42|optionalmap2res:156|optionalmaphippores:115|optionalmapres:357|optionalnewblast:163|optionalpetres:871|optionalrushb:108|optionalrushingpetsres:84|optionalsnowduelres:35|optionalsocialres:223|optionaltrainingres:297|optionalugcres:781|optionalvoiceres:338|optionalwerunres:92|optionalmapponyres:204|optionalugcoldparadiseres:34|optionalmultiregionres:29";
 
 const DEFAULT_REMOTE_OPTION_VERSION_ASTC =
   "optionallocres:47|optionalavatarres:685|optionalclothres:282|optionalfootballres:29|optionalfullscreencgres:301|optionalhuntinggroundres:216|optionalinfection:124|optionalingameres:427|optionallobbyres:576|optionallonewolfres:206|optionallonewolfstrikeoutres:155|optionalludores:175|optionalmap1res:385|optionalmap2res:192|optionalmap4res:175|optionalmaphippores:115|optionalmapres:391|optionalnewblast:162|optionalpetres:871|optionalrushb:241|optionalrushingpetsres:217|optionalsnowduelres:35|optionalsocialres:215|optionaltrainingres:267|optionalugcres:725|optionalvoiceres:373|optionalwerewolves:286|optionalwerunres:81|optionalmapponyres:204|optionalugcoldparadiseres:33|optionalmultiregionres:27";

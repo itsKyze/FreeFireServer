@@ -55,9 +55,13 @@ function applyRequestLogger(app) {
                     // catalogue. JSON-stringifying tens of thousands of objects
                     // just to truncate the log is expensive and adds latency to
                     // the request's finish path. Log a compact summary instead.
+                    // GetStore is the same story (~9 MB of store items per open).
                     if (req.endpointName === 'GetBackpack') {
                         const items = Array.isArray(req.decodedResponse.items) ? req.decodedResponse.items : [];
                         msg += ` | res={items:${items.length}}`;
+                    } else if (req.endpointName === 'GetStore') {
+                        const items = Array.isArray(req.decodedResponse.store_items) ? req.decodedResponse.store_items : [];
+                        msg += ` | res={store_items:${items.length}}`;
                     } else {
                         msg += ` | res=${safeJson(req.decodedResponse)}`;
                     }
