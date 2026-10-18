@@ -131,7 +131,7 @@ const (
 
 	matchStatsHold = 20 * time.Second  // hold on the end-of-match stats screen before tearing the match down (so a rejoin gets a fresh match)
 	brPlaneDur     = 120 * time.Second // plane phase: client rides the plane path, jumps, parachutes. The force-land is only a safety net for players who never report a real landing.
-	brWaitDur      = 45 * time.Second  // time on Waiting Island before the plane jump (BR only)
+	brWaitDur      = 30 * time.Second  // time on Waiting Island before the plane jump (BR only)
 )
 
 // griPhase maps a csPhase to the client GRI phase to stream, or ok=false to stream nothing

@@ -737,11 +737,11 @@ func (m *Match) resyncAllContainers(s *session) {
 }
 
 // GetBRFlightLine returns the airplane flight path trajectory for a BR map.
-// Start and End vectors define the line across the island at altitude Y=350m.
+// Start and End vectors define the line across the island at altitude Y=520m.
 // startTime is the server game time (in seconds) when the flight starts.
 func GetBRFlightLine(mapID uint32, startTime float32) *message.FlightLine {
 	var start, end message.Vec3
-	altitude := 350.0
+	altitude := 520.0
 	speed := float32(45.0)
 
 	switch mapID {
