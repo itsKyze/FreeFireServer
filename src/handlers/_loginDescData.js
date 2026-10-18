@@ -616,7 +616,7 @@ module.exports = {
     "weapon_skin_system_time": 1603508400,
     "rate_app_switch_res": {
       "switch_desc": {
-        "region": "RU",
+        "region": process.env.SERVER_REGION || "ME",
         "ios_open": true,
         "gp_open": true,
         "game_mode1": 1,

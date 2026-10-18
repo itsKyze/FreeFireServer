@@ -17,7 +17,7 @@ async function handler(req, ctx) {
       ownerId: Number(account.uid),
       createdAt: nowSecs(),
       meta: {
-        clan_level: 1, capacity: 40, region: String(account.region || 'RU'),
+        clan_level: 1, capacity: 40, region: String(account.region || process.env.SERVER_REGION || 'ME'),
         announcement: String(req.announcement || ''), slogan: String(req.slogan || ''),
         entry_type: Number(req.entry_type ?? 0), area_id: Number(req.area_id || 0),
         play_style: Number(req.play_style || 0), entry_level: Number(req.entry_level || 0),

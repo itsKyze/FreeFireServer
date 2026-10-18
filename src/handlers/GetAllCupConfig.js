@@ -4,7 +4,7 @@ const { nowSecs } = require('./_shared');
 
 function handler(reqObj, ctx) {
   const now = nowSecs();
-  const language = 'RU';
+  const language = process.env.SERVER_REGION || 'ME';
   const start = now;
   const end = now + 30 * 24 * 60 * 60;
 

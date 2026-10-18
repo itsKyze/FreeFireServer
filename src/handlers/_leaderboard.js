@@ -42,7 +42,8 @@ async function queryRows(req, ctx) {
   const args = [];
   if (region && region.toUpperCase() !== 'WORLD' && region.toUpperCase() !== 'GLOBAL') {
     args.push(region);
-    where = `WHERE COALESCE(NULLIF(a.region, ''), 'RU') = $${args.length}`;
+    const defReg = process.env.SERVER_REGION || 'ME';
+    where = `WHERE COALESCE(NULLIF(a.region, ''), '${defReg}') = $${args.length}`;
   }
 
   const scoreExpr = {
@@ -96,7 +97,7 @@ function rowToItem(row, pos) {
   account.uid = Number(row.account_id);
   account.account_id = Number(row.account_id);
   account.nickname = row.nickname || account.nickname || '';
-  account.region = row.region || account.region || 'RU';
+  account.region = row.region || account.region || process.env.SERVER_REGION || 'ME';
   account.level = Number(row.level || account.level || 1);
 
   const stat = {
@@ -172,7 +173,8 @@ async function clanLeaderboard(req, ctx) {
   const score = mainType === 1003 ? `COALESCE(NULLIF(c.meta->>'race_point','')::bigint,0)` : `COALESCE(NULLIF(c.meta->>'honor_point','')::bigint,0)`;
   const region = String(req && (req.region || req.lock_region) || '').trim();
   const args = []; let where='';
-  if (region && !['WORLD','GLOBAL'].includes(region.toUpperCase())) { args.push(region); where=`WHERE COALESCE(NULLIF(c.meta->>'region',''), 'RU')=$${args.length}`; }
+  const defReg = process.env.SERVER_REGION || 'ME';
+  if (region && !['WORLD','GLOBAL'].includes(region.toUpperCase())) { args.push(region); where=`WHERE COALESCE(NULLIF(c.meta->>'region',''), '${defReg}')=$${args.length}`; }
   args.push(pageSize, offset); const lim=`$${args.length-1}`, off=`$${args.length}`;
   const sql=`SELECT c.clan_id,c.name,c.owner_id,c.created_at,c.meta,COUNT(cm.account_id)::int member_num,${score} score FROM clans c LEFT JOIN clan_members cm ON cm.clan_id=c.clan_id ${where} GROUP BY c.clan_id,c.name,c.owner_id,c.created_at,c.meta ORDER BY score DESC,c.clan_id ASC LIMIT ${lim} OFFSET ${off}`;
   const countSql=`SELECT COUNT(*)::int total FROM clans c ${where}`;

@@ -46,7 +46,7 @@ module.exports = {
     gameServerPort: process.env.GAME_SERVER_PORT || '10100',
     chatPort: process.env.CHAT_PORT || '10200',
     notificationPort: process.env.NOTI_PORT || '10300',
-    defaultRegion: process.env.DEFAULT_REGION || 'RU'
+    defaultRegion: process.env.SERVER_REGION || process.env.DEFAULT_REGION || 'ME'
   },
   db: {
     // SQLite file for the accounts store (created on first run).

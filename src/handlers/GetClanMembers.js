@@ -84,7 +84,7 @@ async function handler(req, ctx) {
         uid: accountId,
         account_id: accountId,
         nickname: r.nickname || state.nickname || '',
-        region: r.region || state.region || 'RU',
+        region: r.region || state.region || process.env.SERVER_REGION || 'ME',
         level: num(r.level || state.level, 1),
         clan_name: clanName,
         clan: {
@@ -126,7 +126,7 @@ async function handler(req, ctx) {
         clan_id: clanId,
         member_type: memberType,
         join_at: num(r.joined_at),
-        region: String(r.region || state.region || 'RU'),
+        region: String(r.region || state.region || process.env.SERVER_REGION || 'ME'),
         honor_point: num(state.honor_point),
         race_point: num(state.race_point),
         last_gain_rp_at: num(state.last_gain_rp_at)

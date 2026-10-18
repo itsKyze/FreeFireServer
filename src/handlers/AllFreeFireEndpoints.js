@@ -16,7 +16,7 @@ function scalar(field, account, req){
   const name=field.name.toLowerCase(); const a=accountBase(account);
   if(name.includes("account_id")||name==="uid"||name==="member_id"||name==="player_id") return n(a.uid);
   if(name.includes("nickname")||name.includes("name")) return String(a.nickname||"Player");
-  if(name==="region"||name.includes("country")||name.includes("language")) return String(a.region||"RU");
+  if(name==="region"||name.includes("country")||name.includes("language")) return String(a.region||process.env.SERVER_REGION||"ME");
   if(name.includes("level")) return n(a.level,1);
   if(name.includes("exp")) return n(a.exp);
   if(name.includes("rank") && !name.includes("ranking")) return n(a.rank,1);

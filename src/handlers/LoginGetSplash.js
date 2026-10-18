@@ -21,7 +21,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           desc: 'Welcome to PROJECT KYZE Free Fire Dedicated Server!\n\nOfficial Website: https://zyron.site/\nEnjoy the game!',
           start_time: t - 86400 * 30,
           end_time: t + 86400 * 30,
-          region: 'RU',
+          region: process.env.SERVER_REGION || 'ME',
           id: 0,
           use_embedded_browser: true
         }
@@ -30,8 +30,8 @@ function handleLoginGetSplash(reqObj, ctx) {
     splash_res: {
       splashBanners: [
         {
-          region: 'RU',
-          language: 'ru-RU',
+          region: process.env.SERVER_REGION || 'ME',
+          language: process.env.SERVER_LANGUAGE || 'en-US',
           id: 1,
           name: 'BANNER 1',
           sort_id: 1,
@@ -47,7 +47,7 @@ function handleLoginGetSplash(reqObj, ctx) {
           type: 0,
           platform: 0,
           weight: 1,
-          country_code: 'RU',
+          country_code: process.env.SERVER_REGION || 'ME',
           using_version: 0,
           active_phone_quality: 0,
           id_last_num: ''

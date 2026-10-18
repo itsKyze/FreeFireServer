@@ -54,7 +54,7 @@ function awardData() { return { items: [], coins: 0, gems: 0, exps: 0, activenes
 function taskInfo(v) { return v.tasks.map(t => ({ id: Number(t.id)||0, data: Number(t.data)||0, state: Number(t.state)||0 })); }
 function rewardList(v) {
   return v.reward_items.map((itemId, i) => ({
-    desc: { region: 'RU', id: i + 1, award: { award_type: 1, award_id: Number(itemId), award_num: 1 }, cdn_url_key: '' },
+    desc: { region: process.env.SERVER_REGION || 'ME', id: i + 1, award: { award_type: 1, award_id: Number(itemId), award_num: 1 }, cdn_url_key: '' },
     status: v.claimed_rewards.includes(i + 1) ? 2 : 1
   }));
 }

@@ -39,7 +39,7 @@ const logger = require('../logger');
 
 const db = accounts.db;
 
-const DEFAULT_REGION = 'RU'; // empty => client prompts for region selection
+const DEFAULT_REGION = process.env.SERVER_REGION || process.env.DEFAULT_REGION || 'ME'; // empty => client prompts for region selection
 
 // ---------------------------------------------------------------------------
 // DEFAULT_PLAYER template

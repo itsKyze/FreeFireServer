@@ -20,7 +20,7 @@
 'use strict';
 
 const DEFAULT = Object.freeze({
-  region: 'RU',
+  region: process.env.SERVER_REGION || 'ME',
   iID: 14610,
   resource: 'BACKGROUND_3D_OBJECTS_2'
 });
@@ -30,7 +30,7 @@ function envBool(value, fallback) {
   return /^(1|true|yes|on)$/i.test(String(value));
 }
 
-function getLobbyBgConfig(requestedRegion = 'RU') {
+function getLobbyBgConfig(requestedRegion = (process.env.SERVER_REGION || 'ME')) {
   envBool(process.env.LOBBY_BG_ENABLED, true);
   const region = String(process.env.LOBBY_BG_REGION || DEFAULT.region).trim() || DEFAULT.region;
   const requested = String(requestedRegion || region).trim().toUpperCase();

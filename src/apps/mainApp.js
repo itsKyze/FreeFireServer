@@ -14,8 +14,8 @@ module.exports = function createMainApp() {
   // protobuf command. The 1.69.1 client/test script requests this before
   // entering the lobby: /Config/LobbyBgSwitch?region=RU
   app.get('/Config/LobbyBgSwitch', (req, res) => {
-    const { getLobbyBgConfig } = require('../handlers/LobbyBgSwitch');
-    const cfg = getLobbyBgConfig(String(req.query.region || 'RU'));
+    const defaultReg = process.env.SERVER_REGION || 'ME';
+    const cfg = getLobbyBgConfig(String(req.query.region || defaultReg));
     app.locals.logger?.info?.(
       `[lobby-bg-http] region=${cfg.region} iID=${cfg.iID} resource=${cfg.resource}`
     );

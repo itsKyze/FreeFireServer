@@ -28,7 +28,7 @@ const { ensureCurrentBadge, CURRENT_BADGE_ID } = require('../ep/badges');
 
 // --- constants -------------------------------------------------------------
 
-const DEFAULT_REGION = 'RU';
+const DEFAULT_REGION = process.env.SERVER_REGION || process.env.DEFAULT_REGION || 'ME';
 const TOKEN_TTL = 28800; // seconds (8h), matches reference MajorLoginRes.ttl
 
 // --- time / id helpers -----------------------------------------------------

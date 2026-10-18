@@ -104,7 +104,7 @@ function itemsClean(items) {
 function summary(a) {
   return {
     uid:Number(a.uid||a.account_id), nickname:a.nickname||'', level:Number(a.level||0),
-    region:a.region||'RU', gems:Number(a.gems||0), coins:Number(a.coins||0),
+    region:a.region||process.env.SERVER_REGION||'ME', gems:Number(a.gems||0), coins:Number(a.coins||0),
     exp:Number(a.exp||0), role:Number(a.role||0), banned:a.banned===true,
     online:false, mail_count:Array.isArray(a.mails)?a.mails.length:0,
     ep_challenges:a.ep_challenges||{}, bo_ranking:a.bo_ranking||{},
@@ -137,7 +137,7 @@ function buildMail(body, account) {
       gift_message:String(sender.gift_message||'').slice(0,1024),
       global_drop:{item_id:clamp(drop.item_id,0,0xffffffff),url:String(drop.url||'').slice(0,1024),award_time:clamp(drop.award_time,0,0xffffffff)},
       honor_delta:int(sender.honor_delta),subscription_ep_id:clamp(sender.subscription_ep_id,0,0xffffffff),
-      region:String(sender.region||'RU').slice(0,16)
+      region:String(sender.region||process.env.SERVER_REGION||'ME').slice(0,16)
     },
     attachment:{rewards:{
       items:itemsClean(r.items),coins:clamp(r.coins,0,0xffffffff),gems:clamp(r.gems,0,0xffffffff),
