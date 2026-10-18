@@ -14,6 +14,7 @@ x-node: &node
   environment:
     NODE_ENV: production
     GAME_VERSION: ${GAME_VERSION:-1.90.0}
+    SERVER_REGION: ${SERVER_REGION:-ME}
     BACKPACK_FULL_CATALOG: ${BACKPACK_FULL_CATALOG:-1}
     REDIS_URL: redis://redis:6379
     DATABASE_URL: ${DATABASE_URL:-}
@@ -58,6 +59,7 @@ x-node: &node
   volumes:
     - ./src:/app/src:ro
     - ./config:/app/config:ro
+    - ./migrations:/app/migrations:ro
   depends_on: [redis]
 
 # Shared config for the two auth services (Discord-OAuth "fbconnect"). Each
