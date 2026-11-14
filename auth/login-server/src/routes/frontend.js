@@ -207,8 +207,6 @@ module.exports = function registerFrontendRoutes(app) {
     // ==========================================
     if (
       host === "auth.zyron.site" ||
-      host === "m.zyron.site" ||
-      host.startsWith("m.") ||
       host.startsWith("auth.") ||
       host.startsWith("login.")
     ) {

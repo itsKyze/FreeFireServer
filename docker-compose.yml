@@ -111,10 +111,12 @@ services:
       - --providers.docker.exposedbydefault=false
       - --entrypoints.web.address=:80
       - --entrypoints.gateway.address=:${TCP_PORT:-10300}
-      - --log.level=INFO
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+      - --log.level=WARN
     ports:
-      - "127.0.0.1:8088:80"
-      - "${TCP_PORT:-10300}:${TCP_PORT:-10300}"   # TCP gateway (raw AES passthrough)
+      - "80:80"
+      - "${TCP_PORT:-10300}:${TCP_PORT:-10300}" # TCP gateway (raw AES passthrough)
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
@@ -300,7 +302,7 @@ services:
     command: ["npm", "run", "start:connect"]
     labels:
       - traefik.enable=true
-      - "traefik.http.routers.authconnect.rule=Host(`connect.zyron.site`) || Host(`100067xconnect.zyron.site`) || Host(`100067.connect.zyron.site`) || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
+      - "traefik.http.routers.authconnect.rule=Host(`connect.zyron.site`) || Host(`chat.zyron.site`)  || Host(`testconnectnow.zyron.site`) || Host(`connectnow.zyron.site`)"
       - traefik.http.routers.authconnect.entrypoints=web
       - traefik.http.services.authconnect.loadbalancer.server.port=${CONNECT_PORT:-5000}
 
@@ -313,8 +315,7 @@ services:
       - traefik.enable=true
       - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN}`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
       - traefik.http.routers.authlogin.entrypoints=web
-      - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}                      
-                           
+      - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
 
 volumes:
   pgdata:
