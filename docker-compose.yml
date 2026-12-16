@@ -313,7 +313,7 @@ services:
       - "25565:25565"
     labels:
       - traefik.enable=true
-      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN}`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`kyze.zyron.site`) || Host(`zyron.site`)
+      - traefik.http.routers.authlogin.rule=Host(`${AUTH_LOGIN_DOMAIN}`) || Host(`auth.zyron.site`) || Host(`download.zyron.site`) || Host(`hub.zyron.site`) || Host(`zyron.site`)
       - traefik.http.routers.authlogin.entrypoints=web
       - traefik.http.services.authlogin.loadbalancer.server.port=${AUTH_LOGIN_PORT:-25565}
 

@@ -44,7 +44,6 @@ function resolvePage(fallbackPath) {
   return fallbackPath;
 }
 
-
 const {
   createInitialTransaction,
   buildVerifyCookie,
@@ -89,7 +88,9 @@ function serveKeysPage(req, res) {
 // Handle GET return from blog / unlock link shorteners
 function handleBlogCompletionReturn(req, res) {
   const txId = extractVerifySessionId(req) || (req.query && req.query.token);
-  const token = (req.query && (req.query.token || req.query.vtok || req.query.code)) || null;
+  const token =
+    (req.query && (req.query.token || req.query.vtok || req.query.code)) ||
+    null;
 
   if (txId) {
     completeRequirementsChallenge(txId, token, {
@@ -108,10 +109,8 @@ module.exports = function registerFrontendRoutes(app) {
   app.get("/sitemap.xml", (req, res) => {
     const host = getCleanHost(req);
     if (
-      host === "kyze.zyron.site" ||
-      host.startsWith("kyze.") ||
-      host === "kyze.zyron.site" ||
-      host.startsWith("kyze.")
+      host === "hub.zyron.site" ||
+      host.startsWith("hub.")
     ) {
       return res.type("application/xml").sendFile(KYZE_SITEMAP_PATH);
     }
@@ -143,9 +142,12 @@ module.exports = function registerFrontendRoutes(app) {
     // [1] download.zyron.site
     // ==========================================
     if (host === "download.zyron.site" || host.startsWith("download.")) {
-      if (req.path.startsWith("/shop")) return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
-      if (req.path.startsWith("/reward")) return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
-      if (req.path.startsWith("/admin") || req.path.startsWith("/dash")) return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
+      if (req.path.startsWith("/shop"))
+        return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
+      if (req.path.startsWith("/reward"))
+        return res.sendFile(resolvePage(path.join(REWARD_DIR, "index.html")));
+      if (req.path.startsWith("/admin") || req.path.startsWith("/dash"))
+        return res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
       if (
         req.path === "/" ||
         req.path === "/index.html" ||
@@ -153,7 +155,9 @@ module.exports = function registerFrontendRoutes(app) {
         req.path === "/download.html" ||
         KYZE_LOCALE_RE.test(req.path)
       ) {
-        return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+        return res.sendFile(
+          resolvePage(path.join(DOWNLOAD_DIR, "download.html")),
+        );
       }
       if (req.path === "/kyze" || req.path === "/kyze/index.html") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
@@ -161,11 +165,7 @@ module.exports = function registerFrontendRoutes(app) {
       return express.static(DOWNLOAD_DIR)(req, res, next);
     }
 
-
-    if (
-      host === "kyze.zyron.site" ||
-      host.startsWith("kyze.")
-    ) {
+    if (host === "hub.zyron.site" || host.startsWith("hub.")) {
       if (req.path.startsWith("/shop")) {
         return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
       }
@@ -188,7 +188,9 @@ module.exports = function registerFrontendRoutes(app) {
         return res.sendFile(resolvePage(path.join(REGISTER_DIR, "index.html")));
       }
       if (req.path.startsWith("/download")) {
-        return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+        return res.sendFile(
+          resolvePage(path.join(DOWNLOAD_DIR, "download.html")),
+        );
       }
       if (
         req.path === "/" ||
@@ -229,7 +231,9 @@ module.exports = function registerFrontendRoutes(app) {
         return serveKeysPage(req, res);
       }
       if (req.path.startsWith("/download")) {
-        return res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+        return res.sendFile(
+          resolvePage(path.join(DOWNLOAD_DIR, "download.html")),
+        );
       }
       if (req.path === "/kyze" || req.path === "/kyze/") {
         return res.sendFile(resolvePage(path.join(EUISS_DIR, "index.html")));
@@ -253,7 +257,10 @@ module.exports = function registerFrontendRoutes(app) {
   app.use("/register", express.static(REGISTER_DIR, { index: "index.html" }));
   app.use("/admin", express.static(ADMIN_DIR, { index: "index.html" }));
   app.use("/dash", express.static(ADMIN_DIR, { index: "index.html" }));
-  app.use("/download", express.static(DOWNLOAD_DIR, { index: "download.html" }));
+  app.use(
+    "/download",
+    express.static(DOWNLOAD_DIR, { index: "download.html" }),
+  );
   app.use("/shop", express.static(SHOP_DIR, { index: "index.html" }));
   app.use("/reward", express.static(REWARD_DIR, { index: "index.html" }));
 
@@ -283,9 +290,12 @@ module.exports = function registerFrontendRoutes(app) {
   app.get("/download/download.html", (req, res) => {
     res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
   });
-  app.get(/^\/download\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i, (req, res) => {
-    res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
-  });
+  app.get(
+    /^\/download\/(en|zh|ja|ko|de|fr|ru|es|pt-br|it|tr|ar)\/?$/i,
+    (req, res) => {
+      res.sendFile(resolvePage(path.join(DOWNLOAD_DIR, "download.html")));
+    },
+  );
 
   app.get("/admin", (req, res) => {
     res.sendFile(resolvePage(path.join(ADMIN_DIR, "index.html")));
@@ -330,14 +340,14 @@ module.exports = function registerFrontendRoutes(app) {
     return res.status(200).json({
       status: "success",
       token: token,
-      message: "Login successful"
+      message: "Login successful",
     });
   });
 
   app.post("/api/auth/validate", express.json(), (req, res) => {
     return res.status(200).json({
       status: "ok",
-      valid: true
+      valid: true,
     });
   });
 

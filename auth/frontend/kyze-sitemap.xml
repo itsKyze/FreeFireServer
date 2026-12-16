@@ -5,12 +5,12 @@
 
   <!-- Home / Portal -->
   <url>
-    <loc>https://kyze.zyron.site/</loc>
+    <loc>https://hub.zyron.site/</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://kyze.zyron.site/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://kyze.zyron.site/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://hub.zyron.site/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://hub.zyron.site/"/>
     <image:image>
       <image:loc>https://cdn.zyron.site/assets/branding/banner-main.png</image:loc>
       <image:title>KYZE Free Fire — Official Free Fire Private Server</image:title>
@@ -27,7 +27,7 @@
 
   <!-- Access Keys -->
   <url>
-    <loc>https://kyze.zyron.site/keys</loc>
+    <loc>https://hub.zyron.site/keys</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
@@ -35,7 +35,7 @@
 
   <!-- Sign In -->
   <url>
-    <loc>https://kyze.zyron.site/login</loc>
+    <loc>https://hub.zyron.site/login</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -43,7 +43,7 @@
 
   <!-- Register -->
   <url>
-    <loc>https://kyze.zyron.site/register</loc>
+    <loc>https://hub.zyron.site/register</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -51,7 +51,7 @@
 
   <!-- Download Client -->
   <url>
-    <loc>https://kyze.zyron.site/download</loc>
+    <loc>https://hub.zyron.site/download</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

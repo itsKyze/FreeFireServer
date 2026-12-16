@@ -9,6 +9,6 @@ Allow: /dash
 Disallow: /admin
 Disallow: /api/
 
-Sitemap: https://kyze.zyron.site/sitemap.xml
+Sitemap: https://hub.zyron.site/sitemap.xml
 Sitemap: https://auth.zyron.site/sitemap.xml
 Sitemap: https://download.zyron.site/sitemap.xml

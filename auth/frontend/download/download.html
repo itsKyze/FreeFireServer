@@ -3,19 +3,50 @@
   <head>
     <script>
       (function () {
-        var S = ["en","zh","ja","ko","de","fr","ru","es","pt-br","it","tr","ar"];
-        function norm(r){ if(!r) return ""; r=String(r).toLowerCase().trim();
-          if(r==="zh-cn"||r==="zh-hans"||r==="zh_cn") return "zh";
-          if(r==="pt"||r==="pt-pt"||r==="pt_br") return "pt-br"; return r; }
+        var S = [
+          "en",
+          "zh",
+          "ja",
+          "ko",
+          "de",
+          "fr",
+          "ru",
+          "es",
+          "pt-br",
+          "it",
+          "tr",
+          "ar",
+        ];
+        function norm(r) {
+          if (!r) return "";
+          r = String(r).toLowerCase().trim();
+          if (r === "zh-cn" || r === "zh-hans" || r === "zh_cn") return "zh";
+          if (r === "pt" || r === "pt-pt" || r === "pt_br") return "pt-br";
+          return r;
+        }
         var loc = "";
-        var seg = norm((location.pathname||"/").toLowerCase().split("/")[1]||"");
-        if (S.indexOf(seg)!==-1) loc = seg;
-        if (!loc){ try{ var q=norm(new URLSearchParams(location.search).get("lang")||""); if(S.indexOf(q)!==-1) loc=q; }catch(e){} }
-        if (!loc){ try{ var sv=norm(localStorage.getItem("kyze_lang")||""); if(S.indexOf(sv)!==-1) loc=sv; }catch(e){} }
+        var seg = norm(
+          (location.pathname || "/").toLowerCase().split("/")[1] || "",
+        );
+        if (S.indexOf(seg) !== -1) loc = seg;
+        if (!loc) {
+          try {
+            var q = norm(
+              new URLSearchParams(location.search).get("lang") || "",
+            );
+            if (S.indexOf(q) !== -1) loc = q;
+          } catch (e) {}
+        }
+        if (!loc) {
+          try {
+            var sv = norm(localStorage.getItem("kyze_lang") || "");
+            if (S.indexOf(sv) !== -1) loc = sv;
+          } catch (e) {}
+        }
         if (!loc) loc = "en";
         var h = document.documentElement;
-        h.setAttribute("lang", loc==="pt-br" ? "pt-BR" : loc);
-        h.setAttribute("dir", loc==="ar" ? "rtl" : "ltr");
+        h.setAttribute("lang", loc === "pt-br" ? "pt-BR" : loc);
+        h.setAttribute("dir", loc === "ar" ? "rtl" : "ltr");
       })();
     </script>
     <meta charset="UTF-8" />
@@ -179,7 +210,11 @@
         --line-soft: #f0f0f0;
         --line-faint: rgba(38, 38, 38, 0.1);
         --shadow: 0 30px 60px -30px rgba(38, 38, 38, 0.16);
-        --sans: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --sans:
+          "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo",
+          "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC",
+          "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, sans-serif;
         --r: 18px;
         --topbar-h: 68px;
         --accent-dim: var(--accent-tint);
@@ -221,13 +256,18 @@
 
       /* ── Language-specific font overrides ── */
       html[lang="ko"] body {
-        font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic",
+          "Dotum", "Albert Sans", sans-serif !important;
       }
       html[lang="ja"] body {
-        font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans JP", "Meiryo", "Hiragino Sans", "Albert Sans", sans-serif !important;
       }
       html[lang="zh"] body {
-        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", "Albert Sans", sans-serif !important;
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei",
+          "Albert Sans", sans-serif !important;
       }
       html[lang="ar"] body {
         font-family: "Cairo", "Albert Sans", sans-serif !important;
@@ -235,18 +275,42 @@
 
       /* ── Universal Dropdown Item Fonts: Each language label renders in its native font ── */
       .locale-menu {
-        font-family: "Albert Sans", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", "Noto Sans JP", "Meiryo", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        font-family:
+          "Albert Sans",
+          "Noto Sans KR",
+          "Malgun Gothic",
+          "Apple SD Gothic Neo",
+          "NanumGothic",
+          "Dotum",
+          "Noto Sans JP",
+          "Meiryo",
+          "Noto Sans SC",
+          "PingFang SC",
+          "Microsoft YaHei",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif !important;
       }
-      .locale-menu-label[lang="ko"], [lang="ko"] {
-        font-family: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic", "Dotum", sans-serif !important;
+      .locale-menu-label[lang="ko"],
+      [lang="ko"] {
+        font-family:
+          "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", "NanumGothic",
+          "Dotum", sans-serif !important;
       }
-      .locale-menu-label[lang="ja"], [lang="ja"] {
-        font-family: "Noto Sans JP", "Meiryo", "Hiragino Sans", sans-serif !important;
+      .locale-menu-label[lang="ja"],
+      [lang="ja"] {
+        font-family:
+          "Noto Sans JP", "Meiryo", "Hiragino Sans", sans-serif !important;
       }
-      .locale-menu-label[lang="zh"], [lang="zh"] {
-        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif !important;
+      .locale-menu-label[lang="zh"],
+      [lang="zh"] {
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "SimHei", sans-serif !important;
       }
-      .locale-menu-label[lang="ar"], [lang="ar"] {
+      .locale-menu-label[lang="ar"],
+      [lang="ar"] {
         font-family: "Cairo", "Segoe UI", Tahoma, sans-serif !important;
       }
 
@@ -548,7 +612,9 @@
         font-size: 13px;
         line-height: 1.2;
         border-radius: 6px;
-        transition: background 0.14s ease, color 0.14s ease;
+        transition:
+          background 0.14s ease,
+          color 0.14s ease;
       }
 
       .locale-menu-item:hover {
@@ -1049,59 +1115,65 @@
         }
       }
 
-    /* ── Kyze UI Enhancements ── */
-    .topbar {
-      background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
-      backdrop-filter: blur(24px) !important;
-      -webkit-backdrop-filter: blur(24px) !important;
-      border-bottom: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
-    }
-    .card {
-      background: var(--lg-m2-bg, rgba(18, 24, 34, 0.65)) !important;
-      backdrop-filter: blur(28px) !important;
-      -webkit-backdrop-filter: blur(28px) !important;
-      border: 1px solid var(--lg-m2-border, rgba(255, 255, 255, 0.12)) !important;
-      border-top: 1px solid var(--lg-m2-border-top, rgba(255, 255, 255, 0.22)) !important;
-      box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55) !important;
-      border-radius: var(--lg-radius-xl, 28px) !important;
-      position: relative;
-    }
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 24px;
-      right: 24px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
-      pointer-events: none;
-    }
-    .btn-dl-main {
-      background: var(--lg-accent, #00f8b9) !important;
-      color: #06080a !important;
-      border: 1px solid rgba(255, 255, 255, 0.35) !important;
-      box-shadow: 0 10px 28px -6px var(--lg-accent-glow, rgba(0, 248, 185, 0.3)) !important;
-      border-radius: var(--lg-radius-pill, 9999px) !important;
-    }
-    .btn-dl-main:hover {
-      background: var(--lg-accent-hover, #4effcb) !important;
-      transform: translateY(-2px) !important;
-      box-shadow: 0 14px 34px -6px var(--lg-accent-glow, rgba(0, 248, 185, 0.45)) !important;
-    }
-    .btn-dl-mirror {
-      background: var(--lg-m4-bg, rgba(255, 255, 255, 0.07)) !important;
-      backdrop-filter: blur(16px) !important;
-      border: 1px solid var(--lg-m4-border, rgba(255, 255, 255, 0.12)) !important;
-      border-radius: var(--lg-radius-pill, 9999px) !important;
-    }
-    .sub-footer {
-      background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
-      backdrop-filter: blur(24px) !important;
-      -webkit-backdrop-filter: blur(24px) !important;
-      border-top: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
-    }
-
-  </style>
+      /* ── Kyze UI Enhancements ── */
+      .topbar {
+        background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+        border-bottom: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
+      }
+      .card {
+        background: var(--lg-m2-bg, rgba(18, 24, 34, 0.65)) !important;
+        backdrop-filter: blur(28px) !important;
+        -webkit-backdrop-filter: blur(28px) !important;
+        border: 1px solid var(--lg-m2-border, rgba(255, 255, 255, 0.12)) !important;
+        border-top: 1px solid var(--lg-m2-border-top, rgba(255, 255, 255, 0.22)) !important;
+        box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.55) !important;
+        border-radius: var(--lg-radius-xl, 28px) !important;
+        position: relative;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 24px;
+        right: 24px;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.35) 50%,
+          transparent 100%
+        );
+        pointer-events: none;
+      }
+      .btn-dl-main {
+        background: var(--lg-accent, #00f8b9) !important;
+        color: #06080a !important;
+        border: 1px solid rgba(255, 255, 255, 0.35) !important;
+        box-shadow: 0 10px 28px -6px
+          var(--lg-accent-glow, rgba(0, 248, 185, 0.3)) !important;
+        border-radius: var(--lg-radius-pill, 9999px) !important;
+      }
+      .btn-dl-main:hover {
+        background: var(--lg-accent-hover, #4effcb) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 14px 34px -6px
+          var(--lg-accent-glow, rgba(0, 248, 185, 0.45)) !important;
+      }
+      .btn-dl-mirror {
+        background: var(--lg-m4-bg, rgba(255, 255, 255, 0.07)) !important;
+        backdrop-filter: blur(16px) !important;
+        border: 1px solid var(--lg-m4-border, rgba(255, 255, 255, 0.12)) !important;
+        border-radius: var(--lg-radius-pill, 9999px) !important;
+      }
+      .sub-footer {
+        background: var(--lg-m1-bg, rgba(10, 13, 18, 0.72)) !important;
+        backdrop-filter: blur(24px) !important;
+        -webkit-backdrop-filter: blur(24px) !important;
+        border-top: 1px solid var(--lg-m1-border, rgba(255, 255, 255, 0.08)) !important;
+      }
+    </style>
   </head>
 
   <body>
@@ -1110,7 +1182,7 @@
 
     <header class="topbar" role="banner">
       <a
-        href="https://kyze.zyron.site"
+        href="https://hub.zyron.site"
         class="topbar-brand"
         aria-label="KYZE SERVER"
       >
@@ -1119,7 +1191,7 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Primary navigation">
-        <a href="https://kyze.zyron.site" class="nav-link" id="navHome">
+        <a href="https://hub.zyron.site" class="nav-link" id="navHome">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -1144,11 +1216,7 @@
           </svg>
           <span id="navKeysTxt">Keys</span>
         </a>
-        <a
-          href="https://auth.zyron.site/login"
-          class="nav-link"
-          id="navLogin"
-        >
+        <a href="https://auth.zyron.site/login" class="nav-link" id="navLogin">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -1187,10 +1255,7 @@
           aria-label="Discord"
           title="Join Discord"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
+          <svg viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127c-.598.349-1.22.645-1.873.891a.076.076 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.056c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.028zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"
             />
@@ -1204,19 +1269,13 @@
           aria-label="X / Twitter"
           title="Follow on X"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
+          <svg viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
             />
           </svg>
         </a>
-        <details
-          class="locale-switch"
-          id="navLocaleSwitch"
-        >
+        <details class="locale-switch" id="navLocaleSwitch">
           <summary
             class="locale-trigger"
             aria-label="Change language"
@@ -1322,7 +1381,9 @@
               hreflang="pt-BR"
             >
               <span class="locale-menu-code">PT-BR</span>
-              <span class="locale-menu-label" lang="pt-br">Português (Brasil)</span>
+              <span class="locale-menu-label" lang="pt-br"
+                >Português (Brasil)</span
+              >
             </a>
             <a
               href="https://download.zyron.site/it/"
@@ -1377,7 +1438,7 @@
     </header>
 
     <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
-      <a href="https://kyze.zyron.site" class="nav-link">
+      <a href="https://hub.zyron.site" class="nav-link">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -1436,8 +1497,8 @@
         <span class="page-badge" id="dlBadge">Custom Build</span>
         <h1 class="page-title" id="dlTitle">Download KYZE Server</h1>
         <p class="page-desc" id="dlDesc">
-          Get the official modified client for KYZE Private Server and enjoy
-          all exclusive features
+          Get the official modified client for KYZE Private Server and enjoy all
+          exclusive features
         </p>
       </div>
 
@@ -1568,8 +1629,8 @@
               <span class="sub-footer-title">KYZE <em>SERVER</em></span>
             </div>
             <p class="sub-footer-desc">
-              Official portal for the KYZE Free Fire private server —
-              delivering high performance, reliability, and security.
+              Official portal for the KYZE Free Fire private server — delivering
+              high performance, reliability, and security.
             </p>
           </div>
 
@@ -1578,10 +1639,7 @@
             <h5>Portals</h5>
             <ul>
               <li>
-                <a
-                  href="https://kyze.zyron.site"
-                  target="_blank"
-                  rel="noopener"
+                <a href="https://hub.zyron.site" target="_blank" rel="noopener"
                   >Home</a
                 >
               </li>
@@ -1664,7 +1722,7 @@
                 >
               </li>
               <li>
-                <a href="https://kyze.zyron.site/#faq">FAQ &amp; Help</a>
+                <a href="https://hub.zyron.site/#faq">FAQ &amp; Help</a>
               </li>
               <li>
                 <a
@@ -1815,7 +1873,9 @@
         const path = window.location.pathname.toLowerCase();
         const urlParams = new URLSearchParams(window.location.search);
         const langParam = (urlParams.get("lang") || "").toLowerCase();
-        const savedLang = (localStorage.getItem("kyze_lang") || "").toLowerCase();
+        const savedLang = (
+          localStorage.getItem("kyze_lang") || ""
+        ).toLowerCase();
 
         let currentLang = "en";
         if (path.includes("/pt-br")) currentLang = "pt-br";
@@ -1836,7 +1896,10 @@
         items.forEach((item) => {
           const codeEl = item.querySelector(".locale-menu-code");
           const code = codeEl ? codeEl.textContent.trim().toLowerCase() : "";
-          if (code === currentLang || (currentLang === "zh-cn" && code === "zh")) {
+          if (
+            code === currentLang ||
+            (currentLang === "zh-cn" && code === "zh")
+          ) {
             item.classList.add("is-active");
           } else {
             item.classList.remove("is-active");
