@@ -31,6 +31,15 @@ function isExtraMedal(id) {
   return MEDAL_IDS.has(id) || (id >= 1001000049 && id <= 1001000099);
 }
 
+// Decorative Vault -> Others clutter (Crates/Boxes 400-499xxxxxx,
+// Bundles/Choice Packs 700-799xxxxxx, Vouchers/Event Tokens 800-849xxxxxx)
+// slows down client inventory decoding without adding usable gear.
+function isVaultClutter(id) {
+  return (id >= 400000000 && id <= 499999999) ||
+         (id >= 700000000 && id <= 799999999) ||
+         (id >= 800000000 && id <= 849999999);
+}
+
 function normalizeOwnedItem(item) {
   const id = Number(item && item.id);
   if (!Number.isSafeInteger(id) || id <= 0) return null;
@@ -99,7 +108,7 @@ function buildFullCatalog(account) {
 
   for (const item of GLOBAL_ITEMS) {
     const id = Number(item && item.id);
-    if (!Number.isSafeInteger(id) || id <= 0 || id === DEFAULT_EP_BADGE_ID || id === PET_FOOD_ID || isExtraMedal(id)) {
+    if (!Number.isSafeInteger(id) || id <= 0 || id === DEFAULT_EP_BADGE_ID || id === PET_FOOD_ID || isExtraMedal(id) || isVaultClutter(id)) {
       continue;
     }
     seen.add(id);
