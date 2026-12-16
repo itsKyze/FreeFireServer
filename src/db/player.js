@@ -67,7 +67,7 @@ function DEFAULT_PLAYER() {
     region: DEFAULT_REGION,
     language: null,
 
-    level: 100,
+    level: 10,
     exp: 1,
     rank: 1,
     ranking_points: 1000,
@@ -94,8 +94,8 @@ function DEFAULT_PLAYER() {
     cs_rank: 5,
     cs_star: 0,
     cs_ranking_points: 0,
-    coins: 999999,
-    gems: 999999,
+    coins: 50000,
+    gems: 10000,
     role: 1,
 
     skateboard_id: 0,
@@ -110,7 +110,7 @@ function DEFAULT_PLAYER() {
 
     // Keep wallet in sync with the headline coins/gems above so the lobby
     // currency (GetLoginData) matches the wallet/backpack (GetWallet/GetBackpack).
-    wallet: { coins: 999999, gems: 999999 },
+    wallet: { coins: 50000, gems: 10000 },
     pets: [
       { id: 1300000001, name: 'Kitty', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: true },
       { id: 1300000011, name: 'Mechanical Pup', level: 1, exp: 0, skin_id: 0, actions: [], skills: [], selected_skill_id: 0, is_selected: false },
@@ -773,7 +773,7 @@ function createFromLogin(loginReqObj) {
     language: req.language ? String(req.language) : null,
     device_id: req.device_id ? String(req.device_id) : null,
     client_version: req.client_version ? String(req.client_version) : null,
-    level: 100,
+    level: 10,
     clan_id: 0,
     created_at: now,
     last_login_at: now,
