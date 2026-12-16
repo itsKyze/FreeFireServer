@@ -25,7 +25,7 @@ module.exports = {
   legalEmail: "legal@zyron.site",
   privacyEmail: "privacy@zyron.site",
   discordUrl: "https://discord.gg/sxV9EzhMse",
-  twitterUrl: "https://x.com/lonowin",
+  twitterUrl: "https://x.com/kyzedevs",
 
   // Domains & URLs
   homeUrl: "https://hub.zyron.site",
