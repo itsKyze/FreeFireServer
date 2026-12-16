@@ -9,7 +9,7 @@
     "garena"
   ],
   "license": "ISC",
-  "author": "lugami",
+  "author": "kyze",
   "type": "commonjs",
   "main": "src/server.js",
   "scripts": {

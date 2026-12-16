@@ -6,6 +6,8 @@ package-lock.json.bak
 .env
 .env.local
 .env.*.local
+scripts/cloudflare-ddns.token
+scripts/cloudflare-ddns.lastip
 letsencrypt/
 acme.json
 

@@ -205,12 +205,14 @@ module.exports = function registerFrontendRoutes(app) {
     }
 
     // ==========================================
-    // [3] auth.zyron.site & login.zyron.site
+    // [3] auth.zyron.site, login.zyron.site & m.zyron.site
     // ==========================================
     if (
       host === "auth.zyron.site" ||
+      host === "m.zyron.site" ||
       host.startsWith("auth.") ||
-      host.startsWith("login.")
+      host.startsWith("login.") ||
+      host.startsWith("m.")
     ) {
       if (req.path.startsWith("/shop")) {
         return res.sendFile(resolvePage(path.join(SHOP_DIR, "index.html")));
