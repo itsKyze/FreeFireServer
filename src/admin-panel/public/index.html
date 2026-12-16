@@ -1,397 +1,1573 @@
 <!doctype html>
-<html lang="en">
-
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>FF22 Admin</title>
-  <style>
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: #090c11;
-      color: #eef2f7;
-      font-family: Inter, Arial, sans-serif
-    }
-
-    button,
-    input,
-    textarea,
-    select {
-      font: inherit
-    }
-
-    button {
-      cursor: pointer
-    }
-
-    .wrap {
-      max-width: 1400px;
-      margin: auto;
-      padding: 22px
-    }
-
-    .card {
-      background: #121821;
-      border: 1px solid #273241;
-      border-radius: 15px;
-      padding: 18px;
-      box-shadow: 0 10px 35px #0005
-    }
-
-    .login {
-      max-width: 420px;
-      margin: 12vh auto
-    }
-
-    h1,
-    h2,
-    h3 {
-      margin: 0 0 12px
-    }
-
-    .muted {
-      color: #8c98aa
-    }
-
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px
-    }
-
-    .btn {
-      border: 0;
-      border-radius: 9px;
-      padding: 9px 13px;
-      background: #f3c400;
-      color: #111;
-      font-weight: 800
-    }
-
-    .btn.secondary {
-      background: #273142;
-      color: #fff
-    }
-
-    .btn.danger {
-      background: #b93838;
-      color: #fff
-    }
-
-    .btn.small {
-      padding: 6px 9px;
-      font-size: 12px
-    }
-
-    .nav {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px
-    }
-
-    .nav button.active {
-      background: #f3c400;
-      color: #111
-    }
-
-    .tab {
-      display: none
-    }
-
-    .tab.active {
-      display: block
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px
-    }
-
-    .grid2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px
-    }
-
-    .field {
-      margin-bottom: 11px
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: #9da9b9;
-      margin-bottom: 5px
-    }
-
-    .field input,
-    .field textarea,
-    .field select {
-      width: 100%;
-      background: #0b1016;
-      color: #fff;
-      border: 1px solid #2d3948;
-      border-radius: 8px;
-      padding: 9px
-    }
-
-    .field textarea {
-      min-height: 100px
-    }
-
-    .stat {
-      background: #0b1016;
-      border: 1px solid #263140;
-      border-radius: 10px;
-      padding: 13px
-    }
-
-    .stat b {
-      display: block;
-      font-size: 22px
-    }
-
-    .table {
-      width: 100%;
-      border-collapse: collapse
-    }
-
-    .table th,
-    .table td {
-      text-align: left;
-      padding: 9px;
-      border-bottom: 1px solid #273241;
-      font-size: 13px;
-      vertical-align: top
-    }
-
-    .table th {
-      color: #9da9b9
-    }
-
-    .searchrow {
-      display: flex;
-      gap: 8px
-    }
-
-    .searchrow input {
-      flex: 1
-    }
-
-    .results {
-      margin-top: 10px;
-      display: grid;
-      gap: 7px
-    }
-
-    .result {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0b1016;
-      border: 1px solid #263140;
-      border-radius: 9px;
-      padding: 10px
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 3px 7px;
-      border-radius: 20px;
-      background: #273142;
-      font-size: 11px
-    }
-
-    .ok {
-      color: #7ee787
-    }
-
-    .bad {
-      color: #ff8585
-    }
-
-    .json {
-      background: #080b10;
-      border: 1px solid #263140;
-      border-radius: 8px;
-      padding: 10px;
-      white-space: pre-wrap;
-      max-height: 250px;
-      overflow: auto;
-      font: 12px ui-monospace, monospace
-    }
-
-    .hidden {
-      display: none !important
-    }
-
-    .notice {
-      padding: 10px;
-      border-radius: 9px;
-      background: #1b2430;
-      margin-top: 10px
-    }
-
-    .actions {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap
-    }
-
-    @media(max-width:900px) {
-
-      .grid,
-      .grid2 {
-        grid-template-columns: 1fr 1fr
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KYZE Admin — Server Control Panel</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://cdn.zyron.site/assets/branding/logo.png"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #06080a;
+        --bg-elev: rgba(14, 19, 27, 0.78);
+        --bg-card: rgba(16, 22, 31, 0.72);
+        --bg-input: rgba(8, 12, 18, 0.85);
+        --border: rgba(255, 255, 255, 0.1);
+        --border-hi: rgba(255, 255, 255, 0.2);
+        --text: #f2f5f8;
+        --text-2: #a0aec0;
+        --text-3: #6e7b8f;
+        --accent: #00f8b9;
+        --accent-2: #00d8f6;
+        --accent-soft: rgba(0, 248, 185, 0.12);
+        --accent-glow: rgba(0, 248, 185, 0.25);
+        --danger: #ff4757;
+        --danger-soft: rgba(255, 71, 87, 0.14);
+        --warn: #f59e0b;
+        --warn-soft: rgba(245, 158, 11, 0.14);
+        --ok: #10b981;
+        --ok-soft: rgba(16, 185, 129, 0.14);
+        --shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.65);
       }
-    }
 
-    @media(max-width:600px) {
+      [data-theme="light"] {
+        color-scheme: light;
+        --bg: #f4f7f9;
+        --bg-elev: rgba(255, 255, 255, 0.88);
+        --bg-card: rgba(255, 255, 255, 0.92);
+        --bg-input: #f8fafc;
+        --border: rgba(15, 23, 42, 0.1);
+        --border-hi: rgba(15, 23, 42, 0.18);
+        --text: #0f172a;
+        --text-2: #475569;
+        --text-3: #64748b;
+        --accent: #059669;
+        --accent-2: #0284c7;
+        --accent-soft: rgba(5, 150, 105, 0.1);
+        --accent-glow: rgba(5, 150, 105, 0.18);
+        --shadow: 0 18px 45px -15px rgba(15, 23, 42, 0.12);
+      }
 
-      .grid,
-      .grid2 {
-        grid-template-columns: 1fr
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          sans-serif;
+        line-height: 1.5;
+        overflow-x: hidden;
+      }
+
+      /* Ambient Kyze backdrop */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background:
+          radial-gradient(
+            60% 45% at 15% 10%,
+            var(--accent-soft),
+            transparent 65%
+          ),
+          radial-gradient(
+            45% 40% at 88% 15%,
+            rgba(0, 216, 246, 0.08),
+            transparent 60%
+          );
+      }
+      .dot-grid {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.25;
+        background-image: radial-gradient(
+          var(--border-hi) 1px,
+          transparent 1px
+        );
+        background-size: 24px 24px;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        margin: 0 0 10px;
+        letter-spacing: -0.02em;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+      }
+      .muted {
+        color: var(--text-2);
+      }
+      .dim {
+        color: var(--text-3);
+        font-size: 12px;
+      }
+      .hidden {
+        display: none !important;
       }
 
       .wrap {
-        padding: 10px
+        position: relative;
+        z-index: 1;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 20px;
       }
 
-      .table {
+      .card {
+        background: var(--bg-card);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
+        border-top-color: var(--border-hi);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      /* Login */
+      .login-shell {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        position: relative;
+        z-index: 1;
+      }
+      .login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 32px 28px;
+      }
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-logo {
+        width: 36px;
+        height: 36px;
+        object-fit: contain;
+        filter: drop-shadow(0 0 12px var(--accent-glow));
+      }
+      .brand-title {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: -0.02em;
+      }
+      .brand-title span {
+        color: var(--accent);
+      }
+
+      /* Topbar */
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding: 14px 18px;
+        margin-bottom: 18px;
+        background: var(--bg-elev);
+        backdrop-filter: blur(24px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+      }
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .status-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        background: var(--ok-soft);
+        color: var(--ok);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+      }
+      .status-dot::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--ok);
+        box-shadow: 0 0 8px var(--ok);
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 9px 15px;
+        background: var(--accent);
+        color: #061012;
+        font-weight: 700;
+        font-size: 13px;
+        transition:
+          transform 0.15s ease,
+          filter 0.15s ease,
+          background 0.15s ease;
+      }
+      .btn:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+      .btn:active {
+        transform: translateY(0);
+      }
+      .btn.secondary {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--border);
+        color: var(--text);
+      }
+      [data-theme="light"] .btn.secondary {
+        background: rgba(15, 23, 42, 0.05);
+      }
+      .btn.secondary:hover {
+        border-color: var(--border-hi);
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .btn.danger {
+        background: var(--danger-soft);
+        border-color: rgba(255, 71, 87, 0.35);
+        color: var(--danger);
+      }
+      .btn.danger:hover {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn.warn {
+        background: var(--warn-soft);
+        border-color: rgba(245, 158, 11, 0.35);
+        color: var(--warn);
+      }
+      .btn.small {
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      /* Nav tabs */
+      .nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+        padding: 6px;
+        background: var(--bg-elev);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        width: fit-content;
+        max-width: 100%;
+      }
+      .nav button {
+        background: transparent;
+        border: 1px solid transparent;
+        color: var(--text-2);
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        transition: all 0.18s ease;
+      }
+      .nav button:hover {
+        color: var(--text);
+        background: rgba(255, 255, 255, 0.05);
+      }
+      .nav button.active {
+        background: var(--accent);
+        color: #061012;
+        font-weight: 700;
+        box-shadow: 0 4px 18px var(--accent-glow);
+      }
+
+      .tab {
+        display: none;
+        animation: fadeIn 0.2s ease;
+      }
+      .tab.active {
         display: block;
-        overflow: auto
       }
-    }
-  </style>
-</head>
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
 
-<body>
-  <div id="login" class="wrap login card">
-    <h1>FF22 Admin</h1>
-    <div class="muted">Server Administration Panel</div>
-    <form id="loginForm" style="margin-top:18px">
-      <div class="field"><label>Username</label><input id="username" required autocomplete="username"></div>
-      <div class="field"><label>Password</label><input id="password" type="password" required
-          autocomplete="current-password"></div><button class="btn" style="width:100%">Sign In</button>
-    </form>
-    <div id="loginMsg" class="notice hidden"></div>
-  </div>
-  <div id="app" class="wrap hidden">
-    <div class="top">
-      <div>
-        <h1>FF22 Admin</h1>
-        <div class="muted">Players · Matches · Rooms · Mail · Economy</div>
-      </div><button id="logout" class="btn secondary">Logout</button>
-    </div>
-    <div class="nav">
-      <button class="btn secondary active" data-tab="dash">Dashboard</button><button class="btn secondary"
-        data-tab="players">Players</button>
-      <button class="btn secondary" data-tab="rooms">Rooms</button><button class="btn secondary"
-        data-tab="mail">Mail</button>
-    </div>
+      /* Grids & Stats */
+      .grid4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .grid3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
 
-    <section id="dash" class="tab active">
-      <div class="grid">
-        <div class="stat"><span class="muted">Online</span><b id="sOnline">—</b></div>
-        <div class="stat"><span class="muted">Queue</span><b id="sQueue">—</b></div>
-        <div class="stat"><span class="muted">Match Server</span><b id="sMatch">—</b></div>
-        <div class="stat"><span class="muted">Backend</span><b id="sBackend">—</b></div>
-      </div>
-      <div class="card" style="margin-top:12px">
-        <h2>Online Players</h2>
-        <div class="actions"><button class="btn secondary" onclick="loadDash()">Refresh</button></div>
-        <div id="onlineList" style="margin-top:10px"></div>
-      </div>
-    </section>
+      .stat {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-top-color: var(--border-hi);
+        border-radius: 16px;
+        padding: 16px 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .stat::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 60px;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, var(--accent));
+      }
+      .stat .label {
+        font-size: 12px;
+        color: var(--text-2);
+        font-weight: 500;
+      }
+      .stat .val {
+        display: block;
+        margin-top: 6px;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        color: var(--text);
+      }
+      .stat .sub {
+        font-size: 11px;
+        color: var(--text-3);
+        margin-top: 2px;
+      }
 
-    <section id="players" class="tab">
-      <div class="card">
-        <h2>Players</h2>
-        <div class="searchrow"><input id="playerSearch" placeholder="UID or Nickname"><button class="btn"
-            onclick="searchPlayers()">Search</button></div>
-        <div id="playerResults" class="results"></div>
-      </div>
-      <div id="playerEditor" class="card hidden" style="margin-top:12px"></div>
-    </section>
+      /* Inputs */
+      .field {
+        margin-bottom: 12px;
+      }
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-2);
+        margin-bottom: 6px;
+      }
+      .field input,
+      .field textarea,
+      .field select,
+      .input {
+        width: 100%;
+        background: var(--bg-input);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        outline: none;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .field input:focus,
+      .field textarea:focus,
+      .field select:focus,
+      .input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+      }
+      .field textarea {
+        min-height: 96px;
+        resize: vertical;
+      }
+      input[type="number"]::-webkit-inner-spin-button,
+      input[type="number"]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+      }
 
-    <section id="rooms" class="tab">
-      <div class="card">
-        <div class="top">
-          <h2>Rooms / Matches</h2><button class="btn secondary" onclick="loadRooms()">Refresh</button>
+      .seg {
+        display: inline-flex;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        background: transparent;
+        border: 0;
+        color: var(--text-2);
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        transition: all 0.15s ease;
+      }
+      .seg button.active {
+        background: var(--accent);
+        color: #061012;
+        font-weight: 700;
+      }
+
+      .searchrow {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .searchrow input {
+        flex: 1;
+        min-width: 220px;
+      }
+
+      .results {
+        margin-top: 14px;
+        display: grid;
+        gap: 8px;
+      }
+      .result {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        transition: border-color 0.15s ease;
+      }
+      .result:hover {
+        border-color: var(--accent);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .pill.ok {
+        background: var(--ok-soft);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: var(--ok);
+      }
+      .pill.bad {
+        background: var(--danger-soft);
+        border-color: rgba(255, 71, 87, 0.3);
+        color: var(--danger);
+      }
+      .pill.accent {
+        background: var(--accent-soft);
+        border-color: rgba(0, 248, 185, 0.3);
+        color: var(--accent);
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .section-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .divider {
+        height: 1px;
+        background: var(--border);
+        margin: 18px 0;
+      }
+
+      .json {
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        white-space: pre-wrap;
+        max-height: 260px;
+        overflow: auto;
+        font:
+          12px "JetBrains Mono",
+          ui-monospace,
+          monospace;
+        color: var(--text-2);
+      }
+
+      .notice {
+        padding: 10px 14px;
+        border-radius: 10px;
+        background: var(--danger-soft);
+        border: 1px solid rgba(255, 71, 87, 0.3);
+        color: var(--danger);
+        margin-top: 12px;
+        font-size: 13px;
+      }
+      .notice.ok {
+        background: var(--ok-soft);
+        border-color: rgba(16, 185, 129, 0.3);
+        color: var(--ok);
+      }
+
+      /* Toasts */
+      #toasts {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: grid;
+        gap: 8px;
+        max-width: 360px;
+      }
+      .toast {
+        background: var(--bg-elev);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-hi);
+        border-left: 3px solid var(--accent);
+        color: var(--text);
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: var(--shadow);
+        animation: fadeIn 0.2s ease;
+      }
+      .toast.err {
+        border-left-color: var(--danger);
+      }
+
+      @media (max-width: 960px) {
+        .grid4,
+        .grid3 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      @media (max-width: 640px) {
+        .grid4,
+        .grid3,
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+        .wrap {
+          padding: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="dot-grid"></div>
+    <div id="toasts"></div>
+
+    <!-- LOGIN VIEW -->
+    <div id="login" class="login-shell">
+      <div class="card login-card">
+        <div class="brand-row" style="margin-bottom: 6px">
+          <img
+            class="brand-logo"
+            src="https://cdn.zyron.site/assets/branding/logo.png"
+            alt="KYZE"
+          />
+          <div>
+            <div class="brand-title">KYZE <span>ADMIN</span></div>
+            <div class="dim">Free Fire Private Server Control</div>
+          </div>
         </div>
-        <div id="roomsList"></div>
+        <form id="loginForm" style="margin-top: 22px">
+          <div class="field">
+            <label>Username</label>
+            <input
+              id="username"
+              required
+              autocomplete="username"
+              placeholder="admin"
+            />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input
+              id="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="••••••••••••"
+            />
+          </div>
+          <button class="btn" style="width: 100%; margin-top: 6px">
+            Sign In to Panel
+          </button>
+        </form>
+        <div id="loginMsg" class="notice hidden"></div>
       </div>
-    </section>
+    </div>
 
-    <section id="mail" class="tab">
-      <div class="card">
-        <h2>Send In-Game Mail</h2>
+    <!-- MAIN APP -->
+    <div id="app" class="wrap hidden">
+      <header class="topbar">
+        <div class="brand-row">
+          <img
+            class="brand-logo"
+            src="https://cdn.zyron.site/assets/branding/logo.png"
+            alt="KYZE"
+          />
+          <div>
+            <div class="brand-title">KYZE <span>ADMIN</span></div>
+            <div class="dim">Players · Matches · Rooms · Economy · Mail</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="status-dot" id="serverBadge">Online</span>
+          <span class="pill mono" id="adminUserPill">admin</span>
+          <button id="themeToggle" class="btn secondary small" type="button">
+            Theme
+          </button>
+          <button id="logout" class="btn secondary small" type="button">
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <nav class="nav">
+        <button class="active" data-tab="dash">Dashboard</button>
+        <button data-tab="players">Players</button>
+        <button data-tab="rooms">Rooms &amp; Matches</button>
+        <button data-tab="mail">In-Game Mail</button>
+        <button data-tab="tools">Quick Actions</button>
+      </nav>
+
+      <!-- DASHBOARD -->
+      <section id="dash" class="tab active">
+        <div class="grid4">
+          <div class="stat">
+            <span class="label">Online Players</span>
+            <b class="val" id="sOnline">—</b>
+            <span class="sub">Active TCP sessions</span>
+          </div>
+          <div class="stat">
+            <span class="label">Match Queue</span>
+            <b class="val" id="sQueue">—</b>
+            <span class="sub">Waiting for match</span>
+          </div>
+          <div class="stat">
+            <span class="label">Match Servers</span>
+            <b class="val" id="sMatch">—</b>
+            <span class="sub" id="sMatchSub">Fleet instances</span>
+          </div>
+          <div class="stat">
+            <span class="label">Storage Backend</span>
+            <b class="val" id="sBackend" style="font-size: 20px">—</b>
+            <span class="sub" id="sUpdated">Just now</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px">
+          <div class="section-head">
+            <div>
+              <h2>Online Players</h2>
+              <div class="dim">
+                Click any player to inspect, edit stats, send mail, kick, or ban
+              </div>
+            </div>
+            <div class="actions">
+              <div class="seg" id="autoRefreshSeg">
+                <button type="button" data-ms="0">Off</button>
+                <button type="button" data-ms="5000">5s</button>
+                <button type="button" data-ms="10000" class="active">
+                  10s
+                </button>
+                <button type="button" data-ms="30000">30s</button>
+              </div>
+              <button class="btn secondary small" onclick="loadDash()">
+                Refresh Now
+              </button>
+            </div>
+          </div>
+          <div class="field" style="max-width: 340px">
+            <input
+              id="onlineFilter"
+              placeholder="Filter online by UID or node..."
+              oninput="renderOnline()"
+            />
+          </div>
+          <div id="onlineList" class="actions"></div>
+        </div>
+
+        <div class="card" style="margin-top: 16px">
+          <h3>Registered Match Servers</h3>
+          <div id="matchServersList" class="dim">Loading...</div>
+        </div>
+      </section>
+
+      <!-- PLAYERS -->
+      <section id="players" class="tab">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Player Search &amp; Management</h2>
+              <div class="dim">Search by exact UID or partial nickname</div>
+            </div>
+            <div id="recentUids" class="actions"></div>
+          </div>
+          <div class="searchrow">
+            <input
+              id="playerSearch"
+              class="input"
+              placeholder="Enter Player UID or Nickname..."
+              onkeydown="if (event.key === 'Enter') searchPlayers();"
+            />
+            <button class="btn" onclick="searchPlayers()">
+              Search Players
+            </button>
+          </div>
+          <div id="playerResults" class="results"></div>
+        </div>
+
+        <div
+          id="playerEditor"
+          class="card hidden"
+          style="margin-top: 16px"
+        ></div>
+      </section>
+
+      <!-- ROOMS -->
+      <section id="rooms" class="tab">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Custom Rooms &amp; Active Matches</h2>
+              <div class="dim">
+                Start, dismiss, or kick players from active lobbies
+              </div>
+            </div>
+            <button class="btn secondary small" onclick="loadRooms()">
+              Refresh Rooms
+            </button>
+          </div>
+          <div id="roomsList"></div>
+        </div>
+      </section>
+
+      <!-- MAIL -->
+      <section id="mail" class="tab">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Send In-Game Mail &amp; Rewards</h2>
+              <div class="dim">
+                Deliver diamonds, coins, EXP, and items directly to a player's
+                mailbox
+              </div>
+            </div>
+            <div class="actions">
+              <button
+                class="btn secondary small"
+                type="button"
+                onclick="applyMailPreset(1000, 10000, 500)"
+              >
+                Starter Pack
+              </button>
+              <button
+                class="btn secondary small"
+                type="button"
+                onclick="applyMailPreset(10000, 100000, 5000)"
+              >
+                VIP Pack
+              </button>
+              <button
+                class="btn secondary small"
+                type="button"
+                onclick="applyMailPreset(0, 0, 0)"
+              >
+                Clear Rewards
+              </button>
+            </div>
+          </div>
+          <div class="grid2">
+            <div>
+              <div class="field">
+                <label>Player UID</label
+                ><input
+                  id="mailUid"
+                  type="number"
+                  placeholder="e.g. 10000001"
+                />
+              </div>
+              <div class="field">
+                <label>Subject</label
+                ><input id="mailTitle" value="KYZE Server Reward" />
+              </div>
+              <div class="field">
+                <label>Message Content</label
+                ><textarea id="mailContent">
+You have received a reward from the KYZE administration team.</textarea
+                >
+              </div>
+            </div>
+            <div>
+              <div class="grid3">
+                <div class="field">
+                  <label>Diamonds</label
+                  ><input id="mailGems" type="number" value="0" />
+                </div>
+                <div class="field">
+                  <label>Coins</label
+                  ><input id="mailCoins" type="number" value="0" />
+                </div>
+                <div class="field">
+                  <label>EXP</label
+                  ><input id="mailExp" type="number" value="0" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Quick Add Item</label>
+                <div class="searchrow">
+                  <input
+                    id="quickMailItemId"
+                    type="number"
+                    class="input"
+                    placeholder="Item ID (e.g. 123)"
+                  />
+                  <input
+                    id="quickMailItemCnt"
+                    type="number"
+                    class="input"
+                    style="max-width: 110px"
+                    value="1"
+                    placeholder="Qty"
+                  />
+                  <button
+                    class="btn secondary small"
+                    type="button"
+                    onclick="addMailItem()"
+                  >
+                    + Add
+                  </button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Items JSON</label>
+                <textarea
+                  id="mailItems"
+                  class="mono"
+                  placeholder='[{"id":123,"cnt":1}]'
+                ></textarea>
+              </div>
+            </div>
+          </div>
+          <button class="btn" onclick="sendMail()">Send Mail</button>
+          <div id="mailMsg"></div>
+        </div>
+      </section>
+
+      <!-- QUICK TOOLS -->
+      <section id="tools" class="tab">
         <div class="grid2">
-          <div>
-            <div class="field"><label>Player UID</label><input id="mailUid"></div>
-            <div class="field"><label>Subject</label><input id="mailTitle" value="System Reward"></div>
-            <div class="field"><label>Message Content</label><textarea id="mailContent">You have received a server reward.</textarea></div>
+          <div class="card">
+            <h3>Quick Moderation by UID</h3>
+            <div class="dim" style="margin-bottom: 12px">
+              Perform instant actions without searching first
+            </div>
+            <div class="field">
+              <label>Target Player UID</label
+              ><input id="toolUid" type="number" placeholder="Player UID" />
+            </div>
+            <div class="field">
+              <label>Reason (for Kick / Ban)</label
+              ><input id="toolReason" value="Admin action" />
+            </div>
+            <div class="actions">
+              <button class="btn small" onclick="quickInspect()">
+                Inspect Profile
+              </button>
+              <button class="btn warn small" onclick="quickKick()">
+                Kick Online
+              </button>
+              <button class="btn danger small" onclick="quickBan(true)">
+                Ban
+              </button>
+              <button class="btn secondary small" onclick="quickBan(false)">
+                Unban
+              </button>
+            </div>
           </div>
-          <div>
-            <div class="field"><label>Diamonds</label><input id="mailGems" type="number" value="0"></div>
-            <div class="field"><label>Coins</label><input id="mailCoins" type="number" value="0"></div>
-            <div class="field"><label>EXP</label><input id="mailExp" type="number" value="0"></div>
-            <div class="field"><label>Items JSON</label><textarea id="mailItems"
-                placeholder='[{"id":123,"cnt":1}]'></textarea></div>
-          </div>
-        </div><button class="btn" onclick="sendMail()">Send Mail</button>
-        <div id="mailMsg"></div>
-      </div>
-    </section>
-  </div>
-  <script>
-    const $ = id => document.getElementById(id);
-    async function api(url, opt = {}) { const r = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) }, ...opt }); let j = {}; try { j = await r.json() } catch { } if (!r.ok) throw Error(j.error || 'Request failed'); return j }
-    async function boot() { try { await api('/api/me'); $('login').classList.add('hidden'); $('app').classList.remove('hidden'); loadDash() } catch { } }
-    $('loginForm').onsubmit = async e => { e.preventDefault(); try { await api('/api/login', { method: 'POST', body: JSON.stringify({ username: $('username').value, password: $('password').value }) }); boot() } catch (x) { $('loginMsg').textContent = x.message; $('loginMsg').classList.remove('hidden') } }
-    $('logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); location.reload() }
-    document.querySelectorAll('.nav button').forEach(b => b.onclick = () => { document.querySelectorAll('.nav button').forEach(x => x.classList.remove('active')); b.classList.add('active'); document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); $(b.dataset.tab).classList.add('active'); if (b.dataset.tab === 'rooms') loadRooms(); if (b.dataset.tab === 'dash') loadDash() })
-    async function loadDash() { try { const j = await api('/api/dashboard'); const s = j.stats; $('sOnline').textContent = s.online; $('sQueue').textContent = s.queue; $('sMatch').textContent = s.matchServers.length; $('sBackend').textContent = (s.redis ? 'Redis ' : '') + (s.postgres ? 'Postgres' : ''); const o = await api('/api/online'); $('onlineList').innerHTML = o.online.map(x => `<span class="pill" style="margin:3px">${x.uid} · ${esc(x.node)}</span>`).join('') || '<span class="muted">No players online</span>' } catch (x) { $('onlineList').textContent = x.message } }
-    async function searchPlayers() { const q = $('playerSearch').value.trim(); if (!q) return; $('playerResults').textContent = 'Searching...'; try { const j = await api('/api/accounts?q=' + encodeURIComponent(q)); $('playerResults').innerHTML = j.accounts.map(a => `<div class="result"><div><b>${esc(a.nickname)}</b><br><span class="muted">UID ${a.uid} · LVL ${a.level} · 💎 ${a.gems}</span></div><button class="btn small" onclick="openPlayer(${a.uid})">View</button></div>`).join('') || '<span class="muted">No results found</span>' } catch (x) { $('playerResults').textContent = x.message } }
-    async function openPlayer(uid) {
-      try {
-        const j = await api('/api/accounts/' + uid), a = j.account; $('playerEditor').classList.remove('hidden'); $('playerEditor').innerHTML = `
-<div class="top"><h2>${esc(a.nickname)} <span class="pill">UID ${a.uid}</span></h2><span class="${a.online ? 'ok' : 'muted'}">${a.online ? 'ONLINE' : 'OFFLINE'}</span></div>
-<div class="grid"><div class="field"><label>Nickname</label><input id="pNick" value="${attr(a.nickname)}"></div><div class="field"><label>Level</label><input id="pLevel" type="number" value="${a.level}"></div>
-<div class="field"><label>EXP</label><input id="pExp" type="number" value="${a.exp}"></div><div class="field"><label>Role</label><input id="pRole" type="number" value="${a.role}"></div>
-<div class="field"><label>Diamonds</label><input id="pGems" type="number" value="${a.gems}"></div><div class="field"><label>Coins</label><input id="pCoins" type="number" value="${a.coins}"></div>
-<div class="field"><label>Rank</label><input id="pRank" type="number" value="${a.rank}"></div><div class="field"><label>CS Rank</label><input id="pCsRank" type="number" value="${a.cs_ranking?.rank || a.cs_rank || 0}"></div>
-<div class="field"><label>CS Points</label><input id="pCsPts" type="number" value="${a.cs_ranking?.ranking_points || a.cs_ranking_points || 0}"></div>
-<div class="field"><label>BR Rank</label><input id="pBoRank" type="number" value="${a.bo_ranking?.rank || 0}"></div><div class="field"><label>BR Points</label><input id="pBoPts" type="number" value="${a.bo_ranking?.ranking_points || 0}"></div>
-<div class="field"><label>BR Stars</label><input id="pBoStars" type="number" value="${a.bo_ranking?.stars || 0}"></div></div>
-<div class="actions"><button class="btn" onclick="savePlayer(${a.uid})">Save</button><button class="btn secondary" onclick="sendToMail(${a.uid})">Mail</button><button class="btn secondary" onclick="inventory(${a.uid})">Inventory</button><button class="btn danger" onclick="kick(${a.uid})">Kick</button>${a.banned ? `<button class="btn" onclick="ban(${a.uid},false)">Unban</button>` : `<button class="btn danger" onclick="ban(${a.uid},true)">Ban</button>`}</div>
-<div class="section"><h3>EP Missions</h3><div class="json">${esc(JSON.stringify(a.ep_challenges, null, 2))}</div></div>
-<div class="section"><h3>Mail</h3><div class="json">${esc(JSON.stringify(a.mails, null, 2))}</div></div>
-<div class="section"><h3>Inventory</h3><div class="json">${esc(JSON.stringify(a.inventory, null, 2))}</div></div>`
-      } catch (x) { alert(x.message) }
-    }
-    async function savePlayer(uid) { const bo = { rank: +$('pBoRank').value, ranking_points: +$('pBoPts').value, stars: +$('pBoStars').value }; const body = { uid, nickname: $('pNick').value, level: +$('pLevel').value, exp: +$('pExp').value, role: +$('pRole').value, gems: +$('pGems').value, coins: +$('pCoins').value, rank: +$('pRank').value, cs_rank: +$('pCsRank').value, cs_ranking_points: +$('pCsPts').value, bo_ranking: bo }; try { await api('/api/player/update', { method: 'POST', body: JSON.stringify(body) }); openPlayer(uid); alert('Saved successfully') } catch (x) { alert(x.message) } }
-    async function kick(uid) { if (!confirm('Are you sure you want to kick this player?')) return; try { await api('/api/player/kick', { method: 'POST', body: JSON.stringify({ uid }) }); alert('Kick signal sent') } catch (x) { alert(x.message) } }
-    async function ban(uid, b) { if (!confirm(b ? 'Are you sure you want to ban this player?' : 'Unban this player?')) return; try { await api('/api/player/ban', { method: 'POST', body: JSON.stringify({ uid, banned: b, reason: 'Admin panel' }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
-    function sendToMail(uid) { document.querySelector('[data-tab="mail"]').click(); $('mailUid').value = uid }
-    async function inventory(uid) { const id = prompt('Item ID'); if (!id) return; const cnt = prompt('Quantity (0 = remove)', '1'); if (cnt === null) return; try { await api('/api/player/inventory', { method: 'POST', body: JSON.stringify({ uid, item_id: +id, count: +cnt }) }); openPlayer(uid) } catch (x) { alert(x.message) } }
-    async function sendMail() { let items = []; try { items = $('mailItems').value.trim() ? JSON.parse($('mailItems').value) : [] } catch (e) { alert('Invalid Items JSON'); return } const body = { uid: +$('mailUid').value, title: $('mailTitle').value, content: $('mailContent').value, attachment: { rewards: { gems: +$('mailGems').value || 0, coins: +$('mailCoins').value || 0, exps: +$('mailExp').value || 0, items } } }; try { const j = await api('/api/mail/send', { method: 'POST', body: JSON.stringify(body) }); $('mailMsg').innerHTML = '<div class="notice ok">Mail sent. Mail ID ' + j.mail.mail_id + '</div>' } catch (x) { $('mailMsg').innerHTML = '<div class="notice bad">' + esc(x.message) + '</div>' } }
-    async function loadRooms() { try { const j = await api('/api/rooms'); $('roomsList').innerHTML = j.rooms.map(x => { const r = x.detail; const members = (r.groups || []).flatMap(g => g.members || []).filter(m => m.account_id); return `<div class="card" style="margin:8px 0"><div class="top"><div><b>#${x.info.id} ${esc(x.info.name || '')}</b><br><span class="muted">Mode ${x.info.game_mode} · Map ${x.info.map_id} · ${x.info.cur_member_num}/${x.info.max_member_num} · State ${x.info.state}</span></div><div class="actions"><button class="btn small" onclick="startRoom(${x.info.id})">Start</button><button class="btn danger small" onclick="dismissRoom(${x.info.id})">Dismiss</button></div></div><div>${members.map(m => `<span class="pill" style="margin:3px">${m.account_id} ${esc(m.nickname)} <button class="btn danger small" onclick="roomKick(${x.info.id},${m.account_id})">×</button></span>`).join('') || '<span class="muted">Empty</span>'}</div></div>` }).join('') || '<span class="muted">No rooms active</span>' } catch (x) { $('roomsList').textContent = x.message } }
-    async function roomKick(room, uid) { if (!confirm('Remove player from room?')) return; try { await api('/api/rooms/kick', { method: 'POST', body: JSON.stringify({ room_id: room, uid }) }); loadRooms() } catch (x) { alert(x.message) } }
-    async function startRoom(room) { if (!confirm('Start match for this room?')) return; try { await api('/api/rooms/start', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
-    async function dismissRoom(room) { if (!confirm('Dismiss this room?')) return; try { await api('/api/rooms/dismiss', { method: 'POST', body: JSON.stringify({ room_id: room }) }); loadRooms() } catch (x) { alert(x.message) } }
-    function esc(v) { return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
-    function attr(v) { return esc(v) }
-    boot();
-  </script>
-</body>
 
+          <div class="card">
+            <h3>KYZE Infrastructure Links</h3>
+            <div class="dim" style="margin-bottom: 12px">
+              Quick access to public portals &amp; health status
+            </div>
+            <div class="actions" style="margin-bottom: 14px">
+              <a
+                class="btn secondary small"
+                href="https://hub.zyron.site"
+                target="_blank"
+                >Portal (hub)</a
+              >
+              <a
+                class="btn secondary small"
+                href="https://auth.zyron.site"
+                target="_blank"
+                >Auth</a
+              >
+              <a
+                class="btn secondary small"
+                href="https://download.zyron.site"
+                target="_blank"
+                >Download</a
+              >
+              <a
+                class="btn secondary small"
+                href="https://cdn.zyron.site/assets/branding/logo.png"
+                target="_blank"
+                >CDN Logo</a
+              >
+            </div>
+            <button class="btn small" onclick="checkHealth()">
+              Run /health Check
+            </button>
+            <div id="healthOut" class="json" style="margin-top: 12px">
+              Click "Run /health Check" to test admin server health.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let onlineCache = [];
+      let recentUids = JSON.parse(
+        localStorage.getItem("kyze_recent_uids") || "[]",
+      );
+      let refreshTimer = null;
+
+      function toast(msg, isErr = false) {
+        const el = document.createElement("div");
+        el.className = "toast" + (isErr ? " err" : "");
+        el.textContent = msg;
+        $("toasts").appendChild(el);
+        setTimeout(() => el.remove(), 3600);
+      }
+
+      function esc(v) {
+        return String(v ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function attr(v) {
+        return esc(v);
+      }
+
+      async function api(url, opt = {}) {
+        const r = await fetch(url, {
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+            ...(opt.headers || {}),
+          },
+          ...opt,
+        });
+        let j = {};
+        try {
+          j = await r.json();
+        } catch {}
+        if (!r.ok) throw Error(j.error || "Request failed (" + r.status + ")");
+        return j;
+      }
+
+      // Theme
+      (function initTheme() {
+        const saved = localStorage.getItem("kyze_admin_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", saved);
+        $("themeToggle").onclick = () => {
+          const cur = document.documentElement.getAttribute("data-theme");
+          const next = cur === "dark" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", next);
+          localStorage.setItem("kyze_admin_theme", next);
+        };
+      })();
+
+      async function boot() {
+        try {
+          const me = await api("/api/me");
+          $("adminUserPill").textContent = me.username || "admin";
+          $("login").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          renderRecent();
+          loadDash();
+          setupAutoRefresh();
+        } catch {}
+      }
+
+      $("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
+        $("loginMsg").classList.add("hidden");
+        try {
+          await api("/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: $("username").value,
+              password: $("password").value,
+            }),
+          });
+          boot();
+        } catch (x) {
+          $("loginMsg").textContent = x.message;
+          $("loginMsg").classList.remove("hidden");
+        }
+      };
+
+      $("logout").onclick = async () => {
+        await api("/api/logout", { method: "POST" });
+        location.reload();
+      };
+
+      function switchTab(tabId) {
+        document
+          .querySelectorAll(".nav button")
+          .forEach((x) =>
+            x.classList.toggle("active", x.dataset.tab === tabId),
+          );
+        document
+          .querySelectorAll(".tab")
+          .forEach((x) => x.classList.toggle("active", x.id === tabId));
+        if (tabId === "rooms") loadRooms();
+        if (tabId === "dash") loadDash();
+      }
+      document
+        .querySelectorAll(".nav button")
+        .forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
+
+      let refreshMs = 10000;
+      function setupAutoRefresh() {
+        if (refreshTimer) clearInterval(refreshTimer);
+        if (refreshMs > 0) {
+          refreshTimer = setInterval(() => {
+            if ($("dash").classList.contains("active")) loadDash(true);
+          }, refreshMs);
+        }
+      }
+      document.querySelectorAll("#autoRefreshSeg button").forEach((b) => {
+        b.onclick = () => {
+          document
+            .querySelectorAll("#autoRefreshSeg button")
+            .forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          refreshMs = +b.dataset.ms;
+          setupAutoRefresh();
+        };
+      });
+
+      async function loadDash(silent = false) {
+        try {
+          const j = await api("/api/dashboard");
+          const s = j.stats;
+          $("sOnline").textContent = s.online;
+          $("sQueue").textContent = s.queue;
+          $("sMatch").textContent = (s.matchServers || []).length;
+          $("sBackend").textContent =
+            (
+              (s.redis ? "Redis " : "") + (s.postgres ? "Postgres" : "")
+            ).trim() || "Memory";
+          $("sUpdated").textContent =
+            "Updated " + new Date().toLocaleTimeString();
+          $("matchServersList").innerHTML = (s.matchServers || []).length
+            ? s.matchServers
+                .map(
+                  (m) =>
+                    `<span class="pill accent mono" style="margin:3px">${esc(typeof m === "string" ? m : m.addr || m.id || JSON.stringify(m))}</span>`,
+                )
+                .join("")
+            : '<span class="muted">No match servers registered</span>';
+
+          const o = await api("/api/online");
+          onlineCache = o.online || [];
+          renderOnline();
+        } catch (x) {
+          if (!silent) toast(x.message, true);
+        }
+      }
+
+      function renderOnline() {
+        const f = ($("onlineFilter").value || "").trim().toLowerCase();
+        const filtered = f
+          ? onlineCache.filter(
+              (x) =>
+                String(x.uid).includes(f) ||
+                String(x.node || "")
+                  .toLowerCase()
+                  .includes(f),
+            )
+          : onlineCache;
+        $("onlineList").innerHTML =
+          filtered
+            .map(
+              (x) =>
+                `<span class="pill ok">
+          <b class="mono">${x.uid}</b> · ${esc(x.node || "node")}
+          <button class="btn secondary small" style="padding:2px 7px" onclick="inspectFromAnywhere(${x.uid})">Edit</button>
+          <button class="btn danger small" style="padding:2px 7px" onclick="kick(${x.uid})">Kick</button>
+        </span>`,
+            )
+            .join("") || '<span class="muted">No players online</span>';
+      }
+
+      function rememberUid(uid) {
+        recentUids = [uid, ...recentUids.filter((u) => u !== uid)].slice(0, 6);
+        localStorage.setItem("kyze_recent_uids", JSON.stringify(recentUids));
+        renderRecent();
+      }
+      function renderRecent() {
+        $("recentUids").innerHTML = recentUids
+          .map(
+            (u) =>
+              `<button class="btn secondary small mono" onclick="openPlayer(${u})">${u}</button>`,
+          )
+          .join("");
+      }
+
+      function inspectFromAnywhere(uid) {
+        switchTab("players");
+        openPlayer(uid);
+      }
+
+      async function searchPlayers() {
+        const q = $("playerSearch").value.trim();
+        if (!q) return;
+        $("playerResults").innerHTML = '<div class="muted">Searching...</div>';
+        try {
+          const j = await api("/api/accounts?q=" + encodeURIComponent(q));
+          $("playerResults").innerHTML =
+            j.accounts
+              .map(
+                (a) =>
+                  `<div class="result">
+            <div>
+              <b>${esc(a.nickname)}</b>
+              <div class="dim mono">UID ${a.uid} · LVL ${a.level} · 💎 ${a.gems} · 🪙 ${a.coins || 0}</div>
+            </div>
+            <div class="actions">
+              <button class="btn small" onclick="openPlayer(${a.uid})">Manage</button>
+            </div>
+          </div>`,
+              )
+              .join("") || '<div class="muted">No results found</div>';
+        } catch (x) {
+          $("playerResults").innerHTML =
+            `<div class="notice">${esc(x.message)}</div>`;
+        }
+      }
+
+      async function openPlayer(uid) {
+        try {
+          const j = await api("/api/accounts/" + uid);
+          const a = j.account;
+          rememberUid(a.uid);
+          $("playerEditor").classList.remove("hidden");
+          $("playerEditor").innerHTML = `
+          <div class="section-head">
+            <div>
+              <h2 style="margin:0">${esc(a.nickname)} <span class="pill mono">UID ${a.uid}</span></h2>
+              <div class="actions" style="margin-top:8px">
+                <span class="pill ${a.online ? "ok" : ""}">${a.online ? "ONLINE" : "OFFLINE"}</span>
+                ${a.banned ? '<span class="pill bad">BANNED</span>' : ""}
+                <button class="btn secondary small" onclick="copyText('${a.uid}')">Copy UID</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn secondary small" onclick="boostPlayer(${a.uid}, 10000, 100000)">+10k 💎 / +100k 🪙</button>
+              <button class="btn" onclick="savePlayer(${a.uid})">Save Changes</button>
+            </div>
+          </div>
+
+          <div class="grid4">
+            <div class="field"><label>Nickname</label><input id="pNick" value="${attr(a.nickname)}"></div>
+            <div class="field"><label>Level</label><input id="pLevel" type="number" value="${a.level}"></div>
+            <div class="field"><label>EXP</label><input id="pExp" type="number" value="${a.exp}"></div>
+            <div class="field"><label>Role</label><input id="pRole" type="number" value="${a.role}"></div>
+            <div class="field"><label>Diamonds</label><input id="pGems" type="number" value="${a.gems}"></div>
+            <div class="field"><label>Coins</label><input id="pCoins" type="number" value="${a.coins}"></div>
+            <div class="field"><label>Rank</label><input id="pRank" type="number" value="${a.rank}"></div>
+            <div class="field"><label>CS Rank</label><input id="pCsRank" type="number" value="${a.cs_ranking?.rank || a.cs_rank || 0}"></div>
+            <div class="field"><label>CS Points</label><input id="pCsPts" type="number" value="${a.cs_ranking?.ranking_points || a.cs_ranking_points || 0}"></div>
+            <div class="field"><label>BR Rank</label><input id="pBoRank" type="number" value="${a.bo_ranking?.rank || 0}"></div>
+            <div class="field"><label>BR Points</label><input id="pBoPts" type="number" value="${a.bo_ranking?.ranking_points || 0}"></div>
+            <div class="field"><label>BR Stars</label><input id="pBoStars" type="number" value="${a.bo_ranking?.stars || 0}"></div>
+          </div>
+
+          <div class="actions" style="margin-top:6px">
+            <button class="btn" onclick="savePlayer(${a.uid})">Save</button>
+            <button class="btn secondary" onclick="sendToMail(${a.uid})">Send Mail</button>
+            <button class="btn warn" onclick="kick(${a.uid})">Kick</button>
+            ${
+              a.banned
+                ? `<button class="btn secondary" onclick="ban(${a.uid},false)">Unban</button>`
+                : `<button class="btn danger" onclick="ban(${a.uid},true)">Ban</button>`
+            }
+          </div>
+
+          <div class="divider"></div>
+          <h3>Add / Update Inventory Item</h3>
+          <div class="searchrow" style="max-width:520px;margin-bottom:14px">
+            <input id="invItemId" type="number" class="input" placeholder="Item ID">
+            <input id="invItemCnt" type="number" class="input" style="max-width:130px" value="1" placeholder="Qty (0=remove)">
+            <button class="btn secondary small" onclick="updateInventory(${a.uid})">Apply Item</button>
+          </div>
+
+          <div class="grid3">
+            <div>
+              <div class="section-head"><h4>Inventory</h4><button class="btn secondary small" onclick="copyJson('jsonInv')">Copy</button></div>
+              <div id="jsonInv" class="json">${esc(JSON.stringify(a.inventory, null, 2))}</div>
+            </div>
+            <div>
+              <div class="section-head"><h4>Mail</h4><button class="btn secondary small" onclick="copyJson('jsonMail')">Copy</button></div>
+              <div id="jsonMail" class="json">${esc(JSON.stringify(a.mails, null, 2))}</div>
+            </div>
+            <div>
+              <div class="section-head"><h4>EP Missions</h4><button class="btn secondary small" onclick="copyJson('jsonEp')">Copy</button></div>
+              <div id="jsonEp" class="json">${esc(JSON.stringify(a.ep_challenges, null, 2))}</div>
+            </div>
+          </div>`;
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      function boostPlayer(uid, addGems, addCoins) {
+        $("pGems").value = (+$("pGems").value || 0) + addGems;
+        $("pCoins").value = (+$("pCoins").value || 0) + addCoins;
+        toast(
+          "Added +" +
+            addGems +
+            " gems & +" +
+            addCoins +
+            " coins (click Save to apply)",
+        );
+      }
+
+      async function savePlayer(uid) {
+        const bo = {
+          rank: +$("pBoRank").value,
+          ranking_points: +$("pBoPts").value,
+          stars: +$("pBoStars").value,
+        };
+        const body = {
+          uid,
+          nickname: $("pNick").value,
+          level: +$("pLevel").value,
+          exp: +$("pExp").value,
+          role: +$("pRole").value,
+          gems: +$("pGems").value,
+          coins: +$("pCoins").value,
+          rank: +$("pRank").value,
+          cs_rank: +$("pCsRank").value,
+          cs_ranking_points: +$("pCsPts").value,
+          bo_ranking: bo,
+        };
+        try {
+          await api("/api/player/update", {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          toast("Player #" + uid + " saved!");
+          openPlayer(uid);
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      async function updateInventory(uid) {
+        const id = +$("invItemId").value;
+        const cnt = +$("invItemCnt").value;
+        if (!id) return toast("Enter an Item ID", true);
+        try {
+          await api("/api/player/inventory", {
+            method: "POST",
+            body: JSON.stringify({ uid, item_id: id, count: cnt }),
+          });
+          toast("Inventory updated for #" + uid);
+          openPlayer(uid);
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      async function kick(uid, reason = "Admin kick") {
+        if (!confirm("Kick player #" + uid + "?")) return;
+        try {
+          await api("/api/player/kick", {
+            method: "POST",
+            body: JSON.stringify({ uid, reason }),
+          });
+          toast("Kick signal sent to #" + uid);
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      async function ban(uid, b, reason = "Admin panel") {
+        if (!confirm((b ? "Ban" : "Unban") + " player #" + uid + "?")) return;
+        try {
+          await api("/api/player/ban", {
+            method: "POST",
+            body: JSON.stringify({ uid, banned: b, reason }),
+          });
+          toast((b ? "Banned" : "Unbanned") + " #" + uid);
+          if ($("players").classList.contains("active")) openPlayer(uid);
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      function sendToMail(uid) {
+        switchTab("mail");
+        $("mailUid").value = uid;
+      }
+
+      function applyMailPreset(gems, coins, exp) {
+        $("mailGems").value = gems;
+        $("mailCoins").value = coins;
+        $("mailExp").value = exp;
+      }
+
+      function addMailItem() {
+        const id = +$("quickMailItemId").value;
+        const cnt = +$("quickMailItemCnt").value || 1;
+        if (!id) return toast("Enter an Item ID", true);
+        let list = [];
+        try {
+          list = $("mailItems").value.trim()
+            ? JSON.parse($("mailItems").value)
+            : [];
+        } catch {
+          list = [];
+        }
+        list.push({ id, cnt });
+        $("mailItems").value = JSON.stringify(list, null, 2);
+        $("quickMailItemId").value = "";
+      }
+
+      async function sendMail() {
+        let items = [];
+        try {
+          items = $("mailItems").value.trim()
+            ? JSON.parse($("mailItems").value)
+            : [];
+        } catch {
+          return toast("Invalid Items JSON", true);
+        }
+        const body = {
+          uid: +$("mailUid").value,
+          title: $("mailTitle").value,
+          content: $("mailContent").value,
+          attachment: {
+            rewards: {
+              gems: +$("mailGems").value || 0,
+              coins: +$("mailCoins").value || 0,
+              exps: +$("mailExp").value || 0,
+              items,
+            },
+          },
+        };
+        try {
+          const j = await api("/api/mail/send", {
+            method: "POST",
+            body: JSON.stringify(body),
+          });
+          $("mailMsg").innerHTML =
+            `<div class="notice ok">Mail sent successfully! Mail ID: ${esc(j.mail?.mail_id || "OK")}</div>`;
+          toast("Mail sent to #" + body.uid);
+        } catch (x) {
+          $("mailMsg").innerHTML =
+            `<div class="notice">${esc(x.message)}</div>`;
+        }
+      }
+
+      async function loadRooms() {
+        try {
+          const j = await api("/api/rooms");
+          $("roomsList").innerHTML =
+            (j.rooms || [])
+              .map((x) => {
+                const r = x.detail || {};
+                const members = (r.groups || [])
+                  .flatMap((g) => g.members || [])
+                  .filter((m) => m.account_id);
+                return `<div class="result" style="display:block;margin-bottom:10px">
+            <div class="section-head" style="margin-bottom:8px">
+              <div>
+                <b>#${x.info.id} ${esc(x.info.name || "Custom Room")}</b>
+                <div class="dim">Mode ${x.info.game_mode} · Map ${x.info.map_id} · ${x.info.cur_member_num}/${x.info.max_member_num} · State ${x.info.state}</div>
+              </div>
+              <div class="actions">
+                <button class="btn small" onclick="startRoom(${x.info.id})">Start Match</button>
+                <button class="btn danger small" onclick="dismissRoom(${x.info.id})">Dismiss</button>
+              </div>
+            </div>
+            <div class="actions">
+              ${members.map((m) => `<span class="pill">${m.account_id} ${esc(m.nickname)} <button class="btn danger small" style="padding:1px 6px" onclick="roomKick(${x.info.id},${m.account_id})">×</button></span>`).join("") || '<span class="muted">Room is empty</span>'}
+            </div>
+          </div>`;
+              })
+              .join("") || '<div class="muted">No active rooms</div>';
+        } catch (x) {
+          $("roomsList").innerHTML =
+            `<div class="notice">${esc(x.message)}</div>`;
+        }
+      }
+
+      async function roomKick(room, uid) {
+        if (!confirm("Remove player #" + uid + " from room?")) return;
+        try {
+          await api("/api/rooms/kick", {
+            method: "POST",
+            body: JSON.stringify({ room_id: room, uid }),
+          });
+          loadRooms();
+          toast("Removed #" + uid);
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+      async function startRoom(room) {
+        if (!confirm("Start match for room #" + room + "?")) return;
+        try {
+          await api("/api/rooms/start", {
+            method: "POST",
+            body: JSON.stringify({ room_id: room }),
+          });
+          loadRooms();
+          toast("Match started!");
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+      async function dismissRoom(room) {
+        if (!confirm("Dismiss room #" + room + "?")) return;
+        try {
+          await api("/api/rooms/dismiss", {
+            method: "POST",
+            body: JSON.stringify({ room_id: room }),
+          });
+          loadRooms();
+          toast("Room dismissed");
+        } catch (x) {
+          toast(x.message, true);
+        }
+      }
+
+      function quickInspect() {
+        const uid = +$("toolUid").value;
+        if (!uid) return toast("Enter a UID", true);
+        inspectFromAnywhere(uid);
+      }
+      function quickKick() {
+        const uid = +$("toolUid").value;
+        if (!uid) return toast("Enter a UID", true);
+        kick(uid, $("toolReason").value || "Admin kick");
+      }
+      function quickBan(b) {
+        const uid = +$("toolUid").value;
+        if (!uid) return toast("Enter a UID", true);
+        ban(uid, b, $("toolReason").value || "Admin action");
+      }
+
+      async function checkHealth() {
+        try {
+          const j = await api("/health");
+          $("healthOut").textContent = JSON.stringify(j, null, 2);
+          toast("Admin health OK");
+        } catch (x) {
+          $("healthOut").textContent = x.message;
+        }
+      }
+
+      function copyText(t) {
+        navigator.clipboard?.writeText(t);
+        toast("Copied: " + t);
+      }
+      function copyJson(id) {
+        navigator.clipboard?.writeText($(id).textContent);
+        toast("JSON copied");
+      }
+
+      boot();
+    </script>
+  </body>
 </html>
